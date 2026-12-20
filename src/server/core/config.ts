@@ -27,7 +27,7 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   flash: { enabled: true, no_repeat_days: 30, default_ttl_seconds: 600, channels: ['web'] },
   shipping: { weight_box_g: 150 },
   messaging: { quiet_hours: { start: '21:00', end: '09:00' }, daily_cap_per_customer: 1, policy_version: 'v1' },
-  ai: { enabled: true, provider: 'anthropic', model: 'claude-sonnet-5-5', monthly_budget_minor: null, retention_days: 90, language: 'ar' },
+  ai: { enabled: true, provider: 'anthropic', model: 'claude-opus-5-5', effort: 'high', monthly_token_budget: null, retention_days: 90, language: 'ar' },
   automation: { enabled: true },
   pos: { offline_policy: 'drafts_only', receipt_footer_ar: 'شكرًا لثقتكم — ARZEN PARFUMS' },
   commission: { employee: { enabled: false, bps: null, include_flash: false, min_line_minor: 0 } },

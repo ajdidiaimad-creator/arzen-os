@@ -20,6 +20,7 @@
   "author": "",
   "license": "UNLICENSED",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@node-rs/argon2": "^2.2.2",
     "next": "^16.5.3",
     "nodemailer": "^10.6.8",
