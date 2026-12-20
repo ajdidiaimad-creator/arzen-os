@@ -11,6 +11,19 @@ import { getSql, tx } from '../src/server/core/db';
 import { systemActor, loadStaffActor } from '../src/server/core/actor';
 import * as catalog from '../src/server/catalog/service';
 import * as inv from '../src/server/inventory/service';
+import sharp from 'sharp';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
+
+/** A plain, clearly-labelled placeholder (never a real product photo): neutral background + "TEST" text. */
+export async function testImage(key: string, label: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><rect width="100%" height="100%" fill="#F8F5EF"/><rect x="40" y="40" width="720" height="720" fill="none" stroke="#B29A71" stroke-width="4" stroke-dasharray="18 12"/><text x="400" y="380" font-family="sans-serif" font-size="96" fill="#7D6843" text-anchor="middle" font-weight="700">TEST</text><text x="400" y="470" font-family="sans-serif" font-size="34" fill="#6F655A" text-anchor="middle">${label.replace(/[<&>]/g, '')}</text></svg>`;
+  const buf = await sharp(Buffer.from(svg)).webp({ quality: 80 }).toBuffer();
+  const path = join(process.env.STORAGE_DIR ?? join(process.cwd(), 'storage'), key);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, buf);
+  return buf.length;
+}
 
 async function main() {
   const env = process.env.APP_ENV ?? 'development';
@@ -47,7 +60,9 @@ async function main() {
         const name = `[TEST] ${b.name_latin} ${mood} ${size}ml`;
         const productId = await catalog.upsertProduct(t, owner, { brandId: Number(b.id), nameAr: `[اختبار] ${b.name_latin} ${size}مل`, nameFr: name, nameLatin: name, descriptionAr: 'منتج اختبار — ليس للبيع', moods: [mood], families: ['oriental'], isTestFixture: true });
         const skuId = await catalog.upsertSku(t, owner, { productId, code: `TEST-${b.slug.toUpperCase()}-${size}-${k}`, barcode: `990000${String(k).padStart(6, '0')}`, kind: 'full', sizeMl: size, priceMinor: price, status: 'active', weightG: 400, isTestFixture: true });
-        const [m] = await t`INSERT INTO media (storage_key, filename, mime, bytes, is_test_fixture, alt_ar, alt_fr) VALUES (${`public/test/seed-${k}.webp`}, 'test.webp', 'image/webp', 0, true, ${'صورة اختبار ' + name}, ${'Image test ' + name}) RETURNING id`;
+        const key = `public/test/seed-${k}.webp`;
+        const bytes = await testImage(key, `${b.name_latin} ${size}ml`);
+        const [m] = await t`INSERT INTO media (storage_key, filename, mime, bytes, width, height, is_test_fixture, alt_ar, alt_fr) VALUES (${key}, 'test.webp', 'image/webp', ${bytes}, 800, 800, true, ${'صورة اختبار ' + name}, ${'Image test ' + name}) RETURNING id`;
         await catalog.attachMedia(t, owner, productId, Number(m.id));
         await catalog.setProductStatus(t, owner, productId, 'published');
         await inv.receive(t, sys, { skuId, branchId: branches.WEB, qty: 10, unitCostMinor: Math.round(price * 0.45), refType: 'test_opening', refId: 'seed-staging', locationKind: 'sellable' });
@@ -59,4 +74,4 @@ async function main() {
   for (const c of creds) console.log('  ' + c);
   await sql.end();
 }
-main().catch(async (e) => { console.error(e.message ?? e); process.exit(1); });
+if (process.argv[1]?.includes('seed-staging')) main().catch(async (e) => { console.error(e.message ?? e); process.exit(1); });

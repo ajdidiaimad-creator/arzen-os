@@ -9,8 +9,8 @@ export function Table({ cols, rows, empty = 'لا توجد بيانات بعد' 
   return (
     <div style={{ overflowX: 'auto' }}>
       <table className="table">
-        <thead><tr>{cols.map((c) => <th key={Array.isArray(c) ? c[0] : c}>{Array.isArray(c) ? c[0] : c}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={r.id ?? i}>{cols.map((c) => <td key={Array.isArray(c) ? c[0] : c}>{Array.isArray(c) ? c[1](r) : String(r[c] ?? '—')}</td>)}</tr>)}</tbody>
+        <thead><tr>{cols.map((c, k) => <th key={k}>{Array.isArray(c) ? c[0] : c}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c, k) => <td key={k}>{Array.isArray(c) ? c[1](r) : String(r[c] ?? '—')}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );

@@ -226,3 +226,48 @@ export async function stockOverview(sql: Sql, actor: Actor, q?: string, lowOnly 
   }
   return out;
 }
+
+// ===== staff roles, branches, partner requests =====
+/** Grant or remove a role (optionally scoped to a branch). Only an owner can grant/remove 'owner'. Sessions of the user are refreshed on next request. R03.* */
+export async function setUserRole(sql: Sql, actor: Actor, userId: number, role: string, branchId: number | null, remove: boolean) {
+  requirePerm(actor, 'staff.manage');
+  const [r] = await sql`SELECT id FROM roles WHERE code = ${role}`;
+  if (!r) throw invalid('bad_role', 'دور غير معروف');
+  if (role === 'owner' && !actor.permissions.has('*') && !(await sql`SELECT 1 FROM user_roles ur JOIN roles x ON x.id = ur.role_id WHERE ur.user_id = ${actor.userId} AND x.code = 'owner'`).length) throw invalid('owner_only', 'فقط المالك يدير دور المالك');
+  if (remove) {
+    if (role === 'owner') {
+      const [{ n }] = await sql`SELECT COUNT(*) AS n FROM user_roles ur JOIN roles x ON x.id = ur.role_id JOIN users u ON u.id = ur.user_id WHERE x.code = 'owner' AND u.status = 'active'`;
+      if (Number(n) <= 1) throw conflict('last_owner', 'لا يمكن إزالة آخر مالك');
+    }
+    await sql`DELETE FROM user_roles WHERE user_id = ${userId} AND role_id = ${r.id} AND branch_id IS NOT DISTINCT FROM ${branchId}`;
+  } else {
+    await sql`INSERT INTO user_roles (user_id, role_id, branch_id) SELECT ${userId}, ${r.id}, ${branchId} WHERE NOT EXISTS (SELECT 1 FROM user_roles WHERE user_id = ${userId} AND role_id = ${r.id} AND branch_id IS NOT DISTINCT FROM ${branchId})`;
+  }
+  await audit(sql, actor, remove ? 'user.role_remove' : 'user.role_add', 'user', userId, { after: { role, branchId } });
+}
+
+/** Create/update a branch. New branches get their default stock locations and, for stores, one register. R04.* */
+export async function saveBranch(sql: Sql, actor: Actor, b: { id?: number; code: string; nameAr: string; nameFr?: string; city: string; type: 'store' | 'warehouse' | 'online'; address?: string; phone?: string; hours?: string; active?: boolean }) {
+  requirePerm(actor, 'staff.manage');
+  const hours = sql.json({ text: plainText(b.hours ?? '', 200) } as any);
+  if (b.id) {
+    await sql`UPDATE branches SET code = ${b.code.toUpperCase()}, name_ar = ${plainText(b.nameAr, 80)}, name_fr = ${plainText(b.nameFr ?? b.nameAr, 80)}, city = ${b.city}, kind = ${b.type},
+      address = ${b.address ?? null}, phone = ${b.phone ?? null}, hours = ${hours}, active = ${b.active ?? true}, updated_at = now() WHERE id = ${b.id}`;
+    await audit(sql, actor, 'branch.update', 'branch', b.id, { after: b });
+    return b.id;
+  }
+  const [dup] = await sql`SELECT 1 FROM branches WHERE code = ${b.code.toUpperCase()}`;
+  if (dup) throw conflict('duplicate_code', 'رمز الفرع مستخدم');
+  const [r] = await sql`INSERT INTO branches (code, name_ar, name_fr, kind, city, address, phone, hours) VALUES (${b.code.toUpperCase()}, ${plainText(b.nameAr, 80)}, ${plainText(b.nameFr ?? b.nameAr, 80)}, ${b.type}, ${b.city}, ${b.address ?? null}, ${b.phone ?? null}, ${hours}) RETURNING id`;
+  await inv.createDefaultLocations(sql, Number(r.id));
+  if (b.type === 'store') await sql`INSERT INTO registers (branch_id, name) VALUES (${r.id}, 'الصندوق 1')`;
+  await audit(sql, actor, 'branch.create', 'branch', Number(r.id), { after: b });
+  return Number(r.id);
+}
+
+export async function setPartnerRequest(sql: Sql, actor: Actor, id: number, status: 'approved' | 'fulfilled' | 'rejected') {
+  requirePerm(actor, 'partners.manage');
+  const r = await sql`UPDATE partner_requests SET status = ${status} WHERE id = ${id} AND status <> 'fulfilled' RETURNING partner_id`;
+  if (!r.length) throw notFound('الطلب');
+  await audit(sql, actor, 'partner.request', 'partner_request', id, { after: { status } });
+}

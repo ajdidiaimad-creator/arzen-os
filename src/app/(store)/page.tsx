@@ -2,19 +2,21 @@ import { getSql } from '@/server/core/db';
 import { renderPage } from '@/server/cms/service';
 import * as flash from '@/server/flash/service';
 import * as catalog from '@/server/catalog/service';
-import { lang as getLang } from '@/server/http/context';
+import { lang as getLang, staffContext } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
+  const { preview } = await searchParams;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
   const flashData = await flash.publicToday(sql, lang);
-  const page = await renderPage(sql, 'home', { lang });
-  if (page?.published && page.blocks.length) return <><Blocks page={page} lang={lang} flashData={flashData} /><LoyaltyStrip lang={lang} /></>;
+  const staff = preview ? await staffContext() : null;
+  const page = await renderPage(sql, 'home', { lang, ...(staff?.signedIn && preview ? { actor: staff.actor, version: Number(preview) } : {}) });
+  if (page && (page.published || preview) && page.blocks.length) return <><Blocks page={page} lang={lang} flashData={flashData} /><LoyaltyStrip lang={lang} /></>;
   const ibraq = await catalog.listProducts(sql, { brand: 'ibraq' });
   const fallback = {
     media: {},

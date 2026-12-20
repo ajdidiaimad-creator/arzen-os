@@ -248,3 +248,14 @@ export async function listArticles(sql: Sql) {
   return sql`SELECT a.slug, a.category, a.published_at, r.data->'title' AS title, r.data->'excerpt' AS excerpt FROM articles a
     JOIN content_revisions r ON r.entity = 'article' AND r.entity_id = a.id AND r.status = 'published' WHERE a.status = 'published' ORDER BY a.published_at DESC LIMIT 50`;
 }
+
+/** Owner creates a new static page (policy, landing…). Content then goes through draft → publish like any page. */
+export async function createPage(sql: Sql, actor: Actor, slug: string) {
+  requirePerm(actor, 'cms.edit');
+  if (!/^[a-z0-9-]{2,80}$/.test(slug)) throw invalid('bad_slug', 'الرابط: حروف لاتينية صغيرة وأرقام وشرطات فقط');
+  const [dup] = await sql`SELECT 1 FROM pages WHERE slug = ${slug}`;
+  if (dup) throw conflict('duplicate_slug', 'الرابط مستخدم');
+  const [r] = await sql`INSERT INTO pages (slug, kind) VALUES (${slug}, 'static') RETURNING id`;
+  await audit(sql, actor, 'page.create', 'page', Number(r.id), { after: { slug } });
+  return Number(r.id);
+}

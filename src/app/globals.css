@@ -231,3 +231,13 @@ html[dir='ltr'] .hero-copy h1 { font-family: var(--font-lat); font-weight: 600; 
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .admin .table td .btn-sm { min-height: 32px; }
 .status { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); white-space: nowrap; }
+
+/* support / chat threads */
+.thread { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 16px; max-height: 420px; overflow: auto; }
+.msg { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); max-width: 80%; background: #fff; }
+.msg.in { align-self: flex-start; }
+.msg.out { align-self: flex-end; background: #fbf7ee; border-color: #ead9b0; }
+.msg.internal { background: #f6f6f6; border-style: dashed; }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+pre.code { background: #faf8f4; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12px; direction: ltr; text-align: left; white-space: pre-wrap; max-height: 320px; overflow: auto; }
+@media print { .admin > aside, .admin nav.chips, .admin .btn, header, footer { display: none !important; } .admin { display: block; } }

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../api';
+import { useStaffApi } from './Act';
 
 export function StaffLogin({ mfaInitially, pendingCsrf }: { mfaInitially: boolean; pendingCsrf: string | null }) {
   const router = useRouter();
@@ -53,4 +54,11 @@ export function StaffLogin({ mfaInitially, pendingCsrf }: { mfaInitially: boolea
       {err && <div className="alert alert-error" role="alert">{err}</div>}
     </div>
   );
+}
+
+/** Sign out: revokes the server session, then returns to the login page. */
+export function LogoutButton() {
+  const call = useStaffApi();
+  const [busy, setBusy] = useState(false);
+  return <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={async () => { setBusy(true); try { await call('POST', 'auth/staff/logout', {}); } finally { window.location.href = '/admin/login'; } }}>تسجيل الخروج</button>;
 }

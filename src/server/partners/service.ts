@@ -71,7 +71,7 @@ export async function portal(sql: Sql, actor: Actor, partnerId: number) {
   const payouts = await sql`SELECT id, amount_minor, status, proof_reference, paid_at, created_at FROM partner_payouts WHERE partner_id = ${partnerId} ORDER BY id DESC`;
   return {
     partner: { id: Number(p.id), name: p.name, type: p.type, status: p.status, rule: p.commission_rule },
-    codes: codes.map((c) => ({ code: c.code, label: c.label, kind: c.kind, active: c.active, link: `/?p=${c.code}`, qrPath: `/r/p/${c.code}` })),
+    codes: codes.map((c) => ({ code: c.code, label: c.label, kind: c.kind, active: c.active, link: `/?p=${c.code}`, qrPath: `/r/${c.code}` })),
     balances: await partnerBalances(sql, partnerId),
     orders: orders.map((o) => ({ number: o.number, at: o.created_at, status: o.status, channel: o.channel, city: o.city, code: o.code, netMinor: Math.round(n(o.net_minor)), commissionMinor: n(o.commission_minor) })),
     payouts: payouts.map((x) => ({ id: Number(x.id), amountMinor: n(x.amount_minor), status: x.status, proof: x.proof_reference, paidAt: x.paid_at, at: x.created_at })),
