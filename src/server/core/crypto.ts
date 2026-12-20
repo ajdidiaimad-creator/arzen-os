@@ -2,8 +2,10 @@ import { createCipheriv, createDecipheriv, randomBytes, createHmac, timingSafeEq
 
 function key(): Buffer {
   const k = process.env.APP_ENCRYPTION_KEY;
-  if (!k || !/^[0-9a-f]{64}$/i.test(k)) throw new Error('APP_ENCRYPTION_KEY must be 32 bytes hex');
-  return Buffer.from(k, 'hex');
+  if (k && /^[0-9a-f]{64}$/i.test(k)) return Buffer.from(k, 'hex');
+  // Hosts that generate a random secret string (e.g. Render generateValue) — accept ≥ 32 chars of entropy, derive 32 bytes.
+  if (k && k.length >= 32) return createHash('sha256').update(k, 'utf8').digest();
+  throw new Error('APP_ENCRYPTION_KEY must be 32 bytes hex (or a random string of at least 32 characters)');
 }
 /** AES-256-GCM. Output: v1.<iv>.<tag>.<ciphertext> base64url */
 export function encryptSecret(plain: string): string {

@@ -2,7 +2,8 @@
  * Staging/test seed — clearly labelled TEST data, never for production.
  * - Refuses to run when APP_ENV=production or when the database name contains "prod".
  * - Every product/SKU/media row is is_test_fixture = true and named "[TEST] …" (hidden from production catalog queries anyway).
- * - Staff passwords are generated randomly and printed once; nothing is hard-coded.
+ * - Staff passwords are generated randomly and printed once; nothing is hard-coded
+ *   (SEED_OWNER_PASSWORD, if set by the host, is used for owner.test only).
  * Usage: APP_ENV=staging DATABASE_URL=… npm run seed:staging
  */
 import { randomBytes } from 'node:crypto';
@@ -43,7 +44,8 @@ async function main() {
       await t`INSERT INTO registers (branch_id, name) SELECT ${b.id}, 'Caisse TEST' WHERE NOT EXISTS (SELECT 1 FROM registers WHERE branch_id = ${b.id})`;
     }
     for (const [email, role] of [['owner.test@arzen.invalid', 'owner'], ['marketing.test@arzen.invalid', 'marketing'], ['cashier.test@arzen.invalid', 'cashier'], ['finance.test@arzen.invalid', 'finance']]) {
-      const pw = randomBytes(9).toString('base64url') + '7a';
+      // On a hosted demo the owner can read SEED_OWNER_PASSWORD in the host's dashboard instead of the deploy logs.
+      const pw = role === 'owner' && process.env.SEED_OWNER_PASSWORD ? process.env.SEED_OWNER_PASSWORD : randomBytes(9).toString('base64url') + '7a';
       const pin = String(100000 + (randomBytes(3).readUIntBE(0, 3) % 900000));
       const [u] = await t`INSERT INTO users (email, name, password_hash, pos_pin_hash) VALUES (${email}, ${'[TEST] ' + role}, ${await hash(pw)}, ${await hash(pin)}) RETURNING id`;
       await t`INSERT INTO user_roles (user_id, role_id, branch_id) SELECT ${u.id}, id, ${role === 'cashier' ? branches.CAS1 : null} FROM roles WHERE code = ${role}`;
