@@ -23,6 +23,7 @@ import * as flash from '../flash/service';
 import { priceCart } from '../pricing/service';
 import type { PricingResult } from '../pricing/engine';
 import { post, ACC } from '../finance/ledger';
+import * as discovery from '../discovery/service';
 
 export const TRANSITIONS: Record<string, string[]> = {
   created: ['awaiting_confirmation', 'confirmed', 'cancelled'],
@@ -60,11 +61,16 @@ export interface PlaceOrderInput {
   holdRef?: { refType: string; refId: string } | null;
   customerId?: number | null;
   lang?: 'ar' | 'fr';
+  discovery?: { componentSkuIds: number[] } | null;
 }
 
 export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
   const [dup] = await sql`SELECT id, number, tracking_token, total_minor FROM orders WHERE idempotency_key = ${i.idempotencyKey}`;
   if (dup) return { orderId: Number(dup.id), number: dup.number as string, trackingToken: dup.tracking_token as string, totalMinor: n(dup.total_minor), duplicate: true };
+  // Flash orders serialize on the campaign row FIRST (sorted ids), before any other row is written, so concurrent
+  // buyers queue instead of deadlocking on rows touched earlier in the transaction.
+  const flashIds = [...new Set(i.lines.map((l) => l.flashCampaignId).filter((x): x is number => !!x))].sort((a, b) => a - b);
+  for (const fid of flashIds) await sql`SELECT id FROM flash_campaigns WHERE id = ${fid} FOR UPDATE`;
   const phone = normalizeMoroccanPhone(i.contact.phone);
   if (!phone) throw invalid('bad_phone', 'رقم الهاتف المغربي غير صالح');
   if (!i.contact.name?.trim()) throw invalid('name_required', 'الاسم مطلوب');
@@ -79,6 +85,8 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
     deliveryMethod: i.deliveryMethod, pointsToRedeem: i.pointsToRedeem, creditToUseMinor: i.creditToUseMinor, branchId: i.branchId });
   if (i.deliveryMethod === 'delivery' && !pricing.shippingKnown) throw invalid('shipping_unknown', 'التوصيل غير متاح لهذه المدينة حاليًا — تواصل معنا أو اختر الاستلام');
   const expiredFlash = pricing.rejected.find((r) => String(r.id).startsWith('flash:'));
+  // a line requested at the Flash price is never silently converted to the regular price
+  if (expiredFlash && i.acceptedTotalMinor == null) throw new AppError('flash_not_live', expiredFlash.reason, 409, { pricing });
   if (i.acceptedTotalMinor != null && i.acceptedTotalMinor !== pricing.totalMinor) {
     throw new AppError('price_changed', expiredFlash ? expiredFlash.reason : 'تغيّر السعر أو التوفر منذ عرض السلة — يرجى مراجعة المجموع الجديد وتأكيده', 409, { pricing });
   }
@@ -105,6 +113,7 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
     await flash.claim(sql, { campaignId: l.flashCampaignId!, customerKey: phone, qty: l.qty, channel: i.channel, refType: 'order', refId: String(orderId), mode: 'confirm', holdRef: i.holdRef ?? undefined });
   }
   for (const l of pricing.lines) await inv.reserve(sql, { skuId: l.skuId, branchId: i.branchId, qty: l.qty, refType: 'order', refId: orderId });
+  if (i.discovery) await addDiscoveryComponents(sql, orderId, i.branchId, i.discovery.componentSkuIds);
   // 6th-order gift (5+1)
   if (i.sixthGiftSkuId) {
     const qualifying = pricing.lines.filter((l) => l.kind === 'sale').reduce((s, l) => s + l.netMinor, 0);
@@ -125,6 +134,18 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
   await sql`UPDATE carts SET status = 'converted', updated_at = now() WHERE customer_id = ${customerId} AND status = 'open'`;
   await emit(sql, 'OrderCreated', 'order', orderId, { channel: i.channel, customerId });
   return { orderId, number, trackingToken: o.tracking_token as string, totalMinor: pricing.totalMinor, amountDueMinor: pricing.amountDueMinor, pricing, duplicate: false };
+}
+
+/** Discovery box: components are 0-priced sale lines linked to the box line, reserved from sample stock (no auto-substitution). */
+export async function addDiscoveryComponents(sql: Sql, orderId: number, branchId: number, componentSkuIds: number[]) {
+  const { boxSkuId } = await discovery.validateBox(sql, componentSkuIds, branchId);
+  const [box] = await sql`SELECT id FROM order_lines WHERE order_id = ${orderId} AND sku_id = ${boxSkuId} LIMIT 1`;
+  if (!box) throw invalid('box_missing', 'أضف صندوق الاكتشاف إلى السلة');
+  for (const id of componentSkuIds) {
+    await sql`INSERT INTO order_lines (order_id, sku_id, qty, unit_price_minor, discount_minor, line_total_minor, kind, promo_detail)
+      VALUES (${orderId}, ${id}, 1, 0, 0, 0, 'sale', ${sql.json([{ promotionId: 'discovery_component', boxLineId: Number(box.id), name: 'عينة ضمن صندوق الاكتشاف', amountMinor: 0 }])})`;
+    await inv.reserve(sql, { skuId: id, branchId, qty: 1, refType: 'order', refId: orderId });
+  }
 }
 
 export async function writeLines(sql: Sql, orderId: number, pricing: PricingResult) {
@@ -327,6 +348,7 @@ export async function afterCompletion(sql: Sql, actor: Actor, orderId: number) {
   await loyalty.onOrderCompleted(sql, orderId);
   await referral.onOrderCompleted(sql, orderId);
   await employeeCommission(sql, actor, orderId);
+  await discovery.onDelivered(sql, orderId);
   const [o] = await sql`SELECT customer_id FROM orders WHERE id = ${orderId}`;
   if (o.customer_id) {
     // discovery box delivered -> feedback invitation & credit (handled by discovery module via event)

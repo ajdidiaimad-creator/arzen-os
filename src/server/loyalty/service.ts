@@ -215,6 +215,8 @@ export async function useCredit(sql: Sql, customerId: number, orderId: number, a
     await sql`INSERT INTO credit_ledger (customer_id, type, source, amount_minor, ref_type, ref_id, grant_id, idempotency_key, at)
       VALUES (${customerId}, 'use', ${g.source}, ${-take}, 'order', ${String(orderId)}, ${g.id}, ${`use:${orderId}:${k++}`}, ${clock.now()}) ON CONFLICT DO NOTHING`;
     left -= take;
+    // single-use grants (e.g. Discovery credit) cannot be used twice: any remainder is closed
+    if ((g.scope as any)?.single_use && g.remainingMinor > take) await revokeGrant(sql, g.id, `single_use_remainder:${orderId}`);
   }
   return amountMinor;
 }

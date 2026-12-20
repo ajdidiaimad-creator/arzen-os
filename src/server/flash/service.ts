@@ -173,6 +173,9 @@ export async function tick(sql: Sql) {
   const now = clock.now();
   const toLive = await sql`UPDATE flash_campaigns SET status = 'live', updated_at = now() WHERE status = 'scheduled' AND starts_at <= ${now} AND ends_at > ${now} RETURNING id`;
   for (const r of toLive) await emit(sql, 'FlashStarted', 'flash', Number(r.id), {});
+  // expired checkout holds go back to the live quota
+  const live = await sql`SELECT id FROM flash_campaigns WHERE status IN ('live','sold_out') AND ends_at > ${now} AND reserved_qty > 0 ORDER BY id`;
+  for (const r of live) { await sql`SELECT id FROM flash_campaigns WHERE id = ${r.id} FOR UPDATE`; await expireClaims(sql, Number(r.id)); }
   const done = await sql`SELECT id, sold_qty, quota FROM flash_campaigns WHERE status IN ('scheduled','live','sold_out') AND ends_at <= ${now} FOR UPDATE`;
   for (const r of done) {
     await inv.releaseReservations(sql, 'flash', Number(r.id));

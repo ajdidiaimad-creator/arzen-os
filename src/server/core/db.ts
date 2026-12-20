@@ -14,7 +14,8 @@ export function getSql(): postgres.Sql {
     globalThis.__arzenSql = postgres(url, {
       max: Number(process.env.DB_POOL_MAX ?? 10),
       onnotice: () => {},
-      types: { bigint: postgres.BigInt },
+      // int8 → JS number (all ids/amounts are far below 2^53); keeps JSON serialization simple
+      types: { bigint: { to: 20, from: [20], serialize: (x: number) => String(x), parse: (x: string) => Number(x) } as any },
       transform: { undefined: null },
     });
   }
