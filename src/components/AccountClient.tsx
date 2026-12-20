@@ -1,0 +1,65 @@
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { api } from './api';
+import { t, type Lang } from '@/lib/i18n';
+
+export function OtpLogin({ lang, devVisible }: { lang: Lang; devVisible: boolean }) {
+  const d = t(lang);
+  const router = useRouter();
+  const [phone, setPhone] = useState('');
+  const [step, setStep] = useState<'phone' | 'code'>('phone');
+  const [info, setInfo] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function start(e: React.FormEvent) {
+    e.preventDefault(); setErr(null); setBusy(true);
+    try {
+      const r = await api('POST', 'auth/otp/start', { phone });
+      setStep('code');
+      setInfo(r.sent ? (lang === 'ar' ? 'أرسلنا لك رمزًا' : 'Code envoyé') : `${r.provider}${devVisible && r.devCode ? ` — ${lang === 'ar' ? 'رمز بيئة الاختبار' : 'code (test)'}: ${r.devCode}` : ''}`);
+    } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
+  }
+  async function verify(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setErr(null); setBusy(true);
+    try { await api('POST', 'auth/otp/verify', { phone, code: String(new FormData(e.currentTarget).get('code')) }); router.refresh(); } catch (e: any) { setErr(e.message); setBusy(false); }
+  }
+  return step === 'phone' ? (
+    <form className="panel stack" onSubmit={start}>
+      <p className="muted" style={{ margin: 0 }}>{d.loginPhone}</p>
+      <label className="field">{d.phone}<input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" dir="ltr" placeholder="06 XX XX XX XX" /></label>
+      {err && <div className="alert alert-error" role="alert">{err}</div>}
+      <button className="btn btn-gold" disabled={busy}>{d.sendCode}</button>
+    </form>
+  ) : (
+    <form className="panel stack" onSubmit={verify}>
+      {info && <div className="alert">{info}</div>}
+      <label className="field">{d.code}<input className="input" name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={8} dir="ltr" autoFocus /></label>
+      {err && <div className="alert alert-error" role="alert">{err}</div>}
+      <button className="btn btn-gold" disabled={busy}>{d.verify}</button>
+      <button type="button" className="btn btn-ghost" onClick={() => setStep('phone')}>{d.back}</button>
+    </form>
+  );
+}
+
+export function ConsentToggles({ lang, initial, csrf }: { lang: Lang; initial: Record<string, boolean>; csrf: string | null }) {
+  const [state, setState] = useState(initial);
+  const [msg, setMsg] = useState('');
+  const labels: Record<string, [string, string]> = { whatsapp: ['عروض عبر واتساب', 'Offres WhatsApp'], sms: ['عروض عبر SMS', 'Offres SMS'], email: ['عروض عبر البريد', 'Offres e-mail'], analytics: ['قياس الزيارات', 'Mesure d’audience'], taste_profile: ['حفظ ملف ذوقي للتوصيات', 'Profil olfactif'] };
+  return (
+    <div className="stack">
+      {Object.keys(labels).map((ch) => (
+        <label key={ch} className="check"><input type="checkbox" checked={!!state[ch]} onChange={async (e) => {
+          const granted = e.target.checked;
+          try { await api('POST', 'consents', { channel: ch, granted }, csrf); setState({ ...state, [ch]: granted }); setMsg('✓'); } catch (er: any) { setMsg(er.message); }
+        }} /> {labels[ch][lang === 'ar' ? 0 : 1]}</label>
+      ))}
+      <span aria-live="polite" className="muted">{msg}</span>
+    </div>
+  );
+}
+
+export function LogoutButton({ label, csrf }: { label: string; csrf: string | null }) {
+  const router = useRouter();
+  return <button className="btn btn-ghost btn-sm" onClick={async () => { await api('POST', 'auth/customer/logout', {}, csrf); router.refresh(); }}>{label}</button>;
+}

@@ -1,0 +1,25 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { getSql } from '@/server/core/db';
+import { trackOrder } from '@/server/orders/service';
+import { lang as getLang } from '@/server/http/context';
+import { t } from '@/lib/i18n';
+import { OrderView } from '@/components/OrderView';
+
+export const metadata = { robots: { index: false } };
+export default async function OrderPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const lang = await getLang();
+  const d = t(lang);
+  const o = await trackOrder(getSql(), { token }).catch(() => null);
+  if (!o) notFound();
+  return (
+    <div className="container page" style={{ maxWidth: 720 }}>
+      <h1>✓ {d.orderPlaced}</h1>
+      {o.status === 'awaiting_confirmation' && <div className="alert" style={{ marginBottom: 12 }}>{d.confirmCall}</div>}
+      <div className="panel"><OrderView o={o} lang={lang} /></div>
+      <p className="muted" style={{ fontSize: 14 }}>{lang === 'ar' ? 'احتفظ بهذا الرابط لتتبع طلبك.' : 'Gardez ce lien pour suivre votre commande.'}</p>
+      <Link href="/shop" className="btn btn-outline">{d.continueShopping}</Link>
+    </div>
+  );
+}

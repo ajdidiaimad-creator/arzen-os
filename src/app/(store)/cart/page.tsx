@@ -1,0 +1,20 @@
+import type { Metadata } from 'next';
+import { getSql } from '@/server/core/db';
+import { lang as getLang, cartToken, customerContext } from '@/server/http/context';
+import * as store from '@/server/storefront/service';
+import { CartClient } from '@/components/CartClient';
+
+export const metadata: Metadata = { title: 'السلة · Panier', robots: { index: false } };
+export default async function CartPage() {
+  const sql = getSql();
+  const lang = await getLang();
+  const token = await cartToken();
+  const cart = token ? await store.viewCart(sql, token, {}).catch(() => null) : null;
+  const cities = (await sql`SELECT DISTINCT city FROM delivery_zones WHERE active ORDER BY city`).map((r) => r.city as string);
+  const [web] = await sql`SELECT id FROM branches WHERE kind = 'online' ORDER BY id LIMIT 1`;
+  const stores = await sql`SELECT id, name_ar, name_fr, city FROM branches WHERE kind = 'store' ORDER BY id`;
+  const cust = await customerContext();
+  let profile: any = null;
+  if (cust.signedIn) [profile] = await sql`SELECT name, phone_e164, email, city FROM customers WHERE id = ${cust.actor.customerId!}`;
+  return <CartClient lang={lang} initial={cart} cities={cities} webBranchId={web ? Number(web.id) : null} stores={stores.map((s) => ({ id: Number(s.id), name: lang === 'ar' ? s.name_ar : s.name_fr, city: s.city }))} profile={profile} />;
+}

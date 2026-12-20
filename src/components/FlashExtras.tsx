@@ -1,0 +1,26 @@
+'use client';
+import { useState } from 'react';
+import { api } from './api';
+export function FlashExtras({ lang, tomorrow }: { lang: 'ar' | 'fr'; tomorrow: any }) {
+  const [msg, setMsg] = useState('');
+  const ar = lang === 'ar';
+  return (
+    <div className="stack" style={{ marginTop: 18 }}>
+      {tomorrow && (
+        <div className="panel soft stack">
+          <b>{ar ? 'تلميح عرض الغد' : 'Indice de demain'}</b>
+          <p style={{ margin: 0 }}>{tomorrow.hint ?? (ar ? 'مفاجأة…' : 'Surprise…')}</p>
+          <div className="row">
+            {(ar ? ['شرقي', 'منعش', 'حلو'] : ['Oriental', 'Frais', 'Gourmand']).map((c) => (
+              <button key={c} className="chip" onClick={async () => { try { await api('POST', 'flash/vote', { campaignId: tomorrow.id, choice: c }); setMsg(ar ? 'شكرًا على تخمينك' : 'Merci !'); } catch (e: any) { setMsg(e.message); } }}>{c}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <button className="btn btn-outline" onClick={async () => { try { await api('POST', 'flash/subscribe', {}); setMsg(ar ? 'سنذكّرك بعروض Flash (حسب موافقتك على القناة)' : 'Vous serez prévenu(e)'); } catch (e: any) { setMsg(e.status === 401 ? (ar ? 'سجّل الدخول برقم هاتفك أولًا من صفحة الحساب' : 'Connectez-vous depuis votre compte') : e.message); } }}>
+        {ar ? 'ذكّرني بعروض Flash' : 'Me rappeler les offres Flash'}
+      </button>
+      <div aria-live="polite">{msg && <div className="alert">{msg}</div>}</div>
+    </div>
+  );
+}

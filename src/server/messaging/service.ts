@@ -339,3 +339,12 @@ export async function onFlashStarted(sql: Sql, flashId: number) {
   }
   return n;
 }
+
+/** Operational message that must carry a secret (OTP): sent immediately through the provider; only a masked body is stored. */
+export async function sendSecretNow(sql: Sql, i: { customerId: number | null; channel: Channel; to: string; body: string; maskedBody: string; dedupeKey: string }) {
+  const r = await sendVia(sql, i.channel, i.to, i.body, null);
+  await sql`INSERT INTO messages (customer_id, channel, purpose, template_code, body, status, dedupe_key, to_address, provider_message_id, sent_at, error)
+    VALUES (${i.customerId}, ${i.channel}, 'operational', 'otp_login', ${i.maskedBody}, ${r.ok ? 'sent' : r.blocked ? 'needs_provider' : 'failed'}, ${i.dedupeKey}, ${i.to},
+      ${r.ok ? r.id : null}, ${r.ok ? clock.now() : null}, ${r.ok ? null : r.error.slice(0, 500)})`;
+  return r.ok;
+}

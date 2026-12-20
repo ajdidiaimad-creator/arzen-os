@@ -1,0 +1,38 @@
+import './globals.css';
+import type { Metadata, Viewport } from 'next';
+import { Tajawal, Cormorant_Garamond } from 'next/font/google';
+import { getSql } from '@/server/core/db';
+import { getTheme } from '@/server/cms/service';
+import { getConfig } from '@/server/core/config';
+import { lang as getLang } from '@/server/http/context';
+import { dir } from '@/lib/i18n';
+import { themeCss } from '@/lib/theme';
+
+const tajawal = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700', '800'], variable: '--font-ar-fallback', display: 'swap' });
+const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-lat-fallback', display: 'swap' });
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getConfig(getSql(), 'store');
+  const lang = await getLang();
+  const base = process.env.APP_URL ?? `https://${store.domain}`;
+  return {
+    metadataBase: new URL(base),
+    title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : store.tagline_fr}`, template: `%s | ARZEN` },
+    description: lang === 'ar' ? 'عطور خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخوني. توصيل لكل المدن والدفع عند الاستلام.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dukhoon. Livraison partout, paiement à la livraison.',
+    alternates: { languages: { ar: '/', fr: '/?lang=fr' } },
+  };
+}
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
+  const theme = await getTheme(getSql());
+  return (
+    <html lang={lang} dir={dir(lang)} className={`${tajawal.variable} ${cormorant.variable}`}>
+      <head><style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} /></head>
+      <body>{children}</body>
+    </html>
+  );
+}

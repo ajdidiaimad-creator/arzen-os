@@ -16,6 +16,7 @@ import { clock } from '../core/clock';
 import { AppError, conflict, forbidden, invalid } from '../core/errors';
 import { encryptSecret, decryptSecret, randomToken, sha256 } from '../core/crypto';
 import { rateLimitDurable } from '../core/util';
+import * as messaging from '../messaging/service';
 import * as customers from '../customers/service';
 
 export const SESSION_COOKIE = 'arzen_session';
@@ -192,13 +193,13 @@ export async function customerOtpStart(sql: Sql, phone: string, ip?: string) {
   if (!(await rateLimitDurable(`otp:ip:${ip ?? 'unknown'}`, 10, 3600))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول لاحقًا', 429);
   const { e164, code } = await customers.createOtp(sql, phone, 'login');
   if (!(await rateLimitDurable(`otp:phone:${e164}`, 5, 3600))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول لاحقًا', 429);
-  const [conn] = await sql`SELECT status FROM integration_connections WHERE provider IN ('whatsapp_cloud','sms') AND status = 'connected' LIMIT 1`;
-  // the OTP body is never stored in clear; the dispatcher renders it from the template when a provider is connected
+  const [conn] = await sql`SELECT provider FROM integration_connections WHERE provider IN ('whatsapp_cloud','sms') AND status = 'connected' ORDER BY provider = 'sms' DESC LIMIT 1`;
   const [cust] = await sql`SELECT id FROM customers WHERE phone_e164 = ${e164}`;
-  await sql`INSERT INTO messages (customer_id, channel, purpose, template_code, body, status, dedupe_key)
-    VALUES (${cust?.id ?? null}, 'sms', 'operational', 'otp_login', 'رمز الدخول إلى ARZEN (محجوب)', ${conn ? 'queued' : 'needs_provider'}, ${'otp:' + e164 + ':' + clock.now().getTime()})`;
+  // the code goes straight to the provider; only a masked body is stored
+  const sent = await messaging.sendSecretNow(sql, { customerId: cust ? Number(cust.id) : null, channel: conn?.provider === 'whatsapp_cloud' ? 'whatsapp' : 'sms', to: e164,
+    body: `ARZEN: رمز الدخول ${code} — صالح 10 دقائق. لا تشاركه مع أحد.`, maskedBody: 'رمز الدخول إلى ARZEN (محجوب)', dedupeKey: 'otp:' + e164 + ':' + clock.now().getTime() });
   const devVisible = (process.env.APP_ENV ?? 'development') !== 'production';
-  return { sent: !!conn, provider: conn ? 'connected' : 'BLOCKED: لا يوجد مزود رسائل مفعّل', devCode: devVisible ? code : undefined };
+  return { sent, provider: sent ? 'connected' : 'BLOCKED: لا يوجد مزود رسائل مفعّل', devCode: devVisible ? code : undefined };
 }
 
 export async function customerOtpVerify(sql: Sql, phone: string, code: string, ip?: string, ua?: string) {

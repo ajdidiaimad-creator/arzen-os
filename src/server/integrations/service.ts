@@ -64,3 +64,44 @@ export async function credentials<T = Record<string, string>>(sql: Sql, provider
   if (!r) return { status: 'not_connected', secret: null, meta: {} };
   return { status: r.status, secret: r.secret_enc ? (JSON.parse(decryptSecret(r.secret_enc)) as T) : null, meta: r.public_meta };
 }
+
+/**
+ * "Test connection" button (R27.05): a real call to the provider with the stored credentials. Success marks the provider
+ * connected; failure records the error. Providers without a safe read-only check are confirmed by the owner after a test send.
+ */
+export async function testConnection(sql: Sql, actor: Actor, provider: string) {
+  requirePerm(actor, 'integrations.manage');
+  const { secret, meta } = await credentials<any>(sql, provider);
+  if (!secret) return { ok: false, status: 'BLOCKED', message: `أدخل بيانات ${PROVIDERS[provider]?.label ?? provider} أولًا` };
+  const v = meta?.graph_version ?? 'v23.0';
+  let ok = false, message = '';
+  try {
+    if (meta?.sandbox) {
+      if ((process.env.APP_ENV ?? 'development') === 'production') throw new Error('sandbox credentials are refused in production');
+      ok = true; message = 'sandbox (test environment only)';
+    } else if (provider === 'anthropic') {
+      const { default: Anthropic } = await import('@anthropic-ai/sdk');
+      const client = new Anthropic({ apiKey: secret.api_key });
+      const m = await client.models.retrieve(String((await import('../core/config')).CONFIG_DEFAULTS.ai.model));
+      ok = !!m.id; message = `model ${m.id} available`;
+    } else if (provider === 'whatsapp_cloud') {
+      const r = await fetch(`https://graph.facebook.com/${v}/${secret.phone_number_id}?fields=display_phone_number,verified_name`, { headers: { Authorization: `Bearer ${secret.access_token}` } });
+      const j: any = await r.json(); ok = r.ok; message = ok ? `${j.verified_name ?? ''} ${j.display_phone_number ?? ''}` : j?.error?.message ?? `HTTP ${r.status}`;
+    } else if (provider === 'instagram') {
+      const r = await fetch(`https://graph.facebook.com/${v}/${secret.ig_business_account_id}?fields=username&access_token=${encodeURIComponent(secret.page_access_token)}`);
+      const j: any = await r.json(); ok = r.ok; message = ok ? `@${j.username}` : j?.error?.message ?? `HTTP ${r.status}`;
+    } else if (provider === 'facebook') {
+      const r = await fetch(`https://graph.facebook.com/${v}/${secret.page_id}?fields=name&access_token=${encodeURIComponent(secret.page_access_token)}`);
+      const j: any = await r.json(); ok = r.ok; message = ok ? j.name : j?.error?.message ?? `HTTP ${r.status}`;
+    } else if (provider === 'smtp') {
+      const nodemailer = (await import('nodemailer')).default;
+      await nodemailer.createTransport({ host: secret.host, port: Number(secret.port), secure: Number(secret.port) === 465, auth: { user: secret.user, pass: secret.password } }).verify();
+      ok = true; message = 'SMTP OK';
+    } else {
+      return { ok: false, status: 'manual_check', message: 'لا يوجد فحص آلي آمن لهذا المزود: أرسل عملية اختبار حقيقية ثم أكّد يدويًا' };
+    }
+  } catch (e: any) { ok = false; message = String(e?.message ?? e); }
+  await markStatus(sql, provider, ok, ok ? undefined : message);
+  await audit(sql, actor, 'integration.test', 'integration', provider, { after: { ok } });
+  return { ok, status: ok ? 'connected' : 'error', message };
+}

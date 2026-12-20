@@ -1,0 +1,27 @@
+import { getSql } from '@/server/core/db';
+import { getConfig } from '@/server/core/config';
+import { lang as getLang, cartToken } from '@/server/http/context';
+import { t } from '@/lib/i18n';
+import { Header, Footer } from '@/components/SiteChrome';
+import { TabBar } from '@/components/TabBar';
+
+export default async function StoreLayout({ children }: { children: React.ReactNode }) {
+  const sql = getSql();
+  const lang = await getLang();
+  const store = await getConfig(sql, 'store');
+  const token = await cartToken();
+  let count = 0;
+  if (token && /^[0-9a-f-]{36}$/i.test(token)) {
+    const [r] = await sql`SELECT COALESCE(SUM(l.qty),0) AS n FROM carts c JOIN cart_lines l ON l.cart_id = c.id WHERE c.token = ${token} AND c.status = 'open'`;
+    count = Number(r?.n ?? 0);
+  }
+  const d = t(lang);
+  return (
+    <>
+      <Header lang={lang} cartCount={count} store={store} />
+      <main id="main">{children}</main>
+      <Footer lang={lang} store={store} />
+      <TabBar labels={{ home: d.home, shop: d.allPerfumes, flash: d.flash, discover: lang === 'ar' ? 'اكتشف' : 'Découvrir', account: d.account }} />
+    </>
+  );
+}

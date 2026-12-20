@@ -1,0 +1,64 @@
+import Link from 'next/link';
+import { t, type Lang } from '@/lib/i18n';
+import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift } from './Icons';
+import { LangSwitch, SearchToggle } from './HeaderClient';
+
+export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: number; store: { socials?: Record<string, string> } }) {
+  const d = t(lang);
+  return (
+    <header className="site-header">
+      <a href="#main" className="skip">{lang === 'ar' ? 'انتقل إلى المحتوى' : 'Aller au contenu'}</a>
+      <div className="container" style={{ position: 'relative' }}>
+        <div className="hdr-row">
+          <div className="hdr-start">
+            <Link href="/cart" className="icon-btn" aria-label={`${d.cart} (${cartCount})`}><IBag />{cartCount > 0 && <span className="badge">{cartCount}</span>}</Link>
+            <Link href="/account" className="icon-btn" aria-label={d.account}><IUser /></Link>
+            <SearchToggle label={d.search} placeholder={d.searchPh} />
+          </div>
+          <Link href="/" className="logo" aria-label="ARZEN PARFUMS">
+            <span className="w">ARZEN</span><span className="s">{d.brandSub}</span>
+          </Link>
+          <div className="hdr-end"><LangSwitch lang={lang} /></div>
+        </div>
+        <nav className="main-nav" aria-label={lang === 'ar' ? 'القائمة الرئيسية' : 'Menu principal'}>
+          <Link href="/shop">{d.allPerfumes}</Link>
+          <Link href="/shop?brand=ibraq">{d.ibraq}</Link>
+          <Link href="/brands">{d.brands}</Link>
+          <Link href="/flash">{d.flash}</Link>
+          <Link href="/discovery">{d.discover}</Link>
+          <Link href="/shop?q=gift">{d.gifts}</Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function Footer({ lang, store }: { lang: Lang; store: any }) {
+  const d = t(lang);
+  return (
+    <footer className="site-footer">
+      <div className="container footer-grid">
+        <div>
+          <div className="logo" style={{ textAlign: 'start' }}><span className="w" style={{ fontSize: 26 }}>ARZEN</span><span className="s">PARFUMS</span></div>
+          <p className="muted">{d.footerAbout}</p>
+          <p className="muted" style={{ fontSize: 13 }}>{store?.domain}</p>
+        </div>
+        <div><h4>{d.followUs}</h4>
+          {store?.socials?.instagram && <a href={store.socials.instagram} rel="noopener noreferrer" target="_blank">Instagram @arzen.offers</a>}
+          {store?.socials?.tiktok && <a href={store.socials.tiktok} rel="noopener noreferrer" target="_blank">TikTok @arzn.arzn</a>}
+        </div>
+        <div><h4>{d.policies}</h4>
+          <Link href="/page/shipping">{d.shippingInfo}</Link><Link href="/page/returns">{d.returns}</Link><Link href="/page/privacy">{d.privacy}</Link>
+        </div>
+        <div><h4>ARZEN</h4>
+          <Link href="/track">{d.trackOrder}</Link><Link href="/partners/apply">{d.partnerApply}</Link><Link href="/blog">{lang === 'ar' ? 'المقالات' : 'Journal'}</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function LoyaltyStrip({ lang }: { lang: Lang }) {
+  const d = t(lang);
+  return <div className="loyalty-strip"><div className="container row" style={{ justifyContent: 'center' }}><IGift /> <b>{d.loyaltyBar}</b> <span className="muted">| {d.loyaltyBarSub}</span></div></div>;
+}
