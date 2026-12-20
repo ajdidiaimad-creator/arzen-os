@@ -51,8 +51,8 @@ jobs:
         env:
           SEED_OWNER_PASSWORD: ${{ inputs.owner_password }}
         run: npm run seed:staging
-      - name: Import owner products (draft, no invented prices)
-        run: for d in imports/*/; do [ -f "$d/manifest.json" ] && npx tsx scripts/import-brand-folder.ts "$d"; done
+      - name: Import owner products (staging demo: labelled DEMO prices)
+        run: for d in imports/*/; do [ -f "$d/manifest.json" ] && npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; done
       - name: Serve
         run: |
           nohup npm start -- -p 3000 > app.log 2>&1 &

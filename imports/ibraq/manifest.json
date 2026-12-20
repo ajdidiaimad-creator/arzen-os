@@ -30,7 +30,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 75000
   },
   {
    "slug": "ibraq-brazilian-tobacco",
@@ -58,7 +59,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 69000
   },
   {
    "slug": "ibraq-black-diamond-incense",
@@ -86,7 +88,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 79000
   },
   {
    "slug": "ibraq-blue-diamond-aqua",
@@ -114,7 +117,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 79000
   },
   {
    "slug": "ibraq-sapphire-leather",
@@ -142,7 +146,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 75000
   },
   {
    "slug": "ibraq-grey-pearl-diamond",
@@ -170,7 +175,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 79000
   },
   {
    "slug": "ibraq-cullinan-diamond-iris",
@@ -198,7 +204,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 79000
   },
   {
    "slug": "ibraq-diamond-beige",
@@ -226,7 +233,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 129000
   },
   {
    "slug": "ibraq-diamond-black",
@@ -254,7 +262,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 129000
   },
   {
    "slug": "ibraq-golden-musk",
@@ -282,7 +291,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 45000
   },
   {
    "slug": "ibraq-silver-musk",
@@ -310,7 +320,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 45000
   },
   {
    "slug": "ibraq-mexican-tobacco",
@@ -338,7 +349,8 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 69000
   },
   {
    "slug": "ibraq-nude-coral",
@@ -366,7 +378,9 @@
      "height": 1200,
      "kind": "notes"
     }
-   ]
+   ],
+   "demoPriceMinor": 79000
   }
- ]
+ ],
+ "demoPricesNote": "DEMO prices for staging only — not real prices; applied only with --demo-prices and never when APP_ENV=production"
 }
