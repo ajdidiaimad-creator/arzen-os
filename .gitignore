@@ -10,3 +10,7 @@ playwright-report/
 next-env.d.ts
 .shot.mjs
 .adminshot.mjs
+
+# e2e outputs
+e2e/.auth/
+e2e/.results/
