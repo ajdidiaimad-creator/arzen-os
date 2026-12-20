@@ -30,8 +30,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   const theme = await getTheme(getSql());
   return (
-    <html lang={lang} dir={dir(lang)} className={`${tajawal.variable} ${cormorant.variable}`}>
-      <head><style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} /></head>
+    <html lang={lang} dir={dir(lang)} suppressHydrationWarning className={`${tajawal.variable} ${cormorant.variable}`}>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
+        {/* Palette preview for the owner: ?pal=sable|noir-or|nuit|rose (remembered on this device), ?pal=off to reset. Allow-listed values only. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var ok=['sable','noir-or','nuit','rose','navy','emerald','bordeaux','noir'];var q=new URLSearchParams(location.search).get('pal');if(q==='off'){localStorage.removeItem('arzen-pal')}else if(q&&ok.indexOf(q)>-1){localStorage.setItem('arzen-pal',q)}var v=localStorage.getItem('arzen-pal');if(v&&ok.indexOf(v)>-1&&location.pathname.indexOf('/admin')!==0)document.documentElement.classList.add('pal-'+v)}catch(e){}})();` }} />
+      </head>
       <body>{children}</body>
     </html>
   );

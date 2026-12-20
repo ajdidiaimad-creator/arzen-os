@@ -565,3 +565,25 @@ html.pal-navy    { --p: #1b2a4a; --p-hover: #24385f; --g: #c5a35a; --tint: #f5f3
 html.pal-emerald { --p: #0f4c3a; --p-hover: #146049; --g: #c9a860; --tint: #f3f6f2; }
 html.pal-bordeaux{ --p: #6b1d2c; --p-hover: #842538; --g: #c8a27a; --tint: #faf4f2; }
 html.pal-noir    { --p: #111111; --p-hover: #333333; --g: #9a9a9a; --tint: #f5f5f5; }
+
+/* v5: background-coloured palettes. Everything reads --bg/--surface/--text/--muted/--border. */
+html[class*="pal-"] body, html[class*="pal-"] main { background: var(--bg); color: var(--text); }
+html[class*="pal-"] .site-header { background: color-mix(in srgb, var(--bg) 94%, transparent); border-color: var(--border); }
+html[class*="pal-"] .panel, html[class*="pal-"] .flash-card, html[class*="pal-"] .loyalty-strip, html[class*="pal-"] .lang-switch { background: var(--surface); border-color: var(--border); color: var(--text); }
+html[class*="pal-"] .card-media { border-color: var(--border); }
+html[class*="pal-"] .card .actions button { background: transparent; }
+html[class*="pal-"] .card .name, html[class*="pal-"] .brand-tile-name, html[class*="pal-"] .main-nav a { color: var(--text); }
+html[class*="pal-"] .section-title, html[class*="pal-"] .hero-copy h1, html[class*="pal-"] .taste h3, html[class*="pal-"] .try-banner h2, html[class*="pal-"] .pdp-title, html[class*="pal-"] .site-footer h4 { color: var(--head); }
+html[class*="pal-"] .card .price { color: var(--head); }
+html[class*="pal-"] .muted, html[class*="pal-"] .card-sub, html[class*="pal-"] .brand-tile-ar, html[class*="pal-"] .hero-copy p { color: var(--muted); }
+html[class*="pal-"] .site-footer, html[class*="pal-"] .site-footer a { color: var(--text); }
+html[class*="pal-"] .logo-img { filter: var(--logo-filter, none); }
+html[class*="pal-"] .icon-btn, html[class*="pal-"] .icon-btn svg { color: var(--text); }
+html[class*="pal-"] .hero-copy .divider::after { background: var(--tint); }
+html.pal-sable   { --bg: #f1e8db; --surface: #f8f2e9; --tint: #e7d9c4; --text: #2b2118; --head: #3b2a1e; --muted: #7a6a58; --border: #e0d2bd; --p: #3b2a1e; --p-hover: #523b2a; --on-p: #f8f2e9; --g: #a9844c; }
+html.pal-noir-or { --bg: #0f0d0b; --surface: #1a1714; --tint: #191511; --text: #efe7d8; --head: #d8b878; --muted: #a99d8a; --border: #2f2922; --p: #c9a86a; --p-hover: #dcbf86; --on-p: #14110d; --g: #c9a86a; --logo-filter: invert(1) brightness(1.6) sepia(.35); }
+html.pal-nuit    { --bg: #0d1828; --surface: #13223a; --tint: #122038; --text: #eee7da; --head: #d9b977; --muted: #a8b1c0; --border: #22324d; --p: #d4b36f; --p-hover: #e3c78c; --on-p: #0d1828; --g: #d4b36f; --logo-filter: invert(1) brightness(1.7) sepia(.3); }
+html.pal-rose    { --bg: #f6ebe7; --surface: #fbf4f1; --tint: #eedcd5; --text: #2e1a1e; --head: #5a2430; --muted: #85666b; --border: #e8d4cd; --p: #5a2430; --p-hover: #74303e; --on-p: #fbf4f1; --g: #b98b6e; }
+html.pal-noir-or .announce, html.pal-nuit .announce { color: var(--on-p); }
+html.pal-noir-or .brand-tile-img, html.pal-nuit .brand-tile-img { background: #fff; }
+html.pal-noir-or .brand-tile-img img, html.pal-nuit .brand-tile-img img { mix-blend-mode: normal; }
