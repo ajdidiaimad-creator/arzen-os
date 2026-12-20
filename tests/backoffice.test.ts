@@ -9,6 +9,7 @@ import * as partners from '@/server/partners/service';
 import * as shop from '@/server/ai/shop';
 import * as inv from '@/server/inventory/service';
 import * as customers from '@/server/customers/service';
+import * as builder from '@/server/storefront/builder';
 import { resetData, makeBranch, makeUser, makeSku, stock, sql, cfg } from './helpers';
 
 describe('Back-office', () => {
@@ -55,6 +56,29 @@ describe('Back-office', () => {
     const found = await pos.lookupCustomer(sql(), cashier, `ARZEN-M:${c.loyalty_token}`);
     expect(found?.id).toBe(Number(c.id));
     expect(await pos.lookupCustomer(sql(), cashier, 'ARZEN-M:doesnotexist123')).toBeNull();
+  });
+
+  it('set builder offers in-stock web SKUs of one format and prices 2–4 picks with the owner\'s live promotion only', async () => {
+    const [web] = await sql()`SELECT id FROM branches WHERE kind = 'online' LIMIT 1`;
+    const d1 = (await makeSku(owner, { priceMad: 90, kind: 'decant', sizeMl: 10, name: 'Builder Decant A TEST' })).skuId;
+    const d2 = (await makeSku(owner, { priceMad: 110, kind: 'decant', sizeMl: 10, name: 'Builder Decant B TEST' })).skuId;
+    const d3 = (await makeSku(owner, { priceMad: 70, kind: 'decant', sizeMl: 10, name: 'Builder Decant C TEST' })).skuId; // no stock
+    await stock(d1, Number(web.id), 3, 3000); await stock(d2, Number(web.id), 3, 3000);
+    const opts = await builder.options(sql(), { format: 'decant' });
+    const ids = opts.map((o) => o.skuId);
+    expect(ids).toEqual(expect.arrayContaining([d1, d2]));
+    expect(ids).not.toContain(d3);
+    expect(opts.every((o) => o.available > 0)).toBe(true);
+    await expect(builder.quote(sql(), [d1])).rejects.toThrow();
+    await expect(builder.quote(sql(), [d1, d1])).rejects.toThrow();
+    const plain = await builder.quote(sql(), [d1, d2]);
+    expect(plain).toMatchObject({ subtotalMinor: 20000, discountMinor: 0, totalBeforeShippingMinor: 20000 });
+    const promo = await tx((t) => bo.savePromotion(t, owner, { name: 'Set of 2 TEST', type: 'tiered_qty', channels: ['web'], conditions: { sku_ids: [d1, d2] }, rule: { tiers: [{ min_qty: 2, bps: 1000 }] } }));
+    await tx((t) => bo.setPromotionStatus(t, owner, promo.id, 'active'));
+    const withPromo = await builder.quote(sql(), [d1, d2]);
+    expect(withPromo.discountMinor).toBe(2000);
+    expect(withPromo.applied.map((a) => a.name)).toContain('Set of 2 TEST');
+    await tx((t) => bo.setPromotionStatus(t, owner, promo.id, 'ended'));
   });
 
   it('POS hold and resume a basket once', async () => {

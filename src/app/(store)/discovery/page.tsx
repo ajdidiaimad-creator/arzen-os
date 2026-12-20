@@ -19,6 +19,7 @@ export default async function DiscoveryPage() {
       <p className="muted" style={{ marginTop: 0 }}>{lang === 'ar' ? 'اختر عيناتك، جرّبها في حياتك اليومية، ثم اشترِ القارورة التي أحببتها.' : 'Choisissez vos échantillons, testez-les, puis achetez le flacon préféré.'}</p>
       {data.enabled && web ? <DiscoveryClient lang={lang} data={data} branchId={Number(web.id)} current={(cur?.componentSkuIds ?? []).map(Number)} />
         : <div className="panel soft" style={{ textAlign: 'center' }}><p>{d.discoveryEmpty}</p><a className="btn btn-outline" href="/match">{lang === 'ar' ? 'جرّب اختبار الذوق' : 'Faire le test de goût'}</a></div>}
+      <a className="panel soft row between" href="/build" style={{ textDecoration: 'none' }}><b>{lang === 'ar' ? 'صمّم مجموعتك: 2 إلى 4 عطور بالحجم الذي تختاره' : 'Composez votre coffret : 2 à 4 parfums'}</b><span className="btn btn-outline btn-sm">{lang === 'ar' ? 'ابدأ' : 'Commencer'}</span></a>
     </div>
   );
 }

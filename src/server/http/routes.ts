@@ -26,6 +26,7 @@ import * as messaging from '../messaging/service';
 import * as social from '../social/service';
 import * as integrations from '../integrations/service';
 import * as shop from '../ai/shop';
+import * as builder from '../storefront/builder';
 import * as ai from '../ai/service';
 import * as shipping from '../shipping/service';
 import * as media from '../media/service';
@@ -72,6 +73,8 @@ export const ROUTES: Record<string, Route> = {
   'GET catalog/search': { who: 'public', schema: z.object({ q: z.string().max(80) }), run: (c, b) => catalog.search(c.sql, b.q, { limit: 12 }) },
   'GET catalog/products': { who: 'public', schema: z.object({ brand: z.string().optional(), mood: z.string().optional(), q: z.string().max(80).optional(), sort: z.enum(['price_asc', 'price_desc', 'new', 'best']).optional(), page: z.coerce.number().optional(), inStock: z.coerce.boolean().optional() }),
     run: (c, b) => catalog.listProducts(c.sql, b) },
+  'GET builder/options': { who: 'public', schema: z.object({ format: z.enum(builder.BUILDER_FORMATS).default('decant'), occasion: z.string().max(40).optional() }), run: (c, b) => builder.options(c.sql, b) },
+  'POST builder/quote': { who: 'public', schema: z.object({ skuIds: z.array(id).min(2).max(4) }), run: (c, b) => builder.quote(c.sql, b.skuIds) },
   'GET flash/today': { who: 'public', schema: z.object({ lang: z.enum(['ar', 'fr']).default('ar') }), run: (c, b) => flash.publicToday(c.sql, b.lang) },
   'POST flash/vote': { who: 'public', schema: z.object({ campaignId: id, choice: z.string().min(1).max(40) }), run: (c, b) => flash.vote(c.sql, b.campaignId, `ip:${c.ip}:${c.customer.customerId ?? ''}`, b.choice) },
   'POST cart/line': { who: 'public', schema: z.object({ skuId: id, qty: z.coerce.number().int().min(0).max(50), flashCampaignId: id.nullish() }), run: async (c, b) => {

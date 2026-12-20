@@ -11,6 +11,7 @@ export default async function GiftPage() {
     <div className="container page stack">
       <h1 style={{ marginBottom: 0 }}>{lang === 'ar' ? 'اختر هدية' : 'Trouver un cadeau'}</h1>
       <GiftClient lang={lang} occasions={o.occasions} />
+      <a className="panel soft row between" href="/build" style={{ textDecoration: 'none' }}><b>{lang === 'ar' ? 'أو صمّم مجموعة هدية من 2 إلى 4 عطور' : 'Ou composez un coffret cadeau de 2 à 4 parfums'}</b><span className="btn btn-outline btn-sm">{lang === 'ar' ? 'صمّم مجموعتك' : 'Composer'}</span></a>
     </div>
   );
 }
