@@ -1,8 +1,9 @@
 {
  "brand": "ibraq",
- "source": "Owner upload IBRAQ-perfume-images.zip (2026-12-20)",
+ "source": "Official store https://usaibrahimalqurashi.com (fetched 2026-12-20)",
  "qty": 10,
  "branch": "WEB",
+ "demoPricesNote": "DEMO prices for staging only — official stores sell in SAR/AED; owner sets MAD prices",
  "products": [
   {
    "slug": "ibraq-balas-rose",
@@ -380,7 +381,770 @@
     }
    ],
    "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-mini-musk-collection",
+   "nameAr": "MUSK COLLECTION MINI 6 IN 1 - 10ML",
+   "nameLatin": "IBRAQ MUSK COLLECTION MINI 6 IN 1 - 10ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-MINI-MUSK-COLLECTION",
+   "sizeMl": 10,
+   "description": "Six distinctive musk fragrances in one elegant collection. The IBRAQ Musk Collection brings together a variety of soft, fresh, powdery, and fruity scents in convenient 10ml bottles, perfect for everyday use, travel, or gifting. What's Included Special Musk 10ml Powder Musk 10ml Pomegranate Musk 10ml Blueberry Musk 10ml Sun Musk 10ml Dawn Musk 10ml",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/mini-musk-collection",
+   "images": [
+    {
+     "file": "mini-musk-collection-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-musk-favorites",
+   "nameAr": "MUSK COLLECTION - 3*3 SQF",
+   "nameLatin": "IBRAQ MUSK COLLECTION - 3*3 SQF",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-MUSK-FAVORITES",
+   "sizeMl": null,
+   "description": "A luxurious musk fragrance set featuring three of Ibraq’s most loved and distinctive musk scents. Inspired by moments of the day, this elegant collection blends soft musk with delicate notes that feel fresh, radiant, and comforting throughout the day. Perfect for everyday wear or as a thoughtful gift for musk lovers. Main Perfumes (75 mL): Al Qamar Musk Al Shams Musk Al Fajr Musk Mini Musk Collection (10 mL): Al Qamar Musk Al Shams Musk Al lail Musk",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/musk-favorites",
+   "images": [
+    {
+     "file": "musk-favorites-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-musk-collection-mini-size-10-ml",
+   "nameAr": "Musk Collection Mini Size 10 ml",
+   "nameLatin": "IBRAQ Musk Collection Mini Size 10 ml",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-MUSK-COLLECTION-MINI-SIZE-10-ML",
+   "sizeMl": 10,
+   "description": "Discover the IBRAQ Musk Collection Mini Size 10 ml , featuring three unique musk fragrances in one elegant collection. Perfect for everyday wear, travel, or gifting. The Collection Includes: Musk Al-Layl (10ml) Musk Al-Qamar (10ml) Musk Al-Shams (10ml) Three distinctive scents. One beautiful collection.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/musk-collection-mini-size-10-ml",
+   "images": [
+    {
+     "file": "musk-collection-mini-size-10-ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-diamond-shades-of-moon-box-3-in-1-150-100-75",
+   "nameAr": "DIAMOND SHADES OF MOON BOX 3 IN 1 (150, 100, 75)",
+   "nameLatin": "IBRAQ DIAMOND SHADES OF MOON BOX 3 IN 1 (150, 100, 75)",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-DIAMOND-SHADES-OF-MOON-BOX-3-IN-1-15",
+   "sizeMl": null,
+   "description": "Just as the moon evolves through its phases, this collection tells a complete story through three unique fragrances. The Moon Collection captures the essence of the moon in three distinct expressions: Crescent, Half Moon, and Full Moon, a journey that begins with a soft glow and builds into a full, radiant presence. 1. Crescent – 75 ml A delicate opening of Taif rose, blended with frankincense and a subtle hint of cinnamon. It settles into a warm base of sandalwood, musk, and amber. Soft, elegant, and long-lasting. 2. Half Moon – 100 ml An elegant woody introduction that transitions into smooth, balanced notes, resting on a deep base of patchouli and frankincense. Perfect for a calm, confident presence. 3. Full Moon – 150 ml A rich blend of cardamom, musk, and a touch of saffron. A warm heart layered with hints of caramel and amber, finishing with a luxurious smoky trail. The scent of co",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-shades-of-moon-box-3-in-1-150-100-75",
+   "images": [
+    {
+     "file": "diamond-shades-of-moon-box-3-in-1-150-100-75-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "diamond-shades-of-moon-box-3-in-1-150-100-75-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "diamond-shades-of-moon-box-3-in-1-150-100-75-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "diamond-shades-of-moon-box-3-in-1-150-100-75-4.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-twilight-secrets-elixir-de-bronze-quentin-bisch",
+   "nameAr": "Twilight Secrets - Elixir De Bronze - Quentin Bisch",
+   "nameLatin": "IBRAQ Twilight Secrets - Elixir De Bronze - Quentin Bisch",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-TWILIGHT-SECRETS-ELIXIR-DE-BRONZE-QU",
+   "sizeMl": null,
+   "description": "Twilight Secrets - Elixir de Bronze by Ibrahim Al Qurashi Warm, inviting, and rich in character. Created by perfumer Quentin Bisch, Elixir de Bronze blends soft florals with tobacco and creamy sweetness for a distinctive unisex scent. Orange blossom and jasmine meet a touch of rum in the opening. At its heart, tobacco and cashmeran add depth, balanced by violet leaves and smooth coconut. A base of vanilla, tonka bean, and labdanum brings the fragrance to a warm, sensual finish. An elegant choice for evenings out, special occasions, or whenever you want a little more warmth in your fragrance. Fragrance Notes Top: Orange Blossom, Rum, Jasmine Heart: Tobacco, Cashmeran, Violet Leaves, Coconut Base: Tonka Bean, Vanilla, Labdanum Perfumer: Quentin Bisch Collection: Twilight Secrets For: Women and Men",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/twilight-secrets-elixir-de-bronze-quentin-bisch",
+   "images": [
+    {
+     "file": "twilight-secrets-elixir-de-bronze-quentin-bisch-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "twilight-secrets-elixir-de-bronze-quentin-bisch-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "twilight-secrets-elixir-de-bronze-quentin-bisch-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "twilight-secrets-elixir-de-bronze-quentin-bisch-4.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-mini-summer-collection-6-in-1-20ml",
+   "nameAr": "Mini Summer Collection 6 in 1 20ML",
+   "nameLatin": "IBRAQ Mini Summer Collection 6 in 1 20ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-MINI-SUMMER-COLLECTION-6-IN-1-20ML",
+   "sizeMl": 20,
+   "description": "Discover the Mini Summer Collection , featuring six 20ML perfumes inspired by summer days, coastal escapes, and warm seaside moments. Each fragrance offers a unique blend of fresh, floral, citrus, spicy, and ocean-inspired notes, making this collection perfect for everyday wear, travel, or discovering a new favorite scent. Mini Summer Collection (20ML each): Sea Breeze Chasing Waves Riviera Sunset Ocean Whisper Sunrise Melody Red Coral",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/mini-summer-collection-6-in-1-20ml",
+   "images": [
+    {
+     "file": "mini-summer-collection-6-in-1-20ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-t-d-collection-copy",
+   "nameAr": "IRTH 3 IN 1 OILS",
+   "nameLatin": "IBRAQ IRTH 3 IN 1 OILS",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-T-D-COLLECTION-COPY",
+   "sizeMl": null,
+   "description": "Irth Collection - 10 ml A refined trio of oils inspired by the stages of the palm tree: Nawa: warm, soft, and comforting Jareed: fresh, green, and serene Athq: rich, warm, and unforgettable Together, they create a balanced fragrance journey from delicate beginnings to deep, lasting richness.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/t-d-collection-copy",
+   "images": [
+    {
+     "file": "t-d-collection-copy-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-the-diamonds",
+   "nameAr": "DIAMOND 20ML (10 IN 1 BOX)",
+   "nameLatin": "IBRAQ DIAMOND 20ML (10 IN 1 BOX)",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-THE-DIAMONDS",
+   "sizeMl": 20,
+   "description": "Discovery Diamond Blue A luxurious discovery box designed to reveal the full brilliance of the Diamond Collection in one elegant experience. Discovery Diamond Blue includes ten 20ml fragrances, beautifully presented in a refined box with a soft velvet interior for a premium gifting feel. Black Carbon Diamond Emerald Soul Diamond Grey Pearl Diamond White Regent Diamond Purple Heart Diamond Nude Coral Diamond Pink Sakura Diamond Cullinan Iris Diamond Black Intense Diamond Blue Aqua Diamond Perfect for gifting, travel, or exploring the Diamond line, this set offers a complete journey through fresh, floral, woody, musky, and deep luxurious scents.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/the-diamonds",
+   "images": [
+    {
+     "file": "the-diamonds-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-diamond-blue-box-2",
+   "nameAr": "DIAMOND BLUE BOX 75 ML 3 IN 1 (BA, BI, SL)",
+   "nameLatin": "IBRAQ DIAMOND BLUE BOX 75 ML 3 IN 1 (BA, BI, SL)",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-DIAMOND-BLUE-BOX-2",
+   "sizeMl": 75,
+   "description": "Blue Diamond Box v.2 (75 mL): Saphire Leather Aqua Blue Diamond Black Diamond Incense",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-blue-box-2",
+   "images": [
+    {
+     "file": "diamond-blue-box-2-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-diamond-mini-collection-10-in-1",
+   "nameAr": "Diamond Mini Collection 10 in 1",
+   "nameLatin": "IBRAQ Diamond Mini Collection 10 in 1",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-DIAMOND-MINI-COLLECTION-10-IN-1",
+   "sizeMl": null,
+   "description": "A luxurious box with a sleek, refined design, featuring the complete Diamond Collection in a compact 10×10 ml size. The interior is lined with soft velvet, adding a touch of elegance and sophistication to the overall experience. The set includes ten unique fragrances, each representing a blend of refined scents and exquisite details: Black Carbon Diamond Emerald Soul Diamond Grey Pearl Diamond White Regent Diamond Purple Heart Diamond Nude Coral Diamond Pink Sakura Diamond Cullinan Iris Diamond Black Intense Diamond Blue Aqua Diamond This collection is perfect for discovering the full world of Diamond fragrances. It also makes an elegant gift or a luxurious choice for special event giveaways.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-mini-collection-10-in-1",
+   "images": [
+    {
+     "file": "diamond-mini-collection-10-in-1-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "diamond-mini-collection-10-in-1-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "diamond-mini-collection-10-in-1-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-summer-breeze",
+   "nameAr": "Summer Breeze",
+   "nameLatin": "IBRAQ Summer Breeze",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-SUMMER-BREEZE",
+   "sizeMl": null,
+   "description": "An attempt to redefine summer scents by capturing identity, personality, and presence. Nature’s elements are combined in stunning bottles that offer more than beauty, they deliver a true sensory journey of clarity and elegance. A fluid, energetic blend that expresses inner strength, freedom, and confidence. Perfect for those who seek uniqueness and enjoy fragrances that evolve over-time. Includes: Sea Breeze (100ml) Damask rose – sandalwood, cashmeran – amber, musk Chasing Waves (100ml) Bergamot, cardamom, lavender – vetiver, cinnamon, black pepper – vanilla, tonka bean, cedarwood. Riviera Sunset (100ml) Mandarin, grapefruit, mint – cinnamon, spices, rose – leather, amber, woods, patchouli Also includes 3 perfumes (10ml each): Ocean Whisper (10ml) Sunrise Melody (10ml) Red Coral (10ml)",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/summer-breeze",
+   "images": [
+    {
+     "file": "summer-breeze-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "summer-breeze-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "summer-breeze-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "summer-breeze-4.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-summer-ocean",
+   "nameAr": "Summer Ocean",
+   "nameLatin": "IBRAQ Summer Ocean",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-SUMMER-OCEAN",
+   "sizeMl": null,
+   "description": "A collection carefully crafted to defy the summer heat with refreshing elegance and quiet luxury. It leaves a lasting impression, one that settles, remains, and becomes part of your essence. A blend of mystery, freshness, and softness. Ideal for daytime wear, refined summer outings, and bright, elegant appearances. Includes: Ocean Whisper (100ml) Peach, rose amber, musk patchouli, sandalwood Sunrise Melody (100ml) Mandarin, bitter orange, blackcurrant – lavender, jasmine, orange blossom – vanilla, cedarwood, amber, musk Red Coral (100ml) Mandarin, coriander, peach, jasmine, rose clove, orange blossom white musk, sandalwood, vanilla. Also includes 3 perfumes (10ml each): Sea Breeze (10ml) Chasing Waves (10ml) Riviera Sunset (10ml)",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/summer-ocean",
+   "images": [
+    {
+     "file": "summer-ocean-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "summer-ocean-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "summer-ocean-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "summer-ocean-4.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-irth-collection",
+   "nameAr": "IRTH NATIONAL BOX 100ML 3 IN 1",
+   "nameLatin": "IBRAQ IRTH NATIONAL BOX 100ML 3 IN 1",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-IRTH-COLLECTION",
+   "sizeMl": 100,
+   "description": "In the heart of the desert, where the palm stands tall as a symbol of life and generosity, the IRTH collection is born.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/irth-collection",
+   "images": [
+    {
+     "file": "irth-collection-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "irth-collection-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-gift-musk-qamar-package",
+   "nameAr": "MUSK MINI QAMAR 10ML + 6ML",
+   "nameLatin": "IBRAQ MUSK MINI QAMAR 10ML + 6ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-GIFT-MUSK-QAMAR-PACKAGE",
+   "sizeMl": 10,
+   "description": "Qamar Musk Oil 3ML Qamar Musk 10ML",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/gift-musk-qamar-package",
+   "images": [
+    {
+     "file": "gift-musk-qamar-package-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-royal-musk-collection",
+   "nameAr": "MUSK COLLECTION - 3*3 SLQ",
+   "nameLatin": "IBRAQ MUSK COLLECTION - 3*3 SLQ",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-ROYAL-MUSK-COLLECTION",
+   "sizeMl": null,
+   "description": "A luxurious musk fragrance set featuring three of Ibraq’s most loved and distinctive musk scents. Inspired by the harmony of the sky, this elegant collection captures the beauty of the night, the warmth of the sun, and the serenity of the moon. Soft musk blends with delicate notes to create fragrances that feel fresh, radiant, and comforting throughout the day. Perfect for everyday wear or as a thoughtful gift for musk lovers. Main Perfumes (75 mL): Al Qamar Musk Al Shams Musk Al Layl Musk Mini Musk Collection (10 mL): Al Qamar Musk Al Shams Musk Al Layl Musk",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/royal-musk-collection",
+   "images": [
+    {
+     "file": "royal-musk-collection-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-musk-selection",
+   "nameAr": "Musk Selection",
+   "nameLatin": "IBRAQ Musk Selection",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-MUSK-SELECTION",
+   "sizeMl": null,
+   "description": "A luxurious musk fragrance set featuring a curated selection. Designed for musk lovers who enjoy soft, elegant fragrances that feel fresh and comforting throughout the day. Delicate fruity and powdery notes blend with smooth musk, creating a balanced scent experience perfect for daily wear or as a thoughtful gift. Main Perfumes (75 mL): Pomegranate Musk Powder Musk Dusk Musk Mini Musk Collection (10 mL): Sun Musk Moon Musk Night Musk",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/musk-selection",
+   "images": [
+    {
+     "file": "musk-selection-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-diamond-grey-box-3-in-1",
+   "nameAr": "DIAMOND GREY BOX 75 ML 3 IN 1 (ES, WR, NC)",
+   "nameLatin": "IBRAQ DIAMOND GREY BOX 75 ML 3 IN 1 (ES, WR, NC)",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-DIAMOND-GREY-BOX-3-IN-1",
+   "sizeMl": 75,
+   "description": "The luxurious shades of gray come together in a blend of elegance and tranquility. The collection includes White Regent with its refined purity, Emerald with its captivating warmth, and Gray with its enchanting mystery. A complete experience that embodies serenity of the senses and offers a presence of refined grace that never fades with time. Grey Box (75 mL): Nude Coral Diamond White Regent Diamond Emerald Grey Diamond",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-grey-box-3-in-1",
+   "images": [
+    {
+     "file": "diamond-grey-box-3-in-1-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "diamond-grey-box-3-in-1-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "diamond-grey-box-3-in-1-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "diamond-grey-box-3-in-1-4.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-diamond-blue-box-3-in-1",
+   "nameAr": "DIAMOND BLUE BOX 75 ML 3 IN 1 (BA, BR, SL)",
+   "nameLatin": "IBRAQ DIAMOND BLUE BOX 75 ML 3 IN 1 (BA, BR, SL)",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-DIAMOND-BLUE-BOX-3-IN-1",
+   "sizeMl": 75,
+   "description": "A collection inspired by the colors of the sea and the clarity of the sky. Blending heritage and modernity in captivating fragrance compositions that touch memories. Each note reflects a balance between freshness and strength, leaving an unforgettable impression. Blue Box (75 mL): Saphire Leather Balas Rose Blue Diamond",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-blue-box-3-in-1",
+   "images": [
+    {
+     "file": "diamond-blue-box-3-in-1-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "diamond-blue-box-3-in-1-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "diamond-blue-box-3-in-1-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-musk-duhn-5-in-1",
+   "nameAr": "MUSK DUHN 5 IN 1",
+   "nameLatin": "IBRAQ MUSK DUHN 5 IN 1",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-MUSK-DUHN-5-IN-1",
+   "sizeMl": null,
+   "description": "These concentrated, long-lasting, and profound oils evoke authentic Eastern tastes with a touch of modern elegance. They are perfect for everyday use, special occasions, or even as a personal fragrance ritual to accompany you at all times. Each oil in this collection possesses its own unique fragrance signature, but they all share the spirit of purity, longevity, and sophistication for which Ebraq is renowned. Contents of the Musk Oil Box – Ibraq: Special Musk: A pure and elegant musk, serene and profound, reflecting both luxury and simplicity. Powder Musk: A soft, powdery musk, clean and warm, offering a sense of comfort and refined femininity. Raspberry Musk: An alluring blend of musk and raspberry, vibrant, youthful, and with an elegantly sweet touch. Blueberry Musk: A refreshing, fruity musk with soft blueberry notes that add a distinctive radiance. Pomegranate Musk: A rich musk with",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/musk-duhn-5-in-1",
+   "images": [
+    {
+     "file": "musk-duhn-5-in-1-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-summer-musk-collection",
+   "nameAr": "Summer Musk Collection",
+   "nameLatin": "IBRAQ Summer Musk Collection",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-SUMMER-MUSK-COLLECTION",
+   "sizeMl": null,
+   "description": "A luxurious summer-inspired fragrance set featuring Ibraq’s most iconic and best-selling musk perfumes. Designed for musk lovers who seek a lasting sense of freshness, softness, and elegance—even in the summer heat. Delicate fruity and floral notes add a refreshing twist, making it perfect for daily wear or as a thoughtful gift. Main Perfumes (75 mL): Special Musk Powder Musk Pomegranate Musk Mini Musk Collection (10mL): Special Musk Powder Musk Pomegranate Musk Blueberry Musk Sun Musk Powdered Pomegranate Musk",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/summer-musk-collection",
+   "images": [
+    {
+     "file": "summer-musk-collection-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "summer-musk-collection-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "summer-musk-collection-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-french-tobacco-all-over-spray",
+   "nameAr": "ALL OVER SPRAY FRENCH TOBACCO 125ML",
+   "nameLatin": "IBRAQ ALL OVER SPRAY FRENCH TOBACCO 125ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-FRENCH-TOBACCO-ALL-OVER-SPRAY",
+   "sizeMl": 125,
+   "description": "Arm. Refined. Addictive. Indulge in the elegance of French Tobacco by IBRAQ , a luxurious all-over-spray designed for those who appreciate depth, warmth, and sophisticated character. This 125ml body spray delivers a smooth tobacco-inspired fragrance that feels rich yet perfectly balanced, ideal for daily wear, layering with your perfume, or refreshing throughout the day. Crafted for modern individuals who enjoy bold yet refined scents, French Tobacco leaves a memorable trail wherever you go.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/french-tobacco-all-over-spray",
+   "images": [
+    {
+     "file": "french-tobacco-all-over-spray-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-spanish-tobacco-all-over-spray",
+   "nameAr": "ALL-OVER SPRAY SPANISH TOBACCO 125ML",
+   "nameLatin": "IBRAQ ALL-OVER SPRAY SPANISH TOBACCO 125ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-SPANISH-TOBACCO-ALL-OVER-SPRAY",
+   "sizeMl": 125,
+   "description": "Spanish Tobacco All Over Spray is an ode to timeless masculinity, where rich tobacco leaves meet smooth spices and golden warmth. Crafted for those who appreciate depth and character, this fragrance wraps the skin in a confident aura that feels both classic and modern. From the very first spray, Spanish Tobacco reveals a deep, smoky elegance softened by subtle sweetness, creating a balanced scent that lingers effortlessly throughout the day. Designed for versatility, it can be worn on the body, clothes, or layered with your favorite fragrance to enhance longevity and projection. Fragrance Character Dominant Notes: Warm tobacco, soft spices Mood: Sophisticated, bold, confident Longevity: Long-lasting, all-day freshness Style: Masculine, elegant, powerful",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/spanish-tobacco-all-over-spray",
+   "images": [
+    {
+     "file": "spanish-tobacco-all-over-spray-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-vintage-tobacco-collection",
+   "nameAr": "VINTAGE TOBACCO COLLECTION",
+   "nameLatin": "IBRAQ VINTAGE TOBACCO COLLECTION",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-VINTAGE-TOBACCO-COLLECTION",
+   "sizeMl": null,
+   "description": "In the world of tobacco, Vintage Tobacco stands apart as a masterpiece that restores the prestige of tobacco with irresistible luxury, a fragrance that blends the authenticity of the past with the elegance of the present. It opens with enveloping notes of oak, amber, and caramel, then unfolds into tonka, oud, and cognac to create a presence that speaks of strength and refinement. The final touch settles into musk, vanilla, and praline, leaving a luxurious, long-lasting trail wherever it goes. Aromatic Note: Top Notes: Cognac, Raspberry Heart Notes: Tonka Bean, Caramel Base Notes: Oak, Parline, Oud, Oakmoss, Vanilla",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/vintage-tobacco-collection",
+   "images": [
+    {
+     "file": "vintage-tobacco-collection-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "vintage-tobacco-collection-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "vintage-tobacco-collection-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-deer-musk-6ml-1",
+   "nameAr": "Deer Musk 6ml",
+   "nameLatin": "IBRAQ Deer Musk 6ml",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-DEER-MUSK-6ML-1",
+   "sizeMl": null,
+   "description": null,
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/deer-musk-6ml-1",
+   "images": [
+    {
+     "file": "deer-musk-6ml-1-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-deer-musk-3ml",
+   "nameAr": "Deer Musk 3ml",
+   "nameLatin": "IBRAQ Deer Musk 3ml",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-DEER-MUSK-3ML",
+   "sizeMl": null,
+   "description": null,
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/deer-musk-3ml",
+   "images": [
+    {
+     "file": "deer-musk-3ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-summer-collection-6-in-1-10ml-each",
+   "nameAr": "SUMMER COLLECTION 6 IN 1 10 ML/ Each",
+   "nameLatin": "IBRAQ SUMMER COLLECTION 6 IN 1 10 ML/ Each",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-SUMMER-COLLECTION-6-IN-1-10ML-EACH",
+   "sizeMl": 10,
+   "description": "From the first shimmer of sunrise to the last golden flicker of dusk, our Mini Summer Collection captures six moments from a life lived by the sea, where breeze and memory intertwine.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/summer-collection-6-in-1-10ml-each",
+   "images": [
+    {
+     "file": "summer-collection-6-in-1-10ml-each-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-all-over-spray-musk-powder-125ml",
+   "nameAr": "MUSK POWDER ALL OVER SPRAY 125ML",
+   "nameLatin": "IBRAQ MUSK POWDER ALL OVER SPRAY 125ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-ALL-OVER-SPRAY-MUSK-POWDER-125ML",
+   "sizeMl": 125,
+   "description": "Daily freshness with soft touches of musk and delicate powder, completed with notes of vanilla, amber, and cedarwood. Perfect for daily use, leaving the body with a clean feel and a smooth touch that lasts all day.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/all-over-spray-musk-powder-125ml",
+   "images": [
+    {
+     "file": "all-over-spray-musk-powder-125ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-all-over-spray-musk-special-125ml",
+   "nameAr": "MUSK SPECIAL ALL OVER SPRAY 125ML",
+   "nameLatin": "IBRAQ MUSK SPECIAL ALL OVER SPRAY 125ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-ALL-OVER-SPRAY-MUSK-SPECIAL-125ML",
+   "sizeMl": 125,
+   "description": "Daily freshness with notes of musk and amber, enriched with lily and rose, resting on a warm tonka base. Designed for everyday use to keep your body refreshed all day long.",
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/all-over-spray-musk-special-125ml",
+   "images": [
+    {
+     "file": "all-over-spray-musk-special-125ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-gift-musk-sun-package",
+   "nameAr": "MUSK MINI SHAMS 10ML + 6ML",
+   "nameLatin": "IBRAQ MUSK MINI SHAMS 10ML + 6ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-GIFT-MUSK-SUN-PACKAGE",
+   "sizeMl": 10,
+   "description": null,
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/gift-musk-sun-package",
+   "images": [
+    {
+     "file": "gift-musk-sun-package-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-gift-musk-dusk-package",
+   "nameAr": "MUSK MINI FAJR 10ML + 6ML",
+   "nameLatin": "IBRAQ MUSK MINI FAJR 10ML + 6ML",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-GIFT-MUSK-DUSK-PACKAGE",
+   "sizeMl": 10,
+   "description": null,
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/gift-musk-dusk-package",
+   "images": [
+    {
+     "file": "gift-musk-dusk-package-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-iconic-collection-10x10ml",
+   "nameAr": "Iconic Collection 10x10ml",
+   "nameLatin": "IBRAQ Iconic Collection 10x10ml",
+   "collection": null,
+   "kind": "full",
+   "code": "IBR-ICONIC-COLLECTION-10X10ML",
+   "sizeMl": 10,
+   "description": null,
+   "sourceUrl": "https://usaibrahimalqurashi.com/products/iconic-collection-10x10ml",
+   "images": [
+    {
+     "file": "iconic-collection-10x10ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
   }
- ],
- "demoPricesNote": "DEMO prices for staging only — not real prices; applied only with --demo-prices and never when APP_ENV=production"
+ ]
 }

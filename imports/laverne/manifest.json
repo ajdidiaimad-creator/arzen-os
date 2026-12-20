@@ -1,0 +1,389 @@
+{
+ "brand": "laverne",
+ "source": "Official store https://laverne.co (fetched 2026-12-20)",
+ "qty": 10,
+ "branch": "WEB",
+ "demoPricesNote": "DEMO prices for staging only — official stores sell in SAR/AED; owner sets MAD prices",
+ "products": [
+  {
+   "slug": "laverne-wanted-magnetic",
+   "nameAr": "Wanted Magnetic",
+   "nameLatin": "LAVERNE Wanted Magnetic",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-WANTED-MAGNETIC",
+   "sizeMl": null,
+   "description": "Special Price for 5000 Customers Wanted Magnetic A pull that breaks from the usual A new release from Wanted Wanted Magnetic carries the Wanted story forward with a new spirit and a different composition, for those who choose to leave their mark their own way. The Composition Top: Grapefruit, mimosa, saffron, nutmeg Heart: Violet leaf, orange blossom, lily of the valley, jasmine Base: Oakmoss, musk, amber, vetiver Saffron and Amber, in a New Rhythm A fresh opening with a spiced touch, then a softer floral heart, before the scent settles on a warm, woody base close to the skin. Fragrance Details Name: Wanted Magnetic Category: Men's Size: 100 ml Type: Eau de Parfum",
+   "sourceUrl": "https://laverne.co/products/wanted-magnetic",
+   "images": [
+    {
+     "file": "wanted-magnetic-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-soir-caramel-edit",
+   "nameAr": "Her Winter",
+   "nameLatin": "LAVERNE Her Winter",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-SOIR-CARAMEL-EDIT",
+   "sizeMl": null,
+   "description": "Loyard and Miss Laverne offer two floral directions, while SOIR adds the comforting warmth of fig, caramel, and woods. Three fragrances for choosing how you want the moment to feel. What’s Inside 01 | Loyard — 125 ml 02 | Miss Laverne — 100 ml 03 | SOIR — 100 ml Loyard — 125 ml Bergamot and orange blossom introduce geranium, rose, and jasmine, followed by musk, vanilla, and amber. Miss Laverne — 100 ml Orange blossom and raspberry meet a floral heart, with musk and tonka bean shaping the finish. SOIR — 100 ml Fig and caramel unfold into tonka bean and woods before vanilla, amber, and cardamom complete the composition. Perfumer: Jordi Fernandez. Collection Details: Three bottles · 325 ml · Everyday wear, evenings, and gifting.",
+   "sourceUrl": "https://laverne.co/products/soir-caramel-edit",
+   "images": [
+    {
+     "file": "soir-caramel-edit-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-miss-laverne-story",
+   "nameAr": "Miss Laverne Story",
+   "nameLatin": "LAVERNE Miss Laverne Story",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-MISS-LAVERNE-STORY",
+   "sizeMl": null,
+   "description": "Miss Laverne, Miss Laverne Bloom, and Musk Garden bring different floral personalities to your fragrance collection. Choose softer florals, a warmer finish, or refreshing fruit and musk. What’s Inside 01 | Miss Laverne — 100 ml 02 | Miss Laverne Bloom — 100 ml 03 | Musk Garden — 200 ml Miss Laverne — 100 ml Orange blossom, raspberry, rose, jasmine, iris, and cashmeran over musk and tonka bean. Miss Laverne Bloom — 100 ml Rose, orange blossom, blackberry, iris, and peach with a warm caramel, amber, and musky finish. Musk Garden — 200 ml Apple, rhubarb, berries, and peach unfold into rose, violet, and lily of the valley, followed by musk, sandalwood, and vanilla. Collection Details: Three bottles · 400 ml · Everyday wear, gatherings, and gifting",
+   "sourceUrl": "https://laverne.co/products/miss-laverne-story",
+   "images": [
+    {
+     "file": "miss-laverne-story-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-a-musk-world",
+   "nameAr": "Marshmallow Softness",
+   "nameLatin": "LAVERNE Marshmallow Softness",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-A-MUSK-WORLD",
+   "sizeMl": null,
+   "description": "Musk Sugar, Musk Garden, and Miss Laverne Bloom give you three ways to change the mood: floral praline, fruity musk, and fuller flowers with a warm caramel finish. What’s Inside 01 | Musk Sugar — 100 ml 02 | Musk Garden — 200 ml 03 | Miss Laverne Bloom — 100 ml Musk Sugar — 100 ml Bergamot and mandarin introduce peony, freesia, tiare flower, jasmine, green leaves, and praline. Ambrox, ambrette, soft musks, and cashmeran complete the fragrance. Perfumer: Carmita Magalhães. Musk Garden — 200 ml Apple, rhubarb, berries, and peach meet Damask rose, violet, lily of the valley, and musk, followed by sandalwood and vanilla Miss Laverne Bloom — 100 ml Rose, orange blossom, blackberry, iris, and peach develop into a warmer finish featuring caramel, amber, and musk. Collection Details: Three bottles · 400 ml · Daily rotation, outings, and gifting. How to Use: Choose one fragrance for the moment, s",
+   "sourceUrl": "https://laverne.co/products/a-musk-world",
+   "images": [
+    {
+     "file": "a-musk-world-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-soir-and-moon",
+   "nameAr": "Bakhur Winter",
+   "nameLatin": "LAVERNE Bakhur Winter",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-SOIR-AND-MOON",
+   "sizeMl": null,
+   "description": "Three fragrances that move between bright freshness and comforting warmth. Icon brings citrus, tea, and ginger; LA’DOR Bakhur explores aromatic spices and coffee; SOIR offers fig, caramel, and woods. What’s Inside 01 | SOIR — 100 ml 02 | LA’DOR Bakhur — 200 ml 03 | Icon — 100 ml SOIR — 100 ml Fig and caramel lead into tonka bean and woods, followed by vanilla, amber, and cardamom. Perfumer: Jordi Fernandez. LA’DOR Bakhur — 200 ml Cardamom, citrus, pink pepper, and pear introduce a heart featuring juniper, jasmine, and coffee. Leathery woods, cedarwood, patchouli, guaiac wood, and musk shape the base. Icon — 100 ml Bergamot, mandarin, grapefruit, and pepper unfold into green tea, neroli, and ginger before settling into amber, tonka bean, and musk.",
+   "sourceUrl": "https://laverne.co/products/soir-and-moon",
+   "images": [
+    {
+     "file": "soir-and-moon-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-bakhur-and-elegance",
+   "nameAr": "Bakhur and Elegance",
+   "nameLatin": "LAVERNE Bakhur and Elegance",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BAKHUR-AND-ELEGANCE",
+   "sizeMl": null,
+   "description": "Freshness for the day, resinous warmth for the evening, and five smaller fragrances to explore. Atlantis Homme and Blue Laverne Bakhur offer two contrasting directions, with Little Garden for Him adding more choice. What’s Inside 01 | Atlantis Homme — 200 ml 02 | Blue Laverne Bakhur — 100 ml 03 | Little Garden for Him — 5 × 5 ml Atlantis Homme — 200 ml Bergamot, grapefruit, and pink pepper open into blackberry and green tea, followed by white musk and Ambroxan. A fresh, green fragrance for everyday wear. Blue Laverne Bakhur — 100 ml Bergamot, violet leaves, and raspberry introduce jasmine, orange blossom, and geranium. Patchouli, benzoin, and labdanum create a warm, resinous finish. Little Garden for Him — 5 × 5 ml Atlantis, Fearless, Icon, Into the Sea, and Midnight Ocean in compact sizes for discovery and travel. Collection Details: Seven bottles · 325 ml · Daily wear, evenings, discov",
+   "sourceUrl": "https://laverne.co/products/bakhur-and-elegance",
+   "images": [
+    {
+     "file": "bakhur-and-elegance-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-fearless-trio",
+   "nameAr": "Morning Trio",
+   "nameLatin": "LAVERNE Morning Trio",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-FEARLESS-TRIO",
+   "sizeMl": null,
+   "description": "Three fragrances for the different moments of your day. Atlantis offers citrus and green tea, Fearless brings sandalwood and amber, and Dare 7:00AM Summer introduces bright fruit, flowers, and soft woods. What’s Inside 01 | Atlantis — 100 ml 02 | Fearless — 200 ml 03 | Dare 7:00AM Summer — 100 ml Atlantis — 100 ml A refreshing composition that moves from bergamot, grapefruit, and pink pepper into blackberry and green tea, before settling into white musk and Ambroxan. Perfumer: Jordi Fernández. Fearless — 200 ml Bergamot and mandarin introduce sandalwood and jasmine, followed by amber and musk. A warmer woody choice for everyday wear. Dare 7:00AM Summer — 100 ml Lemon, apple, bergamot, peach, and ozonic notes lead into a floral heart, followed by cedarwood, sandalwood, and musk. Collection Details: Three bottles · 400 ml · Everyday wear, outings, and gifting.",
+   "sourceUrl": "https://laverne.co/products/fearless-trio",
+   "images": [
+    {
+     "file": "fearless-trio-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-bakhur-nights-1",
+   "nameAr": "Bakhur Nights",
+   "nameLatin": "LAVERNE Bakhur Nights",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BAKHUR-NIGHTS-1",
+   "sizeMl": null,
+   "description": "Two expressions of Bakhur warmth. Heritage Bakhur brings saffron, florals and leather, while Blue LAVERNE Bakhur moves from fruit and flowers into rich resins. Together, they offer a choice between spiced depth and a softer floral trail. What's Inside Heritage Bakhur: 150 ml Blue LAVERNE Bakhur: 100 ml Heritage Bakhur Mandarin and saffron introduce a floral heart. Musk, vanilla and leather give the dry-down a warm, rounded character. Top notes: Mandarin, white flowers, saffron Heart notes: Osmanthus, magnolia, narcissus Base notes: Patchouli, musk, vanilla, leather Blue LAVERNE Bakhur Bright bergamot and raspberry lead into jasmine, orange blossom and geranium. Benzoin and labdanum add a resinous finish. Top notes: Bergamot, violet leaves, raspberry Heart notes: Jasmine, orange blossom, geranium Base notes: Patchouli, benzoin, labdanum Perfumer Signature Blue LAVERNE Bakhur: Christian Pr",
+   "sourceUrl": "https://laverne.co/products/bakhur-nights-1",
+   "images": [
+    {
+     "file": "bakhur-nights-1-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-incense-bouquet-200-ml",
+   "nameAr": "Bouquet Bakhur - 200 ml",
+   "nameLatin": "LAVERNE Bouquet Bakhur - 200 ml",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-INCENSE-BOUQUET-200-ML",
+   "sizeMl": 200,
+   "description": "Bouquet Bakhur - 200 ml A joyful scent, like a bouquet of roses under the moonlight, where the world of gardens blends with the secrets of incense, to give you a bouquet that holds the gardens of the whole world. Notes: Top: Orange, bergamot, pink pepper, peach Heart: Lily of the valley, sandalwood Base: Amber, vanilla, musk, cedarwood Size: 200 ml Category: Women's perfume Concentration: Eau de Parfum Best worn: Evening",
+   "sourceUrl": "https://laverne.co/products/incense-bouquet-200-ml",
+   "images": [
+    {
+     "file": "incense-bouquet-200-ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-lador-santorini-200ml",
+   "nameAr": "LADOR SANTORINI 200ML",
+   "nameLatin": "LAVERNE LADOR SANTORINI 200ML",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-LADOR-SANTORINI-200ML",
+   "sizeMl": 200,
+   "description": "When the sea turns… the story begins. A tropical opening… followed by a warm creamy trail. Lador Santorini by LAVERNE moves between tropical fruits, a creamy heart and a warmer base. It opens with pineapple and mango, moves into piña colada and yogurt, then settles into vanilla sugar and amber wood. Fragrance Notes Top: Pineapple, Mango. Heart: Piña Colada, Yogurt. Base: Vanilla Sugar, Amber Wood. Scent Journey The fragrance begins with a bright tropical impression of pineapple and mango, then becomes softer through a creamy heart of piña colada and yogurt. The final stage reveals vanilla sugar and amber wood, adding warmth and depth. From light to warmth… the fragrance changes with every layer. Fragrance Character Tropical Fruity × Creamy × Warm Lador Santorini combines tropical fruit energy, creamy softness and a warm vanilla amber finish. Notes Harmony Pineapple and mango create the f",
+   "sourceUrl": "https://laverne.co/products/lador-santorini-200ml",
+   "images": [
+    {
+     "file": "lador-santorini-200ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-her-secret-garden",
+   "nameAr": "Her Secret Garden",
+   "nameLatin": "LAVERNE Her Secret Garden",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-HER-SECRET-GARDEN",
+   "sizeMl": null,
+   "description": "A garden of delicate flowers, soft fruits, and warm musk. Glamour, Miss Laverne, and Musk Garden bring together three full-size fragrances, each with its own floral character. The Little Garden for Her adds five miniature bottles for discovery, travel, and finding your next favorite. What’s Inside 01 | Miss Laverne — 100 ml 02 | Musk Garden — 200 ml 03 | Glamour — 75 ml 04 | Little Garden for Her — 5 × 10 ml Miss Laverne — 100 ml Orange blossom and raspberry lead into rose, jasmine, iris, and cashmeran, before musk and tonka bean leave a warm finish. Musk Garden — 200 ml Apple, rhubarb, berries, and peach introduce Damask rose, violet, lily of the valley, and musk. Sandalwood, vanilla, and musk form the base. Glamour — 75 ml Freesia, ivy leaves, and jasmine open into geranium and wild rose, followed by vanilla, musk, and amber. Little Garden for Her — 5 × 10 ml Last Chance — 10 ml In Lov",
+   "sourceUrl": "https://laverne.co/products/her-secret-garden",
+   "images": [
+    {
+     "file": "her-secret-garden-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-everyday-garden",
+   "nameAr": "Everyday Garden",
+   "nameLatin": "LAVERNE Everyday Garden",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-EVERYDAY-GARDEN",
+   "sizeMl": null,
+   "description": "A fresh beginning… followed by flowers and warm musk. Dare 7:00AM Summer brings a bright citrus opening, Glamour offers delicate green florals, and Musk Garden adds fruit and soft musk. Five miniature perfumes complete a collection made for everyday variety. What’s Inside 01 | Glamour — 75 ml 02 | Musk Garden — 200 ml 03 | Dare 7:00AM Summer — 100 ml 04 | Little Garden for Her — 5 × 10 ml Glamour — 75 ml Freesia, ivy leaves, and jasmine give way to geranium and wild rose, followed by vanilla, musk, and amber. Musk Garden — 200 ml Apple, rhubarb, berries, and peach meet Damask rose, violet, lily of the valley, and musk, before settling into musk, sandalwood, and vanilla. Dare 7:00AM Summer — 100 ml Italian lemon, apple, bergamot, peach, and ozonic notes introduce Damask rose, Egyptian jasmine, ylang-ylang, and orange blossom. Virginia cedarwood, Australian sandalwood, Cedramber, ambrettol",
+   "sourceUrl": "https://laverne.co/products/everyday-garden",
+   "images": [
+    {
+     "file": "everyday-garden-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-between-musk-and-powder",
+   "nameAr": "Between Musk and Powder",
+   "nameLatin": "LAVERNE Between Musk and Powder",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BETWEEN-MUSK-AND-POWDER",
+   "sizeMl": null,
+   "description": "Flowers on the skin… a different fragrance for tomorrow. Miss Laverne and Musk Sugar bring together fruity florals, praline, and warm musk. Sense Body Powder adds a softly scented finish, while five miniature perfumes offer more choices for your day. What’s Inside 01 | Miss Laverne — 100 ml 02 | Sense Scented Body Powder — 65 g 03 | Musk Sugar — 100 ml 04 | Little Garden for Her — 5 × 10 ml Miss Laverne — 100 ml Orange blossom and raspberry open into rose, jasmine, iris, and cashmeran. Musk and tonka bean create a soft, warm finish. Sense Powder — 65 g A scented body powder with blackcurrant and mandarin, followed by jasmine, iris, cashmere, and orange blossom over musk. Adds a lightly velvety feel to your body-care routine. Musk Sugar — 100 ml Citrus leads into peony, freesia, tiare flower, jasmine, green leaves, and praline, followed by ambrox, ambrette, soft musks, and cashmeran. Perf",
+   "sourceUrl": "https://laverne.co/products/between-musk-and-powder",
+   "images": [
+    {
+     "file": "between-musk-and-powder-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-musk-and-her-little-garden",
+   "nameAr": "Musk and Her Little Garden",
+   "nameLatin": "LAVERNE Musk and Her Little Garden",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-MUSK-AND-HER-LITTLE-GARDEN",
+   "sizeMl": null,
+   "description": "Bright fruits and delicate flowers, brought together by soft musk. Musk Garden, Musk Sugar, and Glamour offer three fragrance directions: fruity freshness, florals with praline, and the warmth of vanilla and amber. Five miniature perfumes leave room for further discovery. What’s Inside 01 | Musk Garden — 200 ml 02 | Musk Sugar — 100 ml 03 | Glamour — 75 ml 04 | Little Garden for Her — 5 × 10 ml Musk Garden — 200 ml Apple, rhubarb, berries, and peach unfold into Damask rose, violet, lily of the valley, and musk. Sandalwood, vanilla, and musk create the warmer finish. A unisex fragrance for everyday wear. Musk Sugar — 100 ml Italian bergamot and mandarin introduce peony, freesia, tiare flower, jasmine, green leaves, and praline. Ambrox, ambrette, soft musks, and cashmeran complete the composition. Perfumer: Carmita Magalhães. Glamour — 75 ml Freesia, ivy leaves, and jasmine lead into geran",
+   "sourceUrl": "https://laverne.co/products/musk-and-her-little-garden",
+   "images": [
+    {
+     "file": "musk-and-her-little-garden-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-bakhur-and-his-daily-box",
+   "nameAr": "Bakhur and Warmth",
+   "nameLatin": "LAVERNE Bakhur and Warmth",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BAKHUR-AND-HIS-DAILY-BOX",
+   "sizeMl": null,
+   "description": "Three full-size fragrances… five more ways to find your scent. The brightness of Blue Laverne meets the resinous florals of Blue Laverne Bakhur and the warm fig-and-caramel character of SOIR. Little Garden for Him adds five miniature fragrances for discovery, travel, and changing your scent throughout the week. What’s Inside 01 | Blue Laverne Bakhur — 100 ml 02 | Blue Laverne — 100 ml 03 | SOIR — 100 ml 04 | Little Garden for Him — 5 × 5 ml Blue Laverne Bakhur — 100 ml A floral composition that moves from bergamot and raspberry into jasmine and orange blossom, before a resinous finish. Top: Bergamot, Violet Leaves, Raspberry. Heart: Jasmine, Orange Blossom, Geranium. Base: Patchouli, Benzoin, Labdanum. Blue Laverne — 100 ml Fresh citrus gives way to leather, jasmine, and patchouli, followed by mandarin and incense. Key Notes: Lemon, Bergamot, Patchouli, Leather, Jasmine, Mandarin, Incens",
+   "sourceUrl": "https://laverne.co/products/bakhur-and-his-daily-box",
+   "images": [
+    {
+     "file": "bakhur-and-his-daily-box-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-blue-laverne-trio",
+   "nameAr": "Blue Laverne Trio",
+   "nameLatin": "LAVERNE Blue Laverne Trio",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BLUE-LAVERNE-TRIO",
+   "sizeMl": null,
+   "description": "A fresh beginning… a warmer story after dark. Blue Laverne, Blue Laverne Bakhur, and SOIR offer three distinct fragrance directions, moving from bright citrus to floral resins and the comforting warmth of fig, caramel, and woods. What’s Inside 01 | Blue Laverne Bakhur — 100 ml 02 | SOIR — 100 ml 03 | Blue Laverne — 100 ml Blue Laverne Bakhur — 100 ml Flowers unfold over a warm, resinous base, creating a fragrance for evenings and gatherings. Character: Floral · Resinous · Warm. SOIR — 100 ml Fig and caramel introduce a warmer fragrance, with tonka bean and woods leading into vanilla, amber, and cardamom. Character: Sweet · Woody · Warm Spicy. Perfumer: Jordi Fernandez. Blue Laverne — 100 ml Lemon and bergamot bring brightness before patchouli, leather, and jasmine reveal a deeper character. Mandarin and incense shape the finish. Key Notes: Lemon, Bergamot, Patchouli, Leather, Jasmine, Ma",
+   "sourceUrl": "https://laverne.co/products/blue-laverne-trio",
+   "images": [
+    {
+     "file": "blue-laverne-trio-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-bakhur-trio",
+   "nameAr": "Bakhur Trio",
+   "nameLatin": "LAVERNE Bakhur Trio",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BAKHUR-TRIO",
+   "sizeMl": null,
+   "description": "Woods & Warmth Three expressions of bakhur… each with a depth of its own. The Bakhur Chapter by LAVERNE brings together Heritage Bakhur, Blue Laverne Bakhur, and LA'DOR Bakhur. From the saffron and warm leather of Heritage Bakhur to the floral and resinous richness of Blue Laverne Bakhur, and the aromatic spices and coffee of LA'DOR Bakhur, the collection explores different expressions of oriental warmth. What's Inside 01 | Heritage Bakhur — 150 ml 02 | Blue Laverne Bakhur — 100 ml 03 | LA'DOR Bakhur — 200 ml Heritage Bakhur — 150 ml Warm Spices, Rich Leather Heritage Bakhur combines mandarin, white flowers, and saffron with a floral heart of osmanthus, magnolia, and narcissus. Patchouli, musk, vanilla, and leather create a warm, layered finish. When to Wear: Evening gatherings and special occasions. Blue Laverne Bakhur —100 ml Florals with Resinous Depth Blue Laverne Bakhur opens with b",
+   "sourceUrl": "https://laverne.co/products/bakhur-trio",
+   "images": [
+    {
+     "file": "bakhur-trio-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-night-winter-and-bakhur",
+   "nameAr": "Winter Bakhur",
+   "nameLatin": "LAVERNE Winter Bakhur",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-NIGHT-WINTER-AND-BAKHUR",
+   "sizeMl": null,
+   "description": "Sea & Bakhur The freshness of the sea meets the warmth of bakhur. Beyond the Tide by LAVERNE brings together Heritage Bakhur, Tyrant Marine, Blue Laverne Bakhur, and Little Garden for Him. From the warm, leathery character of Heritage Bakhur to the marine freshness of Tyrant Marine and the floral, resinous depth of Blue Laverne Bakhur, the collection offers a balance between freshness and warmth. Little Garden for Him completes the collection with five miniature fragrances for discovery, travel, and everyday variety. What's Inside 01 | Heritage Bakhur — 150 ml 02 | Tyrant Marine — 200 ml 03 | Blue Laverne Bakhur — 100 ml 04 | Little Garden for Him — 5 × 5 ml Heritage Bakhur — 150 ml Warm Spices, Rich Leather Heritage Bakhur opens with mandarin, white flowers, and saffron, revealing a floral heart of osmanthus, magnolia, and narcissus. Patchouli, musk, vanilla, and leather complete its wa",
+   "sourceUrl": "https://laverne.co/products/night-winter-and-bakhur",
+   "images": [
+    {
+     "file": "night-winter-and-bakhur-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "laverne-bukhur-trio",
+   "nameAr": "Bukhur Duo and The Box",
+   "nameLatin": "LAVERNE Bukhur Duo and The Box",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BUKHUR-TRIO",
+   "sizeMl": null,
+   "description": "Warmth Meets Freshness The depth of bakhur, the warmth of woods, and a refreshing escape. The Bakhur Journey by LAVERNE brings together LA'DOR Bakhur 200 ml, Blue Laverne Bakhur 100 ml, and six miniature summer fragrances. From the aromatic spices and coffee of LA'DOR Bakhur to the floral and resinous depth of Blue Laverne Bakhur, the collection explores two distinct expressions of bakhur. Six miniature fragrances complete the collection, offering additional choices for everyday wear, travel, and discovery. What's Inside 01 | LA'DOR Bakhur — 200 ml 02 | Blue Laverne Bakhur — 100 ml 03 | Summer Fragrance Collection — 6 × 10 ml LA'DOR Bakhur — 200 ml Aromatic Spices, Coffee & Woods LA'DOR Bakhur opens with a combination of citrus, pear, and aromatic spices, revealing a heart of juniper, jasmine, orange rose, and coffee. Leathery woods, cedarwood, patchouli, guaiac wood, and musk create a w",
+   "sourceUrl": "https://laverne.co/products/bukhur-trio",
+   "images": [
+    {
+     "file": "bukhur-trio-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  }
+ ]
+}

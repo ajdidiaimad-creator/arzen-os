@@ -22,7 +22,7 @@ export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number
       <div className="card-body">
         {p.brandLatin && <div className="card-brand">{p.brandLatin}</div>}
         <Link href={`/p/${p.slug}`}><h3 className="name latin">{String(p.nameLatin ?? '').replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</h3></Link>
-        {lang === 'ar' && p.nameAr && <div className="card-sub">{p.nameAr}{sku?.sizeMl ? ` · ${sku.sizeMl}ml` : ''}</div>}
+        {lang === 'ar' && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) && <div className="card-sub">{p.nameAr}{sku?.sizeMl ? ` · ${sku.sizeMl}ml` : ''}</div>}
         {lang !== 'ar' && sku?.sizeMl && <div className="card-sub">{sku.sizeMl}ml</div>}
         <div className="card-price">
           {sku?.compareAtMinor && <span className="price-old">{money(sku.compareAtMinor, lang)}</span>}
