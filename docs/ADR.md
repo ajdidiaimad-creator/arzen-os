@@ -1,0 +1,80 @@
+# Architecture decisions (ADR)
+
+Each record: context → decision → consequences. Dates are the build date (December 2026).
+
+## ADR-001 Modular monolith on one PostgreSQL database
+**Context.** The spec requires one source of truth shared by store, POS, admin, finance and marketing (R30.01, R32), for a single
+Moroccan retailer with a small team. **Decision.** One Next.js application with one module per domain under `src/server/<domain>`
+(catalog, pricing, inventory, orders, pos, lab, discovery, purchasing, customers, loyalty, referral, partners, shipping, payments,
+finance, reports, cms, messaging, social, ai, analytics, ops). Modules call each other through exported functions inside one database
+transaction. **Consequences.** A web order, a POS sale and a decant production all change stock, ledger and CRM atomically; no
+synchronisation between services. Splitting a module out later is possible because modules do not share tables informally.
+
+## ADR-002 Plain SQL migrations with rollback files
+**Decision.** `db/migrations/000N_*.sql` forward and `db/migrations/down/000N_*.sql` backward, run by `scripts/migrate.ts`
+inside a transaction. **Consequences.** The schema is readable by any developer; a test applies all migrations to an empty
+database, rolls them all back and re-applies them (R31.05).
+
+## ADR-003 Money as integer centimes, MAD, with frozen FX on purchases
+**Decision.** All amounts are `bigint` centimes. Purchase orders keep their currency and the exchange rate frozen at approval;
+landed cost is converted once. **Consequences.** No floating-point drift; the journal always balances to the centime (E16).
+
+## ADR-004 Double-entry ledger fed by business events
+**Decision.** `finance/ledger.ts` posts balanced journal entries (`journal_entries`, `journal_lines`) with a reference
+(order, shipment, receipt, return, shift, payout…) for every money event: delivery recognises revenue and COGS, COD settlement
+moves the receivable, returns reverse. Reports read the journal and stock movements, never a separate counter.
+**Consequences.** Dashboard KPIs drill down to the records that make them (R26, E16). The chart of accounts must be reviewed by a
+Moroccan accountant before production (listed in OWNER_SETTINGS).
+
+## ADR-005 Inventory = lots + movements + reservations
+**Decision.** Stock lives in `inventory_lots` per location; every change is a `stock_movements` row; FIFO consumption gives real
+COGS; orders reserve (`reservations`) on confirmation and consume on shipping/sale. Flash quotas and Discovery samples are
+reservations, bundles reserve their components. Row locks prevent overselling the last unit across web and POS (E03, E04).
+
+## ADR-006 One pricing engine for web, POS and B2B
+**Decision.** `pricing/engine.ts` is a pure function (lines + promotions + context → priced lines, discounts, shipping, points,
+credit). `pricing/service.ts` loads its inputs from the database; the browser never sends a price. The checkout stores an immutable
+`pricing_snapshot` per order (R08.06). **Consequences.** A promotion configured once applies in the cart, the set builder and
+the till; historical orders never change when rules change (E14).
+
+## ADR-007 Configuration as versioned documents
+**Decision.** Business rules (loyalty, referral, shipping, Flash, checkout, theme, AI, modules…) are JSON documents in
+`config_versions` with draft → publish → rollback and audit. Defaults are deliberately empty (no invented discounts or fees).
+**Consequences.** The owner changes rules without a developer (R27.04); every change is dated and reversible.
+
+## ADR-008 Single route table with built-in guards
+**Decision.** `src/server/http/routes.ts` declares every API as `'METHOD path' → { who, schema, run }`. The handler enforces
+the audience (public, customer, staff, partner), zod validation, CSRF, rate limits and idempotency keys before `run`.
+Permissions are checked again inside services (`requirePerm`, branch scope). **Consequences.** No endpoint can skip validation;
+IDOR and permission tests cover the services directly (E15).
+
+## ADR-009 Events through an outbox
+**Decision.** Services `emit()` domain events into `event_outbox` in the same transaction; the worker (`npm run worker`) processes
+them and side jobs (messages, maturity of points and commissions, reservation expiry, Flash start/end). Incoming webhooks are
+signed (HMAC) and de-duplicated in `processed_events`. **Consequences.** Duplicate deliveries never double count (E10, E15).
+
+## ADR-010 External providers are optional and explicit
+**Decision.** Each provider (payment, carrier, WhatsApp/SMS/Email, Instagram/TikTok, ads, AI) is a row in
+`integration_connections` with encrypted secrets (AES-256-GCM with `APP_ENCRYPTION_KEY`). Without it the feature reports
+**BLOCKED**, states what it needs, and offers a manual path. A sandbox provider exists only in the test environment.
+**Consequences.** Nothing pretends to send, publish or charge (R01.07, R24, R22).
+
+## ADR-011 AI proposes, people approve
+**Decision.** ARZEN AI uses tool calls that read the same services as the screens, filtered by the user's permissions. Tool output
+is wrapped as untrusted data; numbers not coming from a tool are flagged; any write becomes a draft or a pending action that a person
+approves. A kill switch and a monthly budget stop calls without affecting sales (E13). The storefront assistant shows product cards
+only from tool results and falls back to catalog search when AI is off.
+
+## ADR-012 Security baseline
+Argon2 password hashes, session rotation, TOTP MFA for owner/finance/admin roles, lockout and rate limits, CSRF tokens,
+HTML sanitisation, content-checked uploads (no SVG/HTML), audit log of sensitive changes, security alerts, encrypted backups with a
+verified restore, test fixtures hidden from production queries, and a test that fails if a secret is committed.
+
+## ADR-013 Offline POS policy
+The till never confirms a sale offline: stock and money are decided by the server. The basket is kept as a local draft (no customer
+phone or payment data) and the sale is sent with the same idempotency key when the connection returns (R10.06).
+
+## ADR-014 Storefront rendering
+Server components render catalogue pages from the database on each request (prices and stock always current; no customer data cached).
+Client components are limited to interactive parts (cart, MATCH, set builder, gallery, assistant). Arabic RTL first, French via
+`?lang=fr`; separate `/fr/` URLs are an open item in the matrix (R28.01).
