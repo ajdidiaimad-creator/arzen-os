@@ -93,3 +93,23 @@ export async function accountBalance(code: string) {
   const [r] = await sql()`SELECT COALESCE(SUM(debit_minor - credit_minor),0) AS b FROM journal_lines WHERE account_code = ${code}`;
   return Number(r.b);
 }
+
+/** Drive a placed web order through confirm → pick → pack (scanning every line) → ship → deliver. */
+export async function deliverOrder(actor: Actor, orderId: number, opts: { tracking?: string; codAmountMinor?: number; shippingCostMinor?: number; sampleSkuId?: number } = {}) {
+  const orders = await import('@/server/orders/service');
+  await tx((t) => orders.confirmOrder(t, actor, orderId));
+  const lines = await tx((t) => orders.startPicking(t, actor, orderId));
+  const scanned = new Map<number, number>();
+  for (const l of lines) scanned.set(l.skuId, (scanned.get(l.skuId) ?? 0) + l.qty);
+  await tx((t) => orders.packOrder(t, actor, orderId, { scanned: [...scanned].map(([skuId, qty]) => ({ skuId, qty })), packaging: [], sampleSkuId: opts.sampleSkuId, qcPassed: true }));
+  await tx((t) => orders.markShipped(t, actor, orderId, { carrier: 'amana', trackingNumber: opts.tracking ?? uniq('TRK'), codAmountMinor: opts.codAmountMinor, shippingCostMinor: opts.shippingCostMinor }));
+  await tx((t) => orders.markDelivered(t, SYS, orderId, 'test'));
+}
+
+export async function placeWeb(phone: string, lines: { skuId: number; qty: number; flashCampaignId?: number | null }[], branchId: number, extra: Record<string, any> = {}) {
+  const orders = await import('@/server/orders/service');
+  const { guestActor } = await import('@/server/core/actor');
+  const { actor, key, name, ...rest } = extra;
+  return tx((t) => orders.placeOrder(t, actor ?? guestActor(), { channel: 'web', branchId, lines, contact: { name: name ?? 'زبون اختبار', phone }, address: { city: 'Casablanca', line1: 'x' },
+    deliveryMethod: 'delivery', paymentMethod: 'cod', idempotencyKey: key ?? uniq('idem'), ...rest }));
+}

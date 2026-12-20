@@ -81,6 +81,8 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
 
   const customer = await customers.upsertByPhone(sql, actor, { phone, name: i.contact.name, email: i.contact.email, city: i.address?.city, channel: i.channel, lang: i.lang });
   const customerId = Number(customer.id);
+  // points/credit redemption is serialized per customer so two parallel checkouts cannot spend the same balance
+  if ((i.pointsToRedeem ?? 0) > 0 || (i.creditToUseMinor ?? 0) > 0) await sql`SELECT pg_advisory_xact_lock(hashtext('wallet'), ${customerId}::int)`;
   const pricing = await priceCart(sql, { channel: i.channel, lines: i.lines, customerId, city: i.address?.city, couponCode: i.couponCode, referralCode: i.referralCode,
     deliveryMethod: i.deliveryMethod, pointsToRedeem: i.pointsToRedeem, creditToUseMinor: i.creditToUseMinor, branchId: i.branchId });
   if (i.deliveryMethod === 'delivery' && !pricing.shippingKnown) throw invalid('shipping_unknown', 'التوصيل غير متاح لهذه المدينة حاليًا — تواصل معنا أو اختر الاستلام');
@@ -89,6 +91,13 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
   if (expiredFlash && i.acceptedTotalMinor == null) throw new AppError('flash_not_live', expiredFlash.reason, 409, { pricing });
   if (i.acceptedTotalMinor != null && i.acceptedTotalMinor !== pricing.totalMinor) {
     throw new AppError('price_changed', expiredFlash ? expiredFlash.reason : 'تغيّر السعر أو التوفر منذ عرض السلة — يرجى مراجعة المجموع الجديد وتأكيده', 409, { pricing });
+  }
+  if ((i.pointsToRedeem ?? 0) > 0 && pricing.pointsRedeemed === 0) {
+    throw invalid('points_rejected', pricing.rejected.find((r) => r.id === 'points')?.reason ?? 'لا يمكن استبدال النقاط', { pricing });
+  }
+  // requested store credit that this cart is not eligible for is refused, never silently dropped
+  if (i.creditToUseMinor && i.creditToUseMinor > 0 && pricing.creditUsedMinor < Math.min(i.creditToUseMinor, pricing.totalMinor)) {
+    throw invalid('credit_insufficient', 'الرصيد غير كافٍ أو غير مؤهل لهذه السلة', { pricing });
   }
   if (i.couponCode && pricing.rejected.some((r) => r.id === `coupon:${i.couponCode!.trim().toUpperCase()}`)) {
     throw invalid('coupon_invalid', pricing.rejected.find((r) => r.id === `coupon:${i.couponCode!.trim().toUpperCase()}`)!.reason, { pricing });

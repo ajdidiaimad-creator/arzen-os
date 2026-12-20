@@ -107,9 +107,12 @@ export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
     }
     manual = { bps: i.manualDiscount.bps, amountMinor: i.manualDiscount.amountMinor, reason: i.manualDiscount.reason, cashierLimitBps: me?.manual_discount_limit_bps ?? 0, approverLimitOk: approverOk, approverUserId: approverId };
   }
+  if (customerId && ((i.pointsToRedeem ?? 0) > 0 || (i.creditToUseMinor ?? 0) > 0)) await sql`SELECT pg_advisory_xact_lock(hashtext('wallet'), ${customerId}::int)`;
   const pricing = await priceCart(sql, { channel: 'pos', lines: i.lines, customerId, couponCode: i.couponCode, referralCode: i.referralCode, deliveryMethod: 'in_store',
     pointsToRedeem: i.pointsToRedeem, creditToUseMinor: i.creditToUseMinor, manualDiscount: manual, branchId: branch });
   if (manual && pricing.rejected.some((r) => r.id === 'manual')) throw forbidden(pricing.rejected.find((r) => r.id === 'manual')!.reason);
+  if ((i.pointsToRedeem ?? 0) > 0 && pricing.pointsRedeemed === 0) throw invalid('points_rejected', pricing.rejected.find((r) => r.id === 'points')?.reason ?? 'لا يمكن استبدال النقاط');
+  if ((i.creditToUseMinor ?? 0) > 0 && pricing.creditUsedMinor < Math.min(i.creditToUseMinor!, pricing.totalMinor)) throw invalid('credit_insufficient', 'الرصيد غير كافٍ أو غير مؤهل لهذه السلة');
   if (i.couponCode && pricing.rejected.some((r) => String(r.id).startsWith('coupon:'))) throw invalid('coupon_invalid', pricing.rejected.find((r) => String(r.id).startsWith('coupon:'))!.reason);
   if (i.expectedTotalMinor != null && i.expectedTotalMinor !== pricing.totalMinor) throw conflict('price_changed', 'تغيّر المجموع — أعد المراجعة', { pricing });
   const paid = i.payments.reduce((s, p) => s + p.amountMinor, 0);
