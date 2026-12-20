@@ -105,6 +105,9 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
   // attribution
   const refCheck = i.referralCode ? await referral.checkReferral(sql, i.referralCode, phone, customerId) : null;
   const partnerCheck = i.partnerCode ? await referral.checkPartnerCode(sql, i.partnerCode) : null;
+  // a typed code that is not accepted is reported to the customer, never silently ignored
+  if (refCheck && !refCheck.valid) throw invalid('referral_invalid', refCheck.reason ?? 'كود الإحالة غير صالح', { pricing });
+  if (partnerCheck && !partnerCheck.valid) throw invalid('partner_code_invalid', partnerCheck.reason ?? 'كود الشريك غير صالح', { pricing });
   const attribution = await referral.decideAttribution(sql, { referral: refCheck, referralCode: i.referralCode, partner: partnerCheck, partnerCode: i.partnerCode, utm: i.utm });
 
   const number = docNumber('AR');

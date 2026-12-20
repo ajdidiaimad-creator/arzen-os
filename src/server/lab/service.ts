@@ -133,7 +133,8 @@ export async function traceBatch(sql: Sql, batchId: number) {
     JOIN skus s ON s.id = r.decant_sku_id JOIN skus ss ON ss.id = ob.source_sku_id LEFT JOIN users u ON u.id = db.worker_user_id WHERE db.id = ${batchId}`;
   if (!d) throw notFound('الدفعة');
   const moves = await sql`SELECT type, qty, ref_type, ref_id, at FROM stock_movements WHERE lot_id = ${d.output_lot_id} ORDER BY id`;
-  return { ...d, movements: moves };
+  const out: Record<string, any> = { ...d, movements: moves };
+  return out;
 }
 
 /** Label payload (print): batch code, barcode, QR → product page of the original perfume. */

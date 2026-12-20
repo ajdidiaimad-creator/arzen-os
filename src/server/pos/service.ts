@@ -124,6 +124,8 @@ export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
   }
   const refCheck = i.referralCode ? await referral.checkReferral(sql, i.referralCode, phone, customerId) : null;
   const partnerCheck = i.partnerCode ? await referral.checkPartnerCode(sql, i.partnerCode) : null;
+  if (refCheck && !refCheck.valid) throw invalid('referral_invalid', refCheck.reason ?? 'كود الإحالة غير صالح');
+  if (partnerCheck && !partnerCheck.valid) throw invalid('partner_code_invalid', partnerCheck.reason ?? 'كود الشريك غير صالح');
   const attribution = await referral.decideAttribution(sql, { referral: refCheck, referralCode: i.referralCode, partner: partnerCheck, partnerCode: i.partnerCode });
   const number = docNumber('PS');
   const method = i.payments.length > 1 ? 'mixed' : i.payments[0]?.method ?? (pricing.creditUsedMinor ? 'credit' : 'cash');
