@@ -310,3 +310,32 @@ export async function onStockBackIn(sql: Sql, skuId: number) {
 export async function unsubscribe(sql: Sql, customerId: number, channel: Channel) {
   return customers.recordConsent(sql, systemActor(), customerId, channel, false, 'unsubscribe_link');
 }
+
+/** Event handler: order delivered → operational review request (honest review, no reward tied to a positive rating — R29.05). */
+export async function onOrderDelivered(sql: Sql, orderId: number) {
+  const [j] = await sql`SELECT * FROM journeys WHERE code = 'review_request' AND status = 'active'`;
+  if (!j) return 0;
+  const [o] = await sql`SELECT id, number, customer_id FROM orders WHERE id = ${orderId}`;
+  if (!o?.customer_id) return 0;
+  const ch = await pickChannel(sql, Number(o.customer_id), j.template_codes, 'operational');
+  if (!ch) return 0;
+  const r = await enqueue(sql, { customerId: Number(o.customer_id), channel: ch, purpose: 'operational', templateCode: j.template_codes[ch], vars: { order_number: o.number, link: `/account/orders/${o.id}/review` },
+    dedupeKey: `journey:review:${orderId}`, journeyCode: 'review_request', refType: 'order', refId: String(orderId), sendAfter: await nextAllowed(sql, new Date(clock.now().getTime() + j.delay_minutes * 60000)) });
+  return r.status === 'queued' ? 1 : 0;
+}
+
+/** Event handler: Flash started → reminder to Flash subscribers who consented to the channel (marketing; consent re-checked at send). */
+export async function onFlashStarted(sql: Sql, flashId: number) {
+  const [j] = await sql`SELECT * FROM journeys WHERE code = 'flash_reminder' AND status = 'active'`;
+  if (!j) return 0;
+  const subs = await sql`SELECT customer_id FROM flash_subscriptions`;
+  let n = 0;
+  for (const s of subs) {
+    const ch = await pickChannel(sql, Number(s.customer_id), j.template_codes, 'marketing');
+    if (!ch) continue;
+    const r = await enqueue(sql, { customerId: Number(s.customer_id), channel: ch, purpose: 'marketing', templateCode: j.template_codes[ch], vars: { link: '/flash', flash_time: '22:00' },
+      dedupeKey: `journey:flash:${flashId}:${s.customer_id}`, journeyCode: 'flash_reminder', refType: 'flash', refId: String(flashId), sendAfter: await nextAllowed(sql) });
+    if (r.status === 'queued') n++;
+  }
+  return n;
+}

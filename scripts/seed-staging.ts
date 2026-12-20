@@ -1,0 +1,62 @@
+/**
+ * Staging/test seed — clearly labelled TEST data, never for production.
+ * - Refuses to run when APP_ENV=production or when the database name contains "prod".
+ * - Every product/SKU/media row is is_test_fixture = true and named "[TEST] …" (hidden from production catalog queries anyway).
+ * - Staff passwords are generated randomly and printed once; nothing is hard-coded.
+ * Usage: APP_ENV=staging DATABASE_URL=… npm run seed:staging
+ */
+import { randomBytes } from 'node:crypto';
+import { hash } from '@node-rs/argon2';
+import { getSql, tx } from '../src/server/core/db';
+import { systemActor, loadStaffActor } from '../src/server/core/actor';
+import * as catalog from '../src/server/catalog/service';
+import * as inv from '../src/server/inventory/service';
+
+async function main() {
+  const env = process.env.APP_ENV ?? 'development';
+  const url = process.env.DATABASE_URL ?? '';
+  if (env === 'production' || /prod/i.test(new URL(url).pathname)) throw new Error('seed-staging refuses to run against production');
+  const sql = getSql();
+  const [{ c }] = await sql`SELECT COUNT(*) AS c FROM products WHERE is_test_fixture`;
+  if (Number(c) > 0) { console.log('Test fixtures already present — nothing to do.'); await sql.end(); return; }
+  const sys = systemActor();
+  const creds: string[] = [];
+  await tx(async (t) => {
+    const branches: Record<string, number> = {};
+    for (const [code, kind, city] of [['WEB', 'online', 'Casablanca'], ['CAS1', 'store', 'Casablanca']] as const) {
+      const [b] = await t`INSERT INTO branches (code, name_ar, name_fr, kind, city) VALUES (${code}, ${'[TEST] فرع ' + code}, ${'[TEST] ' + code}, ${kind}, ${city}) ON CONFLICT (code) DO UPDATE SET code = EXCLUDED.code RETURNING id`;
+      branches[code] = Number(b.id);
+      await inv.createDefaultLocations(t, Number(b.id));
+      await t`INSERT INTO registers (branch_id, name) SELECT ${b.id}, 'Caisse TEST' WHERE NOT EXISTS (SELECT 1 FROM registers WHERE branch_id = ${b.id})`;
+    }
+    for (const [email, role] of [['owner.test@arzen.invalid', 'owner'], ['marketing.test@arzen.invalid', 'marketing'], ['cashier.test@arzen.invalid', 'cashier'], ['finance.test@arzen.invalid', 'finance']]) {
+      const pw = randomBytes(9).toString('base64url') + '7a';
+      const pin = String(100000 + (randomBytes(3).readUIntBE(0, 3) % 900000));
+      const [u] = await t`INSERT INTO users (email, name, password_hash, pos_pin_hash) VALUES (${email}, ${'[TEST] ' + role}, ${await hash(pw)}, ${await hash(pin)}) RETURNING id`;
+      await t`INSERT INTO user_roles (user_id, role_id, branch_id) SELECT ${u.id}, id, ${role === 'cashier' ? branches.CAS1 : null} FROM roles WHERE code = ${role}`;
+      creds.push(`${role.padEnd(10)} ${email}  password: ${pw}  POS PIN: ${pin}`);
+    }
+    for (const [city, price] of [['Casablanca', 3000], ['Rabat', 3500], ['Marrakech', 4000], ['Tanger', 4000]] as const)
+      await t`INSERT INTO delivery_zones (city, price_minor) VALUES (${city}, ${price}) ON CONFLICT DO NOTHING`;
+    const owner = (await loadStaffActor(t, Number((await t`SELECT id FROM users WHERE email = 'owner.test@arzen.invalid'`)[0].id)))!;
+    const brands = await t`SELECT id, slug, name_latin FROM brands ORDER BY id`;
+    let k = 0;
+    for (const b of brands) {
+      for (const [mood, size, price] of [['prestige', 100, 59900], ['fresh', 50, 34900]] as const) {
+        k++;
+        const name = `[TEST] ${b.name_latin} ${mood} ${size}ml`;
+        const productId = await catalog.upsertProduct(t, owner, { brandId: Number(b.id), nameAr: `[اختبار] ${b.name_latin} ${size}مل`, nameFr: name, nameLatin: name, descriptionAr: 'منتج اختبار — ليس للبيع', moods: [mood], families: ['oriental'], isTestFixture: true });
+        const skuId = await catalog.upsertSku(t, owner, { productId, code: `TEST-${b.slug.toUpperCase()}-${size}-${k}`, barcode: `990000${String(k).padStart(6, '0')}`, kind: 'full', sizeMl: size, priceMinor: price, status: 'active', weightG: 400, isTestFixture: true });
+        const [m] = await t`INSERT INTO media (storage_key, filename, mime, bytes, is_test_fixture, alt_ar, alt_fr) VALUES (${`public/test/seed-${k}.webp`}, 'test.webp', 'image/webp', 0, true, ${'صورة اختبار ' + name}, ${'Image test ' + name}) RETURNING id`;
+        await catalog.attachMedia(t, owner, productId, Number(m.id));
+        await catalog.setProductStatus(t, owner, productId, 'published');
+        await inv.receive(t, sys, { skuId, branchId: branches.WEB, qty: 10, unitCostMinor: Math.round(price * 0.45), refType: 'test_opening', refId: 'seed-staging', locationKind: 'sellable' });
+        await inv.receive(t, sys, { skuId, branchId: branches.CAS1, qty: 4, unitCostMinor: Math.round(price * 0.45), refType: 'test_opening', refId: 'seed-staging', locationKind: 'sellable' });
+      }
+    }
+  });
+  console.log('Staging TEST data created (all rows flagged is_test_fixture / "[TEST]"). Credentials (shown once):');
+  for (const c of creds) console.log('  ' + c);
+  await sql.end();
+}
+main().catch(async (e) => { console.error(e.message ?? e); process.exit(1); });
