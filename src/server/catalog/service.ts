@@ -216,7 +216,7 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
       b.slug AS brand_slug, b.name_ar AS brand_ar, b.name_fr AS brand_fr, b.name_latin AS brand_latin, c.slug AS collection_slug,
       (SELECT json_agg(json_build_object('id', s.id, 'code', s.code, 'kind', s.kind, 'size_ml', s.size_ml, 'price_minor', s.price_minor, 'compare_at_minor', s.compare_at_minor) ORDER BY s.size_ml DESC NULLS LAST)
          FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL) AS skus,
-      (SELECT json_agg(json_build_object('key', m.storage_key, 'alt_ar', m.alt_ar, 'alt_fr', m.alt_fr, 'w', m.width, 'h', m.height) ORDER BY pm.sort) FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id) AS media,
+      (SELECT json_agg(json_build_object('key', m.storage_key, 'alt_ar', m.alt_ar, 'alt_fr', m.alt_fr, 'w', m.width, 'h', m.height, 'mime', m.mime) ORDER BY pm.sort) FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id) AS media,
       (SELECT ROUND(AVG(rating)::numeric, 1) FROM reviews r WHERE r.product_id = p.id AND r.status = 'published') AS rating,
       (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id AND r.status = 'published') AS reviews,
       (SELECT COALESCE(SUM(ol.qty),0) FROM order_lines ol JOIN skus s2 ON s2.id = ol.sku_id JOIN orders o ON o.id = ol.order_id WHERE s2.product_id = p.id AND o.status NOT IN ('cancelled','refused') AND ol.kind = 'sale') AS sold

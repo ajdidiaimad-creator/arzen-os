@@ -6,7 +6,7 @@ import { getSql } from '@/server/core/db';
 import * as catalog from '@/server/catalog/service';
 import { lang as getLang, customerContext } from '@/server/http/context';
 import { t } from '@/lib/i18n';
-import { ProductImage } from '@/components/ProductImage';
+import { ProductGallery } from '@/components/ProductGallery';
 import { ProductBuy } from '@/components/ProductBuy';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -39,7 +39,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <Link href="/">{d.home}</Link> / <Link href={`/shop?brand=${p.brandSlug}`}>{lang === 'ar' ? p.brandAr : p.brandLatin}</Link> / <span>{p.nameLatin}</span>
       </nav>
       <div className="two-col">
-        <div className="panel soft" style={{ maxWidth: 520 }}><ProductImage media={p.media} name={p.nameLatin} moods={p.moods} lang={lang} /></div>
+        <div className="panel soft" style={{ maxWidth: 520 }}><ProductGallery media={p.media} name={p.nameLatin} moods={p.moods} lang={lang} /></div>
         <div className="stack">
           <span className="pill pill-gold" style={{ justifySelf: 'start' }}>{lang === 'ar' ? p.brandAr : p.brandLatin}</span>
           <h1 className="latin" style={{ fontSize: 40, margin: 0 }}>{p.nameLatin}</h1>
