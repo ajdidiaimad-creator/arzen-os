@@ -3,7 +3,7 @@ import { t, type Lang } from '@/lib/i18n';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift } from './Icons';
 import { LangSwitch, SearchToggle } from './HeaderClient';
 
-export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: number; store: { socials?: Record<string, string> } }) {
+export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: number; store: { socials?: Record<string, string>; logoUrl?: string } }) {
   const d = t(lang);
   return (
     <header className="site-header">
@@ -16,7 +16,7 @@ export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: numb
             <SearchToggle label={d.search} placeholder={d.searchPh} />
           </div>
           <Link href="/" className="logo" aria-label="ARZEN PARFUMS">
-            <span className="w">ARZEN</span><span className="s">{d.brandSub}</span>
+            <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} />
           </Link>
           <div className="hdr-end"><LangSwitch lang={lang} /></div>
         </div>
@@ -39,7 +39,7 @@ export function Footer({ lang, store, pages = [] }: { lang: Lang; store: any; pa
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <div className="logo" style={{ textAlign: 'start' }}><span className="w" style={{ fontSize: 26 }}>ARZEN</span><span className="s">PARFUMS</span></div>
+          <img src={store?.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} style={{ height: 44 }} />
           <p className="muted">{d.footerAbout}</p>
           <p className="muted" style={{ fontSize: 13 }}>{store?.domain}</p>
         </div>

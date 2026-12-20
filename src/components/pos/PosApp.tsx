@@ -157,7 +157,7 @@ function Till({ call, shift, me }: any) {
   return (
     <div className="pos">
       <header className="pos-top">
-        <b>ARZEN POS</b><span className="muted">{shift.branch} · {shift.register} · {me}</span>
+        <span className="row" style={{ gap: 6, alignItems: "center" }}><img src="/brand/arzen-wordmark.png" alt="ARZEN" style={{ height: 18, width: "auto" }} width={900} height={160} /><b>POS</b></span><span className="muted">{shift.branch} · {shift.register} · {me}</span>
         <div className="row" style={{ gap: 6 }}>
           <button className="btn btn-ghost btn-sm" onClick={() => setPanel(panel === 'held' ? 'none' : 'held')}>المعلّقة</button>
           <button className="btn btn-ghost btn-sm" onClick={() => setPanel(panel === 'cash' ? 'none' : 'cash')}>إدخال/إخراج نقد</button>

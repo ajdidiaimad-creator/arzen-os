@@ -11,6 +11,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const sql = getSql();
   const lang = await getLang();
   const store = await getConfig(sql, 'store');
+  // owner's uploaded logo (Site editor → store info) wins over the bundled brand file
+  const [logo] = store.logo_media_id ? await sql`SELECT storage_key FROM media WHERE id = ${store.logo_media_id}` : [];
+  store.logoUrl = logo ? '/media/' + String(logo.storage_key).replace(/^public\//, '') : '/brand/arzen-logo.png';
   const token = await cartToken();
   let count = 0;
   if (token && /^[0-9a-f-]{36}$/i.test(token)) {
