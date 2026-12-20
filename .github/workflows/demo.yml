@@ -1,0 +1,57 @@
+# Temporary online STAGING demo (labelled TEST data only) — runs the app inside a GitHub Actions job
+# and exposes it through a Cloudflare quick tunnel (random *.trycloudflare.com URL, no account).
+# Start: Actions → "Online demo" → Run workflow. It stops by itself after `hours` (max ~5.8).
+name: Online demo
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: How long to keep the demo online (hours, max 5.8)
+        default: '5.5'
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: arzen, POSTGRES_PASSWORD: arzen_demo, POSTGRES_DB: arzen_staging }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      APP_ENV: staging
+      DATABASE_URL: postgresql://arzen:arzen_demo@localhost:5432/arzen_staging
+      STORAGE_DIR: /tmp/arzen-storage
+      BACKUP_DIR: /tmp/arzen-backups
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Start tunnel (to learn the public URL before build)
+        run: |
+          curl -fsSL -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x cloudflared
+          nohup ./cloudflared tunnel --no-autoupdate --url http://localhost:3000 > tunnel.log 2>&1 &
+          for i in $(seq 1 60); do URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' tunnel.log | head -1); [ -n "$URL" ] && break; sleep 2; done
+          echo "APP_URL=$URL" >> "$GITHUB_ENV"
+          echo "DEMO_URL $URL"
+      - name: Secrets for this run only
+        run: |
+          echo "APP_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "WEBHOOK_SECRET_PAYMENT=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          echo "WEBHOOK_SECRET_CARRIER=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: npm run migrate
+      - name: Seed TEST data (prints test logins once)
+        run: npm run seed:staging
+      - name: Serve
+        run: |
+          nohup npm start -- -p 3000 > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3000/login && break; sleep 2; done
+          curl -fs -o /dev/null -w "local /login %{http_code}\n" http://localhost:3000/login
+          echo "DEMO READY $APP_URL"
+          SECS=$(python3 -c "print(int(min(float('${{ inputs.hours }}'),5.8)*3600))")
+          sleep "$SECS" || true
+      - if: always()
+        run: tail -n 100 app.log || true
