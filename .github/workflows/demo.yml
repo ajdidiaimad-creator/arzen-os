@@ -44,9 +44,7 @@ jobs:
           echo "::notice title=DEMO_URL::$URL"
       - name: Secrets for this run only
         run: |
-          echo "APP_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "WEBHOOK_SECRET_PAYMENT=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
-          echo "WEBHOOK_SECRET_CARRIER=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          for k in APP_ENCRYPTION_KEY WEBHOOK_SECRET_PAYMENT WEBHOOK_SECRET_CARRIER; do v=$(openssl rand -hex 32); echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done
       - run: npm run build
       - run: npm run migrate
       - name: Seed TEST data (prints test logins once)
@@ -56,8 +54,8 @@ jobs:
       - name: Serve
         run: |
           nohup npm start -- -p 3000 > app.log 2>&1 &
-          for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3000/login && break; sleep 2; done
-          curl -fs -o /dev/null -w "local /login %{http_code}\n" http://localhost:3000/login
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3000/admin/login && break; sleep 2; done
+          curl -fs -o /dev/null -w "local /admin/login %{http_code}\n" http://localhost:3000/admin/login
           echo "DEMO READY $APP_URL"
           echo "::notice title=DEMO_READY::$APP_URL"
           # Publish the live URL on a side branch so it can be read while the job is still running.

@@ -10,7 +10,7 @@ services:
     region: frankfurt
     buildCommand: npm ci && npm run build
     startCommand: export APP_URL=${APP_URL:-$RENDER_EXTERNAL_URL} && npm run migrate && npm run seed:staging && npm start -- -p $PORT
-    healthCheckPath: /login
+    healthCheckPath: /admin/login
     envVars:
       - key: NODE_VERSION
         value: "22"
