@@ -1,0 +1,268 @@
+/**
+ * POS (R10, R21.04): shifts, drawer, fast sale with the SAME pricing/inventory/order services as the web.
+ * Offline policy (R10.06): drafts only — a sale is never confirmed offline; queued drafts are re-submitted with the
+ * same idempotency key when the connection returns, and re-priced/re-checked on the server.
+ */
+import type { Sql } from '../core/db';
+import { n } from '../core/db';
+import type { Actor } from '../core/actor';
+import { requirePerm, can } from '../core/actor';
+import { audit } from '../core/audit';
+import { emit } from '../core/outbox';
+import { clock } from '../core/clock';
+import { conflict, invalid, notFound, forbidden } from '../core/errors';
+import { docNumber } from '../core/util';
+import { normalizeMoroccanPhone, maskPhone } from '../core/phone';
+import { verify } from '@node-rs/argon2';
+import * as inv from '../inventory/service';
+import * as customers from '../customers/service';
+import * as loyalty from '../loyalty/service';
+import * as referral from '../referral/service';
+import * as flash from '../flash/service';
+import { priceCart } from '../pricing/service';
+import { writeLines, recordPromoUsage, postRevenue, afterCompletion } from '../orders/service';
+import { post, ACC } from '../finance/ledger';
+
+export async function openShift(sql: Sql, actor: Actor, registerId: number, openingCashMinor: number) {
+  const [reg] = await sql`SELECT * FROM registers WHERE id = ${registerId} AND active`;
+  if (!reg) throw notFound('الصندوق');
+  requirePerm(actor, 'pos.sell', Number(reg.branch_id));
+  if (openingCashMinor < 0) throw invalid('bad_amount', 'الرصيد الافتتاحي غير صالح');
+  const [open] = await sql`SELECT id FROM shifts WHERE register_id = ${registerId} AND status = 'open'`;
+  if (open) throw conflict('shift_open', 'توجد وردية مفتوحة على هذا الصندوق');
+  const [s] = await sql`INSERT INTO shifts (register_id, branch_id, user_id, opening_cash_minor, opened_at) VALUES (${registerId}, ${reg.branch_id}, ${actor.userId}, ${openingCashMinor}, ${clock.now()}) RETURNING id`;
+  await sql`INSERT INTO cash_movements (shift_id, type, amount_minor, reason, user_id) VALUES (${s.id}, 'opening', ${openingCashMinor}, 'رصيد افتتاحي', ${actor.userId})`;
+  await audit(sql, actor, 'shift.open', 'shift', Number(s.id), { after: { openingCashMinor }, branchId: Number(reg.branch_id) });
+  return Number(s.id);
+}
+
+async function shiftFor(sql: Sql, actor: Actor, shiftId: number) {
+  const [s] = await sql`SELECT * FROM shifts WHERE id = ${shiftId}`;
+  if (!s) throw notFound('الوردية');
+  if (s.status !== 'open') throw conflict('shift_closed', 'الوردية مغلقة');
+  if (Number(s.user_id) !== actor.userId && !can(actor, 'shift.close', Number(s.branch_id))) throw forbidden('هذه الوردية لموظف آخر');
+  requirePerm(actor, 'pos.sell', Number(s.branch_id));
+  return s;
+}
+
+/** Customer lookup by phone: shows only what the role allows (no full phone for cashiers). */
+export async function lookupCustomer(sql: Sql, actor: Actor, phone: string) {
+  requirePerm(actor, 'customers.view');
+  const c = await customers.findByPhone(sql, phone);
+  if (!c) return null;
+  const pts = await loyalty.pointsBalance(sql, Number(c.id));
+  const card = await loyalty.stampCard(sql, Number(c.id));
+  const credit = await loyalty.creditBalance(sql, Number(c.id));
+  const recent = await sql`SELECT o.number, o.channel, o.total_minor, o.created_at, o.status FROM orders o WHERE o.customer_id = ${c.id} ORDER BY o.created_at DESC LIMIT 5`;
+  return { id: Number(c.id), name: c.name, phone: can(actor, 'customers.view_pii') ? c.phone_e164 : maskPhone(c.phone_e164), tier: c.tier,
+    points: pts, stamps: card.stamps.length, stampsRequired: card.required, entitlement: card.entitlement, creditMinor: credit.availableMinor,
+    recentOrders: recent.map((r) => ({ ...r, total_minor: n(r.total_minor) })) };
+}
+
+export interface PosSaleInput {
+  shiftId: number;
+  lines: { skuId: number; qty: number; flashCampaignId?: number | null }[];
+  customer?: { phone: string; name?: string; newConsent?: { whatsapp?: boolean; sms?: boolean; email?: boolean }; privacyExplained?: boolean } | null;
+  couponCode?: string | null;
+  referralCode?: string | null;
+  partnerCode?: string | null;
+  pointsToRedeem?: number;
+  creditToUseMinor?: number;
+  manualDiscount?: { bps?: number; amountMinor?: number; reason: string; approverEmail?: string; approverPin?: string } | null;
+  payments: { method: 'cash' | 'card_pos' | 'bank_transfer'; amountMinor: number; tenderedMinor?: number; reference?: string }[];
+  sixthGiftSkuId?: number | null;
+  idempotencyKey: string;
+  expectedTotalMinor?: number | null;
+}
+
+export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
+  const [dup] = await sql`SELECT id, number FROM orders WHERE idempotency_key = ${i.idempotencyKey}`;
+  if (dup) return { orderId: Number(dup.id), number: dup.number as string, duplicate: true };
+  const shift = await shiftFor(sql, actor, i.shiftId);
+  const branch = Number(shift.branch_id);
+  let customerId: number | null = null;
+  let phone: string | null = null;
+  if (i.customer?.phone) {
+    phone = normalizeMoroccanPhone(i.customer.phone);
+    if (!phone) throw invalid('bad_phone', 'رقم الهاتف غير صالح');
+    const existing = await customers.findByPhone(sql, phone);
+    if (!existing && !i.customer.privacyExplained) throw invalid('privacy_required', 'وضّح سياسة الخصوصية للعميل قبل إنشاء حسابه');
+    const c = await customers.upsertByPhone(sql, actor, { phone, name: i.customer.name, channel: 'pos', branchId: branch });
+    customerId = Number(c.id);
+    for (const ch of ['whatsapp', 'sms', 'email'] as const) if (i.customer.newConsent?.[ch] !== undefined) await customers.recordConsent(sql, actor, customerId, ch, !!i.customer.newConsent[ch], 'pos');
+  }
+  // manual discount authorization (server-side): cashier limit or manager approval with PIN
+  let manual: any = null;
+  if (i.manualDiscount) {
+    const [me] = await sql`SELECT manual_discount_limit_bps FROM users WHERE id = ${actor.userId}`;
+    let approverOk = false; let approverId: number | null = null;
+    if (i.manualDiscount.approverEmail && i.manualDiscount.approverPin) {
+      const [ap] = await sql`SELECT u.id, u.pos_pin_hash, u.status FROM users u WHERE u.email = ${i.manualDiscount.approverEmail.toLowerCase()}`;
+      if (ap?.status === 'active' && ap.pos_pin_hash && (await verify(ap.pos_pin_hash, i.manualDiscount.approverPin))) {
+        const { loadStaffActor } = await import('../core/actor');
+        const apActor = await loadStaffActor(sql, Number(ap.id));
+        if (apActor && can(apActor, 'pos.discount.override', branch)) { approverOk = true; approverId = Number(ap.id); }
+      }
+      if (!approverOk) throw forbidden('موافقة المدير غير صحيحة');
+    }
+    manual = { bps: i.manualDiscount.bps, amountMinor: i.manualDiscount.amountMinor, reason: i.manualDiscount.reason, cashierLimitBps: me?.manual_discount_limit_bps ?? 0, approverLimitOk: approverOk, approverUserId: approverId };
+  }
+  const pricing = await priceCart(sql, { channel: 'pos', lines: i.lines, customerId, couponCode: i.couponCode, referralCode: i.referralCode, deliveryMethod: 'in_store',
+    pointsToRedeem: i.pointsToRedeem, creditToUseMinor: i.creditToUseMinor, manualDiscount: manual, branchId: branch });
+  if (manual && pricing.rejected.some((r) => r.id === 'manual')) throw forbidden(pricing.rejected.find((r) => r.id === 'manual')!.reason);
+  if (i.couponCode && pricing.rejected.some((r) => String(r.id).startsWith('coupon:'))) throw invalid('coupon_invalid', pricing.rejected.find((r) => String(r.id).startsWith('coupon:'))!.reason);
+  if (i.expectedTotalMinor != null && i.expectedTotalMinor !== pricing.totalMinor) throw conflict('price_changed', 'تغيّر المجموع — أعد المراجعة', { pricing });
+  const paid = i.payments.reduce((s, p) => s + p.amountMinor, 0);
+  if (paid !== pricing.amountDueMinor) throw invalid('payment_mismatch', `مجموع الدفعات (${paid / 100}) لا يساوي المستحق (${pricing.amountDueMinor / 100})`);
+  for (const p of i.payments) {
+    if (p.amountMinor <= 0) throw invalid('bad_amount', 'مبلغ دفع غير صالح');
+    if (p.method === 'cash' && p.tenderedMinor != null && p.tenderedMinor < p.amountMinor) throw invalid('tender_short', 'المبلغ المستلم أقل من المطلوب');
+    if (p.method !== 'cash' && !p.reference) throw invalid('reference_required', 'رقم مرجع الدفع بالبطاقة/التحويل مطلوب');
+  }
+  const refCheck = i.referralCode ? await referral.checkReferral(sql, i.referralCode, phone, customerId) : null;
+  const partnerCheck = i.partnerCode ? await referral.checkPartnerCode(sql, i.partnerCode) : null;
+  const attribution = await referral.decideAttribution(sql, { referral: refCheck, referralCode: i.referralCode, partner: partnerCheck, partnerCode: i.partnerCode });
+  const number = docNumber('PS');
+  const method = i.payments.length > 1 ? 'mixed' : i.payments[0]?.method ?? (pricing.creditUsedMinor ? 'credit' : 'cash');
+  const [o] = await sql`INSERT INTO orders (number, channel, branch_id, customer_id, status, payment_status, payment_method, delivery_method, subtotal_minor, discount_minor, shipping_minor, tax_minor,
+      total_minor, credit_used_minor, points_redeemed, pricing_snapshot, contact, attribution, employee_user_id, shift_id, idempotency_key, created_at)
+    VALUES (${number}, 'pos', ${branch}, ${customerId}, 'completed', 'paid', ${method}, 'in_store', ${pricing.subtotalMinor}, ${pricing.discountMinor}, 0, ${pricing.taxMinor},
+      ${pricing.totalMinor}, ${pricing.creditUsedMinor}, ${pricing.pointsRedeemed}, ${sql.json({ ...pricing, manualApprover: manual?.approverUserId ?? null } as any)},
+      ${sql.json({ name: i.customer?.name ?? null, phone })}, ${sql.json(attribution as any)}, ${actor.userId}, ${i.shiftId}, ${i.idempotencyKey}, ${clock.now()}) RETURNING id`;
+  const orderId = Number(o.id);
+  await writeLines(sql, orderId, pricing);
+  for (const l of pricing.lines.filter((x) => x.flashCampaignId))
+    await flash.claim(sql, { campaignId: l.flashCampaignId!, customerKey: phone ?? `pos:${orderId}`, qty: l.qty, channel: 'pos', refType: 'order', refId: String(orderId), mode: 'confirm' });
+  // reserve then consume immediately: same atomic availability check as the web (last unit can't be sold twice)
+  for (const l of pricing.lines) await inv.reserve(sql, { skuId: l.skuId, branchId: branch, qty: l.qty, refType: 'order', refId: orderId });
+  if (i.sixthGiftSkuId && customerId) {
+    const qualifying = pricing.lines.filter((l) => l.kind === 'sale').reduce((s, l) => s + l.netMinor, 0);
+    const el = await loyalty.sixthGiftEligibility(sql, customerId, qualifying);
+    if (!el.eligible || !el.giftSkuIds?.includes(i.sixthGiftSkuId)) throw invalid('gift_not_eligible', el.reason ?? 'الهدية غير متاحة');
+    await loyalty.reserveSixthGift(sql, el.entitlementId!, orderId, i.sixthGiftSkuId, branch);
+    await sql`INSERT INTO order_lines (order_id, sku_id, qty, unit_price_minor, discount_minor, line_total_minor, kind) VALUES (${orderId}, ${i.sixthGiftSkuId}, 1, 0, 0, 0, 'reward')`;
+  }
+  await inv.consumeReservations(sql, 'order', orderId);
+  const sellLoc = await inv.locationId(sql, branch, 'SELL');
+  let cogs = 0, giftCost = 0;
+  for (const l of await sql`SELECT * FROM order_lines WHERE order_id = ${orderId}`) {
+    const parts = await moveSale(sql, actor, Number(l.sku_id), l.qty, branch, sellLoc, orderId);
+    const c = parts.reduce((s: number, p: any) => s + p.qty * p.unitCostMinor, 0);
+    await sql`UPDATE order_lines SET unit_cost_minor = ${Math.round(c / l.qty)} WHERE id = ${l.id}`;
+    if (l.kind === 'sale') cogs += c; else giftCost += c;
+  }
+  for (const p of i.payments) {
+    await sql`INSERT INTO payments (order_id, method, provider, status, amount_minor, tendered_minor, change_minor, reference, recorded_by)
+      VALUES (${orderId}, ${p.method}, 'pos', 'paid', ${p.amountMinor}, ${p.tenderedMinor ?? null}, ${p.tenderedMinor != null ? p.tenderedMinor - p.amountMinor : null}, ${p.reference ?? null}, ${actor.userId})`;
+    if (p.method === 'cash') await sql`INSERT INTO cash_movements (shift_id, type, amount_minor, order_id, user_id) VALUES (${i.shiftId}, 'sale', ${p.amountMinor}, ${orderId}, ${actor.userId})`;
+  }
+  if (pricing.creditUsedMinor > 0 && customerId) {
+    await loyalty.useCredit(sql, customerId, orderId, pricing.creditUsedMinor, { skuIds: i.lines.map((l) => l.skuId), subtotalMinor: pricing.subtotalMinor });
+    await sql`INSERT INTO payments (order_id, method, provider, status, amount_minor, recorded_by) VALUES (${orderId}, 'credit', 'internal', 'paid', ${pricing.creditUsedMinor}, ${actor.userId})`;
+  }
+  await recordPromoUsage(sql, orderId, customerId, pricing, i.couponCode);
+  await referral.recordAttribution(sql, orderId, customerId, attribution);
+  await sql`INSERT INTO order_status_history (order_id, from_status, to_status, user_id, reason, at) VALUES (${orderId}, NULL, 'completed', ${actor.userId}, 'بيع نقطة البيع', ${clock.now()})`;
+  const [order] = await sql`SELECT * FROM orders WHERE id = ${orderId}`;
+  await postRevenue(sql, actor, order, cogs, giftCost);
+  await afterCompletion(sql, actor, orderId);
+  await emit(sql, 'PosSalePaid', 'order', orderId, { shiftId: i.shiftId });
+  if (manual?.approverUserId) await audit(sql, actor, 'pos.discount_override', 'order', orderId, { after: { approver: manual.approverUserId, bps: manual.bps, amount: manual.amountMinor }, reason: manual.reason, branchId: branch });
+  const change = i.payments.filter((p) => p.method === 'cash' && p.tenderedMinor != null).reduce((s, p) => s + (p.tenderedMinor! - p.amountMinor), 0);
+  return { orderId, number, totalMinor: pricing.totalMinor, changeMinor: change, pricing, duplicate: false };
+}
+
+async function moveSale(sql: Sql, actor: Actor, skuId: number, qty: number, branch: number, from: number, orderId: number): Promise<any[]> {
+  const [sku] = await sql`SELECT kind, track_inventory FROM skus WHERE id = ${skuId}`;
+  if (!sku.track_inventory) return [];
+  if (sku.kind === 'bundle') {
+    const out: any[] = [];
+    for (const c of await sql`SELECT component_sku_id, qty FROM bundle_components WHERE bundle_sku_id = ${skuId}`) out.push(...(await moveSale(sql, actor, Number(c.component_sku_id), qty * Number(c.qty), branch, from, orderId)));
+    return out;
+  }
+  return inv.moveFifo(sql, actor, { type: 'sale', skuId, qty, branchId: branch, fromLocationId: from, toLocationId: null, refType: 'order', refId: orderId });
+}
+
+/** Cash in/out of drawer with reason; requires permission (manager) — R10.04 */
+export async function cashMovement(sql: Sql, actor: Actor, shiftId: number, type: 'cash_in' | 'cash_out', amountMinor: number, reason: string, destination: 'bank' | 'expense' = 'bank') {
+  const [s] = await sql`SELECT * FROM shifts WHERE id = ${shiftId}`;
+  if (!s || s.status !== 'open') throw conflict('shift_closed', 'الوردية غير مفتوحة');
+  requirePerm(actor, 'pos.cash.move', Number(s.branch_id));
+  if (!reason?.trim() || amountMinor <= 0) throw invalid('reason_required', 'المبلغ والسبب مطلوبان');
+  const signed = type === 'cash_in' ? amountMinor : -amountMinor;
+  const [m] = await sql`INSERT INTO cash_movements (shift_id, type, amount_minor, reason, user_id, approved_by) VALUES (${shiftId}, ${type}, ${signed}, ${reason}, ${actor.userId}, ${actor.userId}) RETURNING id`;
+  const other = destination === 'bank' ? ACC.bank : ACC.otherOpex;
+  await post(sql, actor, { refType: 'shift', refId: shiftId, memo: `${type === 'cash_in' ? 'إدخال' : 'إخراج'} نقد: ${reason}`, idempotencyKey: `je:cash:${m.id}`, branchId: Number(s.branch_id), channel: 'pos',
+    lines: type === 'cash_in' ? [{ account: ACC.cash, debit: amountMinor }, { account: other, credit: amountMinor }] : [{ account: other, debit: amountMinor }, { account: ACC.cash, credit: amountMinor }] });
+  await audit(sql, actor, `shift.${type}`, 'shift', shiftId, { after: { amountMinor }, reason, branchId: Number(s.branch_id) });
+}
+
+export async function shiftSummary(sql: Sql, shiftId: number) {
+  const [s] = await sql`SELECT * FROM shifts WHERE id = ${shiftId}`;
+  const [c] = await sql`SELECT COALESCE(SUM(amount_minor),0) AS cash FROM cash_movements WHERE shift_id = ${shiftId}`;
+  const byMethod = await sql`SELECT p.method, COALESCE(SUM(p.amount_minor),0) AS total, COUNT(DISTINCT p.order_id) AS orders FROM payments p JOIN orders o ON o.id = p.order_id
+    WHERE o.shift_id = ${shiftId} AND p.status = 'paid' GROUP BY p.method`;
+  const [sales] = await sql`SELECT COUNT(*) AS n, COALESCE(SUM(total_minor),0) AS t, COALESCE(SUM(discount_minor),0) AS d FROM orders WHERE shift_id = ${shiftId} AND channel = 'pos'`;
+  return { shiftId, status: s.status, openingCashMinor: n(s.opening_cash_minor), expectedCashMinor: Number(c.cash), salesCount: Number(sales.n), salesTotalMinor: Number(sales.t),
+    discountsMinor: Number(sales.d), byMethod: byMethod.map((r) => ({ method: r.method, totalMinor: Number(r.total), orders: Number(r.orders) })),
+    countedCashMinor: s.counted_cash_minor != null ? n(s.counted_cash_minor) : null, varianceMinor: s.variance_minor != null ? n(s.variance_minor) : null };
+}
+
+/** Close with physical count: expected = opening + cash sales - refunds ± movements; variance documented & posted. */
+export async function closeShift(sql: Sql, actor: Actor, shiftId: number, countedCashMinor: number, varianceReason?: string) {
+  const [s] = await sql`SELECT * FROM shifts WHERE id = ${shiftId} FOR UPDATE`;
+  if (!s || s.status !== 'open') throw conflict('shift_closed', 'الوردية غير مفتوحة');
+  if (Number(s.user_id) !== actor.userId) requirePerm(actor, 'shift.close', Number(s.branch_id)); else requirePerm(actor, 'pos.sell', Number(s.branch_id));
+  const sum = await shiftSummary(sql, shiftId);
+  const variance = countedCashMinor - sum.expectedCashMinor;
+  if (variance !== 0 && !varianceReason?.trim()) throw invalid('variance_reason', `يوجد فرق ${variance / 100} درهم — السبب مطلوب`);
+  await sql`UPDATE shifts SET status = 'closed', expected_cash_minor = ${sum.expectedCashMinor}, counted_cash_minor = ${countedCashMinor}, variance_minor = ${variance},
+    variance_reason = ${varianceReason ?? null}, closed_at = ${clock.now()}, closed_by = ${actor.userId} WHERE id = ${shiftId}`;
+  if (variance !== 0) {
+    await post(sql, actor, { refType: 'shift', refId: shiftId, memo: `فرق إغلاق الصندوق: ${varianceReason}`, idempotencyKey: `je:shift_var:${shiftId}`, branchId: Number(s.branch_id), channel: 'pos',
+      lines: variance < 0 ? [{ account: ACC.cashShort, debit: -variance }, { account: ACC.cash, credit: -variance }] : [{ account: ACC.cash, debit: variance }, { account: ACC.cashOver, credit: variance }] });
+    await sql`INSERT INTO security_alerts (kind, subject_user_id, branch_id, evidence) VALUES ('cash_variance', ${s.user_id}, ${s.branch_id}, ${sql.json({ shiftId, variance, reason: varianceReason ?? null })})`;
+  }
+  await audit(sql, actor, 'shift.close', 'shift', shiftId, { after: { ...sum, countedCashMinor, variance }, reason: varianceReason, branchId: Number(s.branch_id) });
+  return { ...sum, countedCashMinor, varianceMinor: variance };
+}
+
+export async function holdSale(sql: Sql, actor: Actor, shiftId: number, label: string, payload: unknown) {
+  await shiftFor(sql, actor, shiftId);
+  const [h] = await sql`INSERT INTO pos_held_sales (shift_id, label, payload) VALUES (${shiftId}, ${label}, ${sql.json(payload as any)}) RETURNING id`;
+  return Number(h.id);
+}
+export async function resumeSale(sql: Sql, actor: Actor, holdId: number) {
+  const [h] = await sql`UPDATE pos_held_sales SET resumed_at = ${clock.now()} WHERE id = ${holdId} AND resumed_at IS NULL RETURNING *`;
+  if (!h) throw notFound('العملية المعلقة');
+  await shiftFor(sql, actor, Number(h.shift_id));
+  return h.payload;
+}
+
+/** Receipt payload (thermal / PDF / digital). No cost or commission info. */
+export async function receipt(sql: Sql, actor: Actor, orderId: number) {
+  const [o] = await sql`SELECT o.*, b.name_ar AS branch_name, b.address AS branch_address, u.name AS employee FROM orders o JOIN branches b ON b.id = o.branch_id LEFT JOIN users u ON u.id = o.employee_user_id WHERE o.id = ${orderId}`;
+  if (!o) throw notFound('الطلب');
+  requirePerm(actor, 'orders.view', Number(o.branch_id));
+  const lines: any[] = await sql`SELECT ol.qty, ol.unit_price_minor, ol.discount_minor, ol.line_total_minor, ol.kind, s.code, s.barcode, COALESCE(p.name_latin, s.name_fr) AS name, s.size_ml
+    FROM order_lines ol JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE ol.order_id = ${orderId} ORDER BY ol.id`;
+  const pays: any[] = await sql`SELECT method, amount_minor, tendered_minor, change_minor, reference FROM payments WHERE order_id = ${orderId} AND status = 'paid'`;
+  const [c] = o.customer_id ? await sql`SELECT loyalty_token, referral_code FROM customers WHERE id = ${o.customer_id}` : [null];
+  return { number: o.number, at: o.created_at, branch: o.branch_name, branchAddress: o.branch_address, employee: o.employee,
+    lines: lines.map((l) => ({ ...l, unit_price_minor: n(l.unit_price_minor), discount_minor: n(l.discount_minor), line_total_minor: n(l.line_total_minor) })),
+    subtotalMinor: n(o.subtotal_minor), discountMinor: n(o.discount_minor), totalMinor: n(o.total_minor), creditUsedMinor: n(o.credit_used_minor),
+    payments: pays.map((p) => ({ ...p, amount_minor: n(p.amount_minor) })), loyaltyToken: c?.loyalty_token ?? null, referralCode: c?.referral_code ?? null };
+}
+
+/** Plain-text ESC/POS-friendly rendering (42 columns) for thermal printers. */
+export function receiptText(r: Awaited<ReturnType<typeof receipt>>): string {
+  const W = 42; const pad = (l: string, rr: string) => l + ' '.repeat(Math.max(1, W - l.length - rr.length)) + rr;
+  const mad = (m: number) => (m / 100).toFixed(2);
+  const out = ['ARZEN PARFUMS', r.branch, r.branchAddress ?? '', '-'.repeat(W), `N° ${r.number}`, new Date(r.at).toLocaleString('fr-MA', { timeZone: 'Africa/Casablanca' }), `Vendeur: ${r.employee ?? ''}`, '-'.repeat(W)];
+  for (const l of r.lines) { out.push(`${l.name}${l.size_ml ? ' ' + Number(l.size_ml) + 'ml' : ''}`.slice(0, W)); out.push(pad(`  ${l.qty} x ${mad(l.unit_price_minor)}`, mad(l.line_total_minor))); if (l.discount_minor) out.push(pad('  Remise', '-' + mad(l.discount_minor))); }
+  out.push('-'.repeat(W), pad('TOTAL MAD', mad(r.totalMinor)));
+  for (const p of r.payments) { out.push(pad(p.method, mad(p.amount_minor))); if (p.change_minor) out.push(pad('Rendu', mad(n(p.change_minor)))); }
+  out.push('-'.repeat(W), 'شكرًا لثقتكم — عطرك… بصمتك', 'arzenparfums.com');
+  return out.join('\n');
+}
+void emit;

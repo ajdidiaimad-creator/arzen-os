@@ -1,0 +1,42 @@
+import postgres from 'postgres';
+
+export type Sql = postgres.Sql<Record<string, unknown>> | postgres.TransactionSql<Record<string, unknown>>;
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __arzenSql: postgres.Sql | undefined;
+}
+
+export function getSql(): postgres.Sql {
+  if (!globalThis.__arzenSql) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error('DATABASE_URL is not configured');
+    globalThis.__arzenSql = postgres(url, {
+      max: Number(process.env.DB_POOL_MAX ?? 10),
+      onnotice: () => {},
+      types: { bigint: postgres.BigInt },
+      transform: { undefined: null },
+    });
+  }
+  return globalThis.__arzenSql;
+}
+
+/** Run fn in a transaction (or reuse the given transaction). Retries serialization failures/deadlocks. */
+export async function tx<T>(fn: (t: postgres.TransactionSql) => Promise<T>, existing?: Sql): Promise<T> {
+  if (existing && 'savepoint' in existing) return fn(existing as postgres.TransactionSql);
+  const sql = getSql();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return (await sql.begin(fn)) as T;
+    } catch (e: any) {
+      if ((e?.code === '40001' || e?.code === '40P01') && attempt < 4) {
+        await new Promise((r) => setTimeout(r, 20 * (attempt + 1) + Math.random() * 30));
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
+/** Convert bigint-ish DB values to number safely (amounts are minor units < 2^53). */
+export const n = (v: unknown): number => (v === null || v === undefined ? 0 : Number(v));
