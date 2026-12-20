@@ -61,7 +61,7 @@ async function Integrations({ actor, sql }: any) {
 async function Backups() {
   const dir = process.env.BACKUP_DIR ?? './storage/backups';
   const files = await readdir(dir).catch(() => [] as string[]);
-  const rows = await Promise.all(files.filter((f) => f.endsWith('.dump')).map(async (f) => ({ f, s: await stat(path.join(dir, f)) })));
+  const rows = await Promise.all(files.filter((f) => (f.endsWith('.dump') || f.endsWith('.dump.enc'))).map(async (f) => ({ f, s: await stat(path.join(dir, f)) })));
   rows.sort((a, b) => b.s.mtimeMs - a.s.mtimeMs);
   return (
     <Section title="النسخ الاحتياطي">

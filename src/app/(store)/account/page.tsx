@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import QRCode from 'qrcode';
+import { PrintButton } from '@/components/admin/PrintButton';
 import { getSql } from '@/server/core/db';
 import { lang as getLang, customerContext } from '@/server/http/context';
 import { customerOrders } from '@/server/orders/service';
@@ -9,6 +11,7 @@ import { money, t } from '@/lib/i18n';
 import { OtpLogin, ConsentToggles, LogoutButton } from '@/components/AccountClient';
 import { statusLabel } from '@/components/OrderView';
 
+const loyaltyTiers = { silver: 'Silver', gold: 'Gold', vip: 'VIP' };
 export const metadata = { title: 'حسابي · Mon compte', robots: { index: false } };
 export default async function Account() {
   const lang = await getLang();
@@ -17,9 +20,18 @@ export default async function Account() {
   if (!ctx.signedIn) return <div className="container page" style={{ maxWidth: 480 }}><h1>{d.login}</h1><OtpLogin lang={lang} devVisible={(process.env.APP_ENV ?? 'development') !== 'production'} /></div>;
   const sql = getSql();
   const id = ctx.actor.customerId!;
-  const [c] = await sql`SELECT name, phone_e164, referral_code, tier FROM customers WHERE id = ${id}`;
+  const [c] = await sql`SELECT name, phone_e164, referral_code, tier, tier_expires_at, loyalty_token FROM customers WHERE id = ${id}`;
   const [orders, points, card, consents, favs, credit] = await Promise.all([customerOrders(sql, ctx.actor), loyalty.pointsBalance(sql, id), loyalty.stampCard(sql, id), customers.consents(sql, id), store.favorites(sql, ctx.actor), loyalty.creditBalance(sql, id)]);
+  // R16.01 membership card: the QR holds only an opaque token (no name/phone); the till resolves it on the server.
+  // R17.05 share QR: only the public referral code, never the phone.
+  const base = process.env.APP_URL ?? '';
+  const [memberQr, shareQr] = await Promise.all([
+    QRCode.toDataURL(`ARZEN-M:${c.loyalty_token}`, { margin: 1, width: 220 }),
+    QRCode.toDataURL(`${base}/r/${c.referral_code}`, { margin: 1, width: 220 }),
+  ]);
   const loyaltyCfg = await (await import('@/server/core/config')).getConfig(sql, 'loyalty');
+  const ownerTier = ((loyaltyCfg.tiers ?? []) as { code: string; name?: string }[]).find((t) => t.code === c.tier);
+  const tierName = ownerTier?.name ?? (loyaltyTiers as Record<string, string>)[c.tier] ?? c.tier;
   return (
     <div className="container page">
       <div className="row between"><h1>{c.name ?? d.account}</h1><LogoutButton label={d.logout} csrf={ctx.csrf} /></div>
@@ -29,6 +41,22 @@ export default async function Account() {
         <div className="kpi"><div className="l">{lang === 'ar' ? 'رصيدي' : 'Mon crédit'}</div><div className="v">{money((credit as any).availableMinor ?? (credit as any).totalMinor ?? 0, lang)}</div></div>
         <div className="kpi"><div className="l">{d.referralCode}</div><div className="v" dir="ltr" style={{ fontSize: 20 }}>{c.referral_code}</div><div className="u">{lang === 'ar' ? 'شاركه مع أصدقائك' : 'Partagez-le'}</div></div>
       </div>
+      <section className="panel member-card" style={{ marginBottom: 18 }}>
+        <div className="row between" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 18 }}>
+          <div className="stack" style={{ gap: 6 }}>
+            <span className="eyebrow">{lang === 'ar' ? 'بطاقة العضوية' : 'Carte de membre'}</span>
+            <b style={{ fontSize: 22 }}>ARZEN {tierName}</b>
+            <span className="muted">{c.tier_expires_at ? (lang === 'ar' ? `صالحة حتى ${new Date(c.tier_expires_at).toLocaleDateString('fr-MA')}` : `Valable jusqu'au ${new Date(c.tier_expires_at).toLocaleDateString('fr-MA')}`) : ''}</span>
+            <small className="muted">{lang === 'ar' ? 'أظهرها في المتجر ليُسجَّل الشراء في حسابك. لا تحتوي على اسمك أو هاتفك.' : "Présentez-la en boutique. Elle ne contient ni votre nom ni votre téléphone."}</small>
+            <PrintButton label={lang === 'ar' ? 'طباعة البطاقة' : 'Imprimer la carte'} />
+          </div>
+          <img src={memberQr} alt={lang === 'ar' ? 'رمز بطاقة العضوية' : 'QR carte de membre'} width={150} height={150} />
+          <div className="stack" style={{ gap: 6, alignItems: 'center' }}>
+            <img src={shareQr} alt={lang === 'ar' ? 'رمز مشاركة الكود مع صديق' : 'QR de parrainage'} width={110} height={110} />
+            <small className="muted">{lang === 'ar' ? 'شاركها مع صديقك' : 'Partagez avec un ami'}</small>
+          </div>
+        </div>
+      </section>
       <div className="two-col">
         <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{d.myOrders}</h2>
           {orders.length ? <table className="table"><tbody>{orders.map((o) => <tr key={o.id}><td><Link href={`/order/${o.trackingToken}`} dir="ltr">{o.number}</Link></td><td>{statusLabel(o.status, lang)}</td><td>{money(o.totalMinor, lang)}</td></tr>)}</tbody></table> : <p className="muted">—</p>}

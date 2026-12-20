@@ -57,6 +57,27 @@ function Till({ call, shift, me }: any) {
   const [key, setKey] = useState(newKey);
   const searchRef = useRef<HTMLInputElement>(null);
 
+  // Offline policy (R10.06): the basket is kept as a local draft on this device (products, quantities, codes and the sale's
+  // idempotency key; no customer phone or payment data). No sale is confirmed while offline: stock and money are decided only by
+  // the server. When the connection returns, "Pay" sends the same idempotency key, so a sale that did reach the server is never doubled.
+  const draftKey = `arzen-pos-draft-${shift.id}`;
+  const [online, setOnline] = useState(true);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const on = () => setOnline(true), off = () => setOnline(false);
+    window.addEventListener('online', on); window.addEventListener('offline', off);
+    try {
+      const d = JSON.parse(localStorage.getItem(draftKey) ?? 'null');
+      if (d?.lines?.length) { setLines(d.lines); setCodes(d.codes ?? { coupon: '', referral: '', partner: '' }); if (d.key) setKey(d.key); setRestored(true); }
+    } catch { localStorage.removeItem(draftKey); }
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, [draftKey]);
+  useEffect(() => {
+    if (lines.length) localStorage.setItem(draftKey, JSON.stringify({ lines, codes, key, savedAt: new Date().toISOString() }));
+    else localStorage.removeItem(draftKey);
+  }, [lines, codes, key, draftKey]);
+
   const add = (s: Sku) => {
     setLines((ls) => { const ex = ls.find((l) => l.skuId === s.skuId); return ex ? ls.map((l) => (l.skuId === s.skuId ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { skuId: s.skuId, qty: 1, name: s.name, code: s.code, priceMinor: s.priceMinor, available: s.available }]; });
     setQ(''); setResults([]); searchRef.current?.focus();
@@ -114,7 +135,7 @@ function Till({ call, shift, me }: any) {
   function reset() {
     setLines([]); setPhone(''); setCust(undefined); setNewCust({ name: '', privacy: false, whatsapp: false, sms: false, email: false }); setCodes({ coupon: '', referral: '', partner: '' });
     setPoints(''); setCredit(''); setManual({ bps: '', amount: '', reason: '', approverEmail: '', approverPin: '' }); setGift(null); setQuote(null); setPays([{ method: 'cash', amount: '', tendered: '' }]);
-    setReceipt(null); setErr(null); setKey(newKey()); searchRef.current?.focus();
+    setReceipt(null); setErr(null); setKey(newKey()); setRestored(false); localStorage.removeItem(draftKey); searchRef.current?.focus();
   }
   async function hold() {
     if (!lines.length) return;
@@ -144,6 +165,8 @@ function Till({ call, shift, me }: any) {
           <a className="btn btn-ghost btn-sm" href="/admin">الإدارة</a>
         </div>
       </header>
+      {!online && <div className="alert alert-error" role="alert">لا يوجد اتصال بالخادم. السلة محفوظة محليًا على هذا الجهاز، ولن يُؤكَّد أي بيع حتى يعود الاتصال. يمكنك متابعة إعداد السلة ثم الدفع عند عودة الشبكة.</div>}
+      {restored && online && <div className="alert alert-ok" role="status">تم استرجاع سلة غير مكتملة محفوظة على هذا الجهاز. راجعها قبل الدفع (السعر والمخزون يُعاد حسابهما من الخادم).</div>}
       {panel === 'cash' && <CashPanel call={call} shiftId={shift.id} onDone={() => setPanel('none')} />}
       {panel === 'close' && <ClosePanel call={call} shiftId={shift.id} />}
       {panel === 'held' && <HeldPanel call={call} shiftId={shift.id} onResume={(p: any) => { setLines(p.lines ?? []); setPhone(p.phone ?? ''); setCodes(p.codes ?? codes); setPanel('none'); }} />}
@@ -164,14 +187,15 @@ function Till({ call, shift, me }: any) {
           </div>
           <div className="panel stack" style={{ gap: 8 }}>
             <b>العميل (اختياري)</b>
-            <div className="row"><input className="input" inputMode="tel" dir="ltr" placeholder="06XXXXXXXX" value={phone} onChange={(e) => { setPhone(e.target.value); setCust(undefined); }} /><button className="btn btn-outline btn-sm" disabled={phone.length < 9} onClick={lookup}>بحث</button></div>
+            <div className="row"><input className="input" dir="ltr" placeholder="06XXXXXXXX / بطاقة العضوية" aria-label="هاتف العميل أو مسح بطاقة العضوية" value={phone} onChange={(e) => { setPhone(e.target.value); setCust(undefined); }} onKeyDown={(e) => { if (e.key === 'Enter' && phone.length >= 9) { e.preventDefault(); lookup(); } }} /><button className="btn btn-outline btn-sm" disabled={phone.length < 9} onClick={lookup}>بحث</button></div>
             {cust && (
               <div className="muted">
                 <b style={{ color: 'var(--text)' }}>{cust.name ?? 'عميل'}</b> · {cust.tier} · <span dir="ltr">{cust.phone}</span><br />
                 النقاط: {cust.points.available} (معلّقة {cust.points.pending}) · الأختام: {cust.stamps}/{cust.stampsRequired} · الرصيد: {mad(cust.creditMinor)}
               </div>
             )}
-            {cust === null && (
+            {cust === null && phone.startsWith('ARZEN-M:') && <div className="alert alert-error">بطاقة عضوية غير معروفة أو موقوفة.</div>}
+            {cust === null && !phone.startsWith('ARZEN-M:') && (
               <div className="stack" style={{ gap: 6 }}>
                 <span className="muted">عميل جديد — يُنشأ حسابه عند الدفع.</span>
                 <input className="input" placeholder="الاسم" value={newCust.name} onChange={(e) => setNewCust({ ...newCust, name: e.target.value })} />
@@ -264,7 +288,7 @@ function Till({ call, shift, me }: any) {
           )}
           {err && <div className="alert alert-error" role="alert">{err}</div>}
           <div className="row" style={{ gap: 6 }}>
-            <button className="btn btn-gold pos-pay" disabled={busy || !pr || paid !== due || (quote?.shortages?.length ?? 0) > 0 || (quote?.manualNeedsApproval && !(manual.approverEmail && manual.approverPin)) || (cust === null && !!phone && !newCust.privacy)} onClick={pay}>{busy ? '…' : `دفع ${pr ? mad(due) : ''}`}</button>
+            <button className="btn btn-gold pos-pay" disabled={busy || !online || !pr || paid !== due || (quote?.shortages?.length ?? 0) > 0 || (quote?.manualNeedsApproval && !(manual.approverEmail && manual.approverPin)) || (cust === null && !!phone && !newCust.privacy)} onClick={pay}>{busy ? '…' : `دفع ${pr ? mad(due) : ''}`}</button>
             <button className="btn btn-outline" disabled={!lines.length} onClick={hold}>تعليق</button>
             <button className="btn btn-ghost" disabled={!lines.length} onClick={reset}>إلغاء</button>
           </div>

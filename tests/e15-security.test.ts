@@ -161,6 +161,30 @@ describe('E15 security & reliability', () => {
     await expect(restore(m.file + '.manifest.json', src.replace(/arzen_test$/, 'arzen_production'))).rejects.toThrow(/production/);
   }, 60000);
 
+  it('encrypted backup: no plaintext dump is kept, restore needs the key, and a wrong key is refused', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'arzen-bke-'));
+    const src = process.env.DATABASE_URL!;
+    const prev = process.env.BACKUP_ENCRYPTION_KEY;
+    process.env.BACKUP_ENCRYPTION_KEY = 'ab'.repeat(32);
+    try {
+      const m = await backup(src, dir);
+      expect(m.encrypted).toBe(true);
+      expect(m.file.endsWith('.dump.enc')).toBe(true);
+      expect(readdirSync(dir).filter((f) => f.endsWith('.dump'))).toEqual([]);
+      expect(readFileSync(m.file).subarray(0, 8).toString()).toBe('ARZENBK1');
+      const target = src.replace(/arzen_test$/, 'arzen_restore_check');
+      const admin = postgres(src.replace(/arzen_test$/, 'postgres'), { max: 1, onnotice: () => {} });
+      await admin.unsafe('DROP DATABASE IF EXISTS arzen_restore_check');
+      await admin.unsafe('CREATE DATABASE arzen_restore_check');
+      await admin.end();
+      process.env.BACKUP_ENCRYPTION_KEY = 'cd'.repeat(32);
+      await expect(restore(m.file + '.manifest.json', target)).rejects.toThrow();
+      process.env.BACKUP_ENCRYPTION_KEY = 'ab'.repeat(32);
+      const r = await restore(m.file + '.manifest.json', target);
+      expect(r.ok).toBe(true);
+    } finally { if (prev === undefined) delete process.env.BACKUP_ENCRYPTION_KEY; else process.env.BACKUP_ENCRYPTION_KEY = prev; }
+  }, 60000);
+
   it('migrations apply on an empty database, roll back completely and re-apply', async () => {
     const admin = postgres(process.env.DATABASE_URL!.replace(/arzen_test$/, 'postgres'), { max: 1, onnotice: () => {} });
     await admin.unsafe('DROP DATABASE IF EXISTS arzen_migrate_check');

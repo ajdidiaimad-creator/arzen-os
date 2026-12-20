@@ -8,6 +8,7 @@ import * as contests from '@/server/social/contests';
 import * as partners from '@/server/partners/service';
 import * as shop from '@/server/ai/shop';
 import * as inv from '@/server/inventory/service';
+import * as customers from '@/server/customers/service';
 import { resetData, makeBranch, makeUser, makeSku, stock, sql, cfg } from './helpers';
 
 describe('Back-office', () => {
@@ -46,6 +47,14 @@ describe('Back-office', () => {
     expect(tooMuch.manualNeedsApproval).toBe(true);
     // quoting writes nothing
     expect(await inv.available(sql(), sku2, shopA.id)).toBe(5);
+  });
+
+  it('POS finds a member by the card QR token (no PII in the code) and an unknown card finds nobody', async () => {
+    const c = await tx((t) => customers.upsertByPhone(t, cashier, { phone: '0661223344', name: 'Member TEST', channel: 'pos', branchId: shopA.id }));
+    expect(String(c.loyalty_token)).not.toContain('661223344');
+    const found = await pos.lookupCustomer(sql(), cashier, `ARZEN-M:${c.loyalty_token}`);
+    expect(found?.id).toBe(Number(c.id));
+    expect(await pos.lookupCustomer(sql(), cashier, 'ARZEN-M:doesnotexist123')).toBeNull();
   });
 
   it('POS hold and resume a basket once', async () => {

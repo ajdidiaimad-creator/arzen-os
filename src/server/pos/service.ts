@@ -46,9 +46,19 @@ async function shiftFor(sql: Sql, actor: Actor, shiftId: number) {
 }
 
 /** Customer lookup by phone: shows only what the role allows (no full phone for cashiers). */
+const MEMBER_QR = /^ARZEN-M:([A-Za-z0-9_-]{8,80})$/;
+/** Phone typed at the till, or the membership card QR resolved to the customer's phone on the server (the code carries no PII). */
+async function phoneFrom(sql: Sql, raw: string): Promise<string | null> {
+  const m = MEMBER_QR.exec(raw.trim());
+  if (!m) return normalizeMoroccanPhone(raw);
+  const [c] = await sql`SELECT phone_e164 FROM customers WHERE loyalty_token = ${m[1]} AND status = 'active'`;
+  return (c?.phone_e164 as string) ?? null;
+}
+/** Find a customer by phone, or by scanning the membership card QR (R16.01: "ARZEN-M:<opaque token>", no personal data in the code). */
 export async function lookupCustomer(sql: Sql, actor: Actor, phone: string) {
   requirePerm(actor, 'customers.view');
-  const c = await customers.findByPhone(sql, phone);
+  const member = MEMBER_QR.exec(phone.trim());
+  const c = member ? (await sql`SELECT * FROM customers WHERE loyalty_token = ${member[1]} AND status = 'active'`)[0] ?? null : await customers.findByPhone(sql, phone);
   if (!c) return null;
   const pts = await loyalty.pointsBalance(sql, Number(c.id));
   const card = await loyalty.stampCard(sql, Number(c.id));
@@ -83,8 +93,8 @@ export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
   let customerId: number | null = null;
   let phone: string | null = null;
   if (i.customer?.phone) {
-    phone = normalizeMoroccanPhone(i.customer.phone);
-    if (!phone) throw invalid('bad_phone', 'رقم الهاتف غير صالح');
+    phone = await phoneFrom(sql, i.customer.phone);
+    if (!phone) throw invalid('bad_phone', 'رقم الهاتف أو بطاقة العضوية غير صالح');
     const existing = await customers.findByPhone(sql, phone);
     if (!existing && !i.customer.privacyExplained) throw invalid('privacy_required', 'وضّح سياسة الخصوصية للعميل قبل إنشاء حسابه');
     const c = await customers.upsertByPhone(sql, actor, { phone, name: i.customer.name, channel: 'pos', branchId: branch });
@@ -304,7 +314,7 @@ export async function quote(sql: Sql, actor: Actor, i: { shiftId: number; lines:
   const shift = await shiftFor(sql, actor, i.shiftId);
   const branch = Number(shift.branch_id);
   let customerId: number | null = null;
-  if (i.phone) { const p = normalizeMoroccanPhone(i.phone); const c = p ? await customers.findByPhone(sql, p) : null; customerId = c ? Number(c.id) : null; }
+  if (i.phone) { const p = await phoneFrom(sql, i.phone); const c = p ? await customers.findByPhone(sql, p) : null; customerId = c ? Number(c.id) : null; }
   let manual: any = null;
   if (i.manualDiscount && (i.manualDiscount.bps || i.manualDiscount.amountMinor)) {
     const [me] = await sql`SELECT manual_discount_limit_bps FROM users WHERE id = ${actor.userId}`;

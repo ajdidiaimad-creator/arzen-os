@@ -272,3 +272,4 @@ pre.receipt { font-family: ui-monospace, monospace; font-size: 12px; background:
 .chat-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .chat-input { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); }
 @media (max-width: 760px) { .chat-fab { bottom: 84px; } .chat-box { bottom: 140px; height: min(560px, calc(100vh - 170px)); } }
+@media print { body:has(.member-card) header, body:has(.member-card) footer, body:has(.member-card) .chat-fab, body:has(.member-card) .member-card .btn { display: none !important; } body:has(.member-card) main > .container > :not(.member-card) { display: none !important; } }

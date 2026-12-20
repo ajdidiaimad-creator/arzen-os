@@ -4,17 +4,39 @@
  */
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { createHash } from 'node:crypto';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postgres from 'postgres';
 
 const run = promisify(execFile);
 
 export interface Manifest {
-  createdAt: string; database: string; file: string; sha256: string; bytes: number;
+  createdAt: string; database: string; file: string; sha256: string; bytes: number; encrypted?: boolean;
   tables: Record<string, number>;
   totals: { journalDebit: number; journalCredit: number; stockUnits: number; stockValue: number; orders: number; testFixtureSkus: number };
+}
+
+/** Backups are encrypted at rest with AES-256-GCM when BACKUP_ENCRYPTION_KEY (64 hex chars) is set; keep that key outside the backup location. */
+function backupKey(): Buffer | null {
+  const k = process.env.BACKUP_ENCRYPTION_KEY;
+  if (!k) return null;
+  if (!/^[0-9a-f]{64}$/i.test(k)) throw new Error('BACKUP_ENCRYPTION_KEY must be 64 hex characters (openssl rand -hex 32)');
+  return Buffer.from(k, 'hex');
+}
+const MAGIC = Buffer.from('ARZENBK1');
+export function encryptBuffer(plain: Buffer, key: Buffer) {
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', key, iv);
+  const body = Buffer.concat([c.update(plain), c.final()]);
+  return Buffer.concat([MAGIC, iv, c.getAuthTag(), body]);
+}
+export function decryptBuffer(enc: Buffer, key: Buffer) {
+  if (!enc.subarray(0, 8).equals(MAGIC)) throw new Error('not an ARZEN encrypted backup');
+  const d = createDecipheriv('aes-256-gcm', key, enc.subarray(8, 20));
+  d.setAuthTag(enc.subarray(20, 36));
+  return Buffer.concat([d.update(enc.subarray(36)), d.final()]);
 }
 
 function dbName(url: string) { return new URL(url).pathname.replace(/^\//, ''); }
@@ -41,10 +63,19 @@ export async function backup(url: string, dir: string): Promise<Manifest> {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const file = join(dir, `arzen-${dbName(url)}-${stamp}.dump`);
   const snap = await snapshot(url);
-  await run('pg_dump', ['--format=custom', '--no-owner', '--no-privileges', `--file=${file}`, url], { maxBuffer: 1 << 26 });
-  const buf = await readFile(file);
-  const manifest: Manifest = { createdAt: new Date().toISOString(), database: dbName(url), file, sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length, ...snap };
-  await writeFile(file + '.manifest.json', JSON.stringify(manifest, null, 2));
+  const key = backupKey();
+  const plainFile = key ? join(tmpdir(), `arzen-${stamp}.dump`) : file;
+  await run('pg_dump', ['--format=custom', '--no-owner', '--no-privileges', `--file=${plainFile}`, url], { maxBuffer: 1 << 26 });
+  let out = file;
+  let buf = await readFile(plainFile);
+  if (key) {
+    out = file + '.enc';
+    buf = encryptBuffer(buf, key);
+    await writeFile(out, buf, { mode: 0o600 });
+    await unlink(plainFile);
+  }
+  const manifest: Manifest = { createdAt: new Date().toISOString(), database: dbName(url), file: out, sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length, encrypted: !!key, ...snap };
+  await writeFile(out + '.manifest.json', JSON.stringify(manifest, null, 2));
   return manifest;
 }
 
@@ -56,7 +87,16 @@ export async function restore(manifestPath: string, targetUrl: string, opts: { a
   if (/prod/i.test(dbName(targetUrl)) && !opts.allowProduction) throw new Error('refusing to restore over a production database without --allow-production');
   const admin = postgres(targetUrl, { max: 1, onnotice: () => {} });
   try { await admin.unsafe('DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;'); } finally { await admin.end(); }
-  await run('pg_restore', ['--no-owner', '--no-privileges', '--exit-on-error', `--dbname=${targetUrl}`, manifest.file], { maxBuffer: 1 << 26 });
+  let dumpFile = manifest.file;
+  if (manifest.encrypted) {
+    const key = backupKey();
+    if (!key) throw new Error('this backup is encrypted: set BACKUP_ENCRYPTION_KEY to restore it');
+    dumpFile = join(tmpdir(), `arzen-restore-${Date.now()}.dump`);
+    await writeFile(dumpFile, decryptBuffer(buf, key), { mode: 0o600 });
+  }
+  try {
+    await run('pg_restore', ['--no-owner', '--no-privileges', '--exit-on-error', `--dbname=${targetUrl}`, dumpFile], { maxBuffer: 1 << 26 });
+  } finally { if (dumpFile !== manifest.file) await unlink(dumpFile).catch(() => {}); }
   const after = await snapshot(targetUrl);
   const diffs: string[] = [];
   for (const [t, c] of Object.entries(manifest.tables)) if (after.tables[t] !== c) diffs.push(`${t}: ${c} → ${after.tables[t]}`);

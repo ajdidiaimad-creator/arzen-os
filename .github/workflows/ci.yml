@@ -1,0 +1,55 @@
+# CI (R31.05): type check, migrations forward/rollback/forward, unit + integration tests (E01–E16), production build,
+# browser E2E against a seeded staging database, dependency audit. No production secrets: every value here is a throwaway CI value.
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: arzen, POSTGRES_PASSWORD: ci_only, POSTGRES_DB: arzen_test }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U arzen" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://arzen:ci_only@localhost/arzen_test
+      CI_STAGING_URL: postgresql://arzen:ci_only@localhost/arzen_ci_staging
+      PGPASSWORD: ci_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Migrations forward, full rollback, forward again
+        run: |
+          psql -h localhost -U arzen -d arzen_test -c "CREATE DATABASE arzen_ci_mig"
+          export DATABASE_URL=postgresql://arzen:ci_only@localhost/arzen_ci_mig
+          npx tsx scripts/migrate.ts up
+          npx tsx scripts/migrate.ts down 99
+          npx tsx scripts/migrate.ts up
+      - name: Unit + integration tests (E01–E16, permissions, security)
+        run: npm test
+      - name: Production build
+        run: npm run build
+        env: { APP_ENV: production, DATABASE_URL: postgresql://arzen:ci_only@localhost/arzen_test }
+      - name: Seed a labelled staging database for E2E
+        run: |
+          psql -h localhost -U arzen -d arzen_test -c "CREATE DATABASE arzen_ci_staging"
+          DATABASE_URL=$CI_STAGING_URL npx tsx scripts/migrate.ts up
+          APP_ENV=staging DATABASE_URL=$CI_STAGING_URL STORAGE_DIR=$PWD/storage npm run seed:staging
+      - name: Browser E2E (desktop + mobile)
+        run: |
+          npx playwright install --with-deps chromium
+          APP_ENV=staging DATABASE_URL=$CI_STAGING_URL STORAGE_DIR=$PWD/storage APP_ENCRYPTION_KEY=$(openssl rand -hex 32) APP_URL=http://localhost:3000 npx next start -p 3000 &
+          npx wait-on -t 120000 http://localhost:3000
+          E2E_DATABASE_URL=$CI_STAGING_URL npm run test:e2e
+      - name: Dependency audit (high and critical)
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: e2e-results, path: e2e/.results }
