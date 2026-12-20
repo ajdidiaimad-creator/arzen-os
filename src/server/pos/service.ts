@@ -202,7 +202,7 @@ export async function cashMovement(sql: Sql, actor: Actor, shiftId: number, type
   await audit(sql, actor, `shift.${type}`, 'shift', shiftId, { after: { amountMinor }, reason, branchId: Number(s.branch_id) });
 }
 
-export async function shiftSummary(sql: Sql, shiftId: number) {
+async function computeShiftSummary(sql: Sql, shiftId: number) {
   const [s] = await sql`SELECT * FROM shifts WHERE id = ${shiftId}`;
   const [c] = await sql`SELECT COALESCE(SUM(amount_minor),0) AS cash FROM cash_movements WHERE shift_id = ${shiftId}`;
   const byMethod = await sql`SELECT p.method, COALESCE(SUM(p.amount_minor),0) AS total, COUNT(DISTINCT p.order_id) AS orders FROM payments p JOIN orders o ON o.id = p.order_id
@@ -218,7 +218,7 @@ export async function closeShift(sql: Sql, actor: Actor, shiftId: number, counte
   const [s] = await sql`SELECT * FROM shifts WHERE id = ${shiftId} FOR UPDATE`;
   if (!s || s.status !== 'open') throw conflict('shift_closed', 'الوردية غير مفتوحة');
   if (Number(s.user_id) !== actor.userId) requirePerm(actor, 'shift.close', Number(s.branch_id)); else requirePerm(actor, 'pos.sell', Number(s.branch_id));
-  const sum = await shiftSummary(sql, shiftId);
+  const sum = await computeShiftSummary(sql, shiftId);
   const variance = countedCashMinor - sum.expectedCashMinor;
   if (variance !== 0 && !varianceReason?.trim()) throw invalid('variance_reason', `يوجد فرق ${variance / 100} درهم — السبب مطلوب`);
   await sql`UPDATE shifts SET status = 'closed', expected_cash_minor = ${sum.expectedCashMinor}, counted_cash_minor = ${countedCashMinor}, variance_minor = ${variance},
@@ -271,3 +271,11 @@ export function receiptText(r: Awaited<ReturnType<typeof receipt>>): string {
   return out.join('\n');
 }
 void emit;
+
+/** Shift summary for the cashier who owns the shift or a manager of that branch (shift.close). */
+export async function shiftSummary(sql: Sql, actor: Actor, shiftId: number) {
+  const [s] = await sql`SELECT user_id, branch_id FROM shifts WHERE id = ${shiftId}`;
+  if (!s) throw notFound('الوردية');
+  if (!(Number(s.user_id) === actor.userId || can(actor, 'shift.close', Number(s.branch_id)))) throw forbidden();
+  return computeShiftSummary(sql, shiftId);
+}

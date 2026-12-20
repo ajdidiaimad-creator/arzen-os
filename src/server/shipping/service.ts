@@ -123,3 +123,22 @@ export async function carrierPerformance(sql: Sql) {
       COALESCE(SUM(sh.cod_fee_minor + sh.return_fee_minor),0) AS fees_minor
     FROM shipments sh JOIN orders o ON o.id = sh.order_id GROUP BY sh.carrier, o.address->>'city' ORDER BY shipments DESC`;
 }
+
+/**
+ * COD receivable report (R19.03): per delivered COD shipment, expected − collected in settlements − refunds booked against it.
+ * The total equals the 3424 ledger balance because both come from the same events.
+ */
+export async function codReceivableReport(sql: Sql, actor: Actor) {
+  requirePerm(actor, 'finance.view');
+  const rows = await sql`SELECT sh.id, sh.carrier, sh.tracking_number, o.id AS order_id, o.number, sh.cod_amount_minor AS expected, sh.delivered_at,
+      COALESCE((SELECT SUM(l.received_minor) FROM cod_settlement_lines l WHERE l.shipment_id = sh.id),0) AS collected,
+      COALESCE((SELECT SUM(r.refund_minor) FROM returns r WHERE r.order_id = o.id AND r.refund_method = 'none'),0) AS reduced
+    FROM shipments sh JOIN orders o ON o.id = sh.order_id
+    WHERE sh.status = 'delivered' AND sh.cod_amount_minor > 0 ORDER BY sh.delivered_at`;
+  const lines = rows.map((r) => ({ shipmentId: Number(r.id), carrier: r.carrier, tracking: r.tracking_number, orderId: Number(r.order_id), number: r.number, expectedMinor: n(r.expected),
+    collectedMinor: n(r.collected), reducedMinor: n(r.reduced), openMinor: n(r.expected) - n(r.collected) - n(r.reduced), deliveredAt: r.delivered_at,
+    ageDays: r.delivered_at ? Math.floor((clock.now().getTime() - new Date(r.delivered_at).getTime()) / 86400000) : null }));
+  const [gl] = await sql`SELECT COALESCE(SUM(debit_minor - credit_minor),0) AS b FROM journal_lines WHERE account_code = ${ACC.codReceivable}`;
+  const total = lines.reduce((s, l) => s + l.openMinor, 0);
+  return { lines: lines.filter((l) => l.openMinor !== 0), totalOpenMinor: total, ledgerBalanceMinor: Number(gl.b), matchesLedger: total === Number(gl.b) };
+}
