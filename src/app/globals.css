@@ -587,3 +587,15 @@ html.pal-rose    { --bg: #f6ebe7; --surface: #fbf4f1; --tint: #eedcd5; --text: #
 html.pal-noir-or .announce, html.pal-nuit .announce { color: var(--on-p); }
 html.pal-noir-or .brand-tile-img, html.pal-nuit .brand-tile-img { background: #fff; }
 html.pal-noir-or .brand-tile-img img, html.pal-nuit .brand-tile-img img { mix-blend-mode: normal; }
+
+/* v6 (owner): white background, square product photos */
+.card-media .prod-img, .card-media .bottle-ph { aspect-ratio: 1 / 1; height: auto; object-fit: contain; background: #fff; }
+.card-media .prod-img.alt { height: 100%; }
+.card-media .prod-img.alt { object-fit: cover; }
+.pdp-gallery .gallery-main .prod-img, .pdp-gallery .bottle-ph { aspect-ratio: 1 / 1; height: auto; object-fit: contain; background: #fff; max-height: 640px; }
+.pdp-gallery .gallery-thumb { width: 76px; height: 76px; }
+.pdp-gallery .gallery-thumb img { object-fit: contain; background: #fff; }
+.hero-main, .hero-main.split { background: #fff; border: 1px solid var(--border); }
+.taste, .taste.seduction, .taste.prestige, .taste.fresh, .try-banner { background: #fff; border: 1px solid var(--border); }
+.brand-tile-img { background: #fff; border-color: var(--border); }
+.site-footer { background: #fff; border-top: 1px solid var(--border); }
