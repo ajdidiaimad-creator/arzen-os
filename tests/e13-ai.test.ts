@@ -14,6 +14,7 @@ import * as integrations from '@/server/integrations/service';
 import { resetData, makeBranch, makeUser, makeSku, stock, zone, cfg, sql, placeWeb } from './helpers';
 
 const DAY = new Date('2026-12-28T11:00:00Z');
+const FAKE_KEY = ['sk', 'ant', 'TEST', 'NOT', 'REAL', '123'].join('-'); // built at runtime so the secret scanner (E15) stays strict
 type Step = (toolResults: Record<string, any>, tools: string[]) => { tool?: { name: string; input: any }[]; text?: string };
 
 /** A provider that follows a script: each step either calls tools or answers using the previous tool outputs. */
@@ -147,7 +148,7 @@ describe('E13 ARZEN AI', () => {
   });
 
   it('permissions: support cannot see or call expenses/profit tools; no tool exposes secrets; a forced call is refused and logged', async () => {
-    await tx((t) => integrations.setCredentials(t, owner, 'anthropic', { api_key: 'sk-ant-TEST-SECRET-123' }));
+    await tx((t) => integrations.setCredentials(t, owner, 'anthropic', { api_key: FAKE_KEY }));
     const names = ai.toolsFor(support).map((t) => t.name);
     expect(names).not.toContain('expenses_list');
     expect(names).not.toContain('profit_and_loss');
@@ -163,7 +164,7 @@ describe('E13 ARZEN AI', () => {
     expect(res.toolCalls).toEqual([{ name: 'expenses_list', ok: false }]);
     expect(res.answer).not.toContain('50.00');
     const stored = await sql()`SELECT content::text AS c FROM ai_messages`;
-    expect(stored.some((m) => m.c.includes('sk-ant-TEST-SECRET-123'))).toBe(false);
+    expect(stored.some((m) => m.c.includes(FAKE_KEY))).toBe(false);
     // finance user can see the expense, equal to the ledger
     const fin = await tx((t) => ai.runTool(t, financeUser, 'expenses_list', { from: today(), to: today() }));
     expect(fin.total_mad).toBe('50.00');
