@@ -1,0 +1,372 @@
+{
+ "brand": "ibraq",
+ "source": "Owner upload IBRAQ-perfume-images.zip (2026-12-20)",
+ "qty": 10,
+ "branch": "WEB",
+ "products": [
+  {
+   "slug": "ibraq-balas-rose",
+   "nameAr": "بالاس روز",
+   "nameLatin": "IBRAQ Balas Rose",
+   "collection": null,
+   "kind": "full",
+   "code": "IBQ-BALAS-ROSE",
+   "images": [
+    {
+     "file": "balas-rose-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "balas-rose-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "balas-rose-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-brazilian-tobacco",
+   "nameAr": "برازيليان توباكو",
+   "nameLatin": "IBRAQ Brazilian Tobacco",
+   "collection": "tobacco",
+   "kind": "full",
+   "code": "IBQ-BRAZILIAN-TOBACCO",
+   "images": [
+    {
+     "file": "brazilian-tobacco-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "brazilian-tobacco-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "brazilian-tobacco-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-black-diamond-incense",
+   "nameAr": "بلاك دايموند إنسنس",
+   "nameLatin": "IBRAQ Black Diamond Incense",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-BLACK-DIAMOND-INCENSE",
+   "images": [
+    {
+     "file": "black-diamond-incense-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "black-diamond-incense-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "black-diamond-incense-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-blue-diamond-aqua",
+   "nameAr": "بلو دايموند أكوا",
+   "nameLatin": "IBRAQ Blue Diamond Aqua",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-BLUE-DIAMOND-AQUA",
+   "images": [
+    {
+     "file": "blue-diamond-aqua-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "blue-diamond-aqua-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "blue-diamond-aqua-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-sapphire-leather",
+   "nameAr": "سافاير ليذر",
+   "nameLatin": "IBRAQ Sapphire Leather",
+   "collection": null,
+   "kind": "full",
+   "code": "IBQ-SAPPHIRE-LEATHER",
+   "images": [
+    {
+     "file": "sapphire-leather-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "sapphire-leather-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "sapphire-leather-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-grey-pearl-diamond",
+   "nameAr": "غراي بيرل دايموند",
+   "nameLatin": "IBRAQ Grey Pearl Diamond",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-GREY-PEARL-DIAMOND",
+   "images": [
+    {
+     "file": "grey-pearl-diamond-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "grey-pearl-diamond-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "grey-pearl-diamond-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-cullinan-diamond-iris",
+   "nameAr": "كولينان دايموند آيرس",
+   "nameLatin": "IBRAQ Cullinan Diamond Iris",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-CULLINAN-DIAMOND-IRIS",
+   "images": [
+    {
+     "file": "cullinan-diamond-iris-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "cullinan-diamond-iris-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "cullinan-diamond-iris-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-diamond-beige",
+   "nameAr": "مجموعة دايموند البيج",
+   "nameLatin": "IBRAQ Diamond Beige",
+   "collection": "coffrets",
+   "kind": "discovery_box",
+   "code": "IBQ-DIAMOND-BEIGE",
+   "images": [
+    {
+     "file": "diamond-beige-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "diamond-beige-02.webp",
+     "width": 900,
+     "height": 900,
+     "kind": "bottle"
+    },
+    {
+     "file": "diamond-beige-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-diamond-black",
+   "nameAr": "مجموعة دايموند السوداء",
+   "nameLatin": "IBRAQ Diamond Black",
+   "collection": "coffrets",
+   "kind": "discovery_box",
+   "code": "IBQ-DIAMOND-BLACK",
+   "images": [
+    {
+     "file": "diamond-black-01.webp",
+     "width": 900,
+     "height": 900,
+     "kind": "bottle"
+    },
+    {
+     "file": "diamond-black-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "diamond-black-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-golden-musk",
+   "nameAr": "مجموعة ميني مسك الذهبي",
+   "nameLatin": "IBRAQ Golden Musk",
+   "collection": "musk",
+   "kind": "discovery_box",
+   "code": "IBQ-GOLDEN-MUSK",
+   "images": [
+    {
+     "file": "golden-musk-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "golden-musk-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "golden-musk-03-ibraq.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-silver-musk",
+   "nameAr": "مجموعة ميني مسك الفضي",
+   "nameLatin": "IBRAQ Silver Musk",
+   "collection": "musk",
+   "kind": "discovery_box",
+   "code": "IBQ-SILVER-MUSK",
+   "images": [
+    {
+     "file": "silver-musk-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "silver-musk-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "silver-musk-03-ibraq.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-mexican-tobacco",
+   "nameAr": "مكسيكان توباكو",
+   "nameLatin": "IBRAQ Mexican Tobacco",
+   "collection": "tobacco",
+   "kind": "full",
+   "code": "IBQ-MEXICAN-TOBACCO",
+   "images": [
+    {
+     "file": "mexican-tobacco-01.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "bottle"
+    },
+    {
+     "file": "mexican-tobacco-02.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "bottle"
+    },
+    {
+     "file": "mexican-tobacco-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "ibraq-nude-coral",
+   "nameAr": "نود كورال دايموند",
+   "nameLatin": "IBRAQ Nude Coral",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-NUDE-CORAL",
+   "images": [
+    {
+     "file": "nude-coral-01.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "nude-coral-02.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "bottle"
+    },
+    {
+     "file": "nude-coral-03-notes.webp",
+     "width": 1200,
+     "height": 1200,
+     "kind": "notes"
+    }
+   ]
+  }
+ ]
+}
