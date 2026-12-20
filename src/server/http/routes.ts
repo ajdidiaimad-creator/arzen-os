@@ -25,6 +25,7 @@ import * as cms from '../cms/service';
 import * as messaging from '../messaging/service';
 import * as social from '../social/service';
 import * as integrations from '../integrations/service';
+import * as shop from '../ai/shop';
 import * as ai from '../ai/service';
 import * as shipping from '../shipping/service';
 import * as media from '../media/service';
@@ -138,6 +139,10 @@ export const ROUTES: Record<string, Route> = {
     run: (c, b) => analytics.record(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
   'POST vitals': { who: 'public', schema: z.object({ path: z.string().max(200), metric: z.enum(['LCP', 'INP', 'CLS', 'TTFB', 'FCP']), value: z.number(), device: z.string().max(20).optional() }),
     run: (c, b) => analytics.vital(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
+  'POST assistant/chat': { who: 'public', schema: z.object({ message: z.string().min(1).max(600), history: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(2000) })).max(20).default([]), lang: z.enum(['ar', 'fr']).default('ar') }),
+    run: (c, b) => shop.chat(c.sql, { ...b, sessionKey: c.cookie('arzen_sid') ?? c.ip }) },
+  'POST assistant/handover': { who: 'public', schema: z.object({ phone: z.string().min(9).max(20), name: z.string().max(80).optional(), reason: z.string().max(200).optional(), transcript: z.array(z.object({ role: z.string().max(12), text: z.string().max(2000) })).max(30) }),
+    run: (c, b) => shop.handover(c.sql, { ...b, sessionKey: c.cookie('arzen_sid') ?? c.ip }) },
   'POST partners/apply': { who: 'public', schema: z.object({ name: z.string().min(2).max(120), type: z.string().max(30), city: z.string().max(60).optional(), phone, email: z.string().email().optional(), message: z.string().max(1000).optional() }),
     run: (c, b) => partners.apply(c.sql, b) },
   'POST unsubscribe': { who: 'public', schema: z.object({ token: z.string().min(10).max(80) }), run: async (c, b) => {
