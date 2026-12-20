@@ -26,9 +26,8 @@ export async function resetData() {
     decant_recipes, decant_batches, bottle_liquid_events, purchase_orders, purchase_order_lines, inbound_shipments, landed_cost_items, landed_cost_allocations, supplier_payments,
     suppliers, supplier_prices, customers, customer_addresses, consent_events, customer_merge_log, otp_codes, favorites, stock_alerts, product_media, bundle_components, price_history,
     skus, products, media, users, user_roles, sessions, audit_logs, config_versions, event_outbox, processed_events, idempotency_keys, rate_limits, delivery_zones, stock_locations,
-    registers, branches, messages, journeys, message_templates, reviews, discovery_feedback, tickets, ticket_messages, analytics_events, security_alerts, campaigns, posts, utm_links,
+    registers, branches, messages, journey_enrollments, journeys, message_templates, reviews, discovery_feedback, tickets, ticket_messages, analytics_events, security_alerts, campaigns, posts, utm_links,
     contests, contest_entries, contest_draws, ad_metrics, ai_conversations, ai_messages, ai_actions, content_revisions, articles, stories, staff_tasks RESTART IDENTITY CASCADE`);
-  await s`UPDATE integration_connections SET status = 'not_connected', secret_enc = NULL`;
   // TRUNCATE ... CASCADE also empties reference tables that point to media (brands, collections): restore them from migration 0005
   const [{ c }] = await s`SELECT COUNT(*) AS c FROM brands`;
   if (Number(c) === 0) {
@@ -36,6 +35,14 @@ export async function resetData() {
     const stmts = ref.split(/;\s*\n/).filter((x) => /INSERT INTO (brands|collections)/.test(x));
     for (const st of stmts) await s.unsafe(st.replace(/^[\s\S]*?(INSERT INTO)/, '$1'));
   }
+  // same for integration connections / social accounts (they reference users, so TRUNCATE users cascades to them)
+  const [{ ic }] = await s`SELECT COUNT(*) AS ic FROM integration_connections`;
+  if (Number(ic) === 0) {
+    const ref = readFileSync(join(process.cwd(), 'db/migrations/0005_reference_data.sql'), 'utf8');
+    const stmts = ref.split(/;\s*\n/).filter((x) => /INSERT INTO (integration_connections|social_accounts)/.test(x));
+    for (const st of stmts.sort((a, b) => Number(/social_accounts/.test(a)) - Number(/social_accounts/.test(b)))) await s.unsafe(st.replace(/^[\s\S]*?(INSERT INTO)/, '$1'));
+  }
+  await s`UPDATE integration_connections SET status = 'not_connected', secret_enc = NULL, public_meta = '{}'::jsonb`;
 }
 
 export async function makeBranch(code: string, kind: 'store' | 'warehouse' | 'online' = 'store') {

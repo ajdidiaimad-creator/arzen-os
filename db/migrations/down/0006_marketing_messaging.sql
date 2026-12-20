@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS journey_enrollments;
+DROP INDEX IF EXISTS messages_customer_idx;
+DROP INDEX IF EXISTS messages_dispatch_idx;
+ALTER TABLE messages DROP COLUMN IF EXISTS ref_id, DROP COLUMN IF EXISTS ref_type, DROP COLUMN IF EXISTS to_address;
+ALTER TABLE campaigns DROP COLUMN IF EXISTS notes, DROP COLUMN IF EXISTS test_sent_at, DROP COLUMN IF EXISTS send_at, DROP COLUMN IF EXISTS template_code, DROP COLUMN IF EXISTS segment, DROP COLUMN IF EXISTS channel;
