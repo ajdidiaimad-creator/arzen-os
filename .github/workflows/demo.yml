@@ -8,6 +8,9 @@ on:
       hours:
         description: How long to keep the demo online (hours, max 5.8)
         default: '5.5'
+      owner_password:
+        description: Password for the TEST owner account (owner.test@arzen.invalid); empty = random, printed in the seed log
+        default: ''
 jobs:
   demo:
     runs-on: ubuntu-latest
@@ -36,6 +39,7 @@ jobs:
           for i in $(seq 1 60); do URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' tunnel.log | head -1); [ -n "$URL" ] && break; sleep 2; done
           echo "APP_URL=$URL" >> "$GITHUB_ENV"
           echo "DEMO_URL $URL"
+          echo "::notice title=DEMO_URL::$URL"
       - name: Secrets for this run only
         run: |
           echo "APP_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
@@ -44,6 +48,8 @@ jobs:
       - run: npm run build
       - run: npm run migrate
       - name: Seed TEST data (prints test logins once)
+        env:
+          SEED_OWNER_PASSWORD: ${{ inputs.owner_password }}
         run: npm run seed:staging
       - name: Serve
         run: |
@@ -51,6 +57,7 @@ jobs:
           for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3000/login && break; sleep 2; done
           curl -fs -o /dev/null -w "local /login %{http_code}\n" http://localhost:3000/login
           echo "DEMO READY $APP_URL"
+          echo "::notice title=DEMO_READY::$APP_URL"
           SECS=$(python3 -c "print(int(min(float('${{ inputs.hours }}'),5.8)*3600))")
           sleep "$SECS" || true
       - if: always()
