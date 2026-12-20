@@ -1,0 +1,45 @@
+import { requireStaff } from '@/server/http/admin';
+import { can } from '@/server/core/actor';
+import * as bo from '@/server/backoffice/service';
+import * as flash from '@/server/flash/service';
+import { Act, Btn } from '@/components/admin/Act';
+import { Table, Section, mad, dt } from '@/components/admin/ui';
+
+const TYPES: [string, string][] = [['percent', 'نسبة مئوية'], ['fixed', 'مبلغ ثابت'], ['tiered_qty', 'خصم حسب الكمية'], ['gift_threshold', 'هدية فوق مبلغ'], ['free_shipping', 'توصيل مجاني فوق مبلغ'], ['bxgy', 'اشترِ X واحصل على Y'], ['bundle_price', 'سعر باقة'], ['first_order', 'أول طلب'], ['vip', 'VIP']];
+const EX: Record<string, any> = { percent: { bps: 1000 }, fixed: { amount_minor: 5000 }, tiered_qty: { tiers: [{ min_qty: 2, bps: 500 }, { min_qty: 3, bps: 1000 }] }, gift_threshold: { threshold_minor: 80000, gift_sku_id: 0 }, free_shipping: { threshold_minor: 50000 }, bxgy: { buy: 2, get: 1 } };
+export default async function Promotions({ searchParams }: { searchParams: Promise<{ flash?: string }> }) {
+  const { actor, sql } = await requireStaff('promotions.manage');
+  const sp = await searchParams;
+  const promos = await bo.promotionsList(sql, actor);
+  const flashes = can(actor, 'flash.manage') ? await sql`SELECT f.*, s.code FROM flash_campaigns f JOIN skus s ON s.id = f.sku_id ORDER BY f.starts_at DESC LIMIT 60` : [];
+  const rep = sp.flash ? await flash.report(sql, actor, Number(sp.flash)).catch((e) => ({ error: e.message })) : null;
+  const skus = await sql`SELECT s.id, s.code, s.price_minor FROM skus s WHERE s.status = 'active' AND s.price_minor IS NOT NULL ORDER BY s.code LIMIT 1000`;
+  const branches = await sql`SELECT id, name_ar FROM branches WHERE kind IN ('online','warehouse','store') ORDER BY id`;
+  return (
+    <>
+      <h1>العروض وFlash</h1>
+      <Section title="ARZEN FLASH — عرض يومي حقيقي" id="flash">
+        <p className="muted" style={{ fontSize: 13 }}>السعر المرجعي يجب أن يكون سعرًا حقيقيًا معروضًا سابقًا مع مصدره. الكمية محجوزة من مخزون فعلي ولا يتجاوز البيع الحصة. المعاينة تعرض الهامش بعد العرض.</p>
+        <Act route="admin/flash/preview" label="معاينة الهامش والمخزون" kind="outline" fields={[{ name: 'skuId', label: 'SKU', type: 'select', options: skus.map((s) => [Number(s.id), `${s.code} (${mad(s.price_minor)})`] as [number, string]), required: true }, { name: 'branchId', label: 'مصدر المخزون', type: 'select', options: branches.map((b) => [Number(b.id), b.name_ar] as [number, string]), required: true },
+          { name: 'referencePriceMinor', label: 'السعر المرجعي', type: 'money', required: true }, { name: 'flashPriceMinor', label: 'سعر Flash', type: 'money', required: true }, { name: 'quota', label: 'الكمية', type: 'number', required: true }, { name: 'startsAt', label: 'البداية', type: 'datetime', required: true }, { name: 'endsAt', label: 'النهاية', type: 'datetime', required: true }]} />
+        <Act route="admin/flash/create" label="حفظ كمسودة" fields={[{ name: 'skuId', label: 'SKU', type: 'select', options: skus.map((s) => [Number(s.id), s.code] as [number, string]), required: true }, { name: 'branchId', label: 'مصدر المخزون', type: 'select', options: branches.map((b) => [Number(b.id), b.name_ar] as [number, string]), required: true },
+          { name: 'titleAr', label: 'العنوان بالعربية', required: true }, { name: 'titleFr', label: 'العنوان بالفرنسية', required: true }, { name: 'referencePriceMinor', label: 'السعر المرجعي', type: 'money', required: true }, { name: 'referencePriceSource', label: 'مصدر السعر المرجعي', required: true, placeholder: 'سعر الموقع منذ 30 يومًا' },
+          { name: 'flashPriceMinor', label: 'سعر Flash', type: 'money', required: true }, { name: 'quota', label: 'الكمية', type: 'number', required: true }, { name: 'perCustomerLimit', label: 'حد لكل زبون', type: 'number' }, { name: 'startsAt', label: 'البداية', type: 'datetime', required: true }, { name: 'endsAt', label: 'النهاية', type: 'datetime', required: true },
+          { name: 'teaserHintAr', label: 'تلميح عرض الغد' }]} />
+        <Table rows={flashes as any[]} cols={[['العرض', (f) => <a href={`?flash=${f.id}`}>{f.title_ar}</a>], 'code', ['السعر', (f) => `${mad(f.flash_price_minor)} بدل ${mad(f.reference_price_minor)}`], ['المباع/الحصة', (f) => `${f.sold_qty}/${f.quota}`], ['من', (f) => dt(f.starts_at)], ['إلى', (f) => dt(f.ends_at)], 'status',
+          ['', (f) => <div className="row">{f.status === 'draft' && can(actor, 'marketing.approve') && <Btn route="admin/flash/approve" fixed={{ id: Number(f.id) }} label="اعتماد وجدولة" confirm="اعتماد العرض للنشر في وقته" />}{['draft', 'scheduled', 'live'].includes(f.status) && <Act route="admin/flash/cancel" fixed={{ id: Number(f.id) }} label="إيقاف" kind="ghost" inline confirm="إيقاف العرض وتحرير الحجز" fields={[{ name: 'reason', label: 'السبب', required: true, placeholder: 'السبب' }]} />}</div>]]} />
+        {rep && <pre className="alert" dir="ltr" style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>{JSON.stringify(rep, null, 2)}</pre>}
+      </Section>
+      <Section title="محرر قواعد العروض والكوبونات">
+        <p className="muted" style={{ fontSize: 13 }}>قاعدة الجمع: العروض غير القابلة للجمع يُطبَّق أفضلها للزبون، ثم القابلة للجمع حسب الأولوية. العرض يُنشأ مسودة ولا يعمل إلا بعد تفعيله. أمثلة القواعد: <code dir="ltr">{JSON.stringify(EX)}</code></p>
+        <Act route="admin/promotions" label="إنشاء عرض (مسودة)" fields={[{ name: 'promotion.name', label: 'الاسم', required: true }, { name: 'promotion.type', label: 'النوع', type: 'select', options: TYPES, required: true },
+          { name: 'promotion.rule', label: 'القاعدة', type: 'json', def: EX.tiered_qty }, { name: 'promotion.conditions', label: 'الشروط (brand_ids, sku_ids, cities, min_subtotal_minor, exclude_flash…)', type: 'json', def: { exclude_flash: true } },
+          { name: 'promotion.priority', label: 'الأولوية', type: 'number', def: 100 }, { name: 'promotion.stackable', label: 'قابل للجمع', type: 'checkbox' }, { name: 'promotion.channels', label: 'القنوات', type: 'list', def: 'web, pos' },
+          { name: 'promotion.startsAt', label: 'يبدأ', type: 'datetime' }, { name: 'promotion.endsAt', label: 'ينتهي', type: 'datetime' }, { name: 'promotion.budgetMinor', label: 'الميزانية', type: 'money' }, { name: 'promotion.usageLimit', label: 'حد الاستعمال', type: 'number' }, { name: 'promotion.minMarginBps', label: 'أدنى هامش (bps)', type: 'number' }]} />
+        <Table rows={promos as any[]} cols={['name', 'type', ['القاعدة', (p) => <code dir="ltr" style={{ fontSize: 11 }}>{JSON.stringify(p.rule)}</code>], ['كوبونات', (p) => p.codes ?? '—'], ['الاستعمال', (p) => `${p.usage_count}${p.usage_limit ? '/' + p.usage_limit : ''}`], ['المصروف', (p) => mad(p.spent_minor)], 'status',
+          ['', (p) => <div className="row">{p.status !== 'active' && <Btn route="admin/promotions/status" fixed={{ id: Number(p.id), status: 'active' }} label="تفعيل" />}{p.status === 'active' && <Btn route="admin/promotions/status" fixed={{ id: Number(p.id), status: 'paused' }} label="إيقاف مؤقت" kind="outline" />}
+            <Act route="admin/coupons" fixed={{ promotionId: Number(p.id) }} label="+ كوبون" kind="ghost" inline fields={[{ name: 'code', label: 'الكود', required: true, placeholder: 'CODE' }]} /></div>]]} />
+      </Section>
+    </>
+  );
+}

@@ -228,25 +228,25 @@ export async function briefing(sql: Sql, actor: Actor) {
   if (can(actor, 'finance.view')) {
     const cod = await sql`SELECT COALESCE(SUM(s.cod_amount_minor),0) AS s, COUNT(*) AS c FROM shipments s WHERE s.status = 'delivered' AND s.cod_amount_minor > 0
       AND NOT EXISTS (SELECT 1 FROM cod_settlement_lines l WHERE l.shipment_id = s.id) AND s.delivered_at < ${new Date(clock.now().getTime() - 7 * 86400000)}`;
-    if (Number(cod[0].c)) tasks.push({ priority: 2, title: 'طالب شركة التوصيل بأموال COD', reason: 'شحنات مسلّمة منذ أكثر من 7 أيام دون تسوية', metric: `${mad(Number(cod[0].s))} درهم (${Number(cod[0].c)} شحنة)`, link: '/admin/shipping/cod' });
+    if (Number(cod[0].c)) tasks.push({ priority: 2, title: 'طالب شركة التوصيل بأموال COD', reason: 'شحنات مسلّمة منذ أكثر من 7 أيام دون تسوية', metric: `${mad(Number(cod[0].s))} درهم (${Number(cod[0].c)} شحنة)`, link: '/admin/shipping' });
   }
   if (can(actor, 'inventory.view')) {
     const p = await reports.productPerformance(sql, actor, { from: daysAgo(29), to: today() });
     const low = p.all.filter((x) => x.coverDays != null && x.coverDays <= 7);
     if (low.length) tasks.push({ priority: 2, title: 'راجع المخزون المنخفض واقترح شراء', reason: 'تغطية 7 أيام أو أقل حسب مبيعات 30 يومًا', metric: low.slice(0, 3).map((x) => `${x.code}: ${x.available}`).join('، '), link: '/admin/inventory?low=1' });
-    if (p.slow.length) tasks.push({ priority: 3, title: 'حرّك العطور الراكدة (Flash أو محتوى)', reason: 'لا مبيعات خلال 30 يومًا مع وجود مخزون', metric: `${p.slow.length} SKU`, link: '/admin/reports/products?slow=1' });
+    if (p.slow.length) tasks.push({ priority: 3, title: 'حرّك العطور الراكدة (Flash أو محتوى)', reason: 'لا مبيعات خلال 30 يومًا مع وجود مخزون', metric: `${p.slow.length} SKU`, link: '/admin/reports?slow=1' });
   }
   const [np] = await sql`SELECT COUNT(*) AS c FROM messages WHERE status = 'needs_provider'`;
-  if (Number(np.c)) tasks.push({ priority: 3, title: 'أرسل الرسائل يدويًا أو اربط المزود', reason: 'مزود الرسائل غير مربوط', metric: `${Number(np.c)} رسالة`, link: '/admin/messaging/manual' });
+  if (Number(np.c)) tasks.push({ priority: 3, title: 'أرسل الرسائل يدويًا أو اربط المزود', reason: 'مزود الرسائل غير مربوط', metric: `${Number(np.c)} رسالة`, link: '/admin/marketing#manual' });
   const errs = await sql`SELECT provider FROM integration_connections WHERE status = 'error'`;
-  if (errs.length) tasks.push({ priority: 2, title: 'أصلح ربط المزودين', reason: 'آخر محاولة فشلت', metric: errs.map((e) => e.provider).join('، '), link: '/admin/settings/integrations' });
+  if (errs.length) tasks.push({ priority: 2, title: 'أصلح ربط المزودين', reason: 'آخر محاولة فشلت', metric: errs.map((e) => e.provider).join('، '), link: '/admin/settings#integrations' });
   const [fl] = await sql`SELECT COUNT(*) AS c FROM flash_campaigns WHERE status IN ('scheduled','live') AND (starts_at AT TIME ZONE ${TZ})::date = ${today()}::date`;
   const health: any = { date: today(), flash_today: Number(fl.c) > 0 };
   if (can(actor, 'finance.view')) {
     const y = await finance.profitAndLoss(sql, actor, { from: daysAgo(1), to: daysAgo(1) });
     health.yesterday = { net_sales_mad: mad(y.netSalesMinor), gross_profit_mad: mad(y.grossProfitMinor) };
   }
-  if (!health.flash_today) tasks.push({ priority: 3, title: 'جهّز عرض Flash القادم', reason: 'لا يوجد عرض مجدول اليوم', metric: '—', link: '/admin/flash/new' });
+  if (!health.flash_today) tasks.push({ priority: 3, title: 'جهّز عرض Flash القادم', reason: 'لا يوجد عرض مجدول اليوم', metric: '—', link: '/admin/promotions#flash' });
   return { source: 'orders, shipments, ledger, stock, messages, integrations', health, tasks: tasks.sort((a, b) => a.priority - b.priority).slice(0, 5) };
 }
 
@@ -281,7 +281,7 @@ export async function flashCandidates(sql: Sql, actor: Actor, discountBps = 1500
   }
   out.sort((a, b) => b.score - a.score);
   return { source: 'skus, inventory_lots (FIFO cost), stock_movements, flash_campaigns', rules: { discount_pct: discountBps / 100, min_margin_pct: minMarginBps / 100, no_repeat_days: cfg.no_repeat_days ?? 30 },
-    candidates: out.slice(0, 5).map(({ score, ...x }) => x), link: '/admin/flash/new' };
+    candidates: out.slice(0, 5).map(({ score, ...x }) => x), link: '/admin/promotions#flash' };
 }
 
 // ===================== Number guard =====================

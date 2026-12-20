@@ -228,3 +228,6 @@ html[dir='ltr'] .hero-copy h1 { font-family: var(--font-lat); font-weight: 600; 
 .sample[disabled] { opacity: .5; cursor: not-allowed; }
 .prose { line-height: 1.9; font-size: 17px; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.admin .table td .btn-sm { min-height: 32px; }
+.status { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); white-space: nowrap; }

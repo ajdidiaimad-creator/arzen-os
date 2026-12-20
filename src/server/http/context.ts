@@ -27,8 +27,9 @@ export async function staffContext() {
   const c = await cookies();
   const token = c.get(STAFF_COOKIE)?.value ?? null;
   const s = await resolveSession(getSql(), token, await clientIp());
-  const isStaff = s.actor.kind === 'staff' || s.actor.kind === 'partner';
-  return { token, actor: isStaff ? s.actor : guestActor(), csrf: isStaff ? s.csrf : null, mfaPending: s.mfaPending, signedIn: isStaff };
+  const isStaff = (s.actor.kind === 'staff' || s.actor.kind === 'partner') && !s.mfaPending;
+  // csrf is also returned while MFA is pending: the MFA form needs it
+  return { token, actor: isStaff ? s.actor : guestActor(), csrf: isStaff || s.mfaPending ? s.csrf : null, mfaPending: s.mfaPending, signedIn: isStaff };
 }
 
 /** Customer session (storefront account). */

@@ -1,0 +1,56 @@
+'use client';
+/** Staff sign-in with mandatory TOTP for privileged roles (R31). */
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { api } from '../api';
+
+export function StaffLogin({ mfaInitially, pendingCsrf }: { mfaInitially: boolean; pendingCsrf: string | null }) {
+  const router = useRouter();
+  const [step, setStep] = useState<'login' | 'mfa' | 'setup'>(mfaInitially ? 'mfa' : 'login');
+  const [qr, setQr] = useState<{ qrDataUrl?: string; secret?: string } | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [csrf, setCsrf] = useState<string | null>(pendingCsrf);
+  async function login(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setErr(null);
+    const f = new FormData(e.currentTarget);
+    try {
+      const r = await api('POST', 'auth/staff/login', { email: f.get('email'), password: f.get('password') });
+      setCsrf(r.csrf);
+      if (r.status === 'ok') { router.replace('/admin'); router.refresh(); }
+      else if (r.status === 'mfa_setup_required') { setStep('setup'); setQr(await api('POST', 'auth/mfa/setup', {}, r.csrf)); }
+      else setStep('mfa');
+    } catch (x: any) { setErr(x.message); }
+    setBusy(false);
+  }
+  async function verify(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setErr(null);
+    const f = new FormData(e.currentTarget);
+    try { await api('POST', 'auth/mfa/verify', { code: String(f.get('code')).replace(/\s/g, '') }, csrf); router.replace('/admin'); router.refresh(); } catch (x: any) { setErr(x.message); }
+    setBusy(false);
+  }
+  return (
+    <div className="panel stack" style={{ width: 'min(420px, 92vw)' }}>
+      <div className="logo" style={{ textAlign: 'center' }}><span className="w" style={{ fontSize: 30 }}>ARZEN</span><span className="s">OS</span></div>
+      {step === 'login' ? (
+        <form className="stack" onSubmit={login}>
+          <label className="field">البريد الإلكتروني<input className="input" name="email" type="email" required autoComplete="username" dir="ltr" /></label>
+          <label className="field">كلمة المرور<input className="input" name="password" type="password" required autoComplete="current-password" dir="ltr" /></label>
+          <button className="btn btn-gold" disabled={busy}>{busy ? '…' : 'دخول'}</button>
+        </form>
+      ) : (
+        <form className="stack" onSubmit={verify}>
+          {step === 'setup' && <>
+            <p style={{ margin: 0 }}>التحقق بخطوتين إلزامي لهذا الحساب. امسح الرمز بتطبيق Google Authenticator أو مشابه، ثم أدخل الرمز المكوّن من 6 أرقام.</p>
+            {qr?.qrDataUrl && <img src={qr.qrDataUrl} alt="QR code للتحقق بخطوتين" style={{ width: 200, justifySelf: 'center' }} />}
+            {qr?.secret && <code dir="ltr" style={{ textAlign: 'center', wordBreak: 'break-all' }}>{qr.secret}</code>}
+          </>}
+          <label className="field">رمز التحقق<input className="input" name="code" required inputMode="numeric" autoComplete="one-time-code" dir="ltr" pattern="[0-9 ]{6,8}" /></label>
+          <button className="btn btn-gold" disabled={busy}>{busy ? '…' : 'تحقق'}</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep('login')}>رجوع</button>
+        </form>
+      )}
+      {err && <div className="alert alert-error" role="alert">{err}</div>}
+    </div>
+  );
+}
