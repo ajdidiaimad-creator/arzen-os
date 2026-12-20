@@ -27,6 +27,12 @@ export default async function setup() {
     await sql`UPDATE shifts SET status = 'closed', closed_at = now(), counted_cash_minor = expected_cash_minor, variance_minor = 0, variance_reason = 'e2e cleanup' WHERE user_id = ${u.id} AND status = 'open'`;
     creds[role] = { email, password };
   }
+  // cancel web orders left by earlier E2E runs through the order service, so their stock reservations are released
+  const { cancelOrder } = await import('../src/server/orders/service');
+  const { systemActor } = await import('../src/server/core/actor');
+  const leftovers = await sql`SELECT o.id FROM orders o WHERE o.channel = 'web' AND o.status IN ('awaiting_confirmation','confirmed','reserved')
+    AND o.contact->>'name' = 'E2E زبون'`;
+  for (const o of leftovers) await sql.begin((t) => cancelOrder(t as any, systemActor(), Number(o.id), 'E2E cleanup'));
   await sql.end();
   rmSync('e2e/.auth', { recursive: true, force: true });
   mkdirSync('e2e/.auth', { recursive: true });
