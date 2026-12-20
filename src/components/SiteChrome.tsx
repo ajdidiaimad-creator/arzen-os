@@ -40,7 +40,7 @@ export function Footer({ lang, store, pages = [] }: { lang: Lang; store: any; pa
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <img src="/brand/arzen-logo-white.png" alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} style={{ height: 44 }} />
+          <img src={store?.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} style={{ height: 44 }} />
           <p className="muted">{d.footerAbout}</p>
           <p className="muted" style={{ fontSize: 13 }}>{store?.domain}</p>
         </div>
