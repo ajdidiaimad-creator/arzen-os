@@ -1,0 +1,105 @@
+/** Storefront state (R07–R09): server-side cart (token), favorites, back-in-stock alerts with consent, checkout from the cart. */
+import type { Sql } from '../core/db';
+import type { Actor } from '../core/actor';
+import { forbidden, invalid, notFound, conflict } from '../core/errors';
+import { clock } from '../core/clock';
+import { priceCart } from '../pricing/service';
+import * as inv from '../inventory/service';
+import * as orders from '../orders/service';
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+export async function getOrCreateCart(sql: Sql, token: string | null | undefined, actor: Actor) {
+  if (token && UUID.test(token)) {
+    const [c] = await sql`SELECT * FROM carts WHERE token = ${token} AND status = 'open'`;
+    if (c) {
+      if (actor.kind === 'customer' && !c.customer_id) await sql`UPDATE carts SET customer_id = ${actor.customerId} WHERE id = ${c.id}`;
+      if (actor.kind === 'customer' && c.customer_id && Number(c.customer_id) !== actor.customerId) throw forbidden();
+      return c;
+    }
+  }
+  const [c] = await sql`INSERT INTO carts (customer_id) VALUES (${actor.kind === 'customer' ? actor.customerId! : null}) RETURNING *`;
+  return c;
+}
+
+async function cartByToken(sql: Sql, token: string) {
+  if (!UUID.test(token ?? '')) throw notFound('السلة');
+  const [c] = await sql`SELECT * FROM carts WHERE token = ${token} AND status = 'open'`;
+  if (!c) throw notFound('السلة');
+  return c;
+}
+
+export async function setLine(sql: Sql, token: string, i: { skuId: number; qty: number; flashCampaignId?: number | null }) {
+  const c = await cartByToken(sql, token);
+  if (!Number.isInteger(i.qty) || i.qty < 0 || i.qty > 20) throw invalid('bad_qty', 'الكمية غير صالحة');
+  const [s] = await sql`SELECT s.id, s.status, s.channel_web, s.price_minor, p.status AS pstatus FROM skus s LEFT JOIN products p ON p.id = s.product_id WHERE s.id = ${i.skuId}`;
+  if (!s || s.status !== 'active' || !s.channel_web || s.price_minor == null || (s.pstatus && s.pstatus !== 'published')) throw invalid('not_sellable', 'المنتج غير متاح للبيع');
+  if (i.qty === 0) {
+    await sql`DELETE FROM cart_lines WHERE cart_id = ${c.id} AND sku_id = ${i.skuId} AND flash_campaign_id IS NOT DISTINCT FROM ${i.flashCampaignId ?? null}`;
+  } else {
+    const avail = await inv.available(sql, i.skuId);
+    if (!i.flashCampaignId && avail < i.qty) throw conflict('insufficient_stock', avail > 0 ? `المتوفر ${avail} فقط` : 'نفد المخزون', { available: avail });
+    await sql`INSERT INTO cart_lines (cart_id, sku_id, qty, flash_campaign_id) VALUES (${c.id}, ${i.skuId}, ${i.qty}, ${i.flashCampaignId ?? null})
+      ON CONFLICT (cart_id, sku_id, flash_campaign_id) DO UPDATE SET qty = EXCLUDED.qty`;
+  }
+  await sql`UPDATE carts SET updated_at = ${clock.now()} WHERE id = ${c.id}`;
+  return viewCart(sql, token);
+}
+
+export async function setCodes(sql: Sql, token: string, codes: { couponCode?: string | null; referralCode?: string | null; partnerCode?: string | null; utm?: Record<string, string> }) {
+  const c = await cartByToken(sql, token);
+  await sql`UPDATE carts SET coupon_code = ${codes.couponCode ?? c.coupon_code ?? null}, referral_code = ${codes.referralCode ?? c.referral_code ?? null},
+    partner_code = ${codes.partnerCode ?? c.partner_code ?? null}, utm = ${sql.json({ ...(c.utm ?? {}), ...(codes.utm ?? {}) })}, updated_at = ${clock.now()} WHERE id = ${c.id}`;
+  return viewCart(sql, token);
+}
+
+/** Cart view priced by the SAME engine as checkout (promotions, Flash, shipping progress). */
+export async function viewCart(sql: Sql, token: string, opts: { city?: string; deliveryMethod?: 'delivery' | 'pickup' } = {}) {
+  const c = await cartByToken(sql, token);
+  const lines = await sql`SELECT cl.sku_id, cl.qty, cl.flash_campaign_id, s.code, s.size_ml, s.kind, p.slug, p.name_latin, p.name_ar, b.name_ar AS brand_ar, b.name_latin AS brand_latin,
+      (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id ORDER BY pm.sort LIMIT 1) AS image
+    FROM cart_lines cl JOIN skus s ON s.id = cl.sku_id LEFT JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id WHERE cl.cart_id = ${c.id} ORDER BY cl.id`;
+  const req = lines.map((l) => ({ skuId: Number(l.sku_id), qty: l.qty, flashCampaignId: l.flash_campaign_id ? Number(l.flash_campaign_id) : null }));
+  const pricing = req.length ? await priceCart(sql, { channel: 'web', lines: req, customerId: c.customer_id ? Number(c.customer_id) : null, couponCode: c.coupon_code, referralCode: c.referral_code,
+    city: opts.city, deliveryMethod: opts.deliveryMethod ?? 'delivery' }) : null;
+  const items = [];
+  for (const l of lines) items.push({ skuId: Number(l.sku_id), qty: l.qty, flashCampaignId: l.flash_campaign_id ? Number(l.flash_campaign_id) : null, code: l.code, sizeMl: l.size_ml ? Number(l.size_ml) : null,
+    kind: l.kind, slug: l.slug, name: l.name_latin, nameAr: l.name_ar, brandAr: l.brand_ar, brandLatin: l.brand_latin, image: l.image ? '/media/' + String(l.image).replace(/^public\//, '') : null,
+    available: await inv.available(sql, Number(l.sku_id)) });
+  return { token: c.token as string, items, count: items.reduce((s, x) => s + x.qty, 0), codes: { coupon: c.coupon_code, referral: c.referral_code, partner: c.partner_code }, pricing };
+}
+
+/** Checkout from a cart: delegates to the order service (atomic, idempotent); the cart is closed only on success. */
+export async function checkout(sql: Sql, actor: Actor, token: string, i: Omit<orders.PlaceOrderInput, 'lines' | 'channel' | 'couponCode' | 'referralCode' | 'partnerCode' | 'utm'>) {
+  const c = await cartByToken(sql, token);
+  const lines = await sql`SELECT sku_id, qty, flash_campaign_id FROM cart_lines WHERE cart_id = ${c.id}`;
+  if (!lines.length) throw invalid('empty_cart', 'السلة فارغة');
+  const res = await orders.placeOrder(sql, actor, { ...i, channel: 'web', lines: lines.map((l) => ({ skuId: Number(l.sku_id), qty: l.qty, flashCampaignId: l.flash_campaign_id ? Number(l.flash_campaign_id) : null })),
+    couponCode: c.coupon_code, referralCode: c.referral_code, partnerCode: c.partner_code, utm: c.utm });
+  await sql`UPDATE carts SET status = 'converted', updated_at = ${clock.now()} WHERE id = ${c.id}`;
+  return res;
+}
+
+export async function toggleFavorite(sql: Sql, actor: Actor, productId: number) {
+  if (actor.kind !== 'customer') throw forbidden('سجّل الدخول لحفظ المفضلة');
+  const del = await sql`DELETE FROM favorites WHERE customer_id = ${actor.customerId} AND product_id = ${productId} RETURNING product_id`;
+  if (del.length) return { favorite: false };
+  const [p] = await sql`SELECT 1 FROM products WHERE id = ${productId} AND status = 'published'`;
+  if (!p) throw notFound('المنتج');
+  await sql`INSERT INTO favorites (customer_id, product_id) VALUES (${actor.customerId}, ${productId}) ON CONFLICT DO NOTHING`;
+  return { favorite: true };
+}
+export async function favorites(sql: Sql, actor: Actor) {
+  if (actor.kind !== 'customer') throw forbidden();
+  const { cardsFor } = await import('../catalog/service');
+  const rows = await sql`SELECT product_id FROM favorites WHERE customer_id = ${actor.customerId} ORDER BY created_at DESC`;
+  return cardsFor(sql, rows.map((r) => Number(r.product_id)));
+}
+
+/** Back-in-stock alert: explicit consent for the chosen channel is recorded with the request. */
+export async function subscribeStockAlert(sql: Sql, actor: Actor, skuId: number, channel: 'whatsapp' | 'sms' | 'email') {
+  if (actor.kind !== 'customer') throw forbidden('سجّل الدخول لتفعيل التنبيه');
+  await sql`INSERT INTO stock_alerts (customer_id, sku_id, channel, consented_at) VALUES (${actor.customerId}, ${skuId}, ${channel}, ${clock.now()})
+    ON CONFLICT (customer_id, sku_id) DO UPDATE SET channel = EXCLUDED.channel, consented_at = EXCLUDED.consented_at, notified_at = NULL`;
+  return { subscribed: true };
+}

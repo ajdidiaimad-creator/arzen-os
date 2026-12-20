@@ -1,0 +1,250 @@
+/**
+ * CMS & page builder (R10, R23): validated blocks (no raw HTML from the builder), drafts → preview → publish now / schedule → rollback.
+ * Theme tokens are versioned config with a WCAG contrast check. Articles with revisions. Publishing never touches past orders.
+ */
+import { z } from 'zod';
+import type { Sql } from '../core/db';
+import type { Actor } from '../core/actor';
+import { requirePerm, can } from '../core/actor';
+import { audit } from '../core/audit';
+import { emit } from '../core/outbox';
+import { clock } from '../core/clock';
+import { conflict, invalid, notFound } from '../core/errors';
+import { getConfig, saveConfigDraft, publishConfig, rollbackConfig } from '../core/config';
+import { sanitizeRich, safeLink, plainText } from '../core/sanitize';
+import { slugify } from '../core/util';
+import * as catalog from '../catalog/service';
+import * as flash from '../flash/service';
+
+// ===== Theme =====
+const HEX = /^#[0-9a-f]{6}$/i;
+export const FONTS = ['Tajawal', 'IBM Plex Sans Arabic', 'Noto Kufi Arabic', 'Cairo', 'Almarai', 'Amiri', 'Noto Naskh Arabic', 'Playfair Display', 'Cormorant Garamond', 'Inter'] as const;
+const themeSchema = z.object({
+  colors: z.object({ background: z.string().regex(HEX), surface: z.string().regex(HEX), text: z.string().regex(HEX), accent: z.string().regex(HEX), border: z.string().regex(HEX),
+    accentText: z.string().regex(HEX).optional(), success: z.string().regex(HEX).optional(), danger: z.string().regex(HEX).optional() }),
+  fonts: z.object({ arabic: z.enum(FONTS), latin: z.enum(FONTS), headingArabic: z.enum(FONTS).optional() }).optional(),
+  radius: z.number().int().min(0).max(28).optional(),
+  logoMediaId: z.number().int().nullable().optional(),
+}).passthrough();
+
+function luminance(hex: string) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+export function contrast(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
+}
+
+/** Published theme tokens (defaults = approved storefront palette: white, ivory, ink, muted gold). */
+export async function getTheme(sql: Sql) {
+  const t = await getConfig(sql, 'theme');
+  const c = t.colors ?? {};
+  return {
+    colors: { background: c.background, surface: c.surface, text: c.text, accent: c.accent, border: c.border, accentText: c.accentText, success: c.success, danger: c.danger, warning: c.warning },
+    fonts: { arabic: t.fonts.arabic, latin: t.fonts.latin, headingArabic: t.fonts.headingArabic ?? t.fonts.arabic },
+    radius: t.radius, logoMediaId: t.logoMediaId ?? null,
+  };
+}
+
+export async function saveThemeDraft(sql: Sql, actor: Actor, theme: unknown, reason?: string) {
+  requirePerm(actor, 'cms.edit');
+  const p = themeSchema.safeParse(theme);
+  if (!p.success) throw invalid('bad_theme', 'إعدادات المظهر غير صالحة', { issues: p.error.issues.map((i) => i.path.join('.') + ': ' + i.message) });
+  const c = p.data.colors;
+  const warnings: string[] = [];
+  const textRatio = contrast(c.text, c.background);
+  if (textRatio < 4.5) throw invalid('low_contrast', `تباين النص مع الخلفية ${textRatio}:1 أقل من الحد الأدنى 4.5:1 (WCAG AA)`);
+  if (contrast(c.text, c.surface) < 4.5) throw invalid('low_contrast', `تباين النص مع لون الأسطح ${contrast(c.text, c.surface)}:1 أقل من 4.5:1`);
+  const btn = contrast(c.accentText ?? '#FFFFFF', c.accent);
+  if (btn < 3) warnings.push(`تباين نص الأزرار مع اللون الذهبي ${btn}:1 — يُستعمل الذهبي للزخرفة والحدود، والأزرار الأساسية بلون النص`);
+  const d = await saveConfigDraft(sql, actor, 'theme', p.data, reason);
+  return { ...d, warnings, contrast: { text: textRatio, accentButton: btn } };
+}
+export const publishTheme = (sql: Sql, actor: Actor, reason: string) => publishConfig(sql, actor, 'theme', reason);
+export const rollbackTheme = (sql: Sql, actor: Actor, version: number, reason: string) => rollbackConfig(sql, actor, 'theme', version, reason);
+export async function themeHistory(sql: Sql, actor: Actor) {
+  requirePerm(actor, 'cms.edit');
+  return sql`SELECT version, status, reason, created_at, published_at FROM config_versions WHERE key = 'theme' ORDER BY version DESC LIMIT 50`;
+}
+
+// ===== Page builder =====
+const bilingual = z.object({ ar: z.string().max(400), fr: z.string().max(400).optional().default('') });
+const link = z.string().max(500).transform((v, ctx) => { const s = safeLink(v); if (!s) { ctx.addIssue({ code: 'custom', message: 'رابط غير آمن (https أو مسار داخلي فقط)' }); return z.NEVER; } return s; });
+const blockSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('hero'), title: bilingual, subtitle: bilingual.optional(), mediaId: z.number().int(), ctaLabel: bilingual.optional(), ctaLink: link.optional(), secondaryLabel: bilingual.optional(), secondaryLink: link.optional() }),
+  z.object({ type: z.literal('flash') }),
+  z.object({ type: z.literal('taste_paths'), title: bilingual.optional(), paths: z.array(z.object({ mood: z.enum(['fresh', 'prestige', 'seduction', 'oud', 'musk', 'sweet']), label: bilingual, mediaId: z.number().int().nullable().optional() })).min(1).max(6) }),
+  z.object({ type: z.literal('brand_products'), brandSlug: z.string().max(60), collectionSlug: z.string().max(60).optional(), title: bilingual.optional(), limit: z.number().int().min(2).max(24).default(8) }),
+  z.object({ type: z.literal('product_grid'), title: bilingual.optional(), filter: z.object({ mood: z.string().optional(), family: z.string().optional(), isNew: z.boolean().optional(), sort: z.enum(['best', 'new', 'price_asc', 'price_desc']).optional() }).default({}), limit: z.number().int().min(2).max(24).default(8) }),
+  z.object({ type: z.literal('discovery_cta'), title: bilingual, text: bilingual.optional(), mediaId: z.number().int().nullable().optional() }),
+  z.object({ type: z.literal('banner'), mediaId: z.number().int(), alt: bilingual, link: link.optional() }),
+  z.object({ type: z.literal('text'), html: bilingual }),
+  z.object({ type: z.literal('trust'), items: z.array(z.object({ icon: z.enum(['truck', 'cod', 'shield', 'return', 'gift', 'support']), label: bilingual })).min(1).max(6) }),
+  z.object({ type: z.literal('stories') }),
+  z.object({ type: z.literal('faq'), items: z.array(z.object({ q: bilingual, a: bilingual })).min(1).max(30) }),
+]);
+const pageSchema = z.object({ blocks: z.array(blockSchema).max(40), seo: z.object({ title: bilingual.optional(), description: bilingual.optional() }).optional(), title: bilingual.optional() });
+export type PageData = z.infer<typeof pageSchema>;
+
+async function checkMedia(sql: Sql, ids: number[]) {
+  if (!ids.length) return;
+  const rows = await sql`SELECT id FROM media WHERE id = ANY(${ids}) AND is_private = false`;
+  const ok = new Set(rows.map((r) => Number(r.id)));
+  const missing = ids.filter((i) => !ok.has(i));
+  if (missing.length) throw invalid('media_missing', `صور غير موجودة أو خاصة: ${missing.join(', ')}`);
+}
+
+function cleanPage(d: PageData): PageData {
+  return { ...d, blocks: d.blocks.map((b) => (b.type === 'text' ? { ...b, html: { ar: sanitizeRich(b.html.ar), fr: sanitizeRich(b.html.fr ?? '') } } : b)) };
+}
+
+async function revisionTarget(sql: Sql, entity: 'page' | 'article', key: string | number) {
+  if (entity === 'page') { const [p] = await sql`SELECT id FROM pages WHERE slug = ${String(key)}`; if (!p) throw notFound('الصفحة'); return Number(p.id); }
+  return Number(key);
+}
+
+async function saveRevision(sql: Sql, actor: Actor, entity: 'page' | 'article', entityId: number, data: unknown) {
+  const [{ v }] = await sql`SELECT COALESCE(MAX(version),0)+1 AS v FROM content_revisions WHERE entity = ${entity} AND entity_id = ${entityId}`;
+  await sql`DELETE FROM content_revisions WHERE entity = ${entity} AND entity_id = ${entityId} AND status = 'draft'`;
+  const [r] = await sql`INSERT INTO content_revisions (entity, entity_id, version, status, data, created_by) VALUES (${entity}, ${entityId}, ${v}, 'draft', ${sql.json(data as any)}, ${actor.userId ?? null}) RETURNING version`;
+  return Number(r.version);
+}
+
+async function publishRevision(sql: Sql, actor: Actor, entity: 'page' | 'article', entityId: number, version: number, at?: Date | null) {
+  const [rev] = await sql`SELECT * FROM content_revisions WHERE entity = ${entity} AND entity_id = ${entityId} AND version = ${version}`;
+  if (!rev) throw notFound('النسخة');
+  if (at && at > clock.now()) {
+    await sql`UPDATE content_revisions SET status = 'scheduled', publish_at = ${at} WHERE id = ${rev.id}`;
+    return { scheduled: true, at };
+  }
+  await sql`UPDATE content_revisions SET status = 'archived' WHERE entity = ${entity} AND entity_id = ${entityId} AND status = 'published'`;
+  await sql`UPDATE content_revisions SET status = 'published', published_by = ${actor.userId ?? null}, published_at = ${clock.now()}, publish_at = NULL WHERE id = ${rev.id}`;
+  if (entity === 'article') await sql`UPDATE articles SET status = 'published', published_at = COALESCE(published_at, ${clock.now()}), updated_at = now() WHERE id = ${entityId}`;
+  await audit(sql, actor, `${entity}.publish`, entity, entityId, { after: { version } });
+  await emit(sql, 'ContentPublished', entity, entityId, { version });
+  return { scheduled: false, version };
+}
+
+export async function savePageDraft(sql: Sql, actor: Actor, slug: string, data: unknown) {
+  requirePerm(actor, 'cms.edit');
+  const p = pageSchema.safeParse(data);
+  if (!p.success) throw invalid('bad_page', 'محتوى الصفحة غير صالح', { issues: p.error.issues.map((i) => i.path.join('.') + ': ' + i.message) });
+  const clean = cleanPage(p.data);
+  await checkMedia(sql, clean.blocks.flatMap((b: any) => [b.mediaId, ...(b.paths ?? []).map((x: any) => x.mediaId)].filter((x) => typeof x === 'number')));
+  const id = await revisionTarget(sql, 'page', slug);
+  const version = await saveRevision(sql, actor, 'page', id, clean);
+  await audit(sql, actor, 'page.draft', 'page', id, { after: { version } });
+  return { version };
+}
+
+export async function publishPage(sql: Sql, actor: Actor, slug: string, version?: number, at?: Date | null) {
+  requirePerm(actor, 'cms.publish');
+  const id = await revisionTarget(sql, 'page', slug);
+  const v = version ?? Number((await sql`SELECT version FROM content_revisions WHERE entity = 'page' AND entity_id = ${id} AND status = 'draft'`)[0]?.version ?? 0);
+  if (!v) throw conflict('no_draft', 'لا توجد مسودة للنشر');
+  return publishRevision(sql, actor, 'page', id, v, at);
+}
+
+/** Rollback = copy an older version into a new published version (history kept). */
+export async function rollbackPage(sql: Sql, actor: Actor, slug: string, version: number) {
+  requirePerm(actor, 'cms.publish');
+  const id = await revisionTarget(sql, 'page', slug);
+  const [old] = await sql`SELECT data FROM content_revisions WHERE entity = 'page' AND entity_id = ${id} AND version = ${version}`;
+  if (!old) throw notFound('النسخة');
+  const v = await saveRevision(sql, actor, 'page', id, old.data);
+  return publishRevision(sql, actor, 'page', id, v);
+}
+
+export async function pageHistory(sql: Sql, actor: Actor, slug: string) {
+  requirePerm(actor, 'cms.edit');
+  const id = await revisionTarget(sql, 'page', slug);
+  return sql`SELECT r.version, r.status, r.publish_at, r.created_at, r.published_at, u.name AS author FROM content_revisions r LEFT JOIN users u ON u.id = r.created_by
+    WHERE r.entity = 'page' AND r.entity_id = ${id} ORDER BY r.version DESC`;
+}
+
+/** Scheduler: publish scheduled revisions whose time has come (idempotent). */
+export async function publishScheduled(sql: Sql, actor: Actor) {
+  const due = await sql`SELECT entity, entity_id, version FROM content_revisions WHERE status = 'scheduled' AND publish_at <= ${clock.now()} ORDER BY publish_at`;
+  for (const d of due) await publishRevision(sql, actor, d.entity, Number(d.entity_id), Number(d.version));
+  return due.length;
+}
+
+/** Resolve blocks into render-ready data (real products, real Flash state). `version` lets staff preview a draft. */
+export async function renderPage(sql: Sql, slug: string, opts: { actor?: Actor; version?: number; lang?: 'ar' | 'fr' } = {}) {
+  const [pg] = await sql`SELECT id FROM pages WHERE slug = ${slug}`;
+  if (!pg) return null;
+  const preview = opts.version != null && opts.actor && can(opts.actor, 'cms.edit');
+  const [rev] = preview ? await sql`SELECT data, version, status FROM content_revisions WHERE entity = 'page' AND entity_id = ${pg.id} AND version = ${opts.version!}`
+    : await sql`SELECT data, version, status FROM content_revisions WHERE entity = 'page' AND entity_id = ${pg.id} AND status = 'published'`;
+  if (!rev) return { slug, published: false, version: null, blocks: [] as any[] };
+  const blocks: any[] = [];
+  const mediaIds = new Set<number>();
+  for (const b of (rev.data as PageData).blocks) {
+    if (b.type === 'brand_products') {
+      const r = await catalog.listProducts(sql, { brand: b.brandSlug, collection: b.collectionSlug });
+      blocks.push({ ...b, products: r.items.slice(0, b.limit) });
+    } else if (b.type === 'product_grid') {
+      const r = await catalog.listProducts(sql, { mood: b.filter.mood, family: b.filter.family, isNew: b.filter.isNew, sort: b.filter.sort });
+      blocks.push({ ...b, products: r.items.slice(0, b.limit) });
+    } else if (b.type === 'flash') {
+      blocks.push({ ...b, data: await flash.publicToday(sql, opts.lang ?? 'ar') });
+    } else if (b.type === 'stories') {
+      const s = await sql`SELECT s.id, s.title_ar, s.title_fr, s.kind, m.storage_key, s.cta_url, p.slug AS product_slug FROM stories s LEFT JOIN media m ON m.id = s.media_id LEFT JOIN products p ON p.id = s.cta_product_id
+        WHERE s.active AND (s.starts_at IS NULL OR s.starts_at <= ${clock.now()}) AND (s.ends_at IS NULL OR s.ends_at > ${clock.now()}) ORDER BY s.sort, s.id LIMIT 12`;
+      blocks.push({ ...b, items: s });
+    } else blocks.push(b);
+    for (const id of [(b as any).mediaId, ...((b as any).paths ?? []).map((x: any) => x.mediaId)]) if (typeof id === 'number') mediaIds.add(id);
+  }
+  const media = mediaIds.size ? await sql`SELECT id, storage_key, alt_ar, alt_fr, width, height FROM media WHERE id = ANY(${[...mediaIds]}) AND is_private = false` : [];
+  return { slug, published: rev.status === 'published', version: Number(rev.version), seo: (rev.data as PageData).seo ?? null, title: (rev.data as PageData).title ?? null, blocks,
+    media: Object.fromEntries(media.map((m) => [Number(m.id), { url: '/media/' + String(m.storage_key).replace(/^public\//, ''), altAr: m.alt_ar, altFr: m.alt_fr, w: m.width, h: m.height }])) };
+}
+
+// ===== Articles =====
+const articleSchema = z.object({ title: bilingual, excerpt: bilingual.optional(), body: bilingual, coverMediaId: z.number().int().nullable().optional(), seo: z.object({ title: bilingual.optional(), description: bilingual.optional() }).optional() });
+
+export async function createArticle(sql: Sql, actor: Actor, a: { slug?: string; category?: string; tags?: string[]; relatedProductIds?: number[]; data: unknown }) {
+  requirePerm(actor, 'cms.edit');
+  const p = articleSchema.safeParse(a.data);
+  if (!p.success) throw invalid('bad_article', 'المقال غير صالح', { issues: p.error.issues.map((i) => i.path.join('.') + ': ' + i.message) });
+  const slug = a.slug ?? slugify(p.data.title.fr || p.data.title.ar);
+  const [dup] = await sql`SELECT 1 FROM articles WHERE slug = ${slug}`;
+  if (dup) throw conflict('duplicate_slug', 'الرابط مستخدم');
+  const [r] = await sql`INSERT INTO articles (slug, category, tags, author_user_id, related_product_ids) VALUES (${slug}, ${a.category ?? null}, ${a.tags ?? []}, ${actor.userId ?? null}, ${a.relatedProductIds ?? []}) RETURNING id`;
+  const version = await saveRevision(sql, actor, 'article', Number(r.id), cleanArticle(p.data));
+  return { id: Number(r.id), slug, version };
+}
+function cleanArticle(d: z.infer<typeof articleSchema>) {
+  return { ...d, title: { ar: plainText(d.title.ar, 200), fr: plainText(d.title.fr ?? '', 200) }, body: { ar: sanitizeRich(d.body.ar), fr: sanitizeRich(d.body.fr ?? '') } };
+}
+export async function saveArticleDraft(sql: Sql, actor: Actor, id: number, data: unknown) {
+  requirePerm(actor, 'cms.edit');
+  const p = articleSchema.safeParse(data);
+  if (!p.success) throw invalid('bad_article', 'المقال غير صالح');
+  return { version: await saveRevision(sql, actor, 'article', id, cleanArticle(p.data)) };
+}
+export async function publishArticle(sql: Sql, actor: Actor, id: number, version?: number, at?: Date | null) {
+  requirePerm(actor, 'cms.publish');
+  const v = version ?? Number((await sql`SELECT version FROM content_revisions WHERE entity = 'article' AND entity_id = ${id} AND status = 'draft'`)[0]?.version ?? 0);
+  if (!v) throw conflict('no_draft', 'لا توجد مسودة للنشر');
+  return publishRevision(sql, actor, 'article', id, v, at);
+}
+export async function rollbackArticle(sql: Sql, actor: Actor, id: number, version: number) {
+  requirePerm(actor, 'cms.publish');
+  const [old] = await sql`SELECT data FROM content_revisions WHERE entity = 'article' AND entity_id = ${id} AND version = ${version}`;
+  if (!old) throw notFound('النسخة');
+  const v = await saveRevision(sql, actor, 'article', id, old.data);
+  return publishRevision(sql, actor, 'article', id, v);
+}
+export async function publicArticle(sql: Sql, slug: string) {
+  const [a] = await sql`SELECT a.id, a.slug, a.category, a.tags, a.related_product_ids, a.published_at, r.data, r.version FROM articles a
+    JOIN content_revisions r ON r.entity = 'article' AND r.entity_id = a.id AND r.status = 'published' WHERE a.slug = ${slug} AND a.status = 'published'`;
+  if (!a) return null;
+  const related = await catalog.cardsFor(sql, (a.related_product_ids ?? []).map(Number));
+  return { slug: a.slug, category: a.category, tags: a.tags, publishedAt: a.published_at, version: Number(a.version), ...(a.data as any), related };
+}
+export async function listArticles(sql: Sql) {
+  return sql`SELECT a.slug, a.category, a.published_at, r.data->'title' AS title, r.data->'excerpt' AS excerpt FROM articles a
+    JOIN content_revisions r ON r.entity = 'article' AND r.entity_id = a.id AND r.status = 'published' WHERE a.status = 'published' ORDER BY a.published_at DESC LIMIT 50`;
+}
