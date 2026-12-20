@@ -1,5 +1,5 @@
 import { getSql } from '@/server/core/db';
-import { renderPage } from '@/server/cms/service';
+import { renderPage, heroFallbackPhoto } from '@/server/cms/service';
 import * as flash from '@/server/flash/service';
 import * as catalog from '@/server/catalog/service';
 import { lang as getLang, staffContext } from '@/server/http/context';
@@ -20,6 +20,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const ibraq = await catalog.listProducts(sql, { brand: 'ibraq' });
   const fallback = {
     media: {},
+    heroFallback: await heroFallbackPhoto(sql),
     blocks: [
       { type: 'hero', title: { ar: d.heroTitle, fr: t('fr').heroTitle }, subtitle: { ar: t('ar').heroSub, fr: t('fr').heroSub }, ctaLink: '/shop' },
       { type: 'flash', data: flashData },

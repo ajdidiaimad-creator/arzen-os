@@ -70,6 +70,8 @@ export async function importFolder(dir: string, opts: { demoPrices?: boolean } =
       if (opts.demoPrices && p.demoPriceMinor) await applyDemo(t, skuId, productId, p.demoPriceMinor);
       done.push(`${p.code}  ${p.nameAr}  qty ${m.qty}${opts.demoPrices && p.demoPriceMinor ? `  DEMO ${p.demoPriceMinor / 100} MAD` : ''}`);
     }
+    // Staging demo: once real products are shown for a brand, hide that brand's [TEST] placeholders from the store.
+    if (opts.demoPrices) await t`UPDATE products SET status = 'archived' WHERE brand_id = ${brand.id} AND is_test_fixture AND status = 'published'`;
   });
   return done;
 }

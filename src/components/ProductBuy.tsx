@@ -21,10 +21,10 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: 
   if (!sel) return null;
   return (
     <div className="stack">
-      <div role="radiogroup" aria-label={labels.size} className="sizes">
+      {(skus.length > 1 || skus[0]?.sizeMl) && <div role="radiogroup" aria-label={labels.size} className="sizes">
         {skus.map((s) => <button key={s.id} type="button" role="radio" aria-checked={sel.id === s.id} aria-pressed={sel.id === s.id} className="size-opt" onClick={() => setSel(s)}>
           {s.sizeMl ? `${s.sizeMl}ml` : s.code} {s.kind !== 'full' ? `· ${s.kind === 'decant' ? (lang === 'ar' ? 'تقسيمة' : 'décant') : s.kind}` : ''}</button>)}
-      </div>
+      </div>}
       <div className="row" style={{ gap: 12 }}>
         {sel.compareAtMinor && <span className="price-old">{fmt(sel.compareAtMinor)}</span>}
         <span className="price-now">{fmt(sel.priceMinor)}</span>

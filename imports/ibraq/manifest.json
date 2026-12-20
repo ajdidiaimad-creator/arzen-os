@@ -15,19 +15,19 @@
     {
      "file": "balas-rose-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "balas-rose-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "balas-rose-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -44,19 +44,19 @@
     {
      "file": "brazilian-tobacco-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "brazilian-tobacco-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "brazilian-tobacco-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -73,19 +73,19 @@
     {
      "file": "black-diamond-incense-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "black-diamond-incense-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "black-diamond-incense-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -102,19 +102,19 @@
     {
      "file": "blue-diamond-aqua-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "blue-diamond-aqua-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "blue-diamond-aqua-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -131,19 +131,19 @@
     {
      "file": "sapphire-leather-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "sapphire-leather-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "sapphire-leather-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -160,19 +160,19 @@
     {
      "file": "grey-pearl-diamond-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "grey-pearl-diamond-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "grey-pearl-diamond-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -189,19 +189,19 @@
     {
      "file": "cullinan-diamond-iris-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "cullinan-diamond-iris-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "cullinan-diamond-iris-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -218,19 +218,19 @@
     {
      "file": "diamond-beige-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "diamond-beige-02.webp",
-     "width": 900,
-     "height": 900,
+     "width": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "diamond-beige-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -246,20 +246,20 @@
    "images": [
     {
      "file": "diamond-black-01.webp",
-     "width": 900,
-     "height": 900,
+     "width": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "diamond-black-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "diamond-black-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -276,19 +276,19 @@
     {
      "file": "golden-musk-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "golden-musk-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "golden-musk-03-ibraq.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -305,19 +305,19 @@
     {
      "file": "silver-musk-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "silver-musk-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "silver-musk-03-ibraq.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -333,20 +333,20 @@
    "images": [
     {
      "file": "mexican-tobacco-01.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "mexican-tobacco-02.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "mexican-tobacco-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],
@@ -363,19 +363,19 @@
     {
      "file": "nude-coral-01.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "nude-coral-02.webp",
      "width": 1000,
-     "height": 1000,
+     "height": 1250,
      "kind": "bottle"
     },
     {
      "file": "nude-coral-03-notes.webp",
-     "width": 1200,
-     "height": 1200,
+     "width": 1000,
+     "height": 1250,
      "kind": "notes"
     }
    ],

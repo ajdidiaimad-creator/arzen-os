@@ -1,26 +1,34 @@
 import Link from 'next/link';
 import { money, t, type Lang } from '@/lib/i18n';
-import { ProductImage } from './ProductImage';
+import { ProductImage, mediaUrl } from './ProductImage';
 import { AddToCart } from './AddToCart';
 
-export function ProductCard({ p, lang, i = 0, vertical }: { p: any; lang: Lang; i?: number; vertical?: boolean }) {
+/** Boutique card: tall photo (second photo on hover), brand line, serif name, price and a full-width add button. */
+export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number; vertical?: boolean }) {
   const d = t(lang);
   const sku = p.primary;
   const name = lang === 'ar' ? p.nameLatin ?? p.nameAr : p.nameFr ?? p.nameLatin;
+  const real = (p.media ?? []).filter((m: any) => m?.key && !String(m.key).startsWith('public/test/'));
+  const hover = real[1];
+  const soldOut = !(sku && sku.available > 0);
   return (
-    <article className={`card ${vertical ? 'vertical' : ''}`}>
-      <Link href={`/p/${p.slug}`} aria-label={name}><ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} /></Link>
-      <div>
-        <Link href={`/p/${p.slug}`}><div className="name latin">{p.nameLatin}</div></Link>
-        {lang === 'ar' && p.nameAr && <div className="muted" style={{ fontSize: 13 }}>{p.nameAr}</div>}
-        {sku?.sizeMl && <div className="size">{sku.sizeMl}ml</div>}
-        <div className="row" style={{ gap: 8, marginTop: 6 }}>
+    <article className={`card${soldOut ? ' sold-out' : ''}`}>
+      <Link href={`/p/${p.slug}`} aria-label={name} className="card-media">
+        <ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} />
+        {hover && <img className="prod-img alt" src={mediaUrl(hover)!} alt="" aria-hidden loading="lazy" width={400} height={500} />}
+        {sku?.compareAtMinor && <span className="card-badge">{lang === 'ar' ? 'تخفيض' : 'Promo'}</span>}
+        {soldOut && <span className="card-badge muted-badge">{d.outOfStock}</span>}
+      </Link>
+      <div className="card-body">
+        {p.brandLatin && <div className="card-brand">{p.brandLatin}</div>}
+        <Link href={`/p/${p.slug}`}><h3 className="name latin">{String(p.nameLatin ?? '').replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</h3></Link>
+        {lang === 'ar' && p.nameAr && <div className="card-sub">{p.nameAr}{sku?.sizeMl ? ` · ${sku.sizeMl}ml` : ''}</div>}
+        {lang !== 'ar' && sku?.sizeMl && <div className="card-sub">{sku.sizeMl}ml</div>}
+        <div className="card-price">
           {sku?.compareAtMinor && <span className="price-old">{money(sku.compareAtMinor, lang)}</span>}
           <span className="price">{money(sku?.priceMinor, lang)}</span>
         </div>
-        <div className="actions">
-          {sku && sku.available > 0 ? <AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} icon /> : <span className="pill">{d.outOfStock}</span>}
-        </div>
+        {!soldOut && <div className="actions"><AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} /></div>}
       </div>
     </article>
   );

@@ -8,6 +8,7 @@ export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: numb
   return (
     <header className="site-header">
       <a href="#main" className="skip">{lang === 'ar' ? 'انتقل إلى المحتوى' : 'Aller au contenu'}</a>
+      <div className="announce">{lang === 'ar' ? 'عطور خليجية أصلية  ·  الدفع عند الاستلام  ·  توصيل لمدن المغرب' : 'Parfums du Golfe authentiques  ·  Paiement à la livraison  ·  Livraison au Maroc'}</div>
       <div className="container" style={{ position: 'relative' }}>
         <div className="hdr-row">
           <div className="hdr-start">
@@ -39,7 +40,7 @@ export function Footer({ lang, store, pages = [] }: { lang: Lang; store: any; pa
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <img src={store?.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} style={{ height: 44 }} />
+          <img src="/brand/arzen-logo-white.png" alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} style={{ height: 44 }} />
           <p className="muted">{d.footerAbout}</p>
           <p className="muted" style={{ fontSize: 13 }}>{store?.domain}</p>
         </div>

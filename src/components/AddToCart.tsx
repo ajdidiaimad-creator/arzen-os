@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { track } from './Tracker';
 import { api } from './api';
 
-export function AddToCart({ skuId, flashCampaignId, label, addedLabel, disabled, small, icon }: { skuId: number; flashCampaignId?: number | null; label: string; addedLabel: string; disabled?: boolean; small?: boolean; icon?: boolean }) {
+export function AddToCart({ skuId, flashCampaignId, label, addedLabel, disabled, small, icon, text }: { text?: string; skuId: number; flashCampaignId?: number | null; label: string; addedLabel: string; disabled?: boolean; small?: boolean; icon?: boolean }) {
   const [state, setState] = useState<'idle' | 'busy' | 'ok' | 'err'>('idle');
   const [msg, setMsg] = useState('');
   const router = useRouter();
@@ -22,7 +22,7 @@ export function AddToCart({ skuId, flashCampaignId, label, addedLabel, disabled,
   return (
     <span className="stack" style={{ gap: 4 }}>
       <button type="button" className={`btn ${icon ? 'btn-outline btn-sm' : 'btn-gold'} ${small ? 'btn-sm' : ''}`} onClick={add} disabled={disabled || state === 'busy'} aria-label={label}>
-        {icon ? <CartIcon /> : <><CartIcon /> {state === 'ok' ? addedLabel : label}</>}
+        {icon ? <CartIcon /> : <><CartIcon /> {state === 'ok' ? addedLabel : text ?? label}</>}
       </button>
       <span aria-live="polite" className="sr">{state === 'ok' ? addedLabel : ''}</span>
       {state === 'err' && <span className="alert alert-error" role="alert">{msg}</span>}

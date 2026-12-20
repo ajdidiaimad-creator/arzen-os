@@ -171,6 +171,12 @@ export async function publishScheduled(sql: Sql, actor: Actor) {
 }
 
 /** Resolve blocks into render-ready data (real products, real Flash state). `version` lets staff preview a draft. */
+/** A real lifestyle photo of the newest published product, for a hero that has no owner photo yet. */
+export async function heroFallbackPhoto(sql: Sql): Promise<{ url: string; slug: string; name: string } | null> {
+  const [f] = await sql`SELECT m.storage_key, p.slug, p.name_latin FROM product_media pm JOIN media m ON m.id = pm.media_id JOIN products p ON p.id = pm.product_id
+    WHERE p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'lifestyle' AND NOT m.is_private ORDER BY p.published_at DESC NULLS LAST, pm.id LIMIT 1`;
+  return f ? { url: '/media/' + String(f.storage_key).replace(/^public\//, ''), slug: f.slug, name: f.name_latin } : null;
+}
 export async function renderPage(sql: Sql, slug: string, opts: { actor?: Actor; version?: number; lang?: 'ar' | 'fr' } = {}) {
   const [pg] = await sql`SELECT id FROM pages WHERE slug = ${slug}`;
   if (!pg) return null;
@@ -197,7 +203,14 @@ export async function renderPage(sql: Sql, slug: string, opts: { actor?: Actor; 
     for (const id of [(b as any).mediaId, ...((b as any).paths ?? []).map((x: any) => x.mediaId)]) if (typeof id === 'number') mediaIds.add(id);
   }
   const media = mediaIds.size ? await sql`SELECT id, storage_key, alt_ar, alt_fr, width, height FROM media WHERE id = ANY(${[...mediaIds]}) AND is_private = false` : [];
-  return { slug, published: rev.status === 'published', version: Number(rev.version), seo: (rev.data as PageData).seo ?? null, title: (rev.data as PageData).title ?? null, blocks,
+  // Hero without an owner photo: use a real lifestyle photo of a published product (never a placeholder).
+  let heroFallback: { url: string; slug: string; name: string } | null = null;
+  const hero = blocks.find((b) => b.type === 'hero');
+  const heroMedia = hero && typeof hero.mediaId === 'number' ? media.find((m) => Number(m.id) === hero.mediaId) : null;
+  if (hero && (!heroMedia || String(heroMedia.storage_key).startsWith('public/test/'))) {
+    heroFallback = await heroFallbackPhoto(sql);
+  }
+  return { slug, published: rev.status === 'published', version: Number(rev.version), seo: (rev.data as PageData).seo ?? null, title: (rev.data as PageData).title ?? null, blocks, heroFallback,
     media: Object.fromEntries(media.map((m) => [Number(m.id), { url: '/media/' + String(m.storage_key).replace(/^public\//, ''), altAr: m.alt_ar, altFr: m.alt_fr, w: m.width, h: m.height }])) };
 }
 

@@ -19,16 +19,26 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
         if (b.type === 'hero') return (
           <div className="container" key={i}>
             <section className="hero" style={flashInHero ? undefined : { gridTemplateColumns: '1fr' }}>
-              <div className="hero-main">
-                {b.mediaId && page.media?.[b.mediaId] && !page.media[b.mediaId].url.startsWith('/media/test/') && <img className="hero-img" src={page.media[b.mediaId].url} alt={lang === 'ar' ? page.media[b.mediaId].altAr ?? '' : page.media[b.mediaId].altFr ?? ''} />}
-                {!(b.mediaId && page.media?.[b.mediaId] && !page.media[b.mediaId].url.startsWith('/media/test/')) && <div className="hero-bottle"><div style={{ width: 'min(240px, 70%)' }}><Bottle tone="blue" label="ARZEN" /></div></div>}
-                <div className="hero-copy">
-                  <h1>{L(b.title, lang) || d.heroTitle}</h1>
-                  <div className="divider" />
-                  <p>{L(b.subtitle, lang) || d.heroSub}</p>
-                  <Link href={b.ctaLink || '/shop'} className="btn btn-gold">{L(b.ctaLabel, lang) || d.heroCta} <IArrow rtl={lang === 'ar'} /></Link>
-                </div>
-              </div>
+              {(() => {
+                const own = b.mediaId && page.media?.[b.mediaId] && !page.media[b.mediaId].url.startsWith('/media/test/') ? page.media[b.mediaId] : null;
+                const img = own?.url ?? page.heroFallback?.url;
+                return (
+                  <div className={`hero-main${img ? ' has-img' : ''}${img && !own ? ' split' : ''}`}>
+                    {img && <img className="hero-img" src={img} alt={own ? (lang === 'ar' ? own.altAr ?? '' : own.altFr ?? '') : page.heroFallback?.name ?? ''} />}
+                    {!img && <div className="hero-bottle"><div style={{ width: 'min(240px, 70%)' }}><Bottle tone="blue" label="ARZEN" /></div></div>}
+                    <div className="hero-copy">
+                      <span className="eyebrow">ARZEN PARFUMS</span>
+                      <h1>{L(b.title, lang) || d.heroTitle}</h1>
+                      <div className="divider" />
+                      <p>{L(b.subtitle, lang) || d.heroSub}</p>
+                      <div className="hero-ctas">
+                        <Link href={b.ctaLink || '/shop'} className="btn btn-gold">{L(b.ctaLabel, lang) || d.heroCta} <IArrow rtl={lang === 'ar'} /></Link>
+                        {!own && page.heroFallback && <Link href={`/p/${page.heroFallback.slug}`} className="btn btn-line">{page.heroFallback.name}</Link>}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
               {flashInHero && <FlashCard data={blocks[heroIdx + 1].data ?? flashData} lang={lang} />}
             </section>
           </div>
@@ -36,6 +46,7 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
         if (b.type === 'flash') return flashInHero && i === heroIdx + 1 ? null : <div className="container section" key={i}><FlashCard data={b.data ?? flashData} lang={lang} /></div>;
         if (b.type === 'taste_paths') return (
           <section className="container section" key={i}>
+            <span className="eyebrow center">{lang === 'ar' ? 'رحلة العطر' : 'Votre signature'}</span>
             <h2 className="section-title">{d.tasteQ}</h2>
             <div className="taste-grid">
               {(b.paths ?? []).map((p: any) => <Link key={p.mood} href={`/shop?mood=${p.mood}`} className={`taste ${p.mood}`}><h3>{L(p.label, lang)}</h3><span className="arrow"><IArrow rtl={lang === 'ar'} /></span></Link>)}

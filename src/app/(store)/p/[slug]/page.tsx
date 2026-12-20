@@ -39,12 +39,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <nav aria-label="breadcrumb" className="muted" style={{ fontSize: 14, marginBottom: 12 }}>
         <Link href="/">{d.home}</Link> / <Link href={`/shop?brand=${p.brandSlug}`}>{lang === 'ar' ? p.brandAr : p.brandLatin}</Link> / <span>{p.nameLatin}</span>
       </nav>
-      <div className="two-col">
-        <div className="panel soft" style={{ maxWidth: 520 }}><ProductGallery media={p.media} name={p.nameLatin} moods={p.moods} lang={lang} /></div>
-        <div className="stack">
-          <span className="pill pill-gold" style={{ justifySelf: 'start' }}>{lang === 'ar' ? p.brandAr : p.brandLatin}</span>
-          <h1 className="latin" style={{ fontSize: 40, margin: 0 }}>{p.nameLatin}</h1>
-          {lang === 'ar' && <div className="muted">{p.nameAr}</div>}
+      <div className="pdp">
+        <div className="pdp-gallery"><ProductGallery media={p.media} name={p.nameLatin} moods={p.moods} lang={lang} /></div>
+        <div className="stack pdp-info">
+          <Link href={`/brand/${p.brandSlug}`} className="pdp-brand">{p.brandLatin}{lang === 'ar' ? ` · ${p.brandAr}` : ''}</Link>
+          <h1 className="latin pdp-title">{String(p.nameLatin).replace(new RegExp('^' + p.brandLatin + '\\s+', 'i'), '')}</h1>
+          {lang === 'ar' && <div className="pdp-sub">{p.nameAr}</div>}
+          <div className="pdp-rule" aria-hidden />
           <ShareButton title={p.nameLatin} path={`/p/${p.slug}`} lang={lang} />
           <ProductBuy skus={p.skus} lang={lang} signedIn={cust.signedIn} productId={p.id}
             labels={{ size: d.size, add: d.addToCart, added: d.added, out: d.outOfStock, notify: d.notifyMe, fav: d.favorite, inStock: d.inStock, login: lang === 'ar' ? 'سجّل الدخول برقم هاتفك أولًا' : 'Connectez-vous d’abord' }} />

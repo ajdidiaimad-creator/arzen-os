@@ -78,3 +78,8 @@ phone or payment data) and the sale is sent with the same idempotency key when t
 Server components render catalogue pages from the database on each request (prices and stock always current; no customer data cached).
 Client components are limited to interactive parts (cart, MATCH, set builder, gallery, assistant). Arabic RTL first, French via
 `?lang=fr`; separate `/fr/` URLs are an open item in the matrix (R28.01).
+
+## ADR-015 — Storefront restyled to a deeper luxury palette (owner request, 2026-12-20)
+- **Context:** after seeing the online demo, the owner asked to change the overall design and colours to something "beautiful and luxurious".
+- **Decision:** keep the white/ivory base required by the original brief, and move accents to deep ink (#14110D), champagne gold (#B08D57 / #D9BF8C) and ivory (#F7F2EA). Dark announcement bar, dark hero (uses a real product lifestyle photo when the owner has not uploaded a hero image), jewel-tone taste tiles, dark footer with the white logo, boutique product cards (4:5 photos, hover second photo) and a sticky two-column product page.
+- **Owner control:** colours stay editable in Admin → Site → Theme (contrast guard unchanged); the defaults above apply until the owner publishes another theme.
