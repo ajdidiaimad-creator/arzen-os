@@ -70,6 +70,7 @@ async function Profile({ actor, sql, id }: any) {
   const credit = await loyalty.creditBalance(sql, id);
   const ledger = await sql`SELECT * FROM loyalty_ledger WHERE customer_id = ${id} ORDER BY id DESC LIMIT 30`;
   const tickets = await sql`SELECT id, subject, status, priority, created_at FROM tickets WHERE customer_id = ${id} ORDER BY id DESC LIMIT 20`;
+  const dataReqs = await sql`SELECT id, type, status, details, created_at, closed_at FROM data_requests WHERE customer_id = ${id} ORDER BY id DESC`;
   const addresses = await sql`SELECT * FROM customer_addresses WHERE customer_id = ${id} ORDER BY id DESC`;
   return (
     <>
@@ -100,6 +101,14 @@ async function Profile({ actor, sql, id }: any) {
       <Section title="سجل النقاط">
         <Table rows={ledger} cols={['type', ['معلّق', (l) => l.pending_delta], ['متاح', (l) => l.available_delta], 'reason', ['المرجع', (l) => `${l.ref_type ?? ''} ${l.ref_id ?? ''}`], ['', (l) => dt(l.at)]]} />
         {can(actor, 'loyalty.adjust') && <Act route="admin/loyalty/adjust" fixed={{ customerId: id }} label="تعديل يدوي للنقاط" confirm="سيُسجّل التعديل باسمك مع السبب. متابعة؟" fields={[{ name: 'points', label: 'النقاط (+ أو -)', type: 'number', required: true }, { name: 'reason', label: 'السبب', required: true }]} />}
+      </Section>
+      <Section title="طلبات الخصوصية (الاطلاع، التصدير، الحذف)">
+        <Table rows={dataReqs} cols={[['النوع', (r) => ({ access: 'اطلاع', export: 'تصدير', deletion: 'حذف', correction: 'تصحيح' } as Record<string, string>)[r.type] ?? r.type], 'status', ['التفاصيل', (r) => r.details ?? ''], ['', (r) => dt(r.created_at)]]} />
+        {can(actor, 'customers.export') && can(actor, 'customers.view_pii') && <Act route="admin/customers/export" fixed={{ customerId: id }} label="تصدير بيانات العميل (JSON)" />}
+        {can(actor, 'customers.merge') && <>
+          <p className="muted">الحذف يمسح الاسم والهاتف والبريد والعناوين والتفضيلات ويوقف الرسائل. الطلبات والقيود المالية تبقى مجهولة الهوية لمدة الحفظ القانونية.</p>
+          <Act route="admin/customers/erase" fixed={{ customerId: id }} label="حذف البيانات الشخصية" kind="danger" confirm="لا يمكن التراجع عن الحذف. تأكيد؟" fields={[{ name: 'reason', label: 'السبب / مرجع الطلب', required: true }]} />
+        </>}
       </Section>
       {can(actor, 'customers.merge') && (
         <Section title="دمج حساب مكرر">

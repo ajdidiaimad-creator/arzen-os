@@ -8,7 +8,7 @@ import * as loyalty from '@/server/loyalty/service';
 import * as customers from '@/server/customers/service';
 import * as store from '@/server/storefront/service';
 import { money, t } from '@/lib/i18n';
-import { OtpLogin, ConsentToggles, LogoutButton } from '@/components/AccountClient';
+import { OtpLogin, ConsentToggles, LogoutButton, DataRequests } from '@/components/AccountClient';
 import { statusLabel } from '@/components/OrderView';
 
 const loyaltyTiers = { silver: 'Silver', gold: 'Gold', vip: 'VIP' };
@@ -62,7 +62,7 @@ export default async function Account() {
           {orders.length ? <table className="table"><tbody>{orders.map((o) => <tr key={o.id}><td><Link href={`/order/${o.trackingToken}`} dir="ltr">{o.number}</Link></td><td>{statusLabel(o.status, lang)}</td><td>{money(o.totalMinor, lang)}</td></tr>)}</tbody></table> : <p className="muted">—</p>}
         </section>
         <div className="stack">
-          <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{d.consents}</h2><ConsentToggles lang={lang} initial={consents} csrf={ctx.csrf} /></section>
+          <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{d.consents}</h2><ConsentToggles lang={lang} initial={consents} csrf={ctx.csrf} /><hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: '14px 0' }} /><DataRequests lang={lang} csrf={ctx.csrf} /></section>
           <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{d.favorite}</h2>
             {(favs as any[]).length ? (favs as any[]).map((f: any) => <div key={f.id ?? f.slug}><Link href={`/p/${f.slug}`} className="latin">{f.nameLatin ?? f.name_latin}</Link></div>) : <p className="muted">—</p>}
           </section>

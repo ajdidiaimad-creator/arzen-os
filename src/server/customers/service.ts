@@ -156,3 +156,57 @@ export async function segmentMembers(sql: Sql, actor: Actor, segment: string, op
   const pii = can(actor, 'customers.view_pii');
   return { segment, label: seg.label, explain: seg.explain, members: rows.map((r: any) => ({ id: Number(r.id), name: r.name, phone: pii ? r.phone_e164 : maskPhone(r.phone_e164), city: r.city, tier: r.tier })) };
 }
+
+/** Customer privacy requests (R15.04, R31.03). The customer files a request from the account page; staff handle it. */
+export async function requestData(sql: Sql, actor: Actor, type: 'access' | 'correction' | 'deletion' | 'export', details?: string) {
+  if (actor.kind !== 'customer' || !actor.customerId) throw forbidden('سجّل الدخول أولًا');
+  const [open] = await sql`SELECT id FROM data_requests WHERE customer_id = ${actor.customerId} AND type = ${type} AND status = 'open'`;
+  if (open) return { id: Number(open.id), duplicate: true };
+  const [r] = await sql`INSERT INTO data_requests (customer_id, type, details) VALUES (${actor.customerId}, ${type}, ${details?.slice(0, 1000) ?? null}) RETURNING id`;
+  return { id: Number(r.id), duplicate: false };
+}
+
+/** Everything the store holds about one customer, as JSON (access / export request). */
+export async function exportData(sql: Sql, actor: Actor, customerId: number) {
+  requirePerm(actor, 'customers.export');
+  requirePerm(actor, 'customers.view_pii');
+  const [c] = await sql`SELECT id, name, phone_e164, email, lang, city, tier, birthday_md, taste_profile, taste_consent, referral_code, created_at, status FROM customers WHERE id = ${customerId}`;
+  if (!c) throw notFound('العميل');
+  const out = {
+    exportedAt: clock.now().toISOString(), customer: c,
+    addresses: await sql`SELECT city, district, line1, instructions, created_at FROM customer_addresses WHERE customer_id = ${customerId}`,
+    consents: await sql`SELECT channel, granted, source, at FROM consent_events WHERE customer_id = ${customerId} ORDER BY at`,
+    orders: await sql`SELECT number, channel, status, total_minor, created_at FROM orders WHERE customer_id = ${customerId} ORDER BY created_at`,
+    loyalty: await sql`SELECT type, pending_delta, available_delta, reason, at FROM loyalty_ledger WHERE customer_id = ${customerId} ORDER BY at`,
+    tickets: await sql`SELECT number, subject, status, created_at FROM tickets WHERE customer_id = ${customerId} ORDER BY created_at`,
+    messages: await sql`SELECT channel, purpose, status, created_at FROM messages WHERE customer_id = ${customerId} ORDER BY created_at`,
+  };
+  await sql`UPDATE data_requests SET status = 'done', handled_by = ${actor.userId ?? null}, closed_at = now() WHERE customer_id = ${customerId} AND type IN ('access','export') AND status = 'open'`;
+  await audit(sql, actor, 'customer.export', 'customer', customerId, {});
+  return out;
+}
+
+/** Deletion request: personal data is removed; orders, ledgers and invoices stay for the legal retention period, anonymised. */
+export async function eraseCustomer(sql: Sql, actor: Actor, customerId: number, reason: string) {
+  requirePerm(actor, 'customers.merge');
+  if (!reason?.trim()) throw invalid('reason_required', 'السبب مطلوب');
+  const [c] = await sql`SELECT id, status FROM customers WHERE id = ${customerId} FOR UPDATE`;
+  if (!c) throw notFound('العميل');
+  if (c.status === 'erased') return { erased: true, duplicate: true };
+  const [open] = await sql`SELECT COUNT(*)::int AS n FROM orders WHERE customer_id = ${customerId} AND status IN ('created','awaiting_confirmation','confirmed','reserved','picking','packed','shipped')`;
+  if (open.n > 0) throw conflict('open_orders', 'للعميل طلبات جارية؛ أكملها أو ألغها قبل الحذف');
+  const anon = { name: 'محذوف', erased: true };
+  await sql`UPDATE orders SET contact = ${sql.json(anon)}, address = CASE WHEN address IS NULL THEN NULL ELSE ${sql.json({ city: null, erased: true })} END,
+    gift = NULL WHERE customer_id = ${customerId}`;
+  await sql`DELETE FROM customer_addresses WHERE customer_id = ${customerId}`;
+  await sql`DELETE FROM favorites WHERE customer_id = ${customerId}`;
+  await sql`DELETE FROM stock_alerts WHERE customer_id = ${customerId}`;
+  await sql`UPDATE messages SET status = 'cancelled', to_address = NULL WHERE customer_id = ${customerId} AND status IN ('queued','needs_provider')`;
+  await sql`UPDATE messages SET to_address = NULL WHERE customer_id = ${customerId}`;
+  for (const ch of ['whatsapp', 'sms', 'email', 'analytics', 'taste_profile'] as const) await recordConsent(sql, actor, customerId, ch, false, 'erasure');
+  await sql`UPDATE customers SET name = NULL, phone_e164 = NULL, email = NULL, city = NULL, birthday_md = NULL, taste_profile = NULL, taste_consent = false,
+    password_hash = NULL, status = 'erased', updated_at = now() WHERE id = ${customerId}`;
+  await sql`UPDATE data_requests SET status = 'done', handled_by = ${actor.userId ?? null}, closed_at = now() WHERE customer_id = ${customerId} AND type = 'deletion' AND status = 'open'`;
+  await audit(sql, actor, 'customer.erase', 'customer', customerId, { reason });
+  return { erased: true, duplicate: false };
+}

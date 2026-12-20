@@ -16,6 +16,7 @@ import * as orders from '@/server/orders/service';
 import * as media from '@/server/media/service';
 import * as catalog from '@/server/catalog/service';
 import * as partners from '@/server/partners/service';
+import * as customers from '@/server/customers/service';
 import { sanitizeRich, safeLink, plainText } from '@/server/core/sanitize';
 import { backup, restore } from '@/server/ops/backup';
 import { resetData, makeBranch, makeUser, makeSku, stock, zone, sql, placeWeb, deliverOrder } from './helpers';
@@ -93,6 +94,29 @@ describe('E15 security & reliability', () => {
     const otherPartner = await tx((t) => partners.apply(t, { name: 'Q', type: 'salon', phone: '0600000002' }));
     const pu = await makeUser('p@t.local', [{ role: 'partner' }], { partnerId: otherPartner });
     await expect(partners.portal(sql(), pu, partnerId)).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  it('privacy: a customer asks for deletion; export needs PII rights; erasure is refused with open orders, then anonymises and keeps the books', async () => {
+    const o = await placeWeb('0661001777', [{ skuId: sku, qty: 1 }], web.id);
+    const [{ customer_id }] = await sql()`SELECT customer_id FROM orders WHERE id = ${o.orderId}`;
+    const cid = Number(customer_id);
+    const me = customerActor(cid);
+    const r1 = await tx((t) => customers.requestData(t, me, 'deletion'));
+    expect((await tx((t) => customers.requestData(t, me, 'deletion'))).duplicate).toBe(true);
+    await expect(tx((t) => customers.exportData(t, cashierB, cid))).rejects.toMatchObject({ code: 'forbidden' });
+    const dump = await tx((t) => customers.exportData(t, owner, cid));
+    expect(dump.customer.phone_e164).toBe('+212661001777');
+    expect(dump.orders.map((x: any) => x.number)).toContain(o.number);
+    await expect(tx((t) => customers.eraseCustomer(t, owner, cid, 'طلب العميل'))).rejects.toMatchObject({ code: 'open_orders' });
+    await tx((t) => orders.cancelOrder(t, owner, o.orderId, 'اختبار'));
+    await tx((t) => customers.eraseCustomer(t, owner, cid, 'طلب العميل #' + r1.id));
+    const [c] = await sql()`SELECT name, phone_e164, email, status FROM customers WHERE id = ${cid}`;
+    expect(c).toMatchObject({ name: null, phone_e164: null, email: null, status: 'erased' });
+    const [ord] = await sql()`SELECT contact, number FROM orders WHERE id = ${o.orderId}`;
+    expect(JSON.stringify(ord.contact)).not.toContain('661001777');
+    expect(ord.number).toBe(o.number);
+    const [req] = await sql()`SELECT status FROM data_requests WHERE id = ${r1.id}`;
+    expect(req.status).toBe('done');
   });
 
   it('XSS: scripts, event handlers and javascript: links are stripped; only https/relative links allowed', () => {

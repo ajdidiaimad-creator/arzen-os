@@ -63,3 +63,29 @@ export function LogoutButton({ label, csrf }: { label: string; csrf: string | nu
   const router = useRouter();
   return <button className="btn btn-ghost btn-sm" onClick={async () => { await api('POST', 'auth/customer/logout', {}, csrf); router.refresh(); }}>{label}</button>;
 }
+
+/** Privacy requests from the customer (R15.04): copy of my data, or deletion. Staff handle them from the customer profile. */
+export function DataRequests({ lang, csrf }: { lang: Lang; csrf: string | null }) {
+  const ar = lang === 'ar';
+  const [msg, setMsg] = useState<string | null>(null);
+  const [confirmDel, setConfirmDel] = useState(false);
+  async function send(type: 'export' | 'deletion') {
+    try {
+      const r = await api('POST', 'data-request', { type }, csrf);
+      setMsg(r.duplicate ? (ar ? 'لديك طلب مفتوح من نفس النوع، سنتواصل معك.' : 'Une demande identique est déjà ouverte.') : (ar ? 'تم تسجيل طلبك، سنتواصل معك قريبًا.' : 'Demande enregistrée, nous vous contacterons.'));
+    } catch (e: any) { setMsg(e.message); }
+    setConfirmDel(false);
+  }
+  return (
+    <div className="stack" style={{ gap: 8 }}>
+      <small className="muted">{ar ? 'يمكنك طلب نسخة من بياناتك أو حذفها. الفواتير تبقى محفوظة دون هويتك حسب القانون.' : 'Vous pouvez demander une copie ou la suppression de vos données.'}</small>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => send('export')}>{ar ? 'طلب نسخة من بياناتي' : 'Copie de mes données'}</button>
+        {confirmDel
+          ? <><button type="button" className="btn btn-danger btn-sm" onClick={() => send('deletion')}>{ar ? 'تأكيد طلب الحذف' : 'Confirmer la suppression'}</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDel(false)}>{ar ? 'إلغاء' : 'Annuler'}</button></>
+          : <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDel(true)}>{ar ? 'طلب حذف حسابي' : 'Supprimer mon compte'}</button>}
+      </div>
+      {msg && <div className="alert alert-ok" role="status">{msg}</div>}
+    </div>
+  );
+}
