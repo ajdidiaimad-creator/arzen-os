@@ -56,7 +56,7 @@ export async function lookupCustomer(sql: Sql, actor: Actor, phone: string) {
   const recent = await sql`SELECT o.number, o.channel, o.total_minor, o.created_at, o.status FROM orders o WHERE o.customer_id = ${c.id} ORDER BY o.created_at DESC LIMIT 5`;
   return { id: Number(c.id), name: c.name, phone: can(actor, 'customers.view_pii') ? c.phone_e164 : maskPhone(c.phone_e164), tier: c.tier,
     points: pts, stamps: card.stamps.length, stampsRequired: card.required, entitlement: card.entitlement, creditMinor: credit.availableMinor,
-    recentOrders: recent.map((r) => ({ ...r, total_minor: n(r.total_minor) })) };
+    recentOrders: recent.map((r) => ({ number: r.number as string, channel: r.channel as string, status: r.status as string, createdAt: r.created_at as Date, total_minor: n(r.total_minor) })) };
 }
 
 export interface PosSaleInput {

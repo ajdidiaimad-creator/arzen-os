@@ -143,3 +143,21 @@ export async function label(sql: Sql, batchId: number, baseUrl: string) {
   return { batch: d.code, sku: d.sku, barcode: d.barcode, sizeMl: Number(d.size_ml), product: d.name_latin, brand: d.brand, producedAt: d.produced_at,
     qrUrl: `${baseUrl}/p/${d.slug}?utm_source=decant_label&utm_medium=qr&utm_campaign=${encodeURIComponent(d.code)}`, note: 'تقسيم معبأ من ARZEN — ليس منتجًا رسميًا من المصنع' };
 }
+
+/** Bottle report (R12.04): measured → produced → waste → remaining ml, units and cost per batch, residual liquid value. */
+export async function bottleReport(sql: Sql, actor: Actor, bottleId: number) {
+  requirePerm(actor, 'lab.produce');
+  const [b] = await sql`SELECT ob.*, s.code AS source_code FROM opened_bottles ob JOIN skus s ON s.id = ob.source_sku_id WHERE ob.id = ${bottleId}`;
+  if (!b) throw notFound('الزجاجة');
+  const batches = await sql`SELECT db.id, db.code, db.units_produced, db.ml_used, db.ml_waste, db.unit_cost_minor, db.liquid_cost_minor, db.packaging_cost_minor, db.labor_cost_minor, s.code AS decant_code
+    FROM decant_batches db JOIN decant_recipes r ON r.id = db.recipe_id JOIN skus s ON s.id = r.decant_sku_id WHERE db.bottle_id = ${bottleId} ORDER BY db.id`;
+  const usedMl = ml(batches.reduce((s, x) => s + Number(x.ml_used), 0));
+  const wasteMl = ml(batches.reduce((s, x) => s + Number(x.ml_waste), 0));
+  const costPerMl = n(b.bottle_cost_minor) / Number(b.measured_ml);
+  const liquidRecognized = batches.reduce((s, x) => s + n(x.liquid_cost_minor), 0) + Math.round(costPerMl * wasteMl);
+  return { code: b.code, sourceSku: b.source_code, status: b.status, measuredMl: Number(b.measured_ml), usedMl, wasteMl, remainingMl: Number(b.remaining_ml),
+    wastePct: Number(b.measured_ml) ? Math.round((wasteMl / Number(b.measured_ml)) * 10000) / 100 : 0, bottleCostMinor: n(b.bottle_cost_minor), costPerMl,
+    remainingLiquidValueMinor: n(b.bottle_cost_minor) - liquidRecognized,
+    units: batches.reduce((s, x) => s + Number(x.units_produced), 0),
+    batches: batches.map((x) => ({ id: Number(x.id), code: x.code, decantSku: x.decant_code, units: Number(x.units_produced), mlUsed: Number(x.ml_used), mlWaste: Number(x.ml_waste), unitCostMinor: n(x.unit_cost_minor) })) };
+}
