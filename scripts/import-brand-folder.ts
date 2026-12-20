@@ -16,7 +16,7 @@ import * as inv from '../src/server/inventory/service';
 interface Manifest {
   brand: string; source: string; qty: number; branch: string;
   products: { slug: string; nameAr: string; nameLatin: string; collection: string | null; kind: string; code: string;
-    images: { file: string; width: number; height: number; kind: string }[]; demoPriceMinor?: number }[];
+    images: { file: string; width: number; height: number; kind: string }[]; demoPriceMinor?: number; sizeMl?: number | null; description?: string | null; sourceUrl?: string }[];
 }
 
 const DEMO_DESC = 'سعر ووصف تجريبيان للعرض فقط — سيتم استبدالهما بالسعر والوصف الرسميين قبل البيع.';
@@ -53,8 +53,10 @@ export async function importFolder(dir: string, opts: { demoPrices?: boolean } =
       }
       const [col] = p.collection ? await t`SELECT id FROM collections WHERE brand_id = ${brand.id} AND slug = ${p.collection}` : [];
       const productId = await catalog.upsertProduct(t, sys, { brandId: Number(brand.id), collectionId: col ? Number(col.id) : null, slug: p.slug,
-        nameAr: p.nameAr, nameFr: p.nameLatin, nameLatin: p.nameLatin, synonyms: [p.nameLatin.replace(/^IBRAQ /, '')] });
-      const skuId = await catalog.upsertSku(t, sys, { productId, code: p.code, kind: p.kind, priceMinor: null, status: 'draft' });
+        nameAr: p.nameAr, nameFr: p.nameLatin, nameLatin: p.nameLatin, synonyms: [p.nameLatin.replace(/^\S+ /, '')],
+        // official text from the brand's own store (source kept in media license notes and the manifest)
+        ...(p.description ? (/[\u0600-\u06FF]/.test(p.description) ? { descriptionAr: p.description } : { descriptionFr: p.description }) : {}) });
+      const skuId = await catalog.upsertSku(t, sys, { productId, code: p.code, kind: p.kind, sizeMl: p.sizeMl ?? null, priceMinor: null, status: 'draft' });
       for (const img of p.images) {
         const key = `public/products/${m.brand}/${img.file}`;
         const dest = join(storage, key);

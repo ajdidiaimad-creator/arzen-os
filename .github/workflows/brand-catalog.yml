@@ -1,0 +1,29 @@
+# Fetch brand catalogues (names, official descriptions, photos — no prices) from the brands' official stores.
+# Results are committed to the "brand-catalog" branch for review before they reach main.
+name: Fetch brand catalogues
+on:
+  workflow_dispatch:
+    inputs:
+      brands:
+        description: Brands to fetch (space separated; empty = all)
+        default: ''
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/fetch-brand-catalog.mjs ${{ inputs.brands }}
+      - name: Commit to brand-catalog branch
+        run: |
+          git config user.name "arzen-catalog-bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout -B brand-catalog
+          git add imports
+          git commit -qm "Fetched brand catalogues ($(date -u +%F))" || echo "nothing new"
+          git push -qf origin brand-catalog
+          cat imports/FETCH_REPORT.txt
