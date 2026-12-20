@@ -552,3 +552,17 @@ export function canSeeOrder(actor: Actor, o: { branch_id: number | bigint; custo
   if (actor.kind === 'customer') return Number(o.customer_id) === actor.customerId;
   return can(actor, 'orders.view', Number(o.branch_id));
 }
+
+/** "My orders" for a signed-in customer. */
+export async function customerOrders(sql: Sql, actor: Actor) {
+  if (actor.kind !== 'customer') throw forbidden();
+  const rows = await sql`SELECT id, number, status, total_minor, created_at, tracking_token FROM orders WHERE customer_id = ${actor.customerId} ORDER BY created_at DESC LIMIT 100`;
+  return rows.map((r) => ({ id: Number(r.id), number: r.number as string, status: r.status as string, totalMinor: n(r.total_minor), createdAt: r.created_at, trackingToken: r.tracking_token as string }));
+}
+
+/** Order detail by id for any actor — the ownership/branch check prevents reading another customer's order by changing the id. */
+export async function orderForActor(sql: Sql, actor: Actor, orderId: number) {
+  const [o] = await sql`SELECT tracking_token, branch_id, customer_id FROM orders WHERE id = ${orderId}`;
+  if (!o || !canSeeOrder(actor, { branch_id: o.branch_id, customer_id: o.customer_id })) throw notFound('الطلب'); // same answer for "not yours" and "does not exist"
+  return trackOrder(sql, { token: o.tracking_token });
+}

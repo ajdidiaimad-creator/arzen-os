@@ -1,4 +1,5 @@
 /** CRM: one customer identity across web, POS and marketing (R15). */
+import { randomInt } from 'node:crypto';
 import type { Sql } from '../core/db';
 import { n } from '../core/db';
 import type { Actor } from '../core/actor';
@@ -118,18 +119,22 @@ export async function mergeCustomers(sql: Sql, actor: Actor, sourceId: number, t
 export async function createOtp(sql: Sql, phone: string, purpose: string) {
   const e164 = normalizeMoroccanPhone(phone);
   if (!e164) throw invalid('bad_phone', 'رقم الهاتف غير صالح');
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const code = String(randomInt(100000, 1000000));
   await sql`INSERT INTO otp_codes (phone_e164, code_hash, purpose, expires_at) VALUES (${e164}, ${sha256(e164 + code)}, ${purpose}, ${new Date(clock.now().getTime() + 10 * 60000)})`;
   return { e164, code };
 }
 export async function verifyOtp(sql: Sql, phone: string, code: string, purpose: string) {
   const e164 = normalizeMoroccanPhone(phone);
   if (!e164) return false;
-  const [o] = await sql`SELECT * FROM otp_codes WHERE phone_e164 = ${e164} AND purpose = ${purpose} AND consumed_at IS NULL AND expires_at > ${clock.now()} ORDER BY id DESC LIMIT 1 FOR UPDATE`;
+  const [o] = await sql`SELECT * FROM otp_codes WHERE phone_e164 = ${e164} AND purpose = ${purpose} AND consumed_at IS NULL AND expires_at > ${clock.now()} ORDER BY id DESC LIMIT 1`;
   if (!o || o.attempts >= 5) return false;
-  if (o.code_hash !== sha256(e164 + code)) { await sql`UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ${o.id}`; return false; }
-  await sql`UPDATE otp_codes SET consumed_at = ${clock.now()} WHERE id = ${o.id}`;
-  return true;
+  if (o.code_hash !== sha256(e164 + code)) {
+    const { getSql } = await import('../core/db');
+    await getSql()`UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ${o.id}`; // durable: survives the failed request
+    return false;
+  }
+  const used = await sql`UPDATE otp_codes SET consumed_at = ${clock.now()} WHERE id = ${o.id} AND consumed_at IS NULL AND attempts < 5 RETURNING id`;
+  return used.length === 1;
 }
 
 /** Dynamic segments based on real data with explainable conditions (R15.03) */

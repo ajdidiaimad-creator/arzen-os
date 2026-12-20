@@ -31,3 +31,12 @@ export async function idempotent<T>(sql: import('./db').Sql, scope: string, key:
 export async function saveIdempotentResponse(sql: import('./db').Sql, scope: string, key: string, response: unknown) {
   await sql`UPDATE idempotency_keys SET response = ${sql.json(response as any)} WHERE scope = ${scope} AND key = ${key}`;
 }
+
+/**
+ * Security counters (rate limits, failed logins, OTP attempts) must survive when the surrounding request transaction is rolled back
+ * because the request fails. They are written on a separate autocommitted connection.
+ */
+export async function rateLimitDurable(bucket: string, limit: number, windowSeconds: number): Promise<boolean> {
+  const { getSql } = await import('./db');
+  return rateLimit(getSql(), bucket, limit, windowSeconds);
+}

@@ -10,6 +10,9 @@ import { conflict, invalid, notFound } from '../core/errors';
 import { slugify } from '../core/util';
 import * as inv from '../inventory/service';
 
+/** Test fixtures (is_test_fixture) exist only outside production; the public catalog never shows them in production (R36). */
+export const showTestFixtures = () => (process.env.APP_ENV ?? 'development') !== 'production';
+
 const AR_NORMALIZE: [RegExp, string][] = [[/[إأآا]/g, 'ا'], [/ى/g, 'ي'], [/ة/g, 'ه'], [/[ًٌٍَُِّْـ]/g, '']];
 export function normalizeText(s: string): string {
   let t = (s ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
@@ -194,11 +197,11 @@ export async function setBundle(sql: Sql, actor: Actor, bundleSkuId: number, com
 export async function search(sql: Sql, q: string, opts: { limit?: number; lang?: 'ar' | 'fr' } = {}) {
   const term = normalizeText(q).slice(0, 80);
   if (term.length < 2) return { products: [], suggestions: [], exact: null as null | { slug: string; skuId: number } };
-  const [exact] = await sql`SELECT s.id, p.slug FROM skus s JOIN products p ON p.id = s.product_id WHERE p.status = 'published' AND s.status = 'active' AND (s.barcode = ${q.trim()} OR upper(s.code) = upper(${q.trim()}))`;
+  const [exact] = await sql`SELECT s.id, p.slug FROM skus s JOIN products p ON p.id = s.product_id WHERE p.status = 'published' AND s.status = 'active' AND (NOT p.is_test_fixture OR ${showTestFixtures()}) AND (s.barcode = ${q.trim()} OR upper(s.code) = upper(${q.trim()}))`;
   const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, b.name_ar AS brand_ar, b.name_latin AS brand_latin,
       GREATEST(similarity(p.search_doc, ${term}), word_similarity(${term}, p.search_doc)) AS score
     FROM products p JOIN brands b ON b.id = p.brand_id
-    WHERE p.status = 'published' AND (p.search_doc LIKE ${'%' + term + '%'} OR word_similarity(${term}, p.search_doc) > 0.35)
+    WHERE p.status = 'published' AND (NOT p.is_test_fixture OR ${showTestFixtures()}) AND (p.search_doc LIKE ${'%' + term + '%'} OR word_similarity(${term}, p.search_doc) > 0.35)
     ORDER BY (p.search_doc LIKE ${'%' + term + '%'}) DESC, score DESC LIMIT ${opts.limit ?? 12}`;
   const products = await cardsFor(sql, rows.map((r) => Number(r.id)));
   const brands = await sql`SELECT slug, name_ar, name_latin FROM brands WHERE published AND (${term} = ANY(SELECT lower(x) FROM unnest(synonyms || ARRAY[name_ar, name_latin, name_fr]) x)
@@ -239,7 +242,7 @@ export interface ListFilters { brand?: string; collection?: string; mood?: strin
 /** Catalog listing with multi-filters reflected in URL; sorting from real data. */
 export async function listProducts(sql: Sql, f: ListFilters) {
   const rows = await sql`SELECT p.id FROM products p JOIN brands b ON b.id = p.brand_id LEFT JOIN collections c ON c.id = p.collection_id
-    WHERE p.status = 'published' AND b.published
+    WHERE p.status = 'published' AND b.published AND (NOT p.is_test_fixture OR ${showTestFixtures()})
       AND (${f.brand ?? null}::text IS NULL OR b.slug = ${f.brand ?? null})
       AND (${f.collection ?? null}::text IS NULL OR c.slug = ${f.collection ?? null})
       AND (${f.mood ?? null}::text IS NULL OR ${f.mood ?? null} = ANY(p.moods))
@@ -272,6 +275,7 @@ export async function productBySlug(sql: Sql, slug: string, actor?: Actor) {
   if (!p) return null;
   const preview = actor && can(actor, 'catalog.view');
   if (p.status !== 'published' && !preview) return null;
+  if (p.is_test_fixture && !showTestFixtures()) return null;
   const [card] = await cardsFor(sql, [Number(p.id)]);
   const reviews = await sql`SELECT r.rating, r.body, r.created_at, r.photo_media_ids, r.photo_consent, c.name FROM reviews r JOIN customers c ON c.id = r.customer_id
     WHERE r.product_id = ${p.id} AND r.status = 'published' ORDER BY r.created_at DESC LIMIT 30`;
