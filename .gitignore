@@ -14,3 +14,7 @@ next-env.d.ts
 # e2e outputs
 e2e/.auth/
 e2e/.results/
+
+# local screenshot helpers
+.adminshot.mjs
+.storeshot.mjs
