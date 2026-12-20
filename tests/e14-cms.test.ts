@@ -71,7 +71,7 @@ describe('E14 CMS & storefront state', () => {
     expect(live!.published).toBe(true);
     expect(live!.blocks[4].html.ar).toBe('<p>نص</p>');
     expect(live!.blocks[3].products.map((p: any) => p.id)).toContain(productId);
-    expect(live!.media[heroImg].altAr).toBe('صورة البطل 1');
+    expect(live!.media![heroImg].altAr).toBe('صورة البطل 1');
     await tx((t) => cms.savePageDraft(t, owner, 'home', home('عنوان جديد', heroImg2)));
     await tx((t) => cms.publishPage(t, owner, 'home'));
     expect((await cms.renderPage(sql(), 'home'))!.blocks[0].mediaId).toBe(heroImg2);
