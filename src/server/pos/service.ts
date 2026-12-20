@@ -279,3 +279,49 @@ export async function shiftSummary(sql: Sql, actor: Actor, shiftId: number) {
   if (!(Number(s.user_id) === actor.userId || can(actor, 'shift.close', Number(s.branch_id)))) throw forbidden();
   return computeShiftSummary(sql, shiftId);
 }
+
+/** POS product lookup: barcode/SKU code exact match first, then name; shows this branch's sellable stock and the POS price. R05.* */
+export async function search(sql: Sql, actor: Actor, shiftId: number, q: string) {
+  const shift = await shiftFor(sql, actor, shiftId);
+  const branch = Number(shift.branch_id);
+  const term = q.trim();
+  if (!term) return [];
+  const rows = await sql`SELECT s.id, s.code, s.barcode, s.kind, s.size_ml, s.price_minor, s.compare_at_minor, s.hidden_branch_ids, p.name_latin, p.name_ar, b.name_latin AS brand,
+      (s.barcode = ${term} OR upper(s.code) = upper(${term})) AS exact
+    FROM skus s LEFT JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id
+    WHERE s.status = 'active' AND s.channel_pos AND (s.barcode = ${term} OR upper(s.code) = upper(${term}) OR p.name_latin ILIKE ${'%' + term + '%'} OR p.name_ar ILIKE ${'%' + term + '%'} OR b.name_latin ILIKE ${'%' + term + '%'})
+      ${process.env.APP_ENV === 'production' ? sql`AND NOT s.is_test_fixture` : sql``}
+    ORDER BY exact DESC, p.name_latin, s.size_ml LIMIT 30`;
+  const visible = rows.filter((r) => !(r.hidden_branch_ids ?? []).map(Number).includes(branch));
+  const stock = await inv.availableMap(sql, visible.map((r) => Number(r.id)), branch);
+  return visible.map((r) => ({ skuId: Number(r.id), code: r.code as string, barcode: r.barcode as string | null, kind: r.kind as string, sizeMl: r.size_ml, name: (r.name_latin ?? r.name_ar ?? r.code) as string, nameAr: r.name_ar as string | null, brand: r.brand as string | null,
+    priceMinor: n(r.price_minor), available: stock.get(Number(r.id)) ?? 0, exact: !!r.exact }));
+}
+
+/** Live quote for the POS basket — the same pricing engine as checkout (Flash, promotions, coupons, points, credit, manual discount limits).
+ * Nothing is written; the sale itself re-prices server-side and rejects if the total changed. */
+export async function quote(sql: Sql, actor: Actor, i: { shiftId: number; lines: PosSaleInput['lines']; phone?: string | null; couponCode?: string | null; referralCode?: string | null; pointsToRedeem?: number; creditToUseMinor?: number; manualDiscount?: { bps?: number; amountMinor?: number; reason?: string } | null; approved?: boolean }) {
+  const shift = await shiftFor(sql, actor, i.shiftId);
+  const branch = Number(shift.branch_id);
+  let customerId: number | null = null;
+  if (i.phone) { const p = normalizeMoroccanPhone(i.phone); const c = p ? await customers.findByPhone(sql, p) : null; customerId = c ? Number(c.id) : null; }
+  let manual: any = null;
+  if (i.manualDiscount && (i.manualDiscount.bps || i.manualDiscount.amountMinor)) {
+    const [me] = await sql`SELECT manual_discount_limit_bps FROM users WHERE id = ${actor.userId}`;
+    manual = { ...i.manualDiscount, cashierLimitBps: me?.manual_discount_limit_bps ?? 0, approverLimitOk: !!i.approved, approverUserId: null };
+  }
+  const pricing = await priceCart(sql, { channel: 'pos', lines: i.lines, customerId, couponCode: i.couponCode, referralCode: i.referralCode, deliveryMethod: 'in_store', pointsToRedeem: i.pointsToRedeem, creditToUseMinor: i.creditToUseMinor, manualDiscount: manual, branchId: branch });
+  const stock = await inv.availableMap(sql, i.lines.map((l) => l.skuId), branch);
+  const shortages = i.lines.filter((l) => (stock.get(l.skuId) ?? 0) < l.qty).map((l) => ({ skuId: l.skuId, available: stock.get(l.skuId) ?? 0 }));
+  let sixthGift = null;
+  if (customerId) {
+    const qualifying = pricing.lines.filter((l) => l.kind === 'sale').reduce((s, l) => s + l.netMinor, 0);
+    sixthGift = await loyalty.sixthGiftEligibility(sql, customerId, qualifying);
+  }
+  return { pricing, shortages, customerId, sixthGift, manualNeedsApproval: !!manual && pricing.rejected.some((r) => r.id === 'manual') };
+}
+
+export async function heldSales(sql: Sql, actor: Actor, shiftId: number) {
+  await shiftFor(sql, actor, shiftId);
+  return sql`SELECT id, label, created_at FROM pos_held_sales WHERE shift_id = ${shiftId} AND resumed_at IS NULL ORDER BY id DESC`;
+}
