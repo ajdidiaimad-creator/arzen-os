@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { track } from './Tracker';
 import { api } from './api';
 
 export function AddToCart({ skuId, flashCampaignId, label, addedLabel, disabled, small, icon }: { skuId: number; flashCampaignId?: number | null; label: string; addedLabel: string; disabled?: boolean; small?: boolean; icon?: boolean }) {
@@ -13,6 +14,7 @@ export function AddToCart({ skuId, flashCampaignId, label, addedLabel, disabled,
       const cart = await api('GET', 'cart');
       const existing = cart?.items?.find((i: any) => i.skuId === skuId)?.qty ?? 0;
       await api('POST', 'cart/line', { skuId, qty: existing + 1, flashCampaignId: flashCampaignId ?? null });
+      track('add_to_cart', { skuId });
       setState('ok'); router.refresh();
       setTimeout(() => setState('idle'), 1800);
     } catch (e: any) { setState('err'); setMsg(e.message); }

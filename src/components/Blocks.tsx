@@ -59,6 +59,17 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
         if (b.type === 'trust') return (
           <section className="container section" key={i}><div className="row" style={{ justifyContent: 'center', gap: 24 }}>{(b.items ?? []).map((x: any, k: number) => <span key={k} className="pill pill-gold">{L(x.label, lang)}</span>)}</div></section>
         );
+        if (b.type === 'stories') return (b.items ?? []).length ? (
+          <section className="container section" key={i}><h2 className="section-title">{lang === 'ar' ? 'قصص ARZEN' : 'Stories ARZEN'}</h2>
+            <div className="row" style={{ overflowX: 'auto', flexWrap: 'nowrap', gap: 12 }}>
+              {b.items.map((s: any) => {
+                const href = s.product_slug ? `/p/${s.product_slug}` : s.cta_url || '/blog';
+                const img = s.storage_key && !String(s.storage_key).startsWith('public/test/') ? '/media/' + String(s.storage_key).replace(/^public\//, '') : null;
+                return <Link key={s.id} href={href} className="panel" style={{ minWidth: 150, textAlign: 'center' }}>{img && <img src={img} alt="" loading="lazy" style={{ width: '100%', aspectRatio: '9/16', objectFit: 'cover', borderRadius: 10 }} />}<b>{lang === 'ar' ? s.title_ar : s.title_fr || s.title_ar}</b></Link>;
+              })}
+            </div>
+          </section>
+        ) : null;
         return null;
       })}
     </>

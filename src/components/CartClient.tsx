@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { track } from './Tracker';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, newKey } from './api';
@@ -17,6 +18,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
   const [key] = useState(newKey);
   const [codes, setCodes] = useState({ couponCode: initial?.codes?.coupon ?? '', referralCode: initial?.codes?.referral ?? '' });
 
+  useEffect(() => { if (initial?.items?.length) track('checkout_start'); }, [initial?.items?.length]);
   async function refresh(c = city, m = method) { setCart(await api('GET', 'cart', { city: c || undefined, deliveryMethod: m })); }
   async function setQty(skuId: number, qty: number, flashCampaignId: number | null) {
     setErr(null);
@@ -71,6 +73,8 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
               </div>
             );
           })}
+          {cart.discovery && <div className="alert">{lang === 'ar' ? `صندوق الاكتشاف: ${cart.discovery.componentSkuIds.length} عينات محجوزة لك` : `Coffret découverte : ${cart.discovery.componentSkuIds.length} échantillons réservés`} · <Link href="/discovery">{lang === 'ar' ? 'تعديل' : 'Modifier'}</Link></div>}
+          <GiftOptions lang={lang} gift={cart.gift} onChange={async (g) => { setErr(null); try { await api('POST', 'cart/gift', { gift: g }); await refresh(); } catch (e: any) { setErr(e.message); } }} />
           <div className="panel soft stack">
             <div className="row">
               <label className="field" style={{ flex: 1 }}>{d.coupon}<input className="input" value={codes.couponCode} onChange={(e) => setCodes({ ...codes, couponCode: e.target.value })} /></label>
@@ -122,6 +126,26 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
           <button className="btn btn-gold" disabled={busy || (method === 'delivery' && !city)}>{busy ? d.loading : d.placeOrder}</button>
         </form>
       </div>
+    </div>
+  );
+}
+
+/** Gift wrap, message and hidden prices (R06.05, R29). Saved on the server cart, carried into the order. */
+function GiftOptions({ lang, gift, onChange }: { lang: Lang; gift: any; onChange: (g: any) => Promise<void> }) {
+  const [open, setOpen] = useState(!!gift);
+  const [g, setG] = useState({ wrap: gift?.wrap ?? true, hidePrice: gift?.hidePrice ?? true, message: gift?.message ?? '', recipientName: gift?.recipientName ?? '' });
+  const [saved, setSaved] = useState(false);
+  const ar = lang === 'ar';
+  return (
+    <div className="panel soft stack">
+      <label className="check"><input type="checkbox" checked={open} onChange={async (e) => { setOpen(e.target.checked); setSaved(false); if (!e.target.checked) await onChange(null); }} /> {ar ? 'هذا الطلب هدية' : 'Cette commande est un cadeau'}</label>
+      {open && <>
+        <label className="check"><input type="checkbox" checked={g.wrap} onChange={(e) => setG({ ...g, wrap: e.target.checked })} /> {ar ? 'تغليف هدية' : 'Emballage cadeau'}</label>
+        <label className="check"><input type="checkbox" checked={g.hidePrice} onChange={(e) => setG({ ...g, hidePrice: e.target.checked })} /> {ar ? 'إخفاء الأسعار عن المستلم' : 'Masquer les prix au destinataire'}</label>
+        <label className="field">{ar ? 'اسم المستلم' : 'Nom du destinataire'}<input className="input" maxLength={80} value={g.recipientName} onChange={(e) => setG({ ...g, recipientName: e.target.value })} /></label>
+        <label className="field">{ar ? 'رسالة مع الهدية' : 'Message'}<textarea className="input" maxLength={300} rows={3} value={g.message} onChange={(e) => setG({ ...g, message: e.target.value })} /></label>
+        <div className="row"><button type="button" className="btn btn-outline btn-sm" onClick={async () => { await onChange(g); setSaved(true); }}>{t(lang).save}</button>{saved && <span className="muted" role="status">✓</span>}</div>
+      </>}
     </div>
   );
 }

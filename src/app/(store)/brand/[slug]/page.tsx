@@ -1,0 +1,41 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { getSql } from '@/server/core/db';
+import { listProducts } from '@/server/catalog/service';
+import { lang as getLang } from '@/server/http/context';
+import { t } from '@/lib/i18n';
+import { ProductCard } from '@/components/ProductCard';
+
+async function load(slug: string) {
+  const sql = getSql();
+  const [b] = await sql`SELECT id, slug, name_ar, name_fr, name_latin, description_ar, description_fr FROM brands WHERE slug = ${slug} AND published`;
+  if (!b) return null;
+  const cols = await sql`SELECT slug, name_ar, name_fr FROM collections WHERE brand_id = ${b.id} ORDER BY sort, id`;
+  return { b, cols };
+}
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const lang = await getLang();
+  const r = await load(slug);
+  if (!r) return { robots: { index: false } };
+  return { title: `${lang === 'ar' ? r.b.name_ar : r.b.name_fr} — ${r.b.name_latin} | ARZEN`, description: (lang === 'ar' ? r.b.description_ar : r.b.description_fr) ?? undefined, alternates: { canonical: `/brand/${slug}` } };
+}
+export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string }> }) {
+  const { slug } = await params;
+  const { c } = await searchParams;
+  const lang = await getLang();
+  const d = t(lang);
+  const r = await load(slug);
+  if (!r) notFound();
+  const list = await listProducts(getSql(), { brand: slug, collection: c });
+  return (
+    <div className="container page stack">
+      <nav className="muted" style={{ fontSize: 13 }}><Link href="/">{d.home}</Link> / <Link href="/brands">{d.brands}</Link> / {r.b.name_latin}</nav>
+      <h1 style={{ margin: 0 }}>{lang === 'ar' ? r.b.name_ar : r.b.name_fr} <span className="latin muted" style={{ fontSize: '.7em' }}>{r.b.name_latin}</span></h1>
+      {(lang === 'ar' ? r.b.description_ar : r.b.description_fr) && <p className="muted" style={{ margin: 0 }}>{lang === 'ar' ? r.b.description_ar : r.b.description_fr}</p>}
+      {r.cols.length > 0 && <div className="chips"><Link href={`/brand/${slug}`} className={`chip ${!c ? 'on' : ''}`}>{d.all}</Link>{r.cols.map((x) => <Link key={x.slug} href={`/brand/${slug}?c=${x.slug}`} className={`chip ${c === x.slug ? 'on' : ''}`}>{lang === 'ar' ? x.name_ar : x.name_fr}</Link>)}</div>}
+      {list.items.length ? <div className="grid">{list.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div> : <p className="muted">{d.noResults}</p>}
+    </div>
+  );
+}

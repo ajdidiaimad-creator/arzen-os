@@ -1,0 +1,15 @@
+import { lang as getLang } from '@/server/http/context';
+import { UnsubscribeButton } from '@/components/SmallForms';
+
+export const metadata = { robots: { index: false } };
+export default async function Unsubscribe({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+  const { t } = await searchParams;
+  const lang = await getLang();
+  return (
+    <div className="container page stack" style={{ maxWidth: 560 }}>
+      <h1>{lang === 'ar' ? 'إلغاء الاشتراك' : 'Désabonnement'}</h1>
+      {t ? <UnsubscribeButton lang={lang} token={t} /> : <div className="alert alert-error">{lang === 'ar' ? 'رابط غير صالح' : 'Lien invalide'}</div>}
+      <p className="muted" style={{ fontSize: 14 }}>{lang === 'ar' ? 'رسائل الطلبات (التأكيد والتوصيل) ستستمر لأنها ضرورية لخدمتك.' : 'Les messages de commande (confirmation, livraison) continueront.'}</p>
+    </div>
+  );
+}

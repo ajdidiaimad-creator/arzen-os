@@ -4,6 +4,7 @@ import { lang as getLang, cartToken } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { Header, Footer } from '@/components/SiteChrome';
 import { TabBar } from '@/components/TabBar';
+import { Tracker } from '@/components/Tracker';
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const sql = getSql();
@@ -15,12 +16,14 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     const [r] = await sql`SELECT COALESCE(SUM(l.qty),0) AS n FROM carts c JOIN cart_lines l ON l.cart_id = c.id WHERE c.token = ${token} AND c.status = 'open'`;
     count = Number(r?.n ?? 0);
   }
+  const pages = (await sql`SELECT p.slug FROM pages p JOIN content_revisions r ON r.entity = 'page' AND r.entity_id = p.id AND r.status = 'published'`).map((r) => r.slug as string);
   const d = t(lang);
   return (
     <>
       <Header lang={lang} cartCount={count} store={store} />
       <main id="main">{children}</main>
-      <Footer lang={lang} store={store} />
+      <Footer lang={lang} store={store} pages={pages} />
+      <Tracker lang={lang} />
       <TabBar labels={{ home: d.home, shop: d.allPerfumes, flash: d.flash, discover: lang === 'ar' ? 'اكتشف' : 'Découvrir', account: d.account }} />
     </>
   );

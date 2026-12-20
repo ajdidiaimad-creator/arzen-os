@@ -27,6 +27,8 @@ import * as integrations from '../integrations/service';
 import * as ai from '../ai/service';
 import * as shipping from '../shipping/service';
 import * as media from '../media/service';
+import * as match from '../match/service';
+import * as analytics from '../analytics/service';
 
 export interface Ctx {
   sql: Sql;
@@ -37,6 +39,7 @@ export interface Ctx {
   clearCookie: (name: string) => void;
   staffToken: string | null; customerToken: string | null;
   baseUrl: string;
+  cookie: (name: string) => string | null;
 }
 export type Who = 'public' | 'customer' | 'staff' | 'staff_pending';
 export interface Route { who: Who; schema?: z.ZodTypeAny; run: (c: Ctx, b: any) => Promise<unknown>; csrfExempt?: boolean }
@@ -51,6 +54,8 @@ const channel = z.enum(['whatsapp', 'sms', 'email']);
 const shopper = (c: Ctx) => (c.customer.kind === 'customer' ? c.customer : c.guest);
 
 const COOKIE_DAYS = (d: number) => d * 86400;
+/** deterministic event id per order so a retried checkout never counts twice */
+const uuidFromOrder = (orderId: number) => '00000000-0000-4000-8000-' + String(orderId).padStart(12, '0');
 
 export const ROUTES: Record<string, Route> = {
   // ======================= storefront (public / customer) =======================
@@ -84,6 +89,9 @@ export const ROUTES: Record<string, Route> = {
       // marketing consent is optional, unticked by default, separate from the order, recorded per channel (R15.03)
       const res = await store.checkout(c.sql, shopper(c), c.cart, { ...rest, marketingConsent: consent, contact: { ...b.contact, email: b.contact.email || undefined } } as any);
       c.clearCookie('arzen_cart');
+      // purchase event recorded server-side once (event_id = order), only with analytics consent
+      const sk = c.cookie('arzen_sid');
+      if (sk && !(res as any).duplicate) await analytics.record(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), { eventId: uuidFromOrder((res as any).orderId), sessionKey: sk, type: 'purchase', orderId: (res as any).orderId });
       return res;
     } },
   'GET track': { who: 'public', schema: z.object({ token: z.string().max(80).optional(), number: z.string().max(40).optional(), phone: phone.optional() }), run: (c, b) => orders.trackOrder(c.sql, b) },
@@ -99,17 +107,36 @@ export const ROUTES: Record<string, Route> = {
   'POST consents': { who: 'customer', schema: z.object({ channel: z.enum(['whatsapp', 'sms', 'email', 'analytics', 'taste_profile']), granted: z.boolean() }), run: (c, b) => customers.recordConsent(c.sql, c.customer, c.customer.customerId!, b.channel, b.granted, 'account_settings') },
   'POST flash/subscribe': { who: 'customer', run: async (c) => { await c.sql`INSERT INTO flash_subscriptions (customer_id) VALUES (${c.customer.customerId!}) ON CONFLICT DO NOTHING`; return { subscribed: true }; } },
   'POST discovery/feedback': { who: 'customer', schema: z.object({ orderLineId: id, verdict: z.enum(['love', 'ok', 'not_for_me']), note: z.string().max(500).optional() }), run: (c, b) => discovery.submitFeedback(c.sql, c.customer, b) },
-  'POST discovery/box': { who: 'public', schema: z.object({ componentSkuIds: z.array(id).min(1).max(12), branchId: id }), run: async (c, b) => {
-    const v: any = await discovery.validateBox(c.sql, b.componentSkuIds, b.branchId);
-    return v;
+  'GET discovery': { who: 'public', run: (c) => discovery.builder(c.sql) },
+  'POST cart/discovery': { who: 'public', schema: z.object({ componentSkuIds: z.array(id).min(1).max(12).nullable(), branchId: id }), run: async (c, b) => {
+    const cart = await store.getOrCreateCart(c.sql, c.cart, shopper(c));
+    if (cart.token !== c.cart) c.setCookie('arzen_cart', cart.token, { maxAge: COOKIE_DAYS(30) });
+    return store.setDiscovery(c.sql, cart.token, b.componentSkuIds, b.branchId);
   } },
+  'POST cart/gift': { who: 'public', schema: z.object({ gift: z.object({ wrap: z.boolean().optional(), message: z.string().max(300).optional(), hidePrice: z.boolean().optional(), recipientName: z.string().max(80).optional() }).nullable() }), run: async (c, b) => {
+    const cart = await store.getOrCreateCart(c.sql, c.cart, shopper(c));
+    if (cart.token !== c.cart) c.setCookie('arzen_cart', cart.token, { maxAge: COOKIE_DAYS(30) });
+    return store.setGift(c.sql, cart.token, b.gift);
+  } },
+  'GET match/options': { who: 'public', run: (c) => match.quizOptions(c.sql) },
+  'POST match/recommend': { who: 'public', schema: z.object({ forWhom: z.enum(['me_men', 'me_women', 'men', 'women', 'any']).nullish(), families: z.array(z.string().max(40)).max(10).optional(), avoid: z.array(z.string().max(40)).max(10).optional(),
+    occasion: z.string().max(40).nullish(), intensity: z.coerce.number().int().min(1).max(5).nullish(), budgetMinor: minor.nullish(), mode: z.enum(['full', 'try']).nullish() }), run: (c, b) => match.recommend(c.sql, b) },
+  'POST match/compare': { who: 'public', schema: z.object({ productIds: z.array(id).min(2).max(4) }), run: (c, b) => match.compare(c.sql, b.productIds) },
+  'POST match/taste': { who: 'customer', schema: z.object({ answers: z.record(z.string(), z.any()), consent: z.boolean() }), run: (c, b) => match.saveTaste(c.sql, c.customer, b.answers as any, b.consent) },
+  'POST match/forget': { who: 'customer', run: (c) => match.forgetTaste(c.sql, c.customer) },
+  'POST match/gift': { who: 'public', schema: z.object({ budgetMinor: minor, recipient: z.enum(['men', 'women', 'any']), occasion: z.string().max(40).nullish() }), run: (c, b) => match.giftIdeas(c.sql, b) },
+  'POST events': { who: 'public', schema: z.object({ eventId: z.string().uuid(), sessionKey: z.string().min(8).max(64), type: z.enum(analytics.EVENT_TYPES), productId: id.nullish(), skuId: id.nullish(),
+    utm: z.record(z.string(), z.string()).optional(), attributionCode: z.string().max(40).nullish(), abVariant: z.string().max(20).nullish() }),
+    run: (c, b) => analytics.record(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
+  'POST vitals': { who: 'public', schema: z.object({ path: z.string().max(200), metric: z.enum(['LCP', 'INP', 'CLS', 'TTFB', 'FCP']), value: z.number(), device: z.string().max(20).optional() }),
+    run: (c, b) => analytics.vital(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
   'POST partners/apply': { who: 'public', schema: z.object({ name: z.string().min(2).max(120), type: z.string().max(30), city: z.string().max(60).optional(), phone, email: z.string().email().optional(), message: z.string().max(1000).optional() }),
     run: (c, b) => partners.apply(c.sql, b) },
-  'POST unsubscribe': { who: 'public', schema: z.object({ token: z.string().min(10), channel }), run: async (c, b) => {
-    const [cu] = await c.sql`SELECT id FROM customers WHERE loyalty_token = ${b.token}`;
-    if (!cu) throw invalid('bad_token', 'رابط غير صالح');
-    await messaging.unsubscribe(c.sql, Number(cu.id), b.channel);
-    return { unsubscribed: true };
+  'POST unsubscribe': { who: 'public', schema: z.object({ token: z.string().min(10).max(80) }), run: async (c, b) => {
+    const t = messaging.readUnsubscribeToken(b.token);
+    if (!t) throw invalid('bad_token', 'رابط غير صالح');
+    await messaging.unsubscribe(c.sql, t.customerId, t.channel);
+    return { unsubscribed: true, channel: t.channel };
   } },
 
   // ======================= staff auth =======================

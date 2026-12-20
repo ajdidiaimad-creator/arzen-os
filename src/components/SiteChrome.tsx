@@ -22,18 +22,18 @@ export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: numb
         </div>
         <nav className="main-nav" aria-label={lang === 'ar' ? 'القائمة الرئيسية' : 'Menu principal'}>
           <Link href="/shop">{d.allPerfumes}</Link>
-          <Link href="/shop?brand=ibraq">{d.ibraq}</Link>
+          <Link href="/brand/ibraq">{d.ibraq}</Link>
           <Link href="/brands">{d.brands}</Link>
           <Link href="/flash">{d.flash}</Link>
-          <Link href="/discovery">{d.discover}</Link>
-          <Link href="/shop?q=gift">{d.gifts}</Link>
+          <Link href="/match">{d.discover}</Link>
+          <Link href="/gift">{d.gifts}</Link>
         </nav>
       </div>
     </header>
   );
 }
 
-export function Footer({ lang, store }: { lang: Lang; store: any }) {
+export function Footer({ lang, store, pages = [] }: { lang: Lang; store: any; pages?: string[] }) {
   const d = t(lang);
   return (
     <footer className="site-footer">
@@ -47,9 +47,10 @@ export function Footer({ lang, store }: { lang: Lang; store: any }) {
           {store?.socials?.instagram && <a href={store.socials.instagram} rel="noopener noreferrer" target="_blank">Instagram @arzen.offers</a>}
           {store?.socials?.tiktok && <a href={store.socials.tiktok} rel="noopener noreferrer" target="_blank">TikTok @arzn.arzn</a>}
         </div>
-        <div><h4>{d.policies}</h4>
-          <Link href="/page/shipping">{d.shippingInfo}</Link><Link href="/page/returns">{d.returns}</Link><Link href="/page/privacy">{d.privacy}</Link>
-        </div>
+        {pages.some((x) => ['shipping', 'returns', 'privacy', 'terms', 'contact'].includes(x)) && <div><h4>{d.policies}</h4>
+          {/* only published policy pages are linked; the owner writes them in the site editor */}
+          {pages.includes('shipping') && <Link href="/page/shipping">{d.shippingInfo}</Link>}{pages.includes('returns') && <Link href="/page/returns">{d.returns}</Link>}{pages.includes('privacy') && <Link href="/page/privacy">{d.privacy}</Link>}{pages.includes('terms') && <Link href="/page/terms">{lang === 'ar' ? 'شروط البيع' : 'CGV'}</Link>}{pages.includes('contact') && <Link href="/page/contact">{d.contact}</Link>}
+        </div>}
         <div><h4>ARZEN</h4>
           <Link href="/track">{d.trackOrder}</Link><Link href="/partners/apply">{d.partnerApply}</Link><Link href="/blog">{lang === 'ar' ? 'المقالات' : 'Journal'}</Link>
         </div>

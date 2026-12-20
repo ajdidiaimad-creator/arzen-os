@@ -6,6 +6,7 @@ import { clock } from '../core/clock';
 import { priceCart } from '../pricing/service';
 import * as inv from '../inventory/service';
 import * as orders from '../orders/service';
+import * as discovery from '../discovery/service';
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -53,6 +54,31 @@ export async function setCodes(sql: Sql, token: string, codes: { couponCode?: st
   return viewCart(sql, token);
 }
 
+/** Gift options on the cart (R06.05): wrap, message, hide prices on the packing slip, recipient name. */
+export async function setGift(sql: Sql, token: string, g: { wrap?: boolean; message?: string; hidePrice?: boolean; recipientName?: string } | null) {
+  const c = await cartByToken(sql, token);
+  if (g?.message && g.message.length > 300) throw invalid('gift_message_long', 'الرسالة طويلة (300 حرف كحد أقصى)');
+  const clean = g ? { wrap: !!g.wrap, hidePrice: !!g.hidePrice, message: (g.message ?? '').replace(/<[^>]*>/g, '').trim().slice(0, 300), recipientName: (g.recipientName ?? '').replace(/<[^>]*>/g, '').trim().slice(0, 80) } : null;
+  await sql`UPDATE carts SET gift = ${clean ? sql.json(clean) : null}, updated_at = ${clock.now()} WHERE id = ${c.id}`;
+  return viewCart(sql, token);
+}
+
+/** Discovery box: validate the chosen samples (no substitution), put one box in the cart and remember the selection until checkout. */
+export async function setDiscovery(sql: Sql, token: string, componentSkuIds: number[] | null, branchId: number) {
+  const c = await cartByToken(sql, token);
+  if (!componentSkuIds) {
+    const cfg = (await sql`SELECT discovery FROM carts WHERE id = ${c.id}`)[0]?.discovery;
+    if (cfg?.boxSkuId) await sql`DELETE FROM cart_lines WHERE cart_id = ${c.id} AND sku_id = ${cfg.boxSkuId}`;
+    await sql`UPDATE carts SET discovery = NULL, updated_at = ${clock.now()} WHERE id = ${c.id}`;
+    return viewCart(sql, token);
+  }
+  const { boxSkuId } = await discovery.validateBox(sql, componentSkuIds, branchId);
+  await sql`INSERT INTO cart_lines (cart_id, sku_id, qty, flash_campaign_id) VALUES (${c.id}, ${boxSkuId}, 1, NULL)
+    ON CONFLICT (cart_id, sku_id, flash_campaign_id) DO UPDATE SET qty = 1`;
+  await sql`UPDATE carts SET discovery = ${sql.json({ componentSkuIds, branchId, boxSkuId })}, updated_at = ${clock.now()} WHERE id = ${c.id}`;
+  return viewCart(sql, token);
+}
+
 /** Cart view priced by the SAME engine as checkout (promotions, Flash, shipping progress). */
 export async function viewCart(sql: Sql, token: string, opts: { city?: string; deliveryMethod?: 'delivery' | 'pickup' } = {}) {
   const c = await cartByToken(sql, token);
@@ -66,7 +92,8 @@ export async function viewCart(sql: Sql, token: string, opts: { city?: string; d
   for (const l of lines) items.push({ skuId: Number(l.sku_id), qty: l.qty, flashCampaignId: l.flash_campaign_id ? Number(l.flash_campaign_id) : null, code: l.code, sizeMl: l.size_ml ? Number(l.size_ml) : null,
     kind: l.kind, slug: l.slug, name: l.name_latin, nameAr: l.name_ar, brandAr: l.brand_ar, brandLatin: l.brand_latin, image: l.image ? '/media/' + String(l.image).replace(/^public\//, '') : null,
     available: await inv.available(sql, Number(l.sku_id)) });
-  return { token: c.token as string, items, count: items.reduce((s, x) => s + x.qty, 0), codes: { coupon: c.coupon_code, referral: c.referral_code, partner: c.partner_code }, pricing };
+  const box = c.discovery && items.some((x) => x.skuId === Number(c.discovery.boxSkuId)) ? c.discovery : null;
+  return { token: c.token as string, items, discovery: box ? { componentSkuIds: (box.componentSkuIds as number[]).map(Number), boxSkuId: Number(box.boxSkuId) } : null, count: items.reduce((s, x) => s + x.qty, 0), codes: { coupon: c.coupon_code, referral: c.referral_code, partner: c.partner_code }, gift: c.gift ?? null, pricing };
 }
 
 /** Checkout from a cart: delegates to the order service (atomic, idempotent); the cart is closed only on success. */
@@ -75,7 +102,8 @@ export async function checkout(sql: Sql, actor: Actor, token: string, i: Omit<or
   const lines = await sql`SELECT sku_id, qty, flash_campaign_id FROM cart_lines WHERE cart_id = ${c.id}`;
   if (!lines.length) throw invalid('empty_cart', 'السلة فارغة');
   const res = await orders.placeOrder(sql, actor, { ...i, channel: 'web', lines: lines.map((l) => ({ skuId: Number(l.sku_id), qty: l.qty, flashCampaignId: l.flash_campaign_id ? Number(l.flash_campaign_id) : null })),
-    couponCode: c.coupon_code, referralCode: c.referral_code, partnerCode: c.partner_code, utm: c.utm });
+    couponCode: c.coupon_code, referralCode: c.referral_code, partnerCode: c.partner_code, utm: c.utm, gift: c.gift ?? null,
+    discovery: c.discovery && lines.some((l) => Number(l.sku_id) === Number(c.discovery.boxSkuId)) ? { componentSkuIds: (c.discovery.componentSkuIds as number[]).map(Number) } : undefined });
   await sql`UPDATE carts SET status = 'converted', updated_at = ${clock.now()} WHERE id = ${c.id}`;
   return res;
 }

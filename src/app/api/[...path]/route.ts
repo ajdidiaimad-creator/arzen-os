@@ -47,7 +47,7 @@ async function handle(req: NextRequest, method: 'GET' | 'POST', path: string[]) 
     const data = await tx(async (t) => {
       const ctx: Ctx = { sql: t, staff: staffActor, customer: customerActor, guest: guestActor(ip), ip, ua, cart: req.cookies.get('arzen_cart')?.value ?? null,
         setCookie: (n, v, o) => pending.set.push([n, v, o ?? {}]), clearCookie: (n) => pending.clear.push(n), staffToken, customerToken,
-        baseUrl: process.env.APP_URL ?? req.nextUrl.origin };
+        baseUrl: process.env.APP_URL ?? req.nextUrl.origin, cookie: (n) => req.cookies.get(n)?.value ?? null };
       return route.run(ctx, body);
     });
     const res = NextResponse.json({ ok: true, data: data ?? null });

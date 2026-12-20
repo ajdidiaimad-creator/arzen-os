@@ -12,7 +12,7 @@ export default async function Brands() {
       <h1>{t(lang).brands}</h1>
       <div className="grid">
         {brands.map((b) => (
-          <Link key={b.slug} href={`/shop?brand=${b.slug}`} className="panel" style={{ display: 'grid', gap: 6 }}>
+          <Link key={b.slug} href={`/brand/${b.slug}`} className="panel" style={{ display: 'grid', gap: 6 }}>
             <span className="latin" style={{ fontSize: 26, fontWeight: 700, letterSpacing: '.15em' }}>{String(b.name_latin).toUpperCase()}</span>
             <span>{b.name_ar}</span>
             <span className="muted" style={{ fontSize: 14 }}>{(lang === 'ar' ? b.description_ar : b.description_fr) ?? ''}</span>

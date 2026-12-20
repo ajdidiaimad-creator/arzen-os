@@ -1,12 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { track } from './Tracker';
 import { api } from './api';
 import { CartIcon } from './AddToCart';
 
 type Sku = { id: number; code: string; kind: string; sizeMl: number | null; priceMinor: number; compareAtMinor: number | null; available: number };
 export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: Sku[]; lang: 'ar' | 'fr'; signedIn: boolean; productId: number;
   labels: { size: string; add: string; added: string; out: string; notify: string; fav: string; inStock: string; login: string } }) {
+  useEffect(() => { track('product_view', { productId }); }, [productId]);
   const [sel, setSel] = useState(skus.find((s) => s.available > 0) ?? skus[0]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +32,7 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: 
       </div>
       <div className="row">
         {sel.available > 0
-          ? <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { const c = await api('GET', 'cart'); const q = c?.items?.find((i: any) => i.skuId === sel.id)?.qty ?? 0; await api('POST', 'cart/line', { skuId: sel.id, qty: q + 1 }); }, labels.added)}><CartIcon /> {labels.add}</button>
+          ? <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { const c = await api('GET', 'cart'); const q = c?.items?.find((i: any) => i.skuId === sel.id)?.qty ?? 0; await api('POST', 'cart/line', { skuId: sel.id, qty: q + 1 }); track('add_to_cart', { skuId: sel.id }); }, labels.added)}><CartIcon /> {labels.add}</button>
           : <button className="btn btn-outline" disabled={busy} onClick={() => run(() => api('POST', 'stock-alert', { skuId: sel.id, channel: 'whatsapp' }), '✓')}>{labels.notify}</button>}
         <button className="btn btn-ghost" disabled={busy} onClick={() => run(() => api('POST', 'favorites/toggle', { productId }), '✓')} aria-label={labels.fav}>♡ {labels.fav}</button>
       </div>
