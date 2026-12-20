@@ -500,3 +500,68 @@ html[dir='ltr'] .hero-main::after { background: linear-gradient(270deg, rgba(14,
 .card .actions button { border-color: var(--champagne); color: var(--accent-dark); }
 .card .actions button:hover { background: linear-gradient(180deg, #c3a36a, #a9874d); border-color: #a9874d; color: #fff; }
 @media (max-width: 860px) { .hero-main::after, html[dir='ltr'] .hero-main::after { display: none; } }
+
+/* =====================================================================
+   v4 palette system: every storefront colour comes from 4 variables so a
+   palette is one line (Admin → Site → Theme writes --accent; --p/--g/--tint
+   follow it unless a palette class overrides them).
+   ===================================================================== */
+:root { --p: #1b2a4a; --p-hover: #24385f; --g: #c5a35a; --tint: #f6f4ef; --on-p: #ffffff; }
+.btn-gold, .hero-copy .btn-gold, .try-banner .btn-gold, .pdp-info .btn-gold { background: var(--p); border-color: var(--p); color: var(--on-p); box-shadow: none; }
+.btn-gold:hover, .hero-copy .btn-gold:hover, .try-banner .btn-gold:hover { background: var(--p-hover); border-color: var(--p-hover); color: var(--on-p); }
+.btn-outline, .btn-line { border-color: var(--p); color: var(--p); background: transparent; }
+.btn-outline:hover, .btn-line:hover { background: var(--p); color: var(--on-p); }
+.announce { background: var(--p); color: #fff; border: 0; }
+.eyebrow, .hero-copy .eyebrow, .card-brand, .pdp-brand { color: var(--g); }
+.section-title { color: var(--p); }
+.section-title::before { background: linear-gradient(90deg, transparent, var(--g)); }
+.section-title::after { background: linear-gradient(270deg, transparent, var(--g)); }
+.hero-copy h1 { color: var(--p); }
+.hero-copy .divider { background: var(--g); }
+.hero-copy .divider::after { border-color: var(--g); }
+.hero-main, .hero-main.split { background: var(--tint); border: 0; border-radius: 0; min-height: 560px; }
+.hero { padding-top: 0; }
+.hero-main.split .hero-img { min-height: 560px; }
+.main-nav a { color: var(--p); }
+.main-nav a::after { background: var(--g); }
+.badge { background: var(--p); }
+.card .price { color: var(--p); }
+.card .actions button { border-color: var(--p); color: var(--p); background: #fff; }
+.card .actions button:hover { background: var(--p); border-color: var(--p); color: var(--on-p); }
+.card:hover .card-media { border-color: var(--g); }
+.taste, .taste.seduction, .taste.prestige, .taste.fresh { background: var(--tint); border: 0; }
+.taste::before { border-color: color-mix(in srgb, var(--g) 55%, transparent); }
+.taste h3 { color: var(--p); }
+.taste .arrow { color: var(--g); }
+.taste::after { display: none; }
+.taste:hover { box-shadow: inset 0 0 0 1px var(--g); }
+.try-banner { background: var(--tint); border: 0; }
+.try-banner h2 { color: var(--p); }
+.site-footer { background: var(--tint); border-top: 0; }
+.site-footer h4 { color: var(--p); }
+.loyalty-strip { background: #fff; }
+.loyalty-strip b { color: var(--p); }
+.pdp-title { color: var(--p); }
+.pdp-rule { background: var(--g); }
+.flash-under { margin: 18px 0 0; }
+/* brand row */
+.brand-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.brand-tile { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.brand-tile-img { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--tint); overflow: hidden; display: grid; place-items: center; border: 1px solid transparent; transition: border-color .3s, transform .3s; }
+.brand-tile-img img { width: 78%; height: 78%; object-fit: contain; mix-blend-mode: multiply; }
+.brand-tile-mono { font-size: 44px; color: var(--g); }
+.brand-tile:hover .brand-tile-img { border-color: var(--g); transform: translateY(-3px); }
+.brand-tile-name { font-size: 18px; letter-spacing: .18em; color: var(--p); font-weight: 600; }
+.brand-tile-ar { font-size: 13px; color: var(--muted); }
+@media (max-width: 860px) {
+  .brand-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .brand-tile-name { font-size: 14px; letter-spacing: .1em; }
+  .hero-main, .hero-main.split { min-height: 0; }
+  .hero-main.split .hero-img { min-height: 0; }
+  .hero > .hero-main { margin-inline: -20px; }
+}
+/* palettes (preview / owner choice) */
+html.pal-navy    { --p: #1b2a4a; --p-hover: #24385f; --g: #c5a35a; --tint: #f5f3ee; }
+html.pal-emerald { --p: #0f4c3a; --p-hover: #146049; --g: #c9a860; --tint: #f3f6f2; }
+html.pal-bordeaux{ --p: #6b1d2c; --p-hover: #842538; --g: #c8a27a; --tint: #faf4f2; }
+html.pal-noir    { --p: #111111; --p-hover: #333333; --g: #9a9a9a; --tint: #f5f5f5; }

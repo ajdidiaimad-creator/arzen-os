@@ -18,7 +18,7 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
       {blocks.map((b, i) => {
         if (b.type === 'hero') return (
           <div className="container" key={i}>
-            <section className="hero" style={flashInHero ? undefined : { gridTemplateColumns: '1fr' }}>
+            <section className="hero" style={{ gridTemplateColumns: '1fr' }}>
               {(() => {
                 const own = b.mediaId && page.media?.[b.mediaId] && !page.media[b.mediaId].url.startsWith('/media/test/') ? page.media[b.mediaId] : null;
                 const img = own?.url ?? page.heroFallback?.url;
@@ -39,11 +39,12 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
                   </div>
                 );
               })()}
-              {flashInHero && <FlashCard data={blocks[heroIdx + 1].data ?? flashData} lang={lang} />}
             </section>
+            {flashInHero && (blocks[heroIdx + 1].data ?? flashData)?.today && <div className="flash-under"><FlashCard data={blocks[heroIdx + 1].data ?? flashData} lang={lang} /></div>}
+            {page.brandTiles?.length > 0 && <BrandRow tiles={page.brandTiles} lang={lang} />}
           </div>
         );
-        if (b.type === 'flash') return flashInHero && i === heroIdx + 1 ? null : <div className="container section" key={i}><FlashCard data={b.data ?? flashData} lang={lang} /></div>;
+        if (b.type === 'flash') return (flashInHero && i === heroIdx + 1) || !(b.data ?? flashData)?.today ? null : <div className="container section" key={i}><FlashCard data={b.data ?? flashData} lang={lang} /></div>;
         if (b.type === 'taste_paths') return (
           <section className="container section" key={i}>
             <span className="eyebrow center">{lang === 'ar' ? 'رحلة العطر' : 'Votre signature'}</span>
@@ -55,6 +56,7 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
         );
         if (b.type === 'brand_products' || b.type === 'product_grid') return (
           <section className="container section" key={i}>
+            <span className="eyebrow center">{b.eyebrow ? L(b.eyebrow, lang) : 'ARZEN'}</span>
             <h2 className="section-title">{L(b.title, lang)}</h2>
             {b.products?.length ? <div className="rail">{b.products.map((p: any, k: number) => <ProductCard key={p.id} p={p} lang={lang} i={k} />)}</div> : <p className="muted" style={{ textAlign: 'center' }}>{d.noResults}</p>}
           </section>
@@ -98,6 +100,25 @@ export function DiscoveryBanner({ lang, title, sub }: { lang: Lang; title?: stri
           {sub && <p className="muted">{sub}</p>}
           <Link href="/discovery" className="btn btn-gold btn-sm">{d.tryCta} <IArrow rtl={lang === 'ar'} /></Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** Six house brands as elegant tiles (real product photo of each brand, if any). */
+export function BrandRow({ tiles, lang }: { tiles: { slug: string; nameAr: string; nameLatin: string; img: string | null; count: number }[]; lang: Lang }) {
+  return (
+    <section className="container section brand-row-wrap">
+      <span className="eyebrow center">{lang === 'ar' ? 'دور العطور' : 'Nos maisons'}</span>
+      <h2 className="section-title">{lang === 'ar' ? 'علاماتنا' : 'Nos marques'}</h2>
+      <div className="brand-row">
+        {tiles.map((b) => (
+          <Link key={b.slug} href={`/brand/${b.slug}`} className="brand-tile">
+            <span className="brand-tile-img">{b.img ? <img src={b.img} alt="" loading="lazy" /> : <span className="brand-tile-mono latin">{b.nameLatin.slice(0, 1)}</span>}</span>
+            <span className="brand-tile-name latin">{b.nameLatin}</span>
+            <span className="brand-tile-ar">{lang === 'ar' ? b.nameAr : ''}{b.count ? ` · ${b.count} ${lang === 'ar' ? 'عطر' : 'parfums'}` : ''}</span>
+          </Link>
+        ))}
       </div>
     </section>
   );

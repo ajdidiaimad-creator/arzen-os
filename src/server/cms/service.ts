@@ -171,6 +171,15 @@ export async function publishScheduled(sql: Sql, actor: Actor) {
 }
 
 /** Resolve blocks into render-ready data (real products, real Flash state). `version` lets staff preview a draft. */
+/** One tile per published brand: name + first real photo of one of its published products + count. */
+export async function brandTiles(sql: Sql) {
+  const rows = await sql`SELECT b.slug, b.name_ar, b.name_latin,
+      (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id AND p.status = 'published') AS n,
+      (SELECT m.storage_key FROM products p JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
+        WHERE p.brand_id = b.id AND p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'bottle' AND NOT m.is_private ORDER BY p.published_at, pm.sort LIMIT 1) AS key
+    FROM brands b WHERE b.published ORDER BY b.sort, b.id`;
+  return rows.map((r) => ({ slug: r.slug as string, nameAr: r.name_ar as string, nameLatin: r.name_latin as string, count: Number(r.n), img: r.key ? '/media/' + String(r.key).replace(/^public\//, '') : null }));
+}
 /** A real lifestyle photo of the newest published product, for a hero that has no owner photo yet. */
 export async function heroFallbackPhoto(sql: Sql): Promise<{ url: string; slug: string; name: string } | null> {
   const [f] = await sql`SELECT m.storage_key, p.slug, p.name_latin FROM product_media pm JOIN media m ON m.id = pm.media_id JOIN products p ON p.id = pm.product_id
@@ -210,7 +219,7 @@ export async function renderPage(sql: Sql, slug: string, opts: { actor?: Actor; 
   if (hero && (!heroMedia || String(heroMedia.storage_key).startsWith('public/test/'))) {
     heroFallback = await heroFallbackPhoto(sql);
   }
-  return { slug, published: rev.status === 'published', version: Number(rev.version), seo: (rev.data as PageData).seo ?? null, title: (rev.data as PageData).title ?? null, blocks, heroFallback,
+  return { slug, published: rev.status === 'published', version: Number(rev.version), seo: (rev.data as PageData).seo ?? null, title: (rev.data as PageData).title ?? null, blocks, heroFallback, brandTiles: slug === 'home' ? await brandTiles(sql) : [],
     media: Object.fromEntries(media.map((m) => [Number(m.id), { url: '/media/' + String(m.storage_key).replace(/^public\//, ''), altAr: m.alt_ar, altFr: m.alt_fr, w: m.width, h: m.height }])) };
 }
 
