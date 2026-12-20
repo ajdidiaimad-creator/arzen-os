@@ -8,6 +8,7 @@ import { lang as getLang, customerContext } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductBuy } from '@/components/ProductBuy';
+import { ShareButton } from '@/components/ShareButton';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await catalog.productBySlug(getSql(), (await params).slug);
@@ -44,6 +45,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <span className="pill pill-gold" style={{ justifySelf: 'start' }}>{lang === 'ar' ? p.brandAr : p.brandLatin}</span>
           <h1 className="latin" style={{ fontSize: 40, margin: 0 }}>{p.nameLatin}</h1>
           {lang === 'ar' && <div className="muted">{p.nameAr}</div>}
+          <ShareButton title={p.nameLatin} path={`/p/${p.slug}`} lang={lang} />
           <ProductBuy skus={p.skus} lang={lang} signedIn={cust.signedIn} productId={p.id}
             labels={{ size: d.size, add: d.addToCart, added: d.added, out: d.outOfStock, notify: d.notifyMe, fav: d.favorite, inStock: d.inStock, login: lang === 'ar' ? 'سجّل الدخول برقم هاتفك أولًا' : 'Connectez-vous d’abord' }} />
           {desc && <section><h2 style={{ fontSize: 18 }}>{d.description}</h2><p style={{ whiteSpace: 'pre-line' }}>{desc}</p></section>}
