@@ -302,15 +302,23 @@ export async function approveCount(sql: Sql, actor: Actor, countId: number) {
       adjustments.push({ skuId: l.sku_id, diff, valueMinor: -parts.reduce((s, p) => s + p.qty * p.unitCostMinor, 0) });
     } else {
       const [sku] = await sql`SELECT cost_minor FROM skus WHERE id = ${l.sku_id}`;
-      const [lot] = await sql`SELECT lot_id FROM stock_balances WHERE sku_id = ${l.sku_id} AND location_id = ${l.location_id} ORDER BY lot_id DESC LIMIT 1`;
+      const [lot] = await sql`SELECT b.lot_id, il.unit_cost_minor FROM stock_balances b JOIN inventory_lots il ON il.id = b.lot_id WHERE b.sku_id = ${l.sku_id} AND b.location_id = ${l.location_id} ORDER BY b.lot_id DESC LIMIT 1`;
       let lotId = lot ? Number(lot.lot_id) : null;
+      const unitCost = lot ? n(lot.unit_cost_minor) : n(sku.cost_minor);
       if (!lotId) {
-        const [nl] = await sql`INSERT INTO inventory_lots (sku_id, lot_code, unit_cost_minor) VALUES (${l.sku_id}, ${docNumber('ADJ')}, ${n(sku.cost_minor)}) RETURNING id`;
+        const [nl] = await sql`INSERT INTO inventory_lots (sku_id, lot_code, unit_cost_minor) VALUES (${l.sku_id}, ${docNumber('ADJ')}, ${unitCost}) RETURNING id`;
         lotId = Number(nl.id);
       }
-      await writeMovement(sql, actor, { type: 'adjustment', skuId: l.sku_id, lotId, qty: diff, toLocationId: l.location_id, unitCostMinor: n(sku.cost_minor), refType: 'stock_count', refId: countId, branchId: Number(c.branch_id), reason: l.reason });
-      adjustments.push({ skuId: l.sku_id, diff, valueMinor: diff * n(sku.cost_minor) });
+      await writeMovement(sql, actor, { type: 'adjustment', skuId: l.sku_id, lotId, qty: diff, toLocationId: l.location_id, unitCostMinor: unitCost, refType: 'stock_count', refId: countId, branchId: Number(c.branch_id), reason: l.reason });
+      adjustments.push({ skuId: l.sku_id, diff, valueMinor: diff * unitCost });
     }
+  }
+  // finance: net count difference posted to shrinkage (loss) or back from it (found units)
+  const net = adjustments.reduce((s, a) => s + a.valueMinor, 0);
+  if (net !== 0) {
+    const { post, ACC } = await import('../finance/ledger');
+    await post(sql, actor, { refType: 'adjustment', refId: `count:${countId}`, memo: `فروقات جرد #${countId}`, idempotencyKey: `je:count:${countId}`, branchId: Number(c.branch_id),
+      lines: net < 0 ? [{ account: ACC.shrinkage, debit: -net }, { account: ACC.inventory, credit: -net }] : [{ account: ACC.inventory, debit: net }, { account: ACC.shrinkage, credit: net }] });
   }
   await sql`UPDATE stock_counts SET status = 'approved', approved_by = ${actor.userId ?? null}, approved_at = ${clock.now()} WHERE id = ${countId}`;
   await audit(sql, actor, 'stock_count.approve', 'stock_count', countId, { after: adjustments, branchId: Number(c.branch_id) });

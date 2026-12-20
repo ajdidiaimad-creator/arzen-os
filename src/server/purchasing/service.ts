@@ -13,7 +13,7 @@ import { emit } from '../core/outbox';
 import { clock } from '../core/clock';
 import { conflict, invalid, notFound } from '../core/errors';
 import { allocate } from '../core/money';
-import { docNumber } from '../core/util';
+import { docNumber, idempotent, saveIdempotentResponse } from '../core/util';
 import * as inv from '../inventory/service';
 import { post, ACC } from '../finance/ledger';
 
@@ -121,10 +121,11 @@ async function applyLateCost(sql: Sql, actor: Actor, poId: number, it: { itemId:
     const received = lots.reduce((s, l) => s + Number(l.received), 0);
     const onhand = lots.reduce((s, l) => s + Number(l.onhand), 0);
     if (!received) { toInventory += pl.amountMinor; continue; }
-    const invShare = Math.round((pl.amountMinor * onhand) / received);
+    // per-unit increase on units still in stock; inventory gets exactly add × on-hand (keeps GL = valuation), the rest is COGS
+    const add = onhand > 0 ? Math.round(pl.amountMinor / received) : 0;
+    const invShare = Math.min(add * onhand, pl.amountMinor);
     toInventory += invShare; toCogs += pl.amountMinor - invShare;
-    if (onhand > 0) for (const l of lots) if (Number(l.onhand) > 0) {
-      const add = Math.round(invShare * Number(l.onhand) / onhand / Number(l.onhand));
+    if (add > 0) for (const l of lots) if (Number(l.onhand) > 0) {
       await sql`UPDATE inventory_lots SET unit_cost_minor = unit_cost_minor + ${add} WHERE id = ${l.id}`;
       await audit(sql, actor, 'lot.cost_adjust', 'inventory_lot', Number(l.id), { before: { unit: n(l.unit_cost_minor) }, after: { unit: n(l.unit_cost_minor) + add }, reason: `تسوية تكلفة متأخرة #${it.itemId}` });
     }
@@ -141,6 +142,8 @@ export async function receivePO(sql: Sql, actor: Actor, poId: number, i: { lines
   const [po] = await sql`SELECT * FROM purchase_orders WHERE id = ${poId} FOR UPDATE`;
   if (!po) throw notFound('أمر الشراء');
   requirePerm(actor, 'inventory.receive', Number(po.destination_branch_id));
+  const idem = await idempotent<{ full: boolean }>(sql, `po_receive:${poId}`, i.idempotencyKey);
+  if (!idem.first) return { full: idem.response?.full ?? false, duplicate: true };
   if (!['approved', 'sent', 'partially_paid', 'in_transit', 'partially_received'].includes(po.status)) throw conflict('bad_state', 'أمر الشراء غير قابل للاستلام في حالته الحالية');
   const unalloc = await sql`SELECT 1 FROM landed_cost_items WHERE po_id = ${poId} AND allocated = false`;
   if (unalloc.length) throw conflict('allocate_first', 'وزّع مصاريف الاستيراد المسجلة قبل الاستلام (أو احذفها إن كانت خاطئة)');
@@ -151,7 +154,7 @@ export async function receivePO(sql: Sql, actor: Actor, poId: number, i: { lines
     if (!l) throw notFound('بند الشراء');
     const dmg = rl.qtyDamaged ?? 0;
     if (rl.qtyGood < 0 || dmg < 0 || l.qty_received + l.qty_damaged + rl.qtyGood + dmg > l.qty_ordered) throw conflict('over_receive', 'الكمية المستلمة تتجاوز المطلوب');
-    const [{ alloc }] = await sql`SELECT COALESCE(SUM(amount_mad_minor),0) AS alloc FROM landed_cost_allocations a JOIN landed_cost_items c ON c.id = a.cost_item_id WHERE a.po_line_id = ${l.id} AND c.is_adjustment = false`;
+    const [{ alloc }] = await sql`SELECT COALESCE(SUM(a.amount_mad_minor),0) AS alloc FROM landed_cost_allocations a JOIN landed_cost_items c ON c.id = a.cost_item_id WHERE a.po_line_id = ${l.id} AND c.is_adjustment = false`;
     const unitPurchaseMad = toMad(n(l.unit_price_minor), fx);
     const unitLanded = unitPurchaseMad + Math.round(Number(alloc) / l.qty_ordered);
     if (rl.qtyGood > 0) {
@@ -172,7 +175,8 @@ export async function receivePO(sql: Sql, actor: Actor, poId: number, i: { lines
   if (full) await finalizeCosts(sql, actor, poId);
   await emit(sql, 'PurchaseReceived', 'purchase_order', poId, { full });
   await audit(sql, actor, 'po.receive', 'purchase_order', poId, { after: i.lines, branchId: Number(po.destination_branch_id) });
-  return { full };
+  await saveIdempotentResponse(sql, `po_receive:${poId}`, i.idempotencyKey, { full });
+  return { full, duplicate: false };
 }
 
 /** Spread damaged units' cost (purchase + allocated) over good units; difference posted as documented adjustment. */
@@ -182,7 +186,7 @@ async function finalizeCosts(sql: Sql, actor: Actor, poId: number) {
   let toInv = 0, toCogs = 0, goodsDamaged = 0, costsDamaged = 0;
   for (const l of await sql`SELECT * FROM purchase_order_lines WHERE po_id = ${poId}`) {
     if (!l.qty_damaged || !l.qty_received) continue;
-    const [{ alloc }] = await sql`SELECT COALESCE(SUM(amount_mad_minor),0) AS alloc FROM landed_cost_allocations a JOIN landed_cost_items c ON c.id = a.cost_item_id WHERE a.po_line_id = ${l.id} AND c.is_adjustment = false`;
+    const [{ alloc }] = await sql`SELECT COALESCE(SUM(a.amount_mad_minor),0) AS alloc FROM landed_cost_allocations a JOIN landed_cost_items c ON c.id = a.cost_item_id WHERE a.po_line_id = ${l.id} AND c.is_adjustment = false`;
     const unitPurchaseMad = toMad(n(l.unit_price_minor), fx);
     const dmgGoods = unitPurchaseMad * l.qty_damaged;
     const dmgCosts = Math.round((Number(alloc) * l.qty_damaged) / l.qty_ordered);
@@ -190,9 +194,10 @@ async function finalizeCosts(sql: Sql, actor: Actor, poId: number) {
     const extra = dmgGoods + dmgCosts;
     const lots = await sql`SELECT il.id, COALESCE((SELECT SUM(qty) FROM stock_balances b WHERE b.lot_id = il.id),0) AS onhand FROM inventory_lots il WHERE il.po_line_id = ${l.id}`;
     const onhand = lots.reduce((s, x) => s + Number(x.onhand), 0);
-    const invShare = Math.round((extra * onhand) / l.qty_received);
+    const add = Math.round(extra / l.qty_received);
+    const invShare = Math.min(add * onhand, extra);
     toInv += invShare; toCogs += extra - invShare;
-    for (const lot of lots) if (Number(lot.onhand) > 0) await sql`UPDATE inventory_lots SET unit_cost_minor = unit_cost_minor + ${Math.round(extra / l.qty_received)} WHERE id = ${lot.id}`;
+    for (const lot of lots) if (Number(lot.onhand) > 0) await sql`UPDATE inventory_lots SET unit_cost_minor = unit_cost_minor + ${add} WHERE id = ${lot.id}`;
   }
   if (toInv + toCogs) await post(sql, actor, { refType: 'purchase', refId: poId, memo: `تحميل تكلفة الوحدات التالفة على الصالحة ${po.number}`, idempotencyKey: `je:finalize:${poId}`,
     lines: [{ account: ACC.inventory, debit: toInv }, { account: ACC.cogs, debit: toCogs }, { account: ACC.suppliers, credit: goodsDamaged }, { account: ACC.importPayable, credit: costsDamaged }] });

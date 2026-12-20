@@ -20,3 +20,14 @@ export async function rateLimit(sql: Sql, bucket: string, limit: number, windowS
 export function slugify(s: string): string {
   return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 }
+
+/** Claim an idempotency key inside the current transaction. Returns the stored response when the key was already used. */
+export async function idempotent<T>(sql: import('./db').Sql, scope: string, key: string): Promise<{ first: true } | { first: false; response: T | null }> {
+  const r = await sql`INSERT INTO idempotency_keys (scope, key) VALUES (${scope}, ${key}) ON CONFLICT DO NOTHING RETURNING key`;
+  if (r.length) return { first: true };
+  const [row] = await sql`SELECT response FROM idempotency_keys WHERE scope = ${scope} AND key = ${key}`;
+  return { first: false, response: (row?.response ?? null) as T | null };
+}
+export async function saveIdempotentResponse(sql: import('./db').Sql, scope: string, key: string, response: unknown) {
+  await sql`UPDATE idempotency_keys SET response = ${sql.json(response as any)} WHERE scope = ${scope} AND key = ${key}`;
+}
