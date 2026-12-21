@@ -1,6 +1,6 @@
 {
  "brand": "dukhni",
- "source": "Official store https://dkhoonemirates.com (Dkhoon Emirates — دخون الإماراتية), fetched 2026-12-21",
+ "source": "Official store https://dkhoonemirates.com (fetched 2026-12-21)",
  "qty": 10,
  "branch": "WEB",
  "demoPricesNote": "DEMO prices for staging only — official stores sell in SAR/AED; owner sets MAD prices",
@@ -264,7 +264,2270 @@
     }
    ],
    "demoPriceMinor": 45000
+  },
+  {
+   "slug": "dukhni-b101555",
+   "nameAr": "باقة لندن 2",
+   "nameLatin": "DUKHNI b101555",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101555",
+   "sizeMl": null,
+   "description": "باقة لندن 2 سعر قبل الخصم : 2493.73 ريال سعر بعد الخصم : 396 ريال خصم مباشر بدون كود خصم",
+   "sourceUrl": "https://dkhoonemirates.com/products/London-Bundle-2",
+   "images": [
+    {
+     "file": "b101555-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-111010",
+   "nameAr": "كوتور معطر منزل 250 مل",
+   "nameLatin": "DUKHNI 111010",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-111010",
+   "sizeMl": 250,
+   "description": "معطر منزل كوتور بحجم 250 مل، يمنح أجواء منزلك لمسة عطرية أنيقة وراقية. يتميز برائحة ناعمة ومنعشة تساعد على تعطير الغرف والمجالس والمكاتب، ليترك إحساسًا بالنظافة والفخامة في كل رشة. مناسب للاستخدام اليومي وفي مختلف المساحات الداخلية.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Couture-Home-Fragrance-250ml",
+   "images": [
+    {
+     "file": "111010-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101712",
+   "nameAr": "خوي الشتاء 3",
+   "nameLatin": "DUKHNI b101712",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101712",
+   "sizeMl": null,
+   "description": "خوي الشتاء 3 3 اثمان مروكي سوبر محسن 599",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Companion-3",
+   "images": [
+    {
+     "file": "b101712-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101714",
+   "nameAr": "خوي الشتاء 8",
+   "nameLatin": "DUKHNI b101714",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101714",
+   "sizeMl": null,
+   "description": "خوي الشتاء 8 4 اثمان عود زوايا فيتنامي 699 ريال",
+   "sourceUrl": "https://dkhoonemirates.com/products/Cambodi-500-gram",
+   "images": [
+    {
+     "file": "b101714-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101710",
+   "nameAr": "خوي الشتاء",
+   "nameLatin": "DUKHNI b101710",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101710",
+   "sizeMl": null,
+   "description": "خوي الشتاء ثمنين مروكي سوبر محسن 395",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Companion",
+   "images": [
+    {
+     "file": "b101710-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101556",
+   "nameAr": "حكاية لندن",
+   "nameLatin": "DUKHNI b101556",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101556",
+   "sizeMl": null,
+   "description": "حكاية لندن سعر قبل الخصم : 1846 ريال سعر بعد الخصم : 296 ريال خصم مباشر بدون كود خصم",
+   "sourceUrl": "https://dkhoonemirates.com/products/London-Story",
+   "images": [
+    {
+     "file": "b101556-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-111012",
+   "nameAr": "سجنتشر جولد معطر منزل 250 مل",
+   "nameLatin": "DUKHNI 111012",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-111012",
+   "sizeMl": 250,
+   "description": "معطر منزل جولد بحجم 250 مل، يمنح منزلك نفحات عطرية فاخرة تضيف إحساسًا بالأناقة والدفء. مناسب لتعطير الغرف والمجالس والمكاتب، ويساعد على تجديد أجواء المكان وترك رائحة راقية ومنعشة. مثالي للاستخدام اليومي في مختلف المساحات الداخلية.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Gold-Home-Fragrance-250ml",
+   "images": [
+    {
+     "file": "111012-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-111007",
+   "nameAr": "روز جولد معطر منزل 250 مل",
+   "nameLatin": "DUKHNI 111007",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-111007",
+   "sizeMl": 250,
+   "description": "معطر منزل روز جولد بحجم 250 مل، يضفي على منزلك أجواءً عطرية أنيقة تجمع بين النعومة والفخامة. يساعد على إنعاش الغرف والمجالس والمكاتب، ويترك في المكان رائحة راقية وإحساسًا بالنظافة والراحة. مثالي للاستخدام اليومي في مختلف المساحات الداخلية.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Rose-Gold-Home-Fragrance-250ml",
+   "images": [
+    {
+     "file": "111007-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101734",
+   "nameAr": "باقة الهند",
+   "nameLatin": "DUKHNI b101734",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101734",
+   "sizeMl": null,
+   "description": "تعديل باقة العود الهندي نص كيلو عود مروكي روز جولد نص كيلو عود هندي 799",
+   "sourceUrl": "https://dkhoonemirates.com/products/Indian-Oud-Collection",
+   "images": [
+    {
+     "file": "b101734-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107018",
+   "nameAr": "عود لاوسي سوبر محسن 28 جرام",
+   "nameLatin": "DUKHNI 107018",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107018",
+   "sizeMl": null,
+   "description": "رائحة بخور بأناقة كلاسيكية! من أندر أنواع العود وأكثرها فخامة برائحة كلاسيكية نقية وفوّاحة تطغى على المكان. ببساطة، هذا البخور ما ينمل من ريحته! راح تحبه لأنه: • يمتاز بالقوة والثبات والانتشار السريع. • تدوم رائحته على مدار اليوم. • مناسب للاستعمال في للمساحات الكبيرة والاحتفالات والمناسبات الخاصة. • يجي بوزن أوقية واحدة.",
+   "sourceUrl": "https://dkhoonemirates.com/products/oud-Laousi-28g",
+   "images": [
+    {
+     "file": "107018-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105200",
+   "nameAr": "LADY DKHONI 150 ml",
+   "nameLatin": "LADY DKHONI 150 ml",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105200",
+   "sizeMl": 150,
+   "description": "LADY DKHONI Perfume 150 ml",
+   "sourceUrl": "https://dkhoonemirates.com/products/LADY-DKHONI-150-ml",
+   "images": [
+    {
+     "file": "105200-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107046",
+   "nameAr": "خشب عود مروكى دبل سوبر 125 جرام",
+   "nameLatin": "DUKHNI 107046",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107046",
+   "sizeMl": null,
+   "description": "خشب عود مروكى دبل سوبر 125 جرام",
+   "sourceUrl": "https://dkhoonemirates.com/products/Double-Super-Maroki-125g",
+   "images": [
+    {
+     "file": "107046-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107020",
+   "nameAr": "أوقية كلمنتان محسن",
+   "nameLatin": "DUKHNI 107020",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107020",
+   "sizeMl": null,
+   "description": "مزيج من الطبيعة والفخامة! خشب عود كلمنتان محسّن من أجود أنواع العود الفاخر ببخور كثيف يغمر الأجواء وثبات عالي في كل زاوية، يعتبر هذا العود خشبي من البخور النادرة اللي يتم استخلاصها من غابات كلمنتان الأندونيسية برائحة فتّانة عالية الفوحان. راح تحبه لأنه: • محضّر من أجود وأشهر أنواع البخور من أندونيسيا. • برائحة زكية معتدلة مناسبة للمنازل والمجالس العائلية. • بطيء الاحتراق ليدوم فترة أطول. • يجي منه عدة أوزان اختر منها اللي يناسبك: أوقية واحدة | أوقيتين | ربع كيلو | نصف كيلو | كيلو.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Refined-Premium-Kalimantan-agarwood",
+   "images": [
+    {
+     "file": "107020-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105028",
+   "nameAr": "برايفت 2 ديسمبر 100 مل",
+   "nameLatin": "DUKHNI 105028",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105028",
+   "sizeMl": 100,
+   "description": "من عبق الأرض والأصالة، روائح تفرض نفسها! عطر مميز مصمم بإصدار خاص باليوم الوطني الإماراتي، تتناغم فيه نوتات البرتقال والمندرين والمانوليا مضافاً إليه توليفة شرقية فريدة بروح الباتشولي واللابدانيوم والعنبر ويرتكز على نجيل الهند والأرز الصيني مع العرعر. التركيبة العطرية: • قمة العطر: البرتقال والمندرين والمانوليا. • قلب العطر: الباتشولي والفانيليا والعنبر. • قاعدة العطر: نجيل الهند وخشب الأرز الصيني والعرعر. راح تحبه لأنه: • زهور البرتقال والمندرين والمانوليا هي الثلاث عناصر الرئيسية في العطر، تشكّل هرماً من النفحات الحمضية اللي تتميز برائحتها الخفيفة المنعشة والصيفية. • ينفرد الباتشولي برائحة قوية وحارة تخليك تشعر معها كأنك تعيش أجمل اللحظات الكلاسيكية الدافئة. • لزيت نجيل الهند رائحة بلسمية عبقة تندمج بسلاسة مع رائحة الزهور الفرنسية في العطر. • عطر بتركيز عالي -و دو بارفان- يدوم طويلاً. • مصمم باصدار خاص للاحتفال باليوم الوطني الإماراتي. • حجم العطر: 100 مل، يدوم عندك ويكفيك للاستخدام لف",
+   "sourceUrl": "https://dkhoonemirates.com/products/Private-December-2nd-Perfume-Unisex-100-ml",
+   "images": [
+    {
+     "file": "105028-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105119",
+   "nameAr": "عطر مسقط 100 مل",
+   "nameLatin": "DUKHNI 105119",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105119",
+   "sizeMl": 100,
+   "description": "استلهم جمال العاصمة العمانية مع عطر مسقط. يبدأ العطر بمزيج مميز من السويت والفانيلا، لينقل إحساسًا دافئًا ومغريًا. في القلب، يزهر عبير الورد مع التوابل الناعمة، ليضفي طابعًا راقيًا. وتأتي القاعدة لتبرز شخصية العطر الفريدة بمزيج غني من العود، المسك، والعنبر، لتترك أثرًا لا يُنسى من الفخامة والرقي.وقت الاستخدام: يومي جنس العطر: محايدحجم العطر: 100 مِـل",
+   "sourceUrl": "https://dkhoonemirates.com/products/Muscat-perfume",
+   "images": [
+    {
+     "file": "105119-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101728",
+   "nameAr": "VIP 28",
+   "nameLatin": "VIP 28",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101728",
+   "sizeMl": null,
+   "description": "Vip 28 ترافل 7.5 طقم ليجاسي طقم سينس 20 مل ليدي 20 مل مس 30مل تيتان خليفة دخون روز مسقط 394",
+   "sourceUrl": "https://dkhoonemirates.com/products/VIP-28",
+   "images": [
+    {
+     "file": "b101728-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101727",
+   "nameAr": "باقة ابو زياد 2",
+   "nameLatin": "DUKHNI b101727",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101727",
+   "sizeMl": null,
+   "description": "باقة ابو زياد 2 دخون روز مسقط خليفة ريفلكشن تيتان سينس75 مل مس 75 مل",
+   "sourceUrl": "https://dkhoonemirates.com/products/Abu-Zyad-Bundle-2",
+   "images": [
+    {
+     "file": "b101727-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101733",
+   "nameAr": "باقة غرام",
+   "nameLatin": "DUKHNI b101733",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101733",
+   "sizeMl": null,
+   "description": "باقة غرام ليدي 150 مل سينس 75 مل حنيت 100 مل سعر 199 ريال",
+   "sourceUrl": "https://dkhoonemirates.com/products/Gharam-Collection",
+   "images": [
+    {
+     "file": "b101733-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-110047",
+   "nameAr": "مسك أبيض نصف كيلو",
+   "nameLatin": "DUKHNI 110047",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-110047",
+   "sizeMl": null,
+   "description": "صفقة المسك سعر قبل الخصم : 2493.73 ريال سعودي سعر بعد الخصم : 396 ريال سعودي خصم مباشر بدون كود خصم",
+   "sourceUrl": "https://dkhoonemirates.com/products/Musk-Deal",
+   "images": [
+    {
+     "file": "110047-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105018",
+   "nameAr": "دخون عنبر 100 مل",
+   "nameLatin": "DUKHNI 105018",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105018",
+   "sizeMl": 100,
+   "description": "رائحة أخاذة تلفت النظر ! مستخلص نقي ومثير للإعجاب من حدائق الورد النديّة بالعنبر، تحيطها حيوية التوابل وقطرات المسك في عطر دخون عنبر الذي يستحضر الصفاء بتركيبة فوّاحة من التوابل الناعمة والزهور البيضاء والمسك. التركيبة العطرية: • مقدمة العطر : توابل ناعمة. • قلب العطر: مسك، عنبر. • قاعدة العطر: زهور بيضاء. راح تحبه لأنه: • يبدأ عطر دخون عنبر للجنسين برائحة التوابل الهادئة التي تنعش الحواس. • قلب العطر غني بنوتات المسك والعنبر الفوّاحة بثبات عالي ، والعنبر يجمع مكونات العطر ويزيدها دفئاً وثباتاً. • قاعدة عطر دخون عنبر مفعمة بنوتات الزهور البيضاء المميزة وتعيش معها أجواء البساطة والراحة. • عطر بتركيز عالي -أو دو بارفان- يدوم طويلاً. • يصلح للاستخدام في الصباح والمساء. • وصف الرائحة: زهرية وتوابل هادئة. • العائلة العطرية: فرنسية. • حجم العطر: 100 مل، صمم خصيصاً حتى تسرف باستخدامه. • نوع العطر: للجنسين.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Dokhoon-amber-perfume-100-ml",
+   "images": [
+    {
+     "file": "105018-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101730",
+   "nameAr": "دهن العود الهندي",
+   "nameLatin": "DUKHNI b101730",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101730",
+   "sizeMl": null,
+   "description": "دهن عود الهندي 10 مل دهن عود 20 بخاخ دهن عود 150 بخاخ دهن عود 495 كود R20",
+   "sourceUrl": "https://dkhoonemirates.com/products/Indian-Oud-Oil",
+   "images": [
+    {
+     "file": "b101730-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105005",
+   "nameAr": "خيال 100 مل",
+   "nameLatin": "DUKHNI 105005",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105005",
+   "sizeMl": 100,
+   "description": "خيال: نوتات الأزهار الفرنسية تستشعر توهج الحُب من أول رشة .. لِيأخذك لعالم تُعزف فيه اوركسترا الأزهار ترحيبًا بِمحبة التفاصيل الأنيقة وقت الاستخدام : يوميجنس العطر : نسائيحجم العطر : 100 مل التركيبة العطرية القمة : الأزهار الفرنسية القلب : الورد البلغاريالقاعدة : الياسمين و المسك",
+   "sourceUrl": "https://dkhoonemirates.com/products/Khayal-Perfume",
+   "images": [
+    {
+     "file": "105005-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105074",
+   "nameAr": "فانيلا وود 100 مل",
+   "nameLatin": "DUKHNI 105074",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105074",
+   "sizeMl": 100,
+   "description": "عطر فانيليا وود: نوتات الفانيليا والمسك الناعم عندما تشعر بجمال لا يُقاوم و إحساس استثنائي لا يمر عليك إلا مره واحدة من خلال رشة عطر فانيليا وود زاهي ليومك بالكامل . وقت الاستخدام: صباحي/مسائي جنس العطر: محايد حجم العطر 100 مل القمة: قرفة – هيل – برغموت – زهر البرتقال القلب: فانيليا القاعدة: مسك – الكاكو – عنبر – اخشاب",
+   "sourceUrl": "https://dkhoonemirates.com/products/Vanilla-Wood",
+   "images": [
+    {
+     "file": "105074-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105184",
+   "nameAr": "سينس مسك 100 مل",
+   "nameLatin": "DUKHNI 105184",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105184",
+   "sizeMl": 100,
+   "description": "سِنس - SENSE MUSK إحساس ناعم يعبّر عن الأنوثة في كل لحظة، عطر يعزّز عطرك المفضل ويمنحه ثباتًا وسحرًا فريدًا. وقت الاستخدام: يوميجنس العطر: نسائيالحجم: 100 مِل التركيبة العطرية:القمة: المسك الأبيض – البرغموت – الخوخ القلب: زهر البرتقال – الياسمين القاعدة: المسك – الأخشاب",
+   "sourceUrl": "https://dkhoonemirates.com/products/Sense-Musk",
+   "images": [
+    {
+     "file": "105184-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101550",
+   "nameAr": "سيدة لندن",
+   "nameLatin": "DUKHNI b101550",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101550",
+   "sizeMl": null,
+   "description": "باقة سيدة لندن مكونة من عطر ميس بحجم 75 مل و بخور ميس بحجم 30 مل و معاهم هدية عطر ليدي و عطر سينس بحجم 75 مل لكل منهم فقط بسعر 196 ريال",
+   "sourceUrl": "https://dkhoonemirates.com/products/London-Lady",
+   "images": [
+    {
+     "file": "b101550-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101577",
+   "nameAr": "ليالي لندن",
+   "nameLatin": "DUKHNI b101577",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101577",
+   "sizeMl": null,
+   "description": "ليالي لندن مجموعة ميس و سينس من عطور ب احجام 150 و 30 و 20 مل و معاهم بخور بسعر : 296 ريال فقط",
+   "sourceUrl": "https://dkhoonemirates.com/products/London-Nights",
+   "images": [
+    {
+     "file": "b101577-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101726",
+   "nameAr": "فخامة شتوية 2",
+   "nameLatin": "DUKHNI b101726",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101726",
+   "sizeMl": null,
+   "description": "فخامة شتوية 2 معطر منزل كوتور 250 مل - هدية بخور سينس- هدية بخور ليدي - هدية طقم ديفا سينس 75 مل مس 75 مل تيتان خليفة دخون روز مسقط 395",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Luxury-2",
+   "images": [
+    {
+     "file": "b101726-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105032",
+   "nameAr": "دخون ليذر 100 مل",
+   "nameLatin": "DUKHNI 105032",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105032",
+   "sizeMl": 100,
+   "description": "تحفة عطرية تستحضر الدهشة بتركيبة قوية وأنيقة تبرز فيها فخامة الليذر مع افتتاحية منعشة من الليمون والقرنفل وقلب هادئ من الزهور البيضاء المتفتّحة على أخشاب الكشمير. التجسيد المثالي للعطر الفاخر في عطر دخون ليذر الجديد المصمم لإرضاء ذوقك العطري المختلف.التركيــبة العطرية: مقدمة العطر : الليمون، التوت الأزرق، القرنفلقلب العطر : زهور بيضاء، كشميرقاعدة العطر : ليذر، باتشولي، مسكنوع العطر : للجنسينوصف الرائحة : خشبية جلدية العائلة العطرية : فرنسيةحجم العطر : 100 ملراح تحبه لأنه:يبدأ عطر دخون ليذر للجنسين برائحة التوابل الهادئة والليمون المنعش قلب عطر دخون ليذر غني بنوتات الزهور البيضاء برائحتها اللطيفة المهدئة وخشب الكشمير الدافئ الذي يبرز الجانب المعتدل من العطرقاعدة عطر دخون ليذر مفعمة بإيحاء غير مألوف من الليذر برائحة مدخنة، قوية وعميقة تمتزج مع الباتشولي والمسك الذي يزيد من ثبات العطر ويوازنهعطر بتركيز عالي (أو دو بارفان) يدوم طويلاًيصلح للاستخدام في الصباح والمساء والمناسبات الخاصة",
+   "sourceUrl": "https://dkhoonemirates.com/products/Dkhoon-leather-perfume-100-ml",
+   "images": [
+    {
+     "file": "105032-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100042",
+   "nameAr": "طقم السفر 50 مل",
+   "nameLatin": "DUKHNI 100042",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100042",
+   "sizeMl": 50,
+   "description": "TRAVEL SET - SPECIAL EDITIONPERFUME (50ML.)6 PCSMASTER – CASA – JOTA – LEGACY – FORCE – DESIRE",
+   "sourceUrl": "https://dkhoonemirates.com/products/TRAVEL-KIT-50-ML",
+   "images": [
+    {
+     "file": "100042-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107019",
+   "nameAr": "أوقية سيلاني سوبر",
+   "nameLatin": "DUKHNI 107019",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107019",
+   "sizeMl": null,
+   "description": "رائحة الفخامة! خشب عود سوبر مميز بإحساس شرقي ونفحات فخمة وعتيقة وجودة مضاعفة ورائحة ملكية تستحقها. راح تحبه لأنه: • مميز بثباته وفوحانه العالي. • كل قطعة من العود السيلاني مشبعة بكمية ممتازة من دهن العود. • بخوره كثيف وبرائحة قوية ومميزة. • يجي منه عدة أوزان اختر منها اللي يناسبك: أوقيتين | ربع كيلو | نصف كيلو | كيلو.",
+   "sourceUrl": "https://dkhoonemirates.com/products/super-Ceylon-agarwood",
+   "images": [
+    {
+     "file": "107019-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-111009",
+   "nameAr": "كوين معطر منزل 250 مل",
+   "nameLatin": "DUKHNI 111009",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-111009",
+   "sizeMl": 250,
+   "description": "كوين معطر منزل 250 مل ✨ حوّل أجواء منزلك إلى مساحة تنبض بالأناقة والفخامة. معطر منزلي بحجم 250 مل يمنحك لمسة عطرية منعشة وأجواءً مميزة في مختلف أركان المنزل، ليترك المكان برائحة جميلة وإحساس يدوم. مثالي لغرف المعيشة، غرف النوم، المداخل والمجالس والمكاتب . رشّة واحدة… وتفاصيل المكان تتغير. 🤍 الحجم: 250 ملالاستخدام: لتعطير المنزل والمساحات الداخلية.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Queen-Home-Fragrance-250ml",
+   "images": [
+    {
+     "file": "111009-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105132",
+   "nameAr": "عطر نو ون 100 مل",
+   "nameLatin": "DUKHNI 105132",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105132",
+   "sizeMl": 100,
+   "description": "عطر نو ون نوتات الياسمين و الباتشولي هو تعبير عن التفرد ، عطر جريء لمن يبحث عن بصمة خاصة لا تُنسى. التركيبة العطرية : القمة : الجريب فروت – التوت زهر البرتقال القلب : السوسن – البرالين – الياسمين القاعدة : نجيل الهند – الباتشولي – الفانيليا وقت الاستخدام : مسائي/صباحي جنس العطر : محايد حجم العطر : 100 مل",
+   "sourceUrl": "https://dkhoonemirates.com/products/No-One-Perfume",
+   "images": [
+    {
+     "file": "105132-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-103005",
+   "nameAr": "عبق خليفة",
+   "nameLatin": "DUKHNI 103005",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-103005",
+   "sizeMl": null,
+   "description": "تبخّر برائحة الترف! خشب عود بجودة عالية مفعم بالروح الشـرقية و معتق بمزيج يجمع بين طبقات من العود و الجلود، فواح بروائح خشبية جلدية شرقية مترفة يستحقها أصحاب الذوق الاستثنائي. راح تحبه لأنه: • رائحة الجلد المدبوغ في العود تمنحه التميز والفخامة. • بخور كثيف بفوحان قوي مناسب للمساحات الواسعة مثل المساجد والمجالس والمناسبات الكبيرة. • احتراقه بطيء حتى تدوم رائحته لفترة طويلة. • عبوة بحجم كبير مناسبة للاستخدام المتكرر. • مناسب للإهداء. •حجم التعبئة: 70 جم.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Khalifah-Incense",
+   "images": [
+    {
+     "file": "103005-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "103005-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "103005-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100033",
+   "nameAr": "ديزاير",
+   "nameLatin": "DUKHNI 100033",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100033",
+   "sizeMl": null,
+   "description": "DESIREPERFUME (100 ML. / 30ML.)ALL OVER SPRAY (100ML.)HAIR MIST (90ML)LEATHER BAG",
+   "sourceUrl": "https://dkhoonemirates.com/products/Desire",
+   "images": [
+    {
+     "file": "100033-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105205",
+   "nameAr": "MISS DKHONI 150 ml",
+   "nameLatin": "MISS DKHONI 150 ml",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105205",
+   "sizeMl": 150,
+   "description": "MISS DKHONI Perfume 150 ml",
+   "sourceUrl": "https://dkhoonemirates.com/products/MISS-DKHONI-150-ml",
+   "images": [
+    {
+     "file": "105205-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101717",
+   "nameAr": "خوي الشتاء 5",
+   "nameLatin": "DUKHNI b101717",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101717",
+   "sizeMl": null,
+   "description": "خوي الشتاء 5 ثمن عود زوايا 199 ريال",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Companion-5",
+   "images": [
+    {
+     "file": "b101717-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101671",
+   "nameAr": "باقة صفقة المسك",
+   "nameLatin": "DUKHNI b101671",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101671",
+   "sizeMl": null,
+   "description": "باقة صفقة المسك مسك ابيض ربع كيلو مسك الرمان ربع كيلو بوكس - هدية 399 ريال كود R20",
+   "sourceUrl": "https://dkhoonemirates.com/products/Musk-Deal-Bundle",
+   "images": [
+    {
+     "file": "b101671-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-103014",
+   "nameAr": "Miss بخور",
+   "nameLatin": "DUKHNI 103014",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-103014",
+   "sizeMl": null,
+   "description": "بخور مس سعر قبل الخصم : 295 ريال بعد الخصم : 149 ريال بدون كود خصم",
+   "sourceUrl": "https://dkhoonemirates.com/products/Miss-Bakhor",
+   "images": [
+    {
+     "file": "103014-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105206",
+   "nameAr": "MISS DKHONI 75 ml",
+   "nameLatin": "MISS DKHONI 75 ml",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105206",
+   "sizeMl": 75,
+   "description": "MISS DKHONI Perfume 75 ml",
+   "sourceUrl": "https://dkhoonemirates.com/products/MISS-DKHONI-75-ml",
+   "images": [
+    {
+     "file": "105206-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-103011",
+   "nameAr": "عبق قمر",
+   "nameLatin": "DUKHNI 103011",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-103011",
+   "sizeMl": null,
+   "description": "HS CODE:330300100001",
+   "sourceUrl": "https://dkhoonemirates.com/products/Moon-incense",
+   "images": [
+    {
+     "file": "103011-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105026",
+   "nameAr": "برايفت مسك VIP 100 مل",
+   "nameLatin": "DUKHNI 105026",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105026",
+   "sizeMl": 100,
+   "description": "خفيف لكن جذّاب . عطر مريح يعطي جاذبية غير عادية، مكوّن من مجموعة روائح مميزة وخلّابة تبدأ بالمسك مع العود المبخر تزينها لمسـة حارة من الزعفران. التركيبة العطرية: • قمة العطر: المسك المبخر. • قلب العطر: العود المبخر. • قاعدة العطر: الزعفران. راح تحبه لأنه: • عطر يفيض بالمسك النادر اللي تثبت رائحته لفترة طويلة. • الزعفران الحار يرتقي بالعطر لمستوى مميز من الثبات والحدة. • العود المبخر يكسب العطر رائحة شرقية فاخرة تصلح للمناسبات الرسمية. • عطر بتركيبة مركّزة (أو دو بارفان) تدوم طوال اليوم. • الوزن الإجمالي: 415 جم. • العائلة العطرية: مكس شرقي فرنسي. • وصف الرائحة: أخشاب مبخرة. • حجم العطر: 100 مل، تكفي للاستخدام لفترة طويلة. • العطر مناسب للجنسين.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Private-Musk-VIP-Perfume-100-ml",
+   "images": [
+    {
+     "file": "105026-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105193",
+   "nameAr": "عطر نوار 100 مل",
+   "nameLatin": "DUKHNI 105193",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105193",
+   "sizeMl": 100,
+   "description": "عطر يعكس الأناقة الغامضة والحضور الواثق، صُمم لمن يبحث عن التميّز بهدوء لافت. مكونات العطر المقدمة: نيرولي – لمسة برتقال منعشةالقلب: ياسمين – أزهار ناعمةالقاعدة: نجيل الهند – مسك – أخشاب الحجم: 100 مِل وقت الاستخدام: يوميجنس العطر: محايد",
+   "sourceUrl": "https://dkhoonemirates.com/products/Noir-Perfume",
+   "images": [
+    {
+     "file": "105193-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107044",
+   "nameAr": "عود لاوسي125 جرام",
+   "nameLatin": "DUKHNI 107044",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107044",
+   "sizeMl": null,
+   "description": "عود لاوسي فاخر – عبق الأصالة وروح الطبيعة استمتع بتجربة فاخرة مع خشب العود اللاوسي، أحد أندر أنواع العود وأغناها بالرائحة العطرية الساحرة. يتميز هذا العود بأصالته وجودته العالية، حيث يأتيك من أعماق غابات لاوس الطبيعية، ليمنحك عبيرًا دافئًا وثابتًا يدوم لساعات طويلة. 🔹 رائحة: عميقة، هادئةمع لمسات خشبية دخانية مميزة🔹 الجودة: درجة أولى، طبيعي 100%، منتقى بعناية🔹 الاستخدام: مثالي للمناسبات، استقبال الضيوف🔹 الثبات: يدوم طويلاً ويملأ المكان بفخامة لا تضاهى سواء كنت هاويًا أو خبيرًا في عالم العود، فإن العود اللاوسي هو خيارك المثالي للتميز والذوق الرفيع",
+   "sourceUrl": "https://dkhoonemirates.com/products/Oud-lawce-125-g",
+   "images": [
+    {
+     "file": "107044-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-103010",
+   "nameAr": "عبق دقة",
+   "nameLatin": "DUKHNI 103010",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-103010",
+   "sizeMl": null,
+   "description": "أريج يختصر كلمات الوصف. بخور دقة عود الإماراتية يحتوي على خشب العود المبثوث المميّز، مصنوع بعناية فائقة وجودة عالمية مكون من دهن العود و العنبر وخشب الصندل الفاخر. حُفظ وعتِق لفترات طويلة ليفوح بعبير شرقي تراثي يستحق الاقتناء. راح تحبه لأنه: • غني بروائح دهن العود و العنبر ذات الفخامة العالية. • بطيء الاحتراق ليدوم فترة أطول. • مناسب للتبخير الشخصي والمناسبات الكبيرة والمجالس. • يتكون من خشب عود طبيعي ذو جودة عالية. • حجم التعبئة: 40 جم.",
+   "sourceUrl": "https://dkhoonemirates.com/products/oud-Dakkah-incense",
+   "images": [
+    {
+     "file": "103010-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100032",
+   "nameAr": "Legacy",
+   "nameLatin": "Legacy",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100032",
+   "sizeMl": null,
+   "description": "طقم ليجاسي | LEGACY SET بعض الروائح تُعجبك… وبعضها يترك إرثًا. ليجاسي صُمم ليحمل معنى اسمه؛ حضور راقٍ، ثابت، وله بصمة تبقى حتى بعد الرحيل. تبدأ حكايته بانتعاش أنيق من الحمضيات، ثم يكشف قلبه عن مزيج مميز من الهيل والريحان يمنحه شخصية قوية ومختلفة، قبل أن يستقر على عمق فاخر من خشب الصندل ونجيل الهند… قاعدة دافئة تعكس الثقة والرقي. ويأتي طقم ليجاسي كتجربة متكاملة ترافقك في كل تفاصيل يومك: عطر ليجاسي 100 مل عطر ليجاسي 30 مل بادي سبراي هير ميست شنطة يد صغيرة أنيقة LEGACY — لأن بعض الحضور لا ينتهي… بل يُترك إرثًا.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Legacy",
+   "images": [
+    {
+     "file": "100032-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105081",
+   "nameAr": "مسك العروس 75 مل",
+   "nameLatin": "DUKHNI 105081",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105081",
+   "sizeMl": 75,
+   "description": "القمة: الورد القلب: زنبق الوادي، العنبر القاعدة: المسك، التونكا، فانيلا",
+   "sourceUrl": "https://dkhoonemirates.com/products/Bridal-musk-perfume",
+   "images": [
+    {
+     "file": "105081-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105022",
+   "nameAr": "سجنتشر جولد 100 مل",
+   "nameLatin": "DUKHNI 105022",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105022",
+   "sizeMl": 100,
+   "description": "عن سجنتشر قولد نفحات بجمال المسك والعنبر صمم بجمال و سحر تكوينه شذا المسك والعنبر الممتزج بفخامة البخور الشرقي لِتقتنيه وترتقي به ..وقت الاستخدام: يومي جنس العطر: للجنسينحجم العطر: 100 مل التركيبة العطرية القمة: العسل - الزهور البيضاء القلب: الأحماض - الكراميلالقاعدة: الباتشولي - الأخشاب",
+   "sourceUrl": "https://dkhoonemirates.com/products/Signature-Gold",
+   "images": [
+    {
+     "file": "105022-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105185",
+   "nameAr": "تندر مسك 100 مل",
+   "nameLatin": "DUKHNI 105185",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105185",
+   "sizeMl": 100,
+   "description": "تِندِر – TENDRE MUSK لمسة أنثوية ناعمة مليئة بالانتعاش والجمال.مثالي للاستخدام اليومي ولتعزيز فوحان عطرك المفضل. وقت الاستخدام: يوميجنس العطر: محايدالحجم: 100 مِل التركيبة العطرية:القمة: المسك الأبيض – زهرة البرتقال – برغموت – ليمونالقلب: الفواكهالقاعدة: المسك الأبيض – الفانيليا",
+   "sourceUrl": "https://dkhoonemirates.com/products/Tendre-Musk",
+   "images": [
+    {
+     "file": "105185-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105194",
+   "nameAr": "منتج عطر زمرد 100 مل",
+   "nameLatin": "DUKHNI 105194",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105194",
+   "sizeMl": 100,
+   "description": "النوتات العطرية: المقدمة: اللبان والهيل. القلب: الكراميل وزهر البرتقال. القاعدة: فانيليا مدغشقر والمسك. الحجم: 100 مل.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Zomorod-Perfume",
+   "images": [
+    {
+     "file": "105194-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-111011",
+   "nameAr": "أصالة معطر منزل 250 مل",
+   "nameLatin": "DUKHNI 111011",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-111011",
+   "sizeMl": 250,
+   "description": "معطر منزل كوتور بحجم 250 مل، يمنح أجواء منزلك لمسة عطرية أنيقة وراقية. يتميز برائحة ناعمة ومنعشة تساعد على تعطير الغرف والمجالس والمكاتب، ليترك إحساسًا بالنظافة والفخامة في كل رشة. مناسب للاستخدام اليومي وفي مختلف المساحات الداخلية.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Asala-Home-Fragrance-250-Ml",
+   "images": [
+    {
+     "file": "111011-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100013",
+   "nameAr": "مجموعة فور سيزونز",
+   "nameLatin": "DUKHNI 100013",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100013",
+   "sizeMl": null,
+   "description": "يـحاكي حواسـك! لكل عطر حكاية ونغمات تُحاكي الـحواس، سجـنتشر كولـكشن الجديد هي نغمات عطرية ابتكرناها لتصبح جزء من منتجاتنا الفريدة ، والتي تجمع أعذب وأفخم العطور لدينا .. خيار مثـــالي للإهداء و الاقتناء . تحتوي المجموعة على : Signature Winter يرتكز على قاعدة الباتشولي والعنبر وبمقدمة البرغموت وقلب نسائم الزهور . وقت الاستخدام: مسائي جنس العطر: محايد حجم العطر: 100 ملِ Signature Spring يرتكز على قاعدة من خلاصة المسك الناعم والفانيلا ودهن العنبر والباتشولي، حيث يرتمي في قلب البنفسج والياسمين الزاهي ليترك في القمة مزيج من العنب الأسود والتوت الناعم . وقت الاستخدام: يومي جنس العطر: محايد حجم العطر: 100 ملِ Signature Summer يرتكز على قاعدة اخشاب الأرز وبمقدمة الليمون ونسائم الورد وقلب عذوبة العنبر . وقت الاستخدام: يومي جنس العطر: محايد حجم العطر: 100 ملِ Signature Autumm صمم بتأثير لاذع وجـذاب ، بتركيبة جمال العنبر و الفانيلا واللافندر . وقت الاستخدام: مسائي جنس العطر: محايد حجم العطر: 100 مل",
+   "sourceUrl": "https://dkhoonemirates.com/products/Four-Seasons-Collection",
+   "images": [
+    {
+     "file": "100013-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100030",
+   "nameAr": "كازا",
+   "nameLatin": "DUKHNI 100030",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100030",
+   "sizeMl": null,
+   "description": "CASA مستوحاة من سحر كازابلانكا، تأتي مجموعة CASA كتجربة عطرية متكاملة تنقلك إلى مدينةٍ يلامس فيها نسيم المحيط دفء البيوت العتيقة هو تحية لمدينة لا تشبه سواها يجمع بين الفخامة والحنين في آنٍ واحد . محتويات مجموعة CASA 01 | عطر CASA100مل التوقيع الأساسي للمجموعة. عطر Sweet دافئ بقاعدة عنبرية مسكية تمنحك حضوراً عميقاً وأناقة تدوم طوال اليوم. 02 | عطر CASA30 مل نسختك العملية ، نفس الطابع الفاخر بحجم يرافقك أينما كنت. 03 | عطر شعر – 90 مل (مع فيتامين E) رذاذ يمنح شعرك نعومة مخملية ولمسة ترطيب خفيفة، مع أثر عطري أنيق يدوم. 04 | أولفر سبري – 100 مل يعطر المكان بهالة دافئة راقية، ليصبح كل حضور امتداداً لتوقيع CASA. 05 | شنطة جلد فاخر تفاصيل أنيقة تحفظ مجموعتك بأسلوب يجمع بين الفخامة والعملية. لماذا CASA؟ لأن العطر ليس رائحة فقط ، بل أسلوب حياة. دفء في التفاصيل، انسجام في الحضور، وأناقة تكمّل يومك من اللحظة الأولى وحتى آخر المساء. مكونات العطر: الافتتاحية توابل دافئة – حلاوة ناعمة القلب الفانيلا ",
+   "sourceUrl": "https://dkhoonemirates.com/products/CASA",
+   "images": [
+    {
+     "file": "100030-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105034",
+   "nameAr": "كراون بلاك 100 مل",
+   "nameLatin": "DUKHNI 105034",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105034",
+   "sizeMl": 100,
+   "description": "استشعر بنسمات الصيف المنعشة ! عطر ملكي يكمّل سلسلة عطور كراون الراقية ويتألف من خليط استثنائي من البرغموت والفانيليا والورد البلغاري مع رحيق المسك والخوخ الأبيض. توليفة صيفية رائعة تشعرك بالبرودة واحساس الانتعاش. التركيبة العطرية: • مقدمة العطر: البرغموت والفانيليا. • قلب العطر: الخوخ الأبيض، المسك. • قاعدة العطر: الورد البلغاري. راح تحبه لأنه: • البرغموت في مقدمة العطر له أثير منعش مشابه لرائحة الليمون الحمضية . • النسمات الناعمة في عطر كراون بلاك أساسها الخوخ الأبيض والورد البلغاري برائحة صيفية ناعمة. • نوتات الفانيليا تغمرك بإحساس العطلة على الشاطئ وتمتاز بثباتها وهدوئها. • الأداء المميز والثبات العالي لعطر كراون بلاك ينبع من المسك، فهو الأريج النقي الذي نبحث عنه ونتوق إليه في العطور. • مغلف في زجاجة عطرية يتربع على عرشها تاج ملكي وعلبة فخمة قابلة للفتح باتجاهين مناسبة كهدية لنفسك ومن تحب. • عطر بتركيز عالي (أو دو بارفان) يدوم طويلاً. • العائلة العطرية: فرنسية. • وصف الرائحة: زهرية جذ",
+   "sourceUrl": "https://dkhoonemirates.com/products/Crown-Black-Perfume-Unisex-100-ml",
+   "images": [
+    {
+     "file": "105034-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107040",
+   "nameAr": "عود مروكي سوبر محسن اوقية 28 جرام",
+   "nameLatin": "DUKHNI 107040",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107040",
+   "sizeMl": null,
+   "description": "اكتشف تشكيلة عريقة من العطور الرجالية والنسائية والبخور الشرقي ومخلطات العود الأصلي، بجودة استثنائية وأسعار تنافسية. تسوّق أونلاين أجمل العطور والعود من دخوني.",
+   "sourceUrl": "https://dkhoonemirates.com/products/%D8%B9%D9%88%D8%AF-%D9%85%D8%B1%D9%88%D9%83%D9%8A-%D8%B3%D9%88%D8%A8%D8%B1-%D9%85%D8%AD%D8%B3%D9%86-%D8%A7%D9%88%D9%82%D9%8A%D8%A9-28-%D8%AC%D8%B1%D8%A7%D9%85",
+   "images": [
+    {
+     "file": "107040-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105082",
+   "nameAr": "مسك الرمان 75 مل",
+   "nameLatin": "DUKHNI 105082",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105082",
+   "sizeMl": 75,
+   "description": "القمة: الرمان، الكشمش الأسود القلب: الورد، زنبق الوادي القاعدة: المسك، الباتشولي",
+   "sourceUrl": "https://dkhoonemirates.com/products/Pomegranate-musk-perfume",
+   "images": [
+    {
+     "file": "105082-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100038",
+   "nameAr": "اوفر اسبري 50 مل",
+   "nameLatin": "DUKHNI 100038",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100038",
+   "sizeMl": 50,
+   "description": "ترافل كيت أوفر سبراي 50 مل – LOVE | DIVA | CASA | MASTER أربع شخصيات عطرية مختلفة في بوكس واحد فاخر ✨تجربة متكاملة من دخوني تجمع بين LOVE، DIVA، CASA وMASTER بأحجام عملية تناسب الاستخدام اليومي، التنقل والسفر. يحتوي البوكس على 4 أوفر سبراي بحجم 50 مل لكل عبوة، لتستمتع بتغيير عطرك حسب مزاجك ومناسبتك، مع تصميم أنيق يجعله أيضًا اختيارًا مثاليًا للإهداء. محتويات البوكس: LOVE – 50 مل DIVA – 50 مل CASA – 50 مل MASTER – 50 مل 4 روائح. 4 شخصيات. بوكس واحد لكل مزاج.",
+   "sourceUrl": "https://dkhoonemirates.com/products/All-Over-Spray-50ML",
+   "images": [
+    {
+     "file": "100038-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105051",
+   "nameAr": "عطر كحيلان 100 مل",
+   "nameLatin": "DUKHNI 105051",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105051",
+   "sizeMl": 100,
+   "description": "اكتشف عطر كحيلان من دخوني، توليفة آسرة من البرغموت والعود الأبيض والعنبر. عطر محايد بحجم 100 مل، مصمم ليمنحك بصمة عطرية متفردة في أمسياتك السعيدة.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Kahilan",
+   "images": [
+    {
+     "file": "105051-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101732",
+   "nameAr": "VIP 29",
+   "nameLatin": "VIP 29",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101732",
+   "sizeMl": null,
+   "description": "خليفة مسقط دخون عود تيتان سجنتشر بلاك كحيلان دخون روز ترافل 7.5 VIP 29 349",
+   "sourceUrl": "https://dkhoonemirates.com/products/VIP-Bundle",
+   "images": [
+    {
+     "file": "b101732-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105191",
+   "nameAr": "عطر اوبرا 100 مل",
+   "nameLatin": "DUKHNI 105191",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105191",
+   "sizeMl": 100,
+   "description": "عطر ناعم يبدأ بلمسة فاكهية منعشة تعطي إحساس مشرق وخفيف،ثم يتحول لقلب بودري زهري راقي يضيف نعومة وأناقة،وفي النهاية يستقر على قاعدة دافئة من الفانيلا والعنبر مع لمسة خشبية هادئة. عطر متوازن… أنيق وسهل اللبس في كل وقت. المكونات: المقدمة: كمثرى – حمضياتالقلب: مسك – بودر – أزهارالقاعدة: فانيلا – عنبر – أخشاب",
+   "sourceUrl": "https://dkhoonemirates.com/products/Opera-Perfume",
+   "images": [
+    {
+     "file": "105191-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107017",
+   "nameAr": "عود سيوفي محسن 28 جرام",
+   "nameLatin": "DUKHNI 107017",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107017",
+   "sizeMl": null,
+   "description": "البخور له مزاج ما يفهمه إلا عشاقه! أجود أنواع العود السيوفي الفاخر المحسن الذي يتميز بكسرات متوسطة ويُجمع بعناية من أشجار العود السيوفي الأندونيسية ويفوح برائحة قوية. راح تحبه لأنه: • يصلح للتبخير في المناسبات والمجالس. • عالي الثبات على الأقمشة والملابس. • يغمر المكان ببخور كثيف بطيء الاحتراق ليدوم فترة أطول. • يجي محفوظ في بوكس أنيق وفاخر ينفع يتقدم هدية. • يجي منه عدة أوزان اختر منها اللي يناسبك: أوقية واحدة | أوقيتين | ربع كيلو | نصف كيلو | كيلو .",
+   "sourceUrl": "https://dkhoonemirates.com/products/syrupy-Agarwood",
+   "images": [
+    {
+     "file": "107017-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100021",
+   "nameAr": "طقم ايموشن كولكشن",
+   "nameLatin": "DUKHNI 100021",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100021",
+   "sizeMl": null,
+   "description": "يحتوي البوكس على : عطر HOPE يتكون من : البرغموت – فانيليا – الياسيمن عطر CALM يتكون من : الحمضيات – المسك – الاخشاب عطر PASSION يتكون من : زهر البرتقال – السوسن – الباتشولي عطر MYSTERY يتكون من : البرغموت – المسك – العنبر عطر SENSE يتكون من : الفلفل الوردي – الفانيليا – التونكا عطر JOY يتكون من : المسك – خشب الصندل",
+   "sourceUrl": "https://dkhoonemirates.com/products/Emotions-collection",
+   "images": [
+    {
+     "file": "100021-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105033",
+   "nameAr": "برايفت فلفـت روز 100 مل",
+   "nameLatin": "DUKHNI 105033",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105033",
+   "sizeMl": 100,
+   "description": "مكس شرقي أخاذ! عطر بسحر شرقي ياخذك في رحلة من الروعة، حيث تبدا المحطة بنفحات من الزعفران والياسمين الممتزجة مع قلب من العنبر والعود إلى أن تصل بك إلى خلاصة الأخشاب العطرية. التركيبة العطرية: • قمة العطر : الزعفران والياسمين. • قلب العطر : العنبر والعود. • قاعدة العطر: الأخشاب العطرية راح تحبه لأنه: • يحتوي على الزعفران الذي يحفز الحواس ويعطيك دفعة من النشاط. • تتقلب رائحة الياسمين بين الحلوى ورائحة خضراء مسكية في لحظات. • نفحات العود العربي والعنبر النقي تفوح في بداية العطر، وتترك رائحة خشبية عتيقة كلما بردت تمكنك من استخدامه في المساء والمناسبات الرسمية. • عطر بتركيز عالي (أو دو بارفان) يدوم طويلاً. • وصف الرائحة: خشبية بخورية. • حجم العطر: 100 مل، يدوم عندك ويكفيك للاستخدام لفترة طويلة. • العطر مناسب للجنسين.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Private-Velvet-Rose-Perfume-100-ml",
+   "images": [
+    {
+     "file": "105033-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101711",
+   "nameAr": "خوي الشتاء 2",
+   "nameLatin": "DUKHNI b101711",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101711",
+   "sizeMl": null,
+   "description": "خوي الشتاء 2 ثمن مروكي سوبر محسن 199",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Companion-2",
+   "images": [
+    {
+     "file": "b101711-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101707",
+   "nameAr": "الباقة الشتوية 4",
+   "nameLatin": "DUKHNI b101707",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101707",
+   "sizeMl": null,
+   "description": "الباقة الشتوية 4 طقم ترافل 15 مل طقم ليجاسي سينس 150 مل ليدي 150 مل مس 150 مل تيتان زايد 399",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Collection-4",
+   "images": [
+    {
+     "file": "b101707-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105002",
+   "nameAr": "سجنتشر روز جولد 100 مل",
+   "nameLatin": "DUKHNI 105002",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105002",
+   "sizeMl": 100,
+   "description": "عن سجنتشر روز قولد نفحات لكل الأوقات صمم بزجاجة فاخرة تمتزج بجمال الزعفران و القرفة ليمنحك رائحة خلابه تجذب من حولك ..وقت الاستخدام: يومي جنس العطر: للجنسينحجم العطر: 100 مل التركيبة العطرية القمة: البرتقال – الزعفران – القرفهالقلب: الكراميل – العنبر الجاف – السوسن – الورد القاعدة: الفانيليا – التونكا",
+   "sourceUrl": "https://dkhoonemirates.com/products/Signature-rosegold-Perfume",
+   "images": [
+    {
+     "file": "105002-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-110050",
+   "nameAr": "مسك الرمان ربع كيلو",
+   "nameLatin": "DUKHNI 110050",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-110050",
+   "sizeMl": null,
+   "description": "ربع كيلو مسك الرمان الفاخر سعر قبل الخصم : 1442.08 ريال سعر بعد الخصم : 229 ريال كود : R2O",
+   "sourceUrl": "https://dkhoonemirates.com/products/premium-pomegranate-musk-250g",
+   "images": [
+    {
+     "file": "110050-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105007",
+   "nameAr": "سو سويتي 100 مل",
+   "nameLatin": "DUKHNI 105007",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105007",
+   "sizeMl": 100,
+   "description": "سو سويتي: نوتات الباودر و المسك الناعمعندما تنسجم الأزهار .. تخلق أريجها الساحر لتحظى به سيدة التفاصيل الصغيرة لتنعم بذائقة عطرية تستثنى بها عن الجميع ..وقت الاستخدام : يوميجنس العطر : نسائي حجم العطر : 100 مل التركيبة العطرية:القمة : المسك - الباودر القلب : الورد المغربيالقاعدة : الزهور الفرنسية",
+   "sourceUrl": "https://dkhoonemirates.com/products/So-Sweety-Perfume-100-ml",
+   "images": [
+    {
+     "file": "105007-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105008",
+   "nameAr": "دموع الذهب 100 مل",
+   "nameLatin": "DUKHNI 105008",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105008",
+   "sizeMl": 100,
+   "description": "جولد تيرز نوتات الزهور الفرنسية عن عطر جولد تيرز عطر الاكتشافات المُلهمة حيث يكشف عن نفحات جذّابة وأنيقة من المسك الفاخر والزهور المتوهجة التي تليق بمن يقتنيه. وقت الاستخدام: صباحي/مسائي جنس العطر: للجنسين حجم العطر: 100 مل التركيبة العطرية القمة: المسك القلب: الزهور الفرنسية القاعدة: الفانيليا",
+   "sourceUrl": "https://dkhoonemirates.com/products/Gold-Tears",
+   "images": [
+    {
+     "file": "105008-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105014",
+   "nameAr": "سافاير 100 مل",
+   "nameLatin": "DUKHNI 105014",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105014",
+   "sizeMl": 100,
+   "description": "ياخذك برحلة على شط جزيرة بوسط المحيط! يستحق هذا العطر أن يكون جزءًا من أثمن لحظاتك، بانعكاسات عطرية لحجر الياقوت الأزرق تفوح منه رائحة الرقة والعذوبة يخالطها البرغموت والفانيليا، لتصل لقاعدة من الكاكاو والتونكا الجذّابة مختلطة بنوتات وسطى من الياسمين والسوسن والورد البلغاري. التركيبة العطرية: • مقدمة العطر: البرغموت والفانيليا. • قلب العطر: مسك الروم، ياسمين سامباك، السوسن، و الورد البلغاري. • قاعدة العطر: حبوب التونكا والكاكاو والفانيليا. راح تحبه لأنه: • يشعل البرغموت في قمة العطر الحماسة والانتعاش برائحته الحمضية الخفيفة. • عطر سافاير يمنحك الأفضلية بعبق المسك المغلّف بالياسمين والزهور الحسية في وسط العطر. • ترتبط رائحة الفانيليا بذكريات الطفولة السعيدة وتزيد من ثبات العطر لعدة ساعات إضافية. • قاعدة العطر غنية بمستخلص حبوب التونكا الجذأب الذي يوحي بروائح التوابل الدافئة والحارة. • عطر بتركيز عالي (أو دو بارفان) يدوم لوقت طويل. • وصف الرائحة: زهرية. • العائلة العطرية: فرنسية. • حجم الع",
+   "sourceUrl": "https://dkhoonemirates.com/products/Sapphire-Perfume-100-ml",
+   "images": [
+    {
+     "file": "105014-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-110025",
+   "nameAr": "مخلط الشيخ زايد- 12g",
+   "nameLatin": "DUKHNI 110025",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-110025",
+   "sizeMl": null,
+   "description": "دهن عود كثيف وفاخر من خشب العود والعنبر الفاخر من أفخر مخلطات العود بعبير سخي.راح تحبه لأنه:تركيبة خالصة ونقية 100%محضّر من أجود أنواع دهن العود الطبيعيمميز برائحة شرقية دافئة بفضل العنبر الملكيتركيز عالي ورائحة تدوم لوقت طويلالجودة ليست مجرد كلمة نرددها؛ بل هي مبدأ ثابت نتبناه في كل مرحلة من مراحل الإنتاج، ونفخر بإدراج هذا المنتج من قبل الهيئة العامة للغذاء والدواء ومطابقته للمواصفات القياسية الإلزاميةرقم الإدراج :2019-011019101291-181982",
+   "sourceUrl": "https://dkhoonemirates.com/products/mukhalti-alishaykh-zayd-12g",
+   "images": [
+    {
+     "file": "110025-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105041",
+   "nameAr": "زايد 100 مل",
+   "nameLatin": "DUKHNI 105041",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105041",
+   "sizeMl": 100,
+   "description": "زايد نوتات الحمضيات عن عطر زايد نفحات عطرية تستحضر الدهشة بتركيبة زاهية وأنيقة تبرز فيها جمال البخور والحمضيات، فهو التجسيد المثالي للعطر الفاخر المصمم لإرضاء ذوقك العطري المختلف. وقت الاستخدام: مسائي جنس العطر: للجنسين حجم العطر: 100 مل التركيبة العطرية القمة: حمضيات القلب: العنبر القاعدة: الاخشاب العطرية والبخور",
+   "sourceUrl": "https://dkhoonemirates.com/products/Golden-Sheikh-Zayed-Perfume-Unisex-100-ml",
+   "images": [
+    {
+     "file": "105041-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105035",
+   "nameAr": "دخون روز 100 مل",
+   "nameLatin": "DUKHNI 105035",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105035",
+   "sizeMl": 100,
+   "description": "اطلق العنان لشغفك! إحساس عذب في أفق رحب يتجدد مع كل رشة ويرتحل بك في فضاء الجاذبية والهدوء. عالم موازي من الأناقة في عطر دخون روز الجديد المستخلص من عبق الورد والنوتات الشرقية الهادئة. ترنيمة عطرية منعشة تشدو معها الحواس بافتتاحية من اليوسفي والتوابل الناعمة وقلب شغوف من الورد والياسمين والباتشولي على قاعدة عميقة وثابتة من المسك والفانيليا. التركيبة العطرية: • قمة العطر: الفلفل الوردي، اليوسفي، الهيل. •قلب العطر: الباتشولي، الورد، الياسمين. • قاعدة العطر: الفانيليا، المسك. راح تحبه لأنه: • يبدأ عطر دخون روز بجرعة من الانتعاش مع اليوسفي الحمضي والفلفل الوردي والهيل الفواح ما يجعله العطر المناسب لتبدأ به يومك. • قلب العطر غني بالياسمين المميز برائحة حلوة (سويتية) قوية وملفتة تعززها رائحة المسك في القاعدة. • الفانيليا والباتشولي من النوتات التي تزيد من عمق عطر دخون روز وثباته، حتى تتميز بعطرك في المساء والمناسبات الخاصة والرسمية. • عطر بتركيز عالي -أو دو بارفان- يدوم طويلاً. • وصف الرائحة: ",
+   "sourceUrl": "https://dkhoonemirates.com/products/Dkhoon-rose-perfume",
+   "images": [
+    {
+     "file": "105035-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101729",
+   "nameAr": "عطور شتاك",
+   "nameLatin": "DUKHNI b101729",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101729",
+   "sizeMl": null,
+   "description": "ليجاسي ترافل اوفر سبراي 50 مل دخون عود مسقط خليفة كحيلان سينس 30 مل ليدي 30 مل مس 30 مل بخور مس بخور سينس بخور ليدي 495",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Fragrances",
+   "images": [
+    {
+     "file": "b101729-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105166",
+   "nameAr": "بلو دخون",
+   "nameLatin": "DUKHNI 105166",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105166",
+   "sizeMl": null,
+   "description": "HS CODE:330300100001",
+   "sourceUrl": "https://dkhoonemirates.com/products/Blue-Dkhoon",
+   "images": [
+    {
+     "file": "105166-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105073",
+   "nameAr": "عطر دخون فلفت 100 مل",
+   "nameLatin": "DUKHNI 105073",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105073",
+   "sizeMl": 100,
+   "description": "عطر دخون فلفت: نوتات العنبر إحساس عذب في أفق رحب يتجدد مع كل رشة ، يرتحل بك في فضاء الجاذبية والهدوء ويصل إلى تفاصيل الأناقة لتنعم بجمال تكوينه . وقت الاستخدام: صباحي/مسائي جنس العطر: محايد حجم العطر 100 مل القمة: برغموت – ورد – قرفة القلب: اخشاب الأرز القاعدة: عنبر – باتشولي",
+   "sourceUrl": "https://dkhoonemirates.com/products/Dkhoon-Velvet",
+   "images": [
+    {
+     "file": "105073-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100034",
+   "nameAr": "فورس",
+   "nameLatin": "DUKHNI 100034",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100034",
+   "sizeMl": null,
+   "description": "FORCE قوة ناعمة وأناقة تفرض حضورها صُممت مجموعةFORCE لِتعكس شخصية واثقة تعرف أن الجاذبية لا تحتاج إلى ضجيج. محتويات المجموعة 01 عطر 100 ملالتوقيع الأساسي للمجموعة. تركيبة متوازنة بثبات يدوم طوال اليوم. 02 عطر 30 ملنسخة عملية ترافقك في كل مكان، لتحافظ على حضورك المتجدد في أي وقت. 03 عطر شعر 90 ملرذاذ خفيف يمنح الشعر لمسة ناعمة وعطراً أنيقاً يدوم دون إثقال. 04 اولفر سبري 100 مليعطر بنفحات دافئة نظيفة تعكس روح العطر وتكمل حضورك. 05 شنطة جلد فاخرتصميم أنيق يحفظ المجموعة بأسلوب راقٍ يجمع بين الفخامة والعملية. مكونات العطر الافتتاحيةورد البنفسج — جوز الهندبداية ناعمة بلمسة زهرية كريمية دافئة. القلبفانيلا مدغشقر — البودرمزيج مخملي حلو يمنح إحساساً بالدفء والأنوثة الراقية. القاعدةالمسك الأبيض — الأخشابثبات نظيف عميق يترك أثراً أنيقاً يدوم.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Force",
+   "images": [
+    {
+     "file": "100034-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105083",
+   "nameAr": "مسك خاص 75 مل",
+   "nameLatin": "DUKHNI 105083",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105083",
+   "sizeMl": 75,
+   "description": "القمة: الياسمين القلب: البودرة، زنبق الوادي، العنبر القاعدة: المسك، التونكا",
+   "sourceUrl": "https://dkhoonemirates.com/products/Special-musk-perfume",
+   "images": [
+    {
+     "file": "105083-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-110024",
+   "nameAr": "مخلط العنود - 12g",
+   "nameLatin": "DUKHNI 110024",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-110024",
+   "sizeMl": null,
+   "description": "دهن مخلط العنود المترف بجاذبية العنبر ودهن الزعفران ولمسة الزهور الفرنسية الناعمة.راح تحبه لأنه:محضّر من مكونات نقية 100%الخيار الأمثل لمن يحبون رائحة دهن العود الناعمةتركيبته غنية تجمع حدة الزعفران مع عبير الزهور والعنبر الكثيف",
+   "sourceUrl": "https://dkhoonemirates.com/products/Mukhallat-Al-Anoud-12g",
+   "images": [
+    {
+     "file": "110024-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101716",
+   "nameAr": "خوي الشتاء 6",
+   "nameLatin": "DUKHNI b101716",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101716",
+   "sizeMl": null,
+   "description": "خوي الشتاء 6 ثمنين عود زوايا فيتنامي 399 ريال",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Companion-6",
+   "images": [
+    {
+     "file": "b101716-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105190",
+   "nameAr": "بيجاسوس 100 مل",
+   "nameLatin": "DUKHNI 105190",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105190",
+   "sizeMl": 100,
+   "description": "عطر يعكس الفخامة الكلاسيكية بروح عصرية، صُمم بثقة تترك بصمة أينما حضرت. مكونات العطر المقدمة: عنب أسود – أوركيدالقلب: مسك الروم – أزهار بيضاءالقاعدة: عنبر – خشب الصندل – فانيليا الحجم: 100 مِل وقت الاستخدام: مناسباتجنس العطر: محايد",
+   "sourceUrl": "https://dkhoonemirates.com/products/Pegasus-Perfume",
+   "images": [
+    {
+     "file": "105190-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105129",
+   "nameAr": "عطر تيامو 100 مل",
+   "nameLatin": "DUKHNI 105129",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105129",
+   "sizeMl": 100,
+   "description": "عطر تيامو نوتات الأزهار والبنفسج مزيج من الرومانسية والأناقة تُترجم في نفحات عطرية آسرة. التركيبة العطرية : القمة : البرغموت – أزهار شجرة الخوخ – الأزهار البيضاء القلب : الباتشولي – التوت البري – العنبر القاعدة : البنفسج – نفحة جلدية وقت الاستخدام : مسائي/صباحي جنس العطر : محايد حجم العطر : 100 مل",
+   "sourceUrl": "https://dkhoonemirates.com/products/Tiamo-Perfume",
+   "images": [
+    {
+     "file": "105129-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105038",
+   "nameAr": "دخون عود 100 مل",
+   "nameLatin": "DUKHNI 105038",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105038",
+   "sizeMl": 100,
+   "description": "عطر ما له شبيه! يتيمز هذا العطر الخلّاب بروائحه الشرقية المميزة حيث تمتزج روائح الورود الشهية وعبق الزنجبيل الحار مع برودة أوراق الباتشولي واللبان العماني لتنتهي التوليفة مع عبق زيت خشب العود الازرق الأغلى والأفخم ليشكل رائحة قوية لكنها ثابتة، يمكنك استخدامها في الصباح أو المساء.التركيبة العطرية: • مقدمه العطر: الورد البلغاري والزنجبيل.• قلب العطر: أوراق الباتشولي الأندونيسي واللبان العماني.• قاعده العطر: خشب العود والعنبر والورد.راح تحبه لأنه:• مزيج شرقي متوازن وخلاّب من الورد وروائح الزنجبيل لإعطاء مقدمة منعشة عند وضع العطر.• ينتهي العطر بتركيبة متناغمة من خشب العود الأزرق والمعروف بأنه أغلى أنواع العود في العالم، يتآلف العود مع اللبان العماني المنعش ليترك عطرً ذو رائحة لا تنسى!• تركيبة عطر مركّزة (أو دو بارفان) فوّاحة طوال اليوم.• حجم العطر: 100 مل، عطر مصمم خصيصاً حتى تسرف في استخدامه.• العائلة العطرية: شرقية• وصف الرائحة: خشبية، جلدية.• العطر مناسب للجنسين.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Dkhoon-Aloud-perfume",
+   "images": [
+    {
+     "file": "105038-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105023",
+   "nameAr": "خليفة 100 مل",
+   "nameLatin": "DUKHNI 105023",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105023",
+   "sizeMl": 100,
+   "description": "خليفة نوتات البرغموت والياسمين عن عطر خليفة من قلب بساتين الأزهار الفرنسية وعبقها تم ابتكار عطر غني ومشرق يتمايل بين النغمات الزهرية يفيض انتعاشًا وجاذبية. وقت الاستخدام: صباحي/مسائي جنس العطر: للجنسين حجم العطر: 100 مل التركيبة العطرية القمة: البرغموت، القرنفل، الفلفل الوردي القلب: الروز، الياسمين القاعدة: الفانيليا، المسك، النعناع",
+   "sourceUrl": "https://dkhoonemirates.com/products/Sheikh-Khalifa-Perfume-100-ml",
+   "images": [
+    {
+     "file": "105023-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105195",
+   "nameAr": "SENSE DKHONI 150 ml",
+   "nameLatin": "SENSE DKHONI 150 ml",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105195",
+   "sizeMl": 150,
+   "description": "Sense dkhoni",
+   "sourceUrl": "https://dkhoonemirates.com/products/Sense-Dkhoni-150-ml",
+   "images": [
+    {
+     "file": "105195-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-110033",
+   "nameAr": "دهن مسك العروس 12 مل",
+   "nameLatin": "DUKHNI 110033",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-110033",
+   "sizeMl": 12,
+   "description": "دهن مسك العروس برائحة أنثوية ناعمة وثبات عالٍ، عبوة 12 مل.",
+   "sourceUrl": "https://dkhoonemirates.com/products/bride-musk-oil-12-ml",
+   "images": [
+    {
+     "file": "110033-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105189",
+   "nameAr": "عطر بينكيش 100 مل",
+   "nameLatin": "DUKHNI 105189",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105189",
+   "sizeMl": 100,
+   "description": "برغموت ، منعش ، فواكة استوائية بتلات الورد ، زهور بيضاء اخشاب",
+   "sourceUrl": "https://dkhoonemirates.com/products/Pinkish-Perfume",
+   "images": [
+    {
+     "file": "105189-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-110032",
+   "nameAr": "دهن مسك الرمان",
+   "nameLatin": "DUKHNI 110032",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-110032",
+   "sizeMl": null,
+   "description": "دهن مسك الرمان تعبير عن الحُسن الذي يحيط بك كهالة من الجمال التي تضمن سحر الحواس مع لمسات المسك . يتيمز برائحته العذبة التي تدوم معك طويلاً . لنتائج أفضل اخلطه مع عطرك المفضل بضعه على مناطق النبض لثبات وفوحان ساحر . وقت الاستخدام: يومي حجم التولة: 12 ملِ التركيبة العطرية: القمة : رمان – الكشمش الأسود القلب : الروز القاعدة : المسك – الباتشولي",
+   "sourceUrl": "https://dkhoonemirates.com/products/Pomegranate-musk-oil",
+   "images": [
+    {
+     "file": "110032-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101715",
+   "nameAr": "خوي الشتاء 7",
+   "nameLatin": "DUKHNI b101715",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101715",
+   "sizeMl": null,
+   "description": "خوي الشتاء 7 3 اثمان عود زوايا فيتنامي 599 ريال",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Companion-7",
+   "images": [
+    {
+     "file": "b101715-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105183",
+   "nameAr": "مس مسك 100 مل",
+   "nameLatin": "DUKHNI 105183",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105183",
+   "sizeMl": 100,
+   "description": "مِس – MISS MUSK عطر يلامس الحواس بنعومة المسك الأبيض وأناقة الورد أضيفيه إلى عطرك المفضل لتنعمي بثبات وأناقة تدوم. وقت الاستخدام: يوميجنس العطر: نسائيالحجم: 100 مِل التركيبة العطرية:القمة: المسك الأبيض – البرغموتالقلب: الوردالقاعدة: التونكا – خشب الصندل",
+   "sourceUrl": "https://dkhoonemirates.com/products/Miss-Musk",
+   "images": [
+    {
+     "file": "105183-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107037",
+   "nameAr": "عود طبيعي كنام - 125 غرام",
+   "nameLatin": "DUKHNI 107037",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107037",
+   "sizeMl": null,
+   "description": "عود كنام طبيعي الصيني رمز الفخامة يُستخرج من أشجار العود العريقة في الصين، يتميز برائحة عميقة , وتبخيره الذي يدوم لمدة طويلة يبهرك لمناسباتك المميزة والفاخرة",
+   "sourceUrl": "https://dkhoonemirates.com/products/Natural-Oud-Kanam-125-gm",
+   "images": [
+    {
+     "file": "107037-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105131",
+   "nameAr": "عطر جلوري 100 مل",
+   "nameLatin": "DUKHNI 105131",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105131",
+   "sizeMl": 100,
+   "description": "عطر جلوري : يتكون من البرغموت – الياسمين – المسك – الباتشولي جنس العطر : محايد وقت الاستخدام : يومي",
+   "sourceUrl": "https://dkhoonemirates.com/products/Glory",
+   "images": [
+    {
+     "file": "105131-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101713",
+   "nameAr": "خوي الشتاء 4",
+   "nameLatin": "DUKHNI b101713",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101713",
+   "sizeMl": null,
+   "description": "خوي الشتاء 4 4 اثمان مروكي سوبر محسن 699",
+   "sourceUrl": "https://dkhoonemirates.com/products/Winter-Companion-4",
+   "images": [
+    {
+     "file": "b101713-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101583",
+   "nameAr": "Lady in love set",
+   "nameLatin": "Lady in love set",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101583",
+   "sizeMl": null,
+   "description": "Lady in love set",
+   "sourceUrl": "https://dkhoonemirates.com/products/Lady-in-love-set",
+   "images": [
+    {
+     "file": "b101583-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-b101551",
+   "nameAr": "سحر لندن",
+   "nameLatin": "DUKHNI b101551",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-B101551",
+   "sizeMl": null,
+   "description": "سحر لندن مكون من عطر سينس 75 مل و بخور سينس 30 مل و معاه هدية من عطر ليدي و ميس بحجم 75 مل بسعر : 196 196 ريال",
+   "sourceUrl": "https://dkhoonemirates.com/products/London-Magic",
+   "images": [
+    {
+     "file": "b101551-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100031",
+   "nameAr": "جوتا",
+   "nameLatin": "DUKHNI 100031",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100031",
+   "sizeMl": null,
+   "description": "JOTAليس مجرد عطرإنه توقيع يُغيّر الإحساس ، ويترك العالم ينظر للحظة أطول. محتويات مجموعة 01 عطر 100 ملالتوقيع الأساسي للمجموعة، بثبات يدوم ويخطف الانتباه.02 عطر 30 ملحجم عملي يرافقك في كل وقت.03 عطر شعر 90 ملرذاذ خفيف يضفي على شعرك لمسة ناعمة .04 أولفر سبري 100 مليعطر برذاذ مرح دافئ .05 شنطة فاخرةتصميم أنيق يجمع بين العملية والجمال ليحفظ مجموعتك بأسلوب راقٍ مكونات العطرالقمة :زهور بيضاء — لمسة سويتيةافتتاحية ناعمة بحلاوة جذابة ومتوازنة.قلب العطر :قرفةدفء حار يضيف شخصية وقوة للعطر.القاعدة :توباكو — خشب الصندلعمق خشبي دافئ بثبات راقٍ وأثر لا يُنسى.",
+   "sourceUrl": "https://dkhoonemirates.com/products/JOTA",
+   "images": [
+    {
+     "file": "100031-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-111008",
+   "nameAr": "2 ديسمبر معطر منزل 250 مل",
+   "nameLatin": "DUKHNI 111008",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-111008",
+   "sizeMl": 250,
+   "description": "معطر منزل 2 ديسمبر – 250 مل امنح منزلك أجواءً عطرية راقية مع معطر منزل 2 ديسمبر، بتركيبة عطرية أنيقة تضيف إحساسًا بالانتعاش والفخامة إلى مختلف المساحات. مناسب للاستخدام اليومي في غرف المعيشة، غرف النوم، المداخل والمكاتب، ليترك لمسة عطرية مميزة وأجواءً ترحيبية في المكان. الحجم: 250 ملالاستخدام: لتعطير المنزل والمساحات الداخلية.",
+   "sourceUrl": "https://dkhoonemirates.com/products/2-December-Home-Fragrance-250ml",
+   "images": [
+    {
+     "file": "111008-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105186",
+   "nameAr": "رويال مسك 100 مل",
+   "nameLatin": "DUKHNI 105186",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105186",
+   "sizeMl": 100,
+   "description": "رويال مسك – ROYAL MUSK عطر يفيض رُقيًّا وأناقة، يلامس الحواس بنعومة المسك وجاذبية الزهور البيضاء. رشيه مع عطرك المفضل لثبات آسر وفوحان ملكي. وقت الاستخدام: يوميجنس العطر: محايدالحجم: 100 مِل التركيبة العطرية:القمة: المسكالقلب: الياسمين – زهر البرتقال – الإيلنغالقاعدة: أخشاب الكشمير",
+   "sourceUrl": "https://dkhoonemirates.com/products/Royal-Musk",
+   "images": [
+    {
+     "file": "105186-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105009",
+   "nameAr": "بلقيس 100 مل",
+   "nameLatin": "DUKHNI 105009",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105009",
+   "sizeMl": 100,
+   "description": null,
+   "sourceUrl": "https://dkhoonemirates.com/products/Belqis-Perfume-",
+   "images": [
+    {
+     "file": "105009-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100037",
+   "nameAr": "طقم السفر 30 مل",
+   "nameLatin": "DUKHNI 100037",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100037",
+   "sizeMl": 30,
+   "description": "TRAVEL KIT- SIGNATUREطقم السفر سقنتشر لكل ليلة عطر... ولكل حضور بصمة6 عطور بحجم 30 ملMASTER – CASA – LOVE – LEGACY – FORCE – DESIREعطر ماستر- عطر كازا – عطر لوف – عطر ليقاسي- عطر فورس – عطر ديزاير TRAVEL KIT- SIGNATUREPERFUME (30ML.)6 PCS MASTER - CASA - LOVE - LEGACY - FORCE - DESIRE",
+   "sourceUrl": "https://dkhoonemirates.com/products/TRAVEL-KIT-30ML",
+   "images": [
+    {
+     "file": "100037-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100043",
+   "nameAr": "طقم لاف 2",
+   "nameLatin": "DUKHNI 100043",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100043",
+   "sizeMl": null,
+   "description": "HS CODE:330300100001",
+   "sourceUrl": "https://dkhoonemirates.com/products/Love-Box-2",
+   "images": [
+    {
+     "file": "100043-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105115",
+   "nameAr": "عطر الرياض 100 مل",
+   "nameLatin": "DUKHNI 105115",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105115",
+   "sizeMl": 100,
+   "description": "\"قلت الرياض وطار من مهجتي طير\" .عن عطر الرياض سكاي .. استشعر نسيم الرياض العليل مع عطر الرياض سكاي يفتتح العطر برائحة مبهجة من الفواكه، الحمضيات، والسويت، تنعش الحواس بروحها النقية. وفي قلب العطر، تتألق مكونات المسك والفانيلا التي تضفي طابعًا راقيًا ودافئًا تختتم القاعدة بمزيج آسر من العنبر والتوابل، مما يجعل العطر تجربة فريدة تعكس أجواء العاصمة المفعمة بالأناقة والتميز.وقت الاستخدام: يومي حجم العطر: 100 مِـل",
+   "sourceUrl": "https://dkhoonemirates.com/products/Riyadh-perfume",
+   "images": [
+    {
+     "file": "105115-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100040",
+   "nameAr": "LOVE",
+   "nameLatin": "LOVE",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100040",
+   "sizeMl": null,
+   "description": "DKHOON LOVEدخون لوف توازن متناغم بين الدفء والجاذبية، يناسب كل األذواق عطرين عطر 100مل / و عطر 30 ملبخاخ للجسم 100 ملمعطر شعر 90 ملشنطة جلد فاخرة DKHOON LOVEPERFUME (100 ML. / 30ML.)ALL OVER SPRAY (100ML.)HAIR MIST (90ML)LEATHER BAG",
+   "sourceUrl": "https://dkhoonemirates.com/products/Love",
+   "images": [
+    {
+     "file": "100040-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-103007",
+   "nameAr": "عبق المجلس",
+   "nameLatin": "DUKHNI 103007",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-103007",
+   "sizeMl": null,
+   "description": "خشب عود هندي مستخرج من شجرة (أغالوتشا) النادرة ومنقوع بمزيج من دهن العود والعنبر والمسك وزهرة الباتشولي. عود المجلس ذو جودة عالية وبخور كثيف وغني يهدئ الأعصاب والروح ويؤنس جلساتك بعبق رسمي وفاخر. حجم التعبئة : 35 جم. راح تحبه لأنه: معتّق مع زيوت عطرية ثمينة ونقية 100% يعتبر خشب أغالوتشا من أجود أنواع العود وأكثرها نُدرة مدة احتراقه طويلة تجعله مناسباً للتبخير الشخصي وللضيوف والمناسبات والغرف الواسعة والمساجد رائحته قوية وفواحة وعالية الثبات مغلّف بعلبة أنيقة وكبيرة تكفي للاستخدام المتكرر",
+   "sourceUrl": "https://dkhoonemirates.com/products/Oud-Al-Majlis-Incense",
+   "images": [
+    {
+     "file": "103007-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "103007-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "103007-3.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "lifestyle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-103016",
+   "nameAr": "Lady بخور",
+   "nameLatin": "DUKHNI 103016",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-103016",
+   "sizeMl": null,
+   "description": "بخور ليدي بحجم 30 مل سعر قبل الخصم : 295 ريال سعر بعد الخصم : 149 ريال بدون كود خصم",
+   "sourceUrl": "https://dkhoonemirates.com/products/Lady-Dkhoni-Bokhor",
+   "images": [
+    {
+     "file": "103016-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105134",
+   "nameAr": "دخون ديزرت 100 مل",
+   "nameLatin": "DUKHNI 105134",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105134",
+   "sizeMl": 100,
+   "description": "دخون ديزرت. وقت الاستخدام: يومي جنس العطر: محايد حجم العطر: 100 مل -مكونات العطر: خشب الأرز ، نجيل الهند ، الفلفل ، الباتشولي ، الروائح الخشبية ، الريحان.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Dkhoon-Desert",
+   "images": [
+    {
+     "file": "105134-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-100041",
+   "nameAr": "ديفا",
+   "nameLatin": "DUKHNI 100041",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-100041",
+   "sizeMl": null,
+   "description": "DIVAPERFUME (100 ML. / 30 ML. / 15 ML.)ALL OVER SPRAY (100ML.)HAIR MIST (90ML.)",
+   "sourceUrl": "https://dkhoonemirates.com/products/DIVA",
+   "images": [
+    {
+     "file": "100041-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105011",
+   "nameAr": "سجنتشر وايت 100 مل",
+   "nameLatin": "DUKHNI 105011",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105011",
+   "sizeMl": 100,
+   "description": "سجنتشر وايت نفحات الهيل و الياسمين عن سجنتشر وايت صمم بتأثير لاذع وجذاب ، ليترك تعبيرًا مثالي عن اناقتك وكمال عطرك ، يدوم لأكثر من 24 ساعة بفوحان ممتد . وقت الاستخدام : يومي جنس العطر : للجنسين حجم العطر : 100 مل التركيبة العطرية القمة : الهيل ، الأناناس ، الباتشولي ، الكراميل القلب : ياسمين ، روز ، سوسن القاعدة : المسك ، تونكا ، فانيلا ، الصندل",
+   "sourceUrl": "https://dkhoonemirates.com/products/Signature-White",
+   "images": [
+    {
+     "file": "105011-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-105163",
+   "nameAr": "عطر تيتان 100 مل",
+   "nameLatin": "DUKHNI 105163",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105163",
+   "sizeMl": 100,
+   "description": "حمضيات ، بحري توابل ناعمة اخشاب",
+   "sourceUrl": "https://dkhoonemirates.com/products/Titan-Perfume",
+   "images": [
+    {
+     "file": "105163-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-107015",
+   "nameAr": "اوقية عود موروكي أصقون",
+   "nameLatin": "DUKHNI 107015",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-107015",
+   "sizeMl": null,
+   "description": "لمناسباتك المترفة!خشب عود طبيعي بكسرات متوسطة مناسبة للاستخدام الشخصي والإهداء, مميز ببخور كثيف وفاخر.راح تحبه لأنه:• يمتاز بالقوة والثبات والانتشار السريع.• تدوم رائحته لعدة ساعات.• مناسب للاستعمال الشخصي والإهداء.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Morrocan-Oud-Asqoon",
+   "images": [
+    {
+     "file": "107015-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-110035",
+   "nameAr": "مخلط مسك روز 6 مل",
+   "nameLatin": "DUKHNI 110035",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-110035",
+   "sizeMl": null,
+   "description": "مخلط مسك روز بعطر وردي ناعم ومنعش، عبوة 6 مل.",
+   "sourceUrl": "https://dkhoonemirates.com/products/musk-rose-mixture-6-ml",
+   "images": [
+    {
+     "file": "110035-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-103003",
+   "nameAr": "عبق الديوان",
+   "nameLatin": "DUKHNI 103003",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-103003",
+   "sizeMl": null,
+   "description": "يا زين العود لا فاح ريحه في كل جلسة وديوان! صار البخور بأنواعه كشجر أصيل يضرب جذوره في المجالس والبيوت حتى بات فرداً متأصلاً في كل زاوية. عود الديوان بالعنبر يغمر الأرجاء بغيمة بخورية باذخة تعبّر عن الأصالة والكرم في البيت العربي، ومكوّن من خشب العود النادر المنقوع بأجود أنواع العنبر الأصيل. راح تحبه لأنه: • نفحات العنبر النادر مع العود النقي تترك رائحة خشبية عتيقة كلما بردت مع الوقت. • عالي الثبات والكثافة. • بطيء الاحتراق ليدوم مدة أطول، فهو مناسب للتبخير الشخصي وللمجالس والمساجد. • حجم التعبئة: 35 جرام.",
+   "sourceUrl": "https://dkhoonemirates.com/products/Al-Diwan-Oud-incense-Amber",
+   "images": [
+    {
+     "file": "103003-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-110048",
+   "nameAr": "مسك أبيض ربع كيلو",
+   "nameLatin": "DUKHNI 110048",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-110048",
+   "sizeMl": null,
+   "description": "صفقة المسك 2 سعر قبل الخصم : 1442.08 ريال سعر بعد الخصم : 229 ريال خصم مباشر بدون كود خصم",
+   "sourceUrl": "https://dkhoonemirates.com/products/Musk-Deal-2",
+   "images": [
+    {
+     "file": "110048-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ],
+   "demoPriceMinor": 59000
   }
- ],
- "replace": true
+ ]
 }
