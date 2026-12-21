@@ -126,3 +126,9 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - Owner found the pastel colours washed out and wanted something luxurious and easy on the eyes; from three deep palettes (emerald, bordeaux, plum) they chose emerald green and gold. White background kept.
 - Applied by a `.pal-emerald` wrapper in the storefront layout (back-office untouched): emerald buttons and announcement bar, gold accents, soft sage photo backdrops instead of pastel flowers, no falling petals.
 - Brand ribbon: one slow row on a deep emerald band with ivory logos, gold hairlines and gold dots between houses.
+
+## ADR-023 — Sixth brand is Dkhoon Emirates (دخون الإماراتية)
+- Owner: «خلي براند دخوني هو دخون الاماراتية مع عطورها الاصلية». Brand renamed by migration 0008 (slug `dukhni` kept so links still work): «دخون الإماراتية» / Dkhoon Emirates, Latin label DKHOON, search synonyms for every spelling.
+- Catalogue and logo come from the brand's official store https://dkhoonemirates.com (its logo reads «دخوني DKHONI»). 13 items kept: perfumes, oud and bakhoor. Home fresheners and promo bundles whose photos print Saudi prices were left out; SAR prices were stripped from descriptions. The UK «Dukhni» catalogue (dukhni.com) is archived.
+- 10 units each, DEMO prices on staging (perfumes 590, Sense 75 ml 490, oud/bakhoor 450, Oud Moroki 28 g 1290, gift set 890 MAD).
+- Fix: gift boxes sold as one item use SKU kind `full` (kind `bundle` means stock comes from listed parts and showed «غير متوفر»).
