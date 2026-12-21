@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { tx } from '@/server/core/db';
 import * as catalog from '@/server/catalog/service';
+import * as discovery from '@/server/discovery/service';
 import { resetData, makeUser, makeSku, sql } from './helpers';
 
 describe('decant sizes for every perfume', () => {
@@ -34,7 +35,11 @@ describe('decant sizes for every perfume', () => {
     expect((await sql()`SELECT status FROM skus WHERE id = ${d.id}`)[0].status).toBe('active');
     const list = await catalog.decantList(sql(), owner);
     expect(list.find((x) => x.id === Number(d.id))).toMatchObject({ priceMinor: 9900, parentPriceMinor: 65000, parentMl: 100 });
+    const sale = await discovery.decantsForSale(sql());
+    expect(sale.find((x) => x.productId === a.productId)?.sizes).toEqual([{ skuId: Number(d.id), sizeMl: 5, priceMinor: 9900, available: 0 }]);
+    expect(sale.find((x) => x.productId === b.productId)).toBeUndefined();
     await tx((t) => catalog.changePrice(t, owner, Number(d.id), null, null, 'إخفاء'));
+    expect((await discovery.decantsForSale(sql())).find((x) => x.productId === a.productId)).toBeUndefined();
     expect((await sql()`SELECT status FROM skus WHERE id = ${d.id}`)[0].status).toBe('draft');
   });
 

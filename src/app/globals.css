@@ -1470,3 +1470,71 @@ hr, .divider { border-color: var(--c-line); }
   .a-story.a-decants > * { min-width: 0; } .dv-row .dv-vial:nth-child(6) { display: none; }
   .dv-rack { height: 250px; } .dv-row .dv-vial svg { height: 120px; } .dv-row { gap: 0; } .dv-tag { max-width: 60px; font-size: 10px; }
 }
+
+/* ===== Site-wide consistency layer (ADR-039): one rhythm, one page header, one card, one set of controls ===== */
+/* Section rhythm on the home page: the brand ribbon sits right under the hero, then every section breathes the same */
+.a-marq, .pal-emerald .a-marq { margin-top: 0; margin-bottom: 0; }
+.dd-wrap { padding-top: 64px; }
+.loyalty-strip { margin-top: 64px; }
+@media (max-width: 960px) { .dd-wrap { padding-top: 40px; } .loyalty-strip { margin-top: 46px; } }
+
+/* One page header for every inner page: the same display title and ink rule as the home sections */
+.page > h1, .page > .row > h1, .pg-head h1, .page > header > h1 { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: var(--c-head); margin: 6px 0 0; }
+.page > h1, .page > .row:first-child, .pg-head { padding-bottom: 14px; border-bottom: 1px solid var(--c-head); margin-bottom: 18px !important; }
+.page > .row:first-child > h1 { margin: 0; }
+.page > h1 + p.muted, .page > h1 + .muted { margin-top: -6px !important; }
+.pg-head { display: grid; gap: 8px; }
+.pg-head p { margin: 0; color: var(--c-muted); max-width: 640px; line-height: 1.8; }
+.pg-kicker { font-size: 13px; font-weight: 700; color: var(--c-gold); letter-spacing: .02em; }
+.pg-sub { font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; margin: 26px 0 6px; color: var(--c-head); }
+.pg-empty { text-align: center; display: grid; justify-items: center; gap: 12px; padding: 34px 18px; }
+.pg-empty p { margin: 0; color: var(--c-muted); }
+.page { padding-top: 26px; padding-bottom: 56px; }
+.twin-page > h1 { border: 0; padding-bottom: 0; }
+
+/* Footer always at the bottom, even on short pages (cart, account) */
+#main { min-height: calc(100vh - 260px); }
+@media (min-width: 961px) { .site-footer { padding-bottom: 40px; } }
+
+/* Native controls follow the palette (sliders, checkboxes and radios were browser blue) */
+input[type="range"], input[type="checkbox"], input[type="radio"], progress { accent-color: var(--c-buy); }
+
+/* Brand logos sit on the same ivory as the product photos (they were lavender / pink) */
+.brand-logo-box { background: var(--c-media); }
+.brand-hero-logo { background: linear-gradient(135deg, #FFFDF9, var(--c-media)); border-color: var(--c-line); }
+.brand-panel { transition: transform .25s, box-shadow .25s; } .brand-panel:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -22px rgba(20,18,16,.45); }
+
+/* Product cards: equal heights, the add button always on the same line, never wrapped */
+.card { height: 100%; }
+.card-body { flex: 1; align-content: start; }
+.card .actions { margin-top: auto; padding-top: 6px; width: 100%; }
+.card .actions button { white-space: nowrap; width: 100%; }
+.card .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 600px) {
+  .card .actions button { font-size: 13px; padding-inline: 10px; min-height: 40px; gap: 6px; }
+  .card-sub { font-size: 12px; }
+}
+
+/* Decants page */
+.dc-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.dc-card .card-media { aspect-ratio: 1; display: grid; place-items: center; }
+.dc-card .card-media img { max-height: 86%; object-fit: contain; }
+.dc-ph { width: 40%; height: 70%; border-radius: 10px; background: var(--c-line); }
+.dc-sizes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+.dc-sizes .size-opt[aria-checked="true"] { background: var(--c-buy); color: #fff; border-color: var(--c-buy); }
+
+/* Smooth browsing: anchor jumps glide and clear the sticky header; focus rings in the palette */
+html { scroll-behavior: smooth; scroll-padding-top: 130px; }
+:focus-visible { outline: 2px solid var(--c-gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.m-shop-head { padding-bottom: 12px; border-bottom: 1px solid var(--c-head); margin-bottom: 20px; }
+.m-shop-head h1 { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px; }
+.card-body { display: flex; flex-direction: column; align-items: flex-start; }
+.card-body > a { align-self: stretch; }
+/* Builder picks look like the shop cards: square photo on top, text under it, palette selection ring */
+.builder-pick { padding: 8px; justify-content: flex-start; align-items: stretch; border-color: var(--c-line); border-radius: 14px; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.builder-pick .prod-img, .builder-pick svg { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--c-media); }
+.builder-pick:hover:not(:disabled) { transform: translateY(-2px); }
+.builder-pick.on { border-color: var(--c-buy); box-shadow: 0 0 0 2px var(--c-buy); }
+.builder-pick.on .builder-check { background: var(--c-buy); }
+.builder-pick .price { font-weight: 800; color: var(--c-price); }

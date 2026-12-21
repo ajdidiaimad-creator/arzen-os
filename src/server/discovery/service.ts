@@ -23,6 +23,24 @@ export async function builder(sql: Sql) {
   return { enabled: !!(cfg.enabled && box), slots: cfg.slots, box: box ? { skuId: Number(box.id), priceMinor: n(box.price_minor) } : null, credit: cfg.credit, samples: out };
 }
 
+/** Decants for sale, grouped by perfume: only active, priced decants of published perfumes, with real stock. */
+export async function decantsForSale(sql: Sql) {
+  const rows = await sql`SELECT s.id, s.size_ml, s.price_minor, p.id AS product_id, p.slug, p.name_latin, p.name_ar, b.name_latin AS brand,
+      (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id AND NOT m.is_private ORDER BY (pm.kind = 'bottle') DESC, pm.sort, pm.id LIMIT 1) AS image
+    FROM skus s JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id
+    WHERE s.kind = 'decant' AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL AND p.status = 'published'
+      ${process.env.APP_ENV === 'production' ? sql`AND NOT s.is_test_fixture` : sql``}
+    ORDER BY b.sort NULLS LAST, p.name_latin, s.size_ml`;
+  const stock = await inv.availableMap(sql, rows.map((r) => Number(r.id)));
+  const by = new Map<number, any>();
+  for (const r of rows) {
+    const k = Number(r.product_id);
+    if (!by.has(k)) by.set(k, { productId: k, slug: r.slug, name: r.name_latin, nameAr: r.name_ar, brand: r.brand, image: r.image, sizes: [] });
+    by.get(k).sizes.push({ skuId: Number(r.id), sizeMl: Number(r.size_ml), priceMinor: n(r.price_minor), available: stock.get(Number(r.id)) ?? 0 });
+  }
+  return [...by.values()];
+}
+
 /** Validate a custom box selection; out-of-stock components are reported, never silently substituted. */
 export async function validateBox(sql: Sql, componentSkuIds: number[], branchId: number) {
   const cfg = await getConfig(sql, 'discovery');

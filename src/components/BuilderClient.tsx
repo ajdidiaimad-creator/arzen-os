@@ -58,7 +58,7 @@ export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: stri
             return (
               <button key={it.skuId} type="button" className={`card vertical builder-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(it.skuId)} disabled={!on && picked.length >= 4}>
                 <ProductImage media={it.media} name={it.nameLatin} i={i} lang={lang} />
-                <div><div className="name latin">{it.nameLatin}</div>{it.brandLatin && <div className="muted" style={{ fontSize: 12 }}>{it.brandLatin}</div>}
+                <div><div className="name latin">{String(it.nameLatin).replace(new RegExp('^' + (it.brandLatin ?? '') + '\\s+', 'i'), '')}</div>{it.brandLatin && <div className="muted" style={{ fontSize: 12 }}>{it.brandLatin}</div>}
                   <div className="size">{it.sizeMl ? `${it.sizeMl}ml` : ''}</div><div className="price">{money(it.priceMinor, lang)}</div></div>
                 <span className="builder-check" aria-hidden>{on ? '✓' : '+'}</span>
               </button>
