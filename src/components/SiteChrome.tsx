@@ -33,7 +33,7 @@ export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: numb
           <Link href="/brand/laverne">{ar ? 'لافيرن' : 'Laverne'}</Link>
           <Link href="/brand/reef">{ar ? 'ريف' : 'Reef'}</Link>
           <Link href="/brand/qissa">{ar ? 'قصة' : 'Qissa'}</Link>
-          <Link href="/brand/dukhni">{ar ? 'دخوني' : 'Dukhni'}</Link>
+          <Link href="/brand/dukhni">{ar ? 'دخون' : 'Dkhoon'}</Link>
           <Link href="/gift">{d.gifts}</Link>
           <Link href="/flash" className="m-nav-hot">{d.flash}</Link>
           <Link href="/match">{d.discover}</Link>

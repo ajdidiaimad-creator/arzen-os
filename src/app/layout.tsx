@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(base),
     title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : store.tagline_fr}`, template: `%s | ARZEN` },
-    description: lang === 'ar' ? 'عطور خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخوني. توصيل لكل المدن والدفع عند الاستلام.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dukhoon. Livraison partout, paiement à la livraison.',
+    description: lang === 'ar' ? 'عطور خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون الإماراتية. توصيل لكل المدن والدفع عند الاستلام.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Livraison partout, paiement à la livraison.',
     alternates: { languages: { ar: '/', fr: '/?lang=fr' } },
   };
 }

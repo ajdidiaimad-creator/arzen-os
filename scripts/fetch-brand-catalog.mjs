@@ -14,7 +14,7 @@ const SOURCES = {
   laverne: ['https://laverne.co', 'https://laverne.com'],
   reef: ['https://reefperfumes.com'],
   qissa: ['https://gissah.com', 'https://www.gissah.com'],
-  dukhni: ['https://dukhni.com', 'https://dkhoni.com', 'https://www.dkhoni.com'],
+  dukhni: ['https://dkhoonemirates.com', 'https://www.dkhoonemirates.com'],  // Dkhoon Emirates (دخون الإماراتية), owner-confirmed 2026-12-21
 };
 const MAX = Number(process.env.MAX_PER_BRAND ?? 40);
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';

@@ -14,7 +14,7 @@ const SITES = {
   laverne: ['https://laverne.co'],
   reef: ['https://reefperfumes.com'],
   qissa: ['https://gissah.com'],
-  dukhni: ['https://dkhoni.com', 'https://dukhni.com'],
+  dukhni: ['https://dkhoonemirates.com', 'https://www.dkhoonemirates.com'],
 };
 const only = process.argv.slice(2);
 const report = [];
