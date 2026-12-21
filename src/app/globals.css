@@ -1361,3 +1361,75 @@ hr, .divider { border-color: var(--c-line); }
   .hs-trio { top: 0; bottom: 46px; }
   .hs-trio .hs-float img { max-height: 135px; } .hs-trio .hs-b1 .hs-float img { max-height: 158px; }
 }
+
+/* ===== Hero concepts under review (owner picks one; ?hero=arch | orbit | night) ===== */
+.hs-v .hs-trio::before, .hs-v .hs-trio::after, .hs-v .hs-trio .hs-word { display: none; }
+.hs-v .hs-trio { top: 6%; bottom: 14%; width: min(64cqw, 440px); }
+.hs-v .hs-trio .hs-b { bottom: 0; width: 30%; }
+.hs-v .hs-trio .hs-b0 { left: 20%; margin-left: -15%; } .hs-v .hs-trio .hs-b1 { left: 50%; margin-left: -15%; } .hs-v .hs-trio .hs-b2 { left: 80%; margin-left: -15%; }
+.hs-v .hs-trio .hs-b1 { z-index: 2; }
+@keyframes hv-spin { to { transform: rotate(360deg); } }
+@keyframes hv-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@keyframes hv-twinkle { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* A · Moroccan arch: an emerald night framed by a gold arch, ARZEN glowing at its crown, the bottles on a lit pedestal */
+.hv-arch { position: absolute; left: 50%; top: 1%; bottom: 58px; width: min(66cqw, 460px); transform: translateX(-50%); border-radius: 999px 999px 16px 16px; overflow: hidden;
+  background: radial-gradient(70% 38% at 50% 86%, rgba(233,213,166,.42), transparent 70%), linear-gradient(180deg, #0B352B 0%, #062A21 62%, #061F19 100%);
+  border: 1px solid #C3A16A; box-shadow: 0 0 0 8px #FAF8F4, 0 0 0 9px rgba(195,161,106,.55), 0 50px 90px -50px rgba(6,31,25,.8); }
+.hv-arch::after { content: ''; position: absolute; inset: 12px; border-radius: inherit; border: 1px solid rgba(195,161,106,.35); pointer-events: none; }
+.hv-stars { position: absolute; inset: 0; animation: hv-twinkle 4s ease-in-out infinite;
+  background-image: radial-gradient(1.4px 1.4px at 18% 22%, #F3ECDF 50%, transparent), radial-gradient(1px 1px at 32% 38%, #E9D5A6 50%, transparent), radial-gradient(1.6px 1.6px at 76% 18%, #F3ECDF 50%, transparent),
+    radial-gradient(1px 1px at 64% 44%, #E9D5A6 50%, transparent), radial-gradient(1.2px 1.2px at 84% 36%, #F3ECDF 50%, transparent), radial-gradient(1px 1px at 12% 52%, #E9D5A6 50%, transparent),
+    radial-gradient(1.3px 1.3px at 46% 30%, #F3ECDF 50%, transparent), radial-gradient(1px 1px at 90% 58%, #E9D5A6 50%, transparent), radial-gradient(1.2px 1.2px at 26% 64%, #F3ECDF 50%, transparent); }
+.hv-word { position: absolute; left: 16%; right: 16%; top: 15%; aspect-ratio: 1200 / 212; background: linear-gradient(100deg, #A8834A 0%, #C3A16A 35%, #F0DEB0 50%, #C3A16A 65%, #A8834A 100%); background-size: 250% 100%;
+  -webkit-mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; animation: hv-shine 7s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(233,213,166,.35)); }
+.hv-pedestal { position: absolute; left: 8%; right: 8%; bottom: 8%; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(240,222,176,.95), rgba(195,161,106,.4) 55%, transparent); }
+.hs-v-arch .hs-trio { width: min(62cqw, 430px); top: 34%; bottom: calc(58px + 9%); }
+.hs-v-arch .hs-trio .hs-float img { max-height: min(29vh, 250px); filter: drop-shadow(0 18px 18px rgba(0,0,0,.45)); } .hs-v-arch .hs-trio .hs-b1 .hs-float img { max-height: min(33vh, 285px); }
+.hs-v-arch .hs-glow, .hs-v-arch .hs-smoke { display: none; }
+
+/* B · Celestial orbit: ARZEN written around a slowly turning gold orbit, the bottles inside an ivory moon */
+.hv-orbit { position: absolute; left: 50%; top: 47%; width: min(94cqw, 540px); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.hv-orbit svg { direction: ltr; unicode-bidi: isolate; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hv-orbit .hv-r1 { fill: none; stroke: rgba(195,161,106,.6); stroke-width: .8; }
+.hv-orbit .hv-r2 { fill: none; stroke: rgba(195,161,106,.35); stroke-width: .6; stroke-dasharray: 2 6; }
+.hv-orbit text { font-family: var(--font-lat), Georgia, serif; font-size: 21px; font-weight: 600; letter-spacing: .32em; fill: #104536; }
+.hv-orbit .hv-spin { transform-box: view-box; transform-origin: 200px 200px; animation: hv-spin 70s linear infinite; }
+.hv-orbit .hv-spin2 { transform-box: view-box; transform-origin: 200px 200px; animation: hv-spin 26s linear infinite reverse; } .hv-orbit .hv-spin2 circle { fill: #C3A16A; }
+.hv-disc { position: absolute; inset: 21%; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #fff 0%, #F3EFE8 58%, #EDE4D6 100%); box-shadow: inset 0 0 0 1px rgba(195,161,106,.55), 0 40px 70px -40px rgba(16,69,54,.55); }
+.hs-v-orbit .hs-trio { width: min(60cqw, 360px); top: 18%; bottom: 30%; }
+.hs-v-orbit .hs-trio .hs-b0, .hs-v-orbit .hs-trio .hs-b2 { opacity: .96; } .hs-v-orbit .hs-trio .hs-b0 .hs-float img, .hs-v-orbit .hs-trio .hs-b2 .hs-float img { max-height: min(24vh, 210px); }
+.hs-v-orbit .hs-trio .hs-b1 .hs-float img { max-height: min(33vh, 290px); }
+.hs-v-orbit .hs-smoke { display: none; }
+
+/* C · Golden night: the whole hero turns to an emerald night, a giant ARZEN in the logo's letters with a light sweep, beams on each bottle, a mirror floor */
+.a-hero2:has(.hs-v-night) { background: #061F19; }
+.hs-v-night { background: radial-gradient(60% 75% at 28% 55%, #104536 0%, #0B352B 42%, #061F19 100%); }
+.hs-v-night .hs-word { display: none; }
+.hs-v-night .hs-kicker { color: #E9D5A6; } .hs-v-night .hs-title { color: #F3ECDF; } .hs-v-night .hs-sub, .hs-v-night .hs-trust, .hs-v-night .hs-trust * { color: #CFC6B8; }
+.hs-v-night .hs-magic { color: #F3ECDF; } .hs-v-night .hs-magic-w { color: #E9D5A6; box-shadow: inset 0 -2px 0 #C3A16A; }
+.hs-v-night .hs-btn { background: linear-gradient(180deg, #D9BF8C, #C3A16A); color: #061F19 !important; box-shadow: 0 14px 30px -16px rgba(233,213,166,.6); }
+.hs-v-night .hs-btn:hover { background: #E9D5A6; }
+.hs-v-night .hs-btn2 { background: transparent; color: #F3ECDF !important; border-color: rgba(195,161,106,.6); }
+.hs-v-night .hs-ctrl { background: rgba(255,255,255,.07); border-color: rgba(195,161,106,.35); color: #F3ECDF; } .hs-v-night .hs-ctrl * { color: #F3ECDF; }
+.hv-night { position: absolute; inset: 0; pointer-events: none; }
+.hv-big { position: absolute; left: 50%; top: 8%; width: 104cqw; aspect-ratio: 1200 / 212; transform: translateX(-50%);
+  background: linear-gradient(100deg, rgba(195,161,106,.30) 0 42%, rgba(244,228,186,.95) 50%, rgba(195,161,106,.30) 58% 100%); background-size: 300% 100%; animation: hv-shine 8s ease-in-out infinite;
+  -webkit-mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; font-size: 0; }
+.hv-beam { position: absolute; top: -12%; height: 96%; width: 30%; background: linear-gradient(180deg, rgba(244,228,186,.34), rgba(244,228,186,.06) 70%, transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(5px); animation: hv-twinkle 5s ease-in-out infinite; }
+.hv-beam1 { left: calc(50% - min(27.6cqw, 180px) - 15%); } .hv-beam2 { left: 35%; animation-delay: -1.6s; height: 100%; } .hv-beam3 { left: calc(50% + min(27.6cqw, 180px) - 15%); animation-delay: -3.2s; }
+.hv-floor { position: absolute; left: 4%; right: 4%; bottom: 0; height: 21%; border-top: 1px solid rgba(195,161,106,.55); background: linear-gradient(180deg, rgba(195,161,106,.16), transparent 80%); }
+.hs-v-night .hs-trio { width: min(92cqw, 600px); top: 30%; bottom: 18%; }
+.hs-v-night .hs-trio .hs-reflect { display: block; opacity: .22; max-height: 70px; }
+.hs-v-night .hs-trio .hs-float img { max-height: min(30vh, 260px); filter: drop-shadow(0 20px 26px rgba(0,0,0,.55)); } .hs-v-night .hs-trio .hs-b1 .hs-float img { max-height: min(35vh, 300px); }
+.hs-v-night .hs-glow, .hs-v-night .hs-smoke { display: none; }
+
+@media (max-width: 960px) {
+  .hs-v .hs-stage { height: 320px; }
+  .hv-arch { bottom: 44px; width: 74cqw; } .hs-v-arch .hs-trio { width: 70cqw; top: 32%; bottom: calc(44px + 22px); }
+  .hs-v-arch .hs-trio .hs-float img { max-height: 125px; } .hs-v-arch .hs-trio .hs-b1 .hs-float img { max-height: 145px; }
+  .hv-orbit { width: 84cqw; top: 44%; } .hv-orbit text { font-size: 23px; }
+  .hs-v-orbit .hs-trio { width: 58cqw; top: 22%; bottom: 36%; } .hs-v-orbit .hs-trio .hs-b0 .hs-float img, .hs-v-orbit .hs-trio .hs-b2 .hs-float img { max-height: 92px; } .hs-v-orbit .hs-trio .hs-b1 .hs-float img { max-height: 125px; }
+  .hs-v-night .hs-trio { width: 92cqw; top: 26%; bottom: 74px; } .hv-floor { bottom: 0; height: 80px; } .hv-beam1 { left: calc(50% - 27.6cqw - 15%); } .hv-beam3 { left: calc(50% + 27.6cqw - 15%); }
+  .hs-v-night .hs-trio .hs-float img { max-height: 130px; } .hs-v-night .hs-trio .hs-b1 .hs-float img { max-height: 150px; }
+}

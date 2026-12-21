@@ -29,6 +29,9 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [w, setW] = useState(0);
+  // design concepts under review (owner picks one): ?hero=arch | orbit | night
+  const [v, setV] = useState('');
+  useEffect(() => { const q = new URLSearchParams(window.location.search).get('hero'); if (q && /^(arch|orbit|night)$/.test(q)) setV(q); }, []);
   const stage = useRef<HTMLDivElement>(null);
   const n = scenes.length;
   const go = (to: number) => { if (to === i) return; setLeaving(true); setTimeout(() => { setI(((to % n) + n) % n); setLeaving(false); }, 520); };
@@ -46,7 +49,7 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
     stage.current.style.setProperty('--my', String(((e.clientY - r.top) / r.height - 0.5).toFixed(3)));
   };
   return (
-    <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''}`} ref={stage} onPointerMove={move}>
+    <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''}${v ? ' hs-v hs-v-' + v : ''}`} ref={stage} onPointerMove={move}>
       <div className="hs-dust" aria-hidden>{DUST.map((d, k) => <i key={k} style={{ left: d[0] + '%', top: d[1] + '%', width: d[2], height: d[2], animationDelay: d[3] + 's', animationDuration: d[4] + 's' }} />)}</div>
       <div className="container hs-grid">
         <div className="hs-copy">
@@ -64,6 +67,14 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
         </div>
         <div className="hs-stage" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={() => setHover(false)}>
           <div className="hs-glow" aria-hidden />
+          {v === 'arch' && <div className="hv-arch" aria-hidden><i className="hv-stars" /><span className="hv-word" /><b className="hv-pedestal" /></div>}
+          {v === 'orbit' && <div className="hv-orbit" aria-hidden>
+            <svg viewBox="0 0 400 400"><defs><path id="hv-ring" d="M200,200 m-170,0 a170,170 0 1,1 340,0 a170,170 0 1,1 -340,0" /></defs>
+              <circle cx="200" cy="200" r="190" className="hv-r1" /><circle cx="200" cy="200" r="150" className="hv-r2" />
+              <g className="hv-spin"><text><textPath href="#hv-ring" textLength="1060">ARZEN ✦ ARZEN ✦ ARZEN ✦ ARZEN ✦ ARZEN ✦ ARZEN ✦</textPath></text></g>
+              <g className="hv-spin2"><circle cx="200" cy="10" r="4" /><circle cx="390" cy="200" r="2.5" /><circle cx="60" cy="330" r="3" /></g>
+            </svg><b className="hv-disc" /></div>}
+          {v === 'night' && <div className="hv-night" aria-hidden><span className="hv-big">ARZEN</span><i className="hv-beam hv-beam1" /><i className="hv-beam hv-beam2" /><i className="hv-beam hv-beam3" /><b className="hv-floor" /></div>}
           <svg className="hs-smoke" viewBox="0 0 400 400" aria-hidden preserveAspectRatio="none">
             <path d="M120 400 C 90 320, 170 290, 130 210 S 150 90, 110 10" /><path d="M210 400 C 250 330, 170 280, 220 200 S 190 80, 240 0" /><path d="M300 400 C 270 330, 340 300, 300 220 S 320 110, 280 20" />
           </svg>
