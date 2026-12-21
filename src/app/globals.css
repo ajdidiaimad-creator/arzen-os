@@ -755,3 +755,13 @@ html[dir='rtl'] .a-facts b { text-align: right; }
 html[dir='rtl'] .a-house-logo img { object-position: right center; }
 .a-rib-logo { width: 150px; height: 36px; object-fit: contain; }
 @media (max-width: 960px) { .a-house-logo img { width: 140px; height: 36px; } .a-rib-logo { width: 110px; height: 26px; } }
+
+/* hero trio with styled scene photos (owner's IBRAQ set): three framed shots fanned out */
+.a-trio-photos { align-items: center; gap: 0; }
+.a-trio-photos .a-bottle { mix-blend-mode: normal; }
+.a-trio-photos .a-bottle img { mix-blend-mode: normal; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 26px; box-shadow: 0 40px 70px -34px rgba(40, 20, 30, .55); filter: none; }
+.a-trio-photos .a-b0 { transform: translateX(12%) translateY(6%) rotate(-7deg); }
+.a-trio-photos .a-b2 { transform: translateX(-12%) translateY(8%) rotate(7deg); }
+.a-trio-photos .a-b1 img { transform: scale(1.1); transform-origin: center; }
+.a-trio-photos .a-plinth { display: none; }
+@media (max-width: 960px) { .a-trio-photos { height: auto; padding: 18px 0 30px; } }

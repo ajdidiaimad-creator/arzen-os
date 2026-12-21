@@ -1,92 +1,105 @@
 {
  "brand": "ibraq",
- "source": "Official store https://usaibrahimalqurashi.com (fetched 2026-12-20)",
+ "replace": true,
+ "source": "Owner-supplied IBRAQ photo set (ابراق.zip, 2026-12-21); product pages listed in the owner sheet on saudi.ibraqperfumes.com",
  "qty": 10,
  "branch": "WEB",
- "demoPricesNote": "DEMO prices for staging only — official stores sell in SAR/AED; owner sets MAD prices",
+ "demoPricesNote": "DEMO prices for staging only — the owner sets the real MAD prices",
+ "collections": [
+  {
+   "slug": "diamond",
+   "nameAr": "مجموعة Diamond",
+   "nameFr": "Collection Diamond"
+  },
+  {
+   "slug": "tobacco",
+   "nameAr": "مجموعة Tobacco",
+   "nameFr": "Collection Tobacco"
+  },
+  {
+   "slug": "summer",
+   "nameAr": "مجموعة الصيف",
+   "nameFr": "Collection Été"
+  },
+  {
+   "slug": "leather",
+   "nameAr": "مجموعة LTHR",
+   "nameFr": "Collection LTHR"
+  },
+  {
+   "slug": "irth",
+   "nameAr": "مجموعة إرث",
+   "nameFr": "Collection Irth"
+  },
+  {
+   "slug": "signature",
+   "nameAr": "توقيعات كبار العطّارين",
+   "nameFr": "Signatures de parfumeurs"
+  },
+  {
+   "slug": "coffrets",
+   "nameAr": "الصناديق والهدايا",
+   "nameFr": "Coffrets"
+  }
+ ],
  "products": [
   {
-   "slug": "ibraq-balas-rose",
-   "nameAr": "بالاس روز",
-   "nameLatin": "IBRAQ Balas Rose",
-   "collection": null,
-   "kind": "full",
-   "code": "IBQ-BALAS-ROSE",
-   "images": [
-    {
-     "file": "balas-rose-01.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "balas-rose-02.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "balas-rose-03-notes.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "notes"
-    }
-   ],
-   "demoPriceMinor": 75000
-  },
-  {
-   "slug": "ibraq-brazilian-tobacco",
-   "nameAr": "برازيليان توباكو",
-   "nameLatin": "IBRAQ Brazilian Tobacco",
-   "collection": "tobacco",
-   "kind": "full",
-   "code": "IBQ-BRAZILIAN-TOBACCO",
-   "images": [
-    {
-     "file": "brazilian-tobacco-01.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "brazilian-tobacco-02.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "brazilian-tobacco-03-notes.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "notes"
-    }
-   ],
-   "demoPriceMinor": 69000
-  },
-  {
-   "slug": "ibraq-black-diamond-incense",
-   "nameAr": "بلاك دايموند إنسنس",
-   "nameLatin": "IBRAQ Black Diamond Incense",
+   "slug": "ibraq-cullinan-diamond-iris",
+   "nameAr": "كولينان دايموند آيرس",
+   "nameLatin": "IBRAQ Cullinan Diamond Iris",
    "collection": "diamond",
    "kind": "full",
-   "code": "IBQ-BLACK-DIAMOND-INCENSE",
+   "code": "IBQ-CULLINAN-DIAMOND-IRIS",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/cullinan-diamond-iris-150-ml/p774822199",
    "images": [
     {
-     "file": "black-diamond-incense-01.webp",
+     "file": "cullinan-diamond-iris-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "black-diamond-incense-02.webp",
+     "file": "cullinan-diamond-iris-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "black-diamond-incense-03-notes.webp",
+     "file": "cullinan-diamond-iris-notes.webp",
      "width": 1000,
-     "height": 1250,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-pink-diamond-sakura",
+   "nameAr": "بينك دايموند ساكورا",
+   "nameLatin": "IBRAQ Pink Diamond Sakura",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-PINK-DIAMOND-SAKURA",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/pink-diamond-sakura-150-ml/p1769545067",
+   "images": [
+    {
+     "file": "pink-diamond-sakura-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "pink-diamond-sakura-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "pink-diamond-sakura-notes.webp",
+     "width": 1000,
+     "height": 1000,
      "kind": "notes"
     }
    ],
@@ -99,23 +112,242 @@
    "collection": "diamond",
    "kind": "full",
    "code": "IBQ-BLUE-DIAMOND-AQUA",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/blue-diamond-aqua-150-ml/p1421644845",
    "images": [
     {
-     "file": "blue-diamond-aqua-01.webp",
+     "file": "blue-diamond-aqua-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "blue-diamond-aqua-02.webp",
+     "file": "blue-diamond-aqua-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "blue-diamond-aqua-03-notes.webp",
+     "file": "blue-diamond-aqua-notes.webp",
      "width": 1000,
-     "height": 1250,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-black-diamond-incense",
+   "nameAr": "بلاك دايموند إنسنس",
+   "nameLatin": "IBRAQ Black Diamond Incense",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-BLACK-DIAMOND-INCENSE",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/black-diamond-incense-150-ml/p784073405",
+   "images": [
+    {
+     "file": "black-diamond-incense-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "black-diamond-incense-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "black-diamond-incense-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-purple-heart-diamond",
+   "nameAr": "بيربل هارت دايموند",
+   "nameLatin": "IBRAQ Purple Heart Diamond",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-PURPLE-HEART-DIAMOND",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/purple-heart-diamond-150-ml/p217898256",
+   "images": [
+    {
+     "file": "purple-heart-diamond-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "purple-heart-diamond-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "purple-heart-diamond-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-nude-coral",
+   "nameAr": "نيود كورال",
+   "nameLatin": "IBRAQ Nude Coral",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-NUDE-CORAL",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/nude-coral/p1042220477",
+   "images": [
+    {
+     "file": "nude-coral-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "nude-coral-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "nude-coral-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-emerald-soul-diamond",
+   "nameAr": "إميرالد سول دايموند",
+   "nameLatin": "IBRAQ Emerald Soul Diamond",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-EMERALD-SOUL-DIAMOND",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/emerald-soul-diamond-150-ml/p1895361831",
+   "images": [
+    {
+     "file": "emerald-soul-diamond-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "emerald-soul-diamond-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "emerald-soul-diamond-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-black-carbon",
+   "nameAr": "بلاك كاربون",
+   "nameLatin": "IBRAQ Black Carbon",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-BLACK-CARBON",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/black-carbon-150-ml/p1474045789",
+   "images": [
+    {
+     "file": "black-carbon-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "black-carbon-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "black-carbon-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-white-regent-diamond",
+   "nameAr": "وايت ريجنت دايموند",
+   "nameLatin": "IBRAQ White Regent Diamond",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-WHITE-REGENT-DIAMOND",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/white-regent-diamond-150-ml/p53850984",
+   "images": [
+    {
+     "file": "white-regent-diamond-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "white-regent-diamond-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "white-regent-diamond-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 79000
+  },
+  {
+   "slug": "ibraq-grey-pearl-diamond",
+   "nameAr": "غراي بيرل دايموند",
+   "nameLatin": "IBRAQ Grey Pearl Diamond",
+   "collection": "diamond",
+   "kind": "full",
+   "code": "IBQ-GREY-PEARL-DIAMOND",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/grey-pearl-diamond-150-ml/p1315490906",
+   "images": [
+    {
+     "file": "grey-pearl-diamond-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "grey-pearl-diamond-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "grey-pearl-diamond-notes.webp",
+     "width": 1000,
+     "height": 1000,
      "kind": "notes"
     }
    ],
@@ -125,1026 +357,1204 @@
    "slug": "ibraq-sapphire-leather",
    "nameAr": "سافاير ليذر",
    "nameLatin": "IBRAQ Sapphire Leather",
-   "collection": null,
+   "collection": "diamond",
    "kind": "full",
    "code": "IBQ-SAPPHIRE-LEATHER",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/sapphire-leather-150-ml/p314053452",
    "images": [
     {
-     "file": "sapphire-leather-01.webp",
+     "file": "sapphire-leather-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "sapphire-leather-02.webp",
+     "file": "sapphire-leather-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "sapphire-leather-03-notes.webp",
+     "file": "sapphire-leather-notes.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "notes"
-    }
-   ],
-   "demoPriceMinor": 75000
-  },
-  {
-   "slug": "ibraq-grey-pearl-diamond",
-   "nameAr": "غراي بيرل دايموند",
-   "nameLatin": "IBRAQ Grey Pearl Diamond",
-   "collection": "diamond",
-   "kind": "full",
-   "code": "IBQ-GREY-PEARL-DIAMOND",
-   "images": [
-    {
-     "file": "grey-pearl-diamond-01.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "grey-pearl-diamond-02.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "grey-pearl-diamond-03-notes.webp",
-     "width": 1000,
-     "height": 1250,
+     "height": 1000,
      "kind": "notes"
     }
    ],
    "demoPriceMinor": 79000
   },
   {
-   "slug": "ibraq-cullinan-diamond-iris",
-   "nameAr": "كولينان دايموند آيرس",
-   "nameLatin": "IBRAQ Cullinan Diamond Iris",
+   "slug": "ibraq-balas-rose",
+   "nameAr": "بالاس روز",
+   "nameLatin": "IBRAQ Balas Rose",
    "collection": "diamond",
    "kind": "full",
-   "code": "IBQ-CULLINAN-DIAMOND-IRIS",
+   "code": "IBQ-BALAS-ROSE",
+   "sizeMl": 150,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/balas-rose-150-ml/p262777381",
    "images": [
     {
-     "file": "cullinan-diamond-iris-01.webp",
+     "file": "balas-rose-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "cullinan-diamond-iris-02.webp",
+     "file": "balas-rose-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "cullinan-diamond-iris-03-notes.webp",
+     "file": "balas-rose-notes.webp",
      "width": 1000,
-     "height": 1250,
+     "height": 1000,
      "kind": "notes"
     }
    ],
    "demoPriceMinor": 79000
   },
   {
-   "slug": "ibraq-diamond-beige",
-   "nameAr": "مجموعة دايموند البيج",
-   "nameLatin": "IBRAQ Diamond Beige",
-   "collection": "coffrets",
-   "kind": "discovery_box",
-   "code": "IBQ-DIAMOND-BEIGE",
-   "images": [
-    {
-     "file": "diamond-beige-01.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "diamond-beige-02.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "diamond-beige-03-notes.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "notes"
-    }
-   ],
-   "demoPriceMinor": 129000
-  },
-  {
-   "slug": "ibraq-diamond-black",
-   "nameAr": "مجموعة دايموند السوداء",
-   "nameLatin": "IBRAQ Diamond Black",
-   "collection": "coffrets",
-   "kind": "discovery_box",
-   "code": "IBQ-DIAMOND-BLACK",
-   "images": [
-    {
-     "file": "diamond-black-01.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "diamond-black-02.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "diamond-black-03-notes.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "notes"
-    }
-   ],
-   "demoPriceMinor": 129000
-  },
-  {
-   "slug": "ibraq-golden-musk",
-   "nameAr": "مجموعة ميني مسك الذهبي",
-   "nameLatin": "IBRAQ Golden Musk",
-   "collection": "musk",
-   "kind": "discovery_box",
-   "code": "IBQ-GOLDEN-MUSK",
-   "images": [
-    {
-     "file": "golden-musk-01.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "golden-musk-02.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "golden-musk-03-ibraq.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "notes"
-    }
-   ],
-   "demoPriceMinor": 45000
-  },
-  {
-   "slug": "ibraq-silver-musk",
-   "nameAr": "مجموعة ميني مسك الفضي",
-   "nameLatin": "IBRAQ Silver Musk",
-   "collection": "musk",
-   "kind": "discovery_box",
-   "code": "IBQ-SILVER-MUSK",
-   "images": [
-    {
-     "file": "silver-musk-01.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "silver-musk-02.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "silver-musk-03-ibraq.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "notes"
-    }
-   ],
-   "demoPriceMinor": 45000
-  },
-  {
-   "slug": "ibraq-mexican-tobacco",
-   "nameAr": "مكسيكان توباكو",
-   "nameLatin": "IBRAQ Mexican Tobacco",
+   "slug": "ibraq-arabian-tobacco",
+   "nameAr": "أرابيان توباكو",
+   "nameLatin": "IBRAQ Arabian Tobacco",
    "collection": "tobacco",
    "kind": "full",
-   "code": "IBQ-MEXICAN-TOBACCO",
+   "code": "IBQ-ARABIAN-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/arabian-tobacco/p75462392",
    "images": [
     {
-     "file": "mexican-tobacco-01.webp",
+     "file": "arabian-tobacco-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "mexican-tobacco-02.webp",
+     "file": "arabian-tobacco-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "mexican-tobacco-03-notes.webp",
+     "file": "arabian-tobacco-notes.webp",
      "width": 1000,
-     "height": 1250,
+     "height": 1000,
      "kind": "notes"
     }
    ],
    "demoPriceMinor": 69000
   },
   {
-   "slug": "ibraq-nude-coral",
-   "nameAr": "نود كورال دايموند",
-   "nameLatin": "IBRAQ Nude Coral",
-   "collection": "diamond",
+   "slug": "ibraq-french-tobacco",
+   "nameAr": "فرنش توباكو",
+   "nameLatin": "IBRAQ French Tobacco",
+   "collection": "tobacco",
    "kind": "full",
-   "code": "IBQ-NUDE-CORAL",
+   "code": "IBQ-FRENCH-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/french-tobacco-100-ml/p1207153497",
    "images": [
     {
-     "file": "nude-coral-01.webp",
+     "file": "french-tobacco-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "nude-coral-02.webp",
+     "file": "french-tobacco-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "nude-coral-03-notes.webp",
+     "file": "french-tobacco-notes.webp",
      "width": 1000,
-     "height": 1250,
+     "height": 1000,
      "kind": "notes"
     }
    ],
-   "demoPriceMinor": 79000
+   "demoPriceMinor": 69000
   },
   {
-   "slug": "ibraq-mini-musk-collection",
-   "nameAr": "MUSK COLLECTION MINI 6 IN 1 - 10ML",
-   "nameLatin": "IBRAQ MUSK COLLECTION MINI 6 IN 1 - 10ML",
-   "collection": null,
+   "slug": "ibraq-brazilian-tobacco",
+   "nameAr": "برازيليان توباكو",
+   "nameLatin": "IBRAQ Brazilian Tobacco",
+   "collection": "tobacco",
    "kind": "full",
-   "code": "IBR-MINI-MUSK-COLLECTION",
-   "sizeMl": 10,
-   "description": "Six distinctive musk fragrances in one elegant collection. The IBRAQ Musk Collection brings together a variety of soft, fresh, powdery, and fruity scents in convenient 10ml bottles, perfect for everyday use, travel, or gifting. What's Included Special Musk 10ml Powder Musk 10ml Pomegranate Musk 10ml Blueberry Musk 10ml Sun Musk 10ml Dawn Musk 10ml",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/mini-musk-collection",
+   "code": "IBQ-BRAZILIAN-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/brazilian-tobacco-100-ml/p1427184806",
    "images": [
     {
-     "file": "mini-musk-collection-1.webp",
+     "file": "brazilian-tobacco-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "brazilian-tobacco-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "brazilian-tobacco-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 69000
+  },
+  {
+   "slug": "ibraq-spanish-tobacco",
+   "nameAr": "سبانيش توباكو",
+   "nameLatin": "IBRAQ Spanish Tobacco",
+   "collection": "tobacco",
+   "kind": "full",
+   "code": "IBQ-SPANISH-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/spanish-tobacco-100-ml/p1106642670",
+   "images": [
+    {
+     "file": "spanish-tobacco-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "spanish-tobacco-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "spanish-tobacco-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 69000
+  },
+  {
+   "slug": "ibraq-jamaican-tobacco",
+   "nameAr": "جامايكان توباكو",
+   "nameLatin": "IBRAQ Jamaican Tobacco",
+   "collection": "tobacco",
+   "kind": "full",
+   "code": "IBQ-JAMAICAN-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/jamaican-tobacco-100-ml/p802624984",
+   "images": [
+    {
+     "file": "jamaican-tobacco-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "jamaican-tobacco-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "jamaican-tobacco-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 69000
+  },
+  {
+   "slug": "ibraq-mexican-tobacco",
+   "nameAr": "ميكسيكان توباكو",
+   "nameLatin": "IBRAQ Mexican Tobacco",
+   "collection": "tobacco",
+   "kind": "full",
+   "code": "IBQ-MEXICAN-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/mexican-tobacco-100-ml/p1421789339",
+   "images": [
+    {
+     "file": "mexican-tobacco-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "mexican-tobacco-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "mexican-tobacco-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 69000
+  },
+  {
+   "slug": "ibraq-dominican-tobacco",
+   "nameAr": "دومينيكان توباكو",
+   "nameLatin": "IBRAQ Dominican Tobacco",
+   "collection": "tobacco",
+   "kind": "full",
+   "code": "IBQ-DOMINICAN-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/dominican-tobacco-100-ml/p2118286759",
+   "images": [
+    {
+     "file": "dominican-tobacco-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "dominican-tobacco-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "dominican-tobacco-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 69000
+  },
+  {
+   "slug": "ibraq-greek-tobacco",
+   "nameAr": "غريك توباكو",
+   "nameLatin": "IBRAQ Greek Tobacco",
+   "collection": "tobacco",
+   "kind": "full",
+   "code": "IBQ-GREEK-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/greek-tobacco-100-ml/p1348368960",
+   "images": [
+    {
+     "file": "greek-tobacco-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "greek-tobacco-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "greek-tobacco-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 69000
+  },
+  {
+   "slug": "ibraq-cuban-tobacco",
+   "nameAr": "كوبان توباكو",
+   "nameLatin": "IBRAQ Cuban Tobacco",
+   "collection": "tobacco",
+   "kind": "full",
+   "code": "IBQ-CUBAN-TOBACCO",
+   "sizeMl": 100,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/cuban-tobacco-100-ml/p6616089",
+   "images": [
+    {
+     "file": "cuban-tobacco-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "cuban-tobacco-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "cuban-tobacco-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 69000
+  },
+  {
+   "slug": "ibraq-tobacco-collection-3-ml-9-in-1",
+   "nameAr": "مجموعة توباكو 9 في 1 (3 مل)",
+   "nameLatin": "IBRAQ Tobacco Collection 9 in 1 (3 ml)",
+   "collection": "tobacco",
+   "kind": "discovery_box",
+   "code": "IBQ-TOBACCO-COLLECTION-3-ML-9-IN-1",
+   "sizeMl": 3,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/tobacco-collection-3-ml-9-in-1/p638130571",
+   "images": [
+    {
+     "file": "tobacco-collection-3-ml-9-in-1-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "tobacco-collection-3-ml-9-in-1-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "tobacco-collection-3-ml-9-in-1-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
    "demoPriceMinor": 59000
   },
   {
-   "slug": "ibraq-musk-favorites",
-   "nameAr": "MUSK COLLECTION - 3*3 SQF",
-   "nameLatin": "IBRAQ MUSK COLLECTION - 3*3 SQF",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-MUSK-FAVORITES",
-   "sizeMl": null,
-   "description": "A luxurious musk fragrance set featuring three of Ibraq’s most loved and distinctive musk scents. Inspired by moments of the day, this elegant collection blends soft musk with delicate notes that feel fresh, radiant, and comforting throughout the day. Perfect for everyday wear or as a thoughtful gift for musk lovers. Main Perfumes (75 mL): Al Qamar Musk Al Shams Musk Al Fajr Musk Mini Musk Collection (10 mL): Al Qamar Musk Al Shams Musk Al lail Musk",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/musk-favorites",
-   "images": [
-    {
-     "file": "musk-favorites-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-musk-collection-mini-size-10-ml",
-   "nameAr": "Musk Collection Mini Size 10 ml",
-   "nameLatin": "IBRAQ Musk Collection Mini Size 10 ml",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-MUSK-COLLECTION-MINI-SIZE-10-ML",
-   "sizeMl": 10,
-   "description": "Discover the IBRAQ Musk Collection Mini Size 10 ml , featuring three unique musk fragrances in one elegant collection. Perfect for everyday wear, travel, or gifting. The Collection Includes: Musk Al-Layl (10ml) Musk Al-Qamar (10ml) Musk Al-Shams (10ml) Three distinctive scents. One beautiful collection.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/musk-collection-mini-size-10-ml",
-   "images": [
-    {
-     "file": "musk-collection-mini-size-10-ml-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-diamond-shades-of-moon-box-3-in-1-150-100-75",
-   "nameAr": "DIAMOND SHADES OF MOON BOX 3 IN 1 (150, 100, 75)",
-   "nameLatin": "IBRAQ DIAMOND SHADES OF MOON BOX 3 IN 1 (150, 100, 75)",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-DIAMOND-SHADES-OF-MOON-BOX-3-IN-1-15",
-   "sizeMl": null,
-   "description": "Just as the moon evolves through its phases, this collection tells a complete story through three unique fragrances. The Moon Collection captures the essence of the moon in three distinct expressions: Crescent, Half Moon, and Full Moon, a journey that begins with a soft glow and builds into a full, radiant presence. 1. Crescent – 75 ml A delicate opening of Taif rose, blended with frankincense and a subtle hint of cinnamon. It settles into a warm base of sandalwood, musk, and amber. Soft, elegant, and long-lasting. 2. Half Moon – 100 ml An elegant woody introduction that transitions into smooth, balanced notes, resting on a deep base of patchouli and frankincense. Perfect for a calm, confident presence. 3. Full Moon – 150 ml A rich blend of cardamom, musk, and a touch of saffron. A warm heart layered with hints of caramel and amber, finishing with a luxurious smoky trail. The scent of co",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-shades-of-moon-box-3-in-1-150-100-75",
-   "images": [
-    {
-     "file": "diamond-shades-of-moon-box-3-in-1-150-100-75-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "diamond-shades-of-moon-box-3-in-1-150-100-75-2.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "diamond-shades-of-moon-box-3-in-1-150-100-75-3.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "diamond-shades-of-moon-box-3-in-1-150-100-75-4.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-twilight-secrets-elixir-de-bronze-quentin-bisch",
-   "nameAr": "Twilight Secrets - Elixir De Bronze - Quentin Bisch",
-   "nameLatin": "IBRAQ Twilight Secrets - Elixir De Bronze - Quentin Bisch",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-TWILIGHT-SECRETS-ELIXIR-DE-BRONZE-QU",
-   "sizeMl": null,
-   "description": "Twilight Secrets - Elixir de Bronze by Ibrahim Al Qurashi Warm, inviting, and rich in character. Created by perfumer Quentin Bisch, Elixir de Bronze blends soft florals with tobacco and creamy sweetness for a distinctive unisex scent. Orange blossom and jasmine meet a touch of rum in the opening. At its heart, tobacco and cashmeran add depth, balanced by violet leaves and smooth coconut. A base of vanilla, tonka bean, and labdanum brings the fragrance to a warm, sensual finish. An elegant choice for evenings out, special occasions, or whenever you want a little more warmth in your fragrance. Fragrance Notes Top: Orange Blossom, Rum, Jasmine Heart: Tobacco, Cashmeran, Violet Leaves, Coconut Base: Tonka Bean, Vanilla, Labdanum Perfumer: Quentin Bisch Collection: Twilight Secrets For: Women and Men",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/twilight-secrets-elixir-de-bronze-quentin-bisch",
-   "images": [
-    {
-     "file": "twilight-secrets-elixir-de-bronze-quentin-bisch-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "twilight-secrets-elixir-de-bronze-quentin-bisch-2.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "twilight-secrets-elixir-de-bronze-quentin-bisch-3.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "twilight-secrets-elixir-de-bronze-quentin-bisch-4.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-mini-summer-collection-6-in-1-20ml",
-   "nameAr": "Mini Summer Collection 6 in 1 20ML",
-   "nameLatin": "IBRAQ Mini Summer Collection 6 in 1 20ML",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-MINI-SUMMER-COLLECTION-6-IN-1-20ML",
+   "slug": "ibraq-tobacco-collection-20-ml",
+   "nameAr": "مجموعة توباكو 20 مل",
+   "nameLatin": "IBRAQ Tobacco Collection 20 ml",
+   "collection": "tobacco",
+   "kind": "discovery_box",
+   "code": "IBQ-TOBACCO-COLLECTION-20-ML",
    "sizeMl": 20,
-   "description": "Discover the Mini Summer Collection , featuring six 20ML perfumes inspired by summer days, coastal escapes, and warm seaside moments. Each fragrance offers a unique blend of fresh, floral, citrus, spicy, and ocean-inspired notes, making this collection perfect for everyday wear, travel, or discovering a new favorite scent. Mini Summer Collection (20ML each): Sea Breeze Chasing Waves Riviera Sunset Ocean Whisper Sunrise Melody Red Coral",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/mini-summer-collection-6-in-1-20ml",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/6287020283666/p1268372316",
    "images": [
     {
-     "file": "mini-summer-collection-6-in-1-20ml-1.webp",
+     "file": "tobacco-collection-20-ml-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "tobacco-collection-20-ml-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "tobacco-collection-20-ml-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
    "demoPriceMinor": 59000
   },
   {
-   "slug": "ibraq-t-d-collection-copy",
-   "nameAr": "IRTH 3 IN 1 OILS",
-   "nameLatin": "IBRAQ IRTH 3 IN 1 OILS",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-T-D-COLLECTION-COPY",
-   "sizeMl": null,
-   "description": "Irth Collection - 10 ml A refined trio of oils inspired by the stages of the palm tree: Nawa: warm, soft, and comforting Jareed: fresh, green, and serene Athq: rich, warm, and unforgettable Together, they create a balanced fragrance journey from delicate beginnings to deep, lasting richness.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/t-d-collection-copy",
+   "slug": "ibraq-tobacco-collection-10-ml",
+   "nameAr": "مجموعة توباكو 10 مل",
+   "nameLatin": "IBRAQ Tobacco Collection 10 ml",
+   "collection": "tobacco",
+   "kind": "discovery_box",
+   "code": "IBQ-TOBACCO-COLLECTION-10-ML",
+   "sizeMl": 10,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/tobacco-collection-10-ml/p789581326",
    "images": [
     {
-     "file": "t-d-collection-copy-1.webp",
+     "file": "tobacco-collection-10-ml-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "tobacco-collection-10-ml-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "tobacco-collection-10-ml-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
    "demoPriceMinor": 59000
   },
   {
-   "slug": "ibraq-the-diamonds",
-   "nameAr": "DIAMOND 20ML (10 IN 1 BOX)",
-   "nameLatin": "IBRAQ DIAMOND 20ML (10 IN 1 BOX)",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-THE-DIAMONDS",
+   "slug": "ibraq-mini-summer-collection-20-ml",
+   "nameAr": "ميني سمر كولكشن 20 مل",
+   "nameLatin": "IBRAQ Mini Summer Collection 20 ml",
+   "collection": "summer",
+   "kind": "discovery_box",
+   "code": "IBQ-MINI-SUMMER-COLLECTION-20-ML",
    "sizeMl": 20,
-   "description": "Discovery Diamond Blue A luxurious discovery box designed to reveal the full brilliance of the Diamond Collection in one elegant experience. Discovery Diamond Blue includes ten 20ml fragrances, beautifully presented in a refined box with a soft velvet interior for a premium gifting feel. Black Carbon Diamond Emerald Soul Diamond Grey Pearl Diamond White Regent Diamond Purple Heart Diamond Nude Coral Diamond Pink Sakura Diamond Cullinan Iris Diamond Black Intense Diamond Blue Aqua Diamond Perfect for gifting, travel, or exploring the Diamond line, this set offers a complete journey through fresh, floral, woody, musky, and deep luxurious scents.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/the-diamonds",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/mini-summer-collection-20-ml/p1257939017",
    "images": [
     {
-     "file": "the-diamonds-1.webp",
+     "file": "mini-summer-collection-20-ml-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "mini-summer-collection-20-ml-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "mini-summer-collection-20-ml-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 45000
   },
   {
-   "slug": "ibraq-diamond-blue-box-2",
-   "nameAr": "DIAMOND BLUE BOX 75 ML 3 IN 1 (BA, BI, SL)",
-   "nameLatin": "IBRAQ DIAMOND BLUE BOX 75 ML 3 IN 1 (BA, BI, SL)",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-DIAMOND-BLUE-BOX-2",
-   "sizeMl": 75,
-   "description": "Blue Diamond Box v.2 (75 mL): Saphire Leather Aqua Blue Diamond Black Diamond Incense",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-blue-box-2",
+   "slug": "ibraq-mini-summer-breeze-collection-10-ml",
+   "nameAr": "ميني سمر بريز 10 مل",
+   "nameLatin": "IBRAQ Mini Summer Breeze Collection 10 ml",
+   "collection": "summer",
+   "kind": "discovery_box",
+   "code": "IBQ-MINI-SUMMER-BREEZE-COLLECTION-10-ML",
+   "sizeMl": 10,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/mini-summer-breeze-collection-10-ml/p1330395594",
    "images": [
     {
-     "file": "diamond-blue-box-2-1.webp",
+     "file": "mini-summer-breeze-collection-10-ml-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "mini-summer-breeze-collection-10-ml-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "mini-summer-breeze-collection-10-ml-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 45000
   },
   {
-   "slug": "ibraq-diamond-mini-collection-10-in-1",
-   "nameAr": "Diamond Mini Collection 10 in 1",
-   "nameLatin": "IBRAQ Diamond Mini Collection 10 in 1",
-   "collection": null,
+   "slug": "ibraq-mini-summer-ocean-collection-10ml",
+   "nameAr": "ميني سمر أوشن 10 مل",
+   "nameLatin": "IBRAQ Mini Summer Ocean Collection 10 ml",
+   "collection": "summer",
+   "kind": "discovery_box",
+   "code": "IBQ-MINI-SUMMER-OCEAN-COLLECTION-10ML",
+   "sizeMl": 10,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/mini-summer-ocean-collection-10ml/p323181802",
+   "images": [
+    {
+     "file": "mini-summer-ocean-collection-10ml-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "mini-summer-ocean-collection-10ml-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "mini-summer-ocean-collection-10ml-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 45000
+  },
+  {
+   "slug": "ibraq-ocean-whisper",
+   "nameAr": "أوشن ويسبر",
+   "nameLatin": "IBRAQ Ocean Whisper",
+   "collection": "summer",
    "kind": "full",
-   "code": "IBR-DIAMOND-MINI-COLLECTION-10-IN-1",
+   "code": "IBQ-OCEAN-WHISPER",
    "sizeMl": null,
-   "description": "A luxurious box with a sleek, refined design, featuring the complete Diamond Collection in a compact 10×10 ml size. The interior is lined with soft velvet, adding a touch of elegance and sophistication to the overall experience. The set includes ten unique fragrances, each representing a blend of refined scents and exquisite details: Black Carbon Diamond Emerald Soul Diamond Grey Pearl Diamond White Regent Diamond Purple Heart Diamond Nude Coral Diamond Pink Sakura Diamond Cullinan Iris Diamond Black Intense Diamond Blue Aqua Diamond This collection is perfect for discovering the full world of Diamond fragrances. It also makes an elegant gift or a luxurious choice for special event giveaways.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-mini-collection-10-in-1",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/ocean-whisper/p455642942",
    "images": [
     {
-     "file": "diamond-mini-collection-10-in-1-1.webp",
+     "file": "ocean-whisper-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "diamond-mini-collection-10-in-1-2.webp",
+     "file": "ocean-whisper-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "diamond-mini-collection-10-in-1-3.webp",
+     "file": "ocean-whisper-notes.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "notes"
     }
    ],
    "demoPriceMinor": 59000
   },
   {
-   "slug": "ibraq-summer-breeze",
-   "nameAr": "Summer Breeze",
-   "nameLatin": "IBRAQ Summer Breeze",
-   "collection": null,
+   "slug": "ibraq-sea-breeze",
+   "nameAr": "سي بريز",
+   "nameLatin": "IBRAQ Sea Breeze",
+   "collection": "summer",
    "kind": "full",
-   "code": "IBR-SUMMER-BREEZE",
+   "code": "IBQ-SEA-BREEZE",
    "sizeMl": null,
-   "description": "An attempt to redefine summer scents by capturing identity, personality, and presence. Nature’s elements are combined in stunning bottles that offer more than beauty, they deliver a true sensory journey of clarity and elegance. A fluid, energetic blend that expresses inner strength, freedom, and confidence. Perfect for those who seek uniqueness and enjoy fragrances that evolve over-time. Includes: Sea Breeze (100ml) Damask rose – sandalwood, cashmeran – amber, musk Chasing Waves (100ml) Bergamot, cardamom, lavender – vetiver, cinnamon, black pepper – vanilla, tonka bean, cedarwood. Riviera Sunset (100ml) Mandarin, grapefruit, mint – cinnamon, spices, rose – leather, amber, woods, patchouli Also includes 3 perfumes (10ml each): Ocean Whisper (10ml) Sunrise Melody (10ml) Red Coral (10ml)",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/summer-breeze",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/sea-breeze/p702606106",
    "images": [
     {
-     "file": "summer-breeze-1.webp",
+     "file": "sea-breeze-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "summer-breeze-2.webp",
+     "file": "sea-breeze-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "summer-breeze-3.webp",
+     "file": "sea-breeze-notes.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "summer-breeze-4.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "notes"
     }
    ],
    "demoPriceMinor": 59000
   },
   {
-   "slug": "ibraq-summer-ocean",
-   "nameAr": "Summer Ocean",
-   "nameLatin": "IBRAQ Summer Ocean",
-   "collection": null,
+   "slug": "ibraq-riviera-sunset",
+   "nameAr": "ريفييرا سانسيت",
+   "nameLatin": "IBRAQ Riviera Sunset",
+   "collection": "summer",
    "kind": "full",
-   "code": "IBR-SUMMER-OCEAN",
+   "code": "IBQ-RIVIERA-SUNSET",
    "sizeMl": null,
-   "description": "A collection carefully crafted to defy the summer heat with refreshing elegance and quiet luxury. It leaves a lasting impression, one that settles, remains, and becomes part of your essence. A blend of mystery, freshness, and softness. Ideal for daytime wear, refined summer outings, and bright, elegant appearances. Includes: Ocean Whisper (100ml) Peach, rose amber, musk patchouli, sandalwood Sunrise Melody (100ml) Mandarin, bitter orange, blackcurrant – lavender, jasmine, orange blossom – vanilla, cedarwood, amber, musk Red Coral (100ml) Mandarin, coriander, peach, jasmine, rose clove, orange blossom white musk, sandalwood, vanilla. Also includes 3 perfumes (10ml each): Sea Breeze (10ml) Chasing Waves (10ml) Riviera Sunset (10ml)",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/summer-ocean",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/riviera-sunset/p183312046",
    "images": [
     {
-     "file": "summer-ocean-1.webp",
+     "file": "riviera-sunset-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "summer-ocean-2.webp",
+     "file": "riviera-sunset-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "summer-ocean-3.webp",
+     "file": "riviera-sunset-notes.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "summer-ocean-4.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "notes"
     }
    ],
    "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-red-coral",
+   "nameAr": "ريد كورال",
+   "nameLatin": "IBRAQ Red Coral",
+   "collection": "summer",
+   "kind": "full",
+   "code": "IBQ-RED-CORAL",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/red-coral/p934459637",
+   "images": [
+    {
+     "file": "red-coral-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "red-coral-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "red-coral-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-chasing-waves",
+   "nameAr": "تشيسينغ ويفز",
+   "nameLatin": "IBRAQ Chasing Waves",
+   "collection": "summer",
+   "kind": "full",
+   "code": "IBQ-CHASING-WAVES",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/chasing-waves/p1022841729",
+   "images": [
+    {
+     "file": "chasing-waves-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "chasing-waves-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "chasing-waves-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-sunrise-melody",
+   "nameAr": "صن رايز ميلودي",
+   "nameLatin": "IBRAQ Sunrise Melody",
+   "collection": "summer",
+   "kind": "full",
+   "code": "IBQ-SUNRISE-MELODY",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/sunrise-melody/p459779193",
+   "images": [
+    {
+     "file": "sunrise-melody-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "sunrise-melody-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "sunrise-melody-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-vicuna-lthr",
+   "nameAr": "فيكونا ليذر",
+   "nameLatin": "IBRAQ Vicuna LTHR",
+   "collection": "leather",
+   "kind": "full",
+   "code": "IBQ-VICUNA-LTHR",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/vicuna-lthr/p1418210804",
+   "images": [
+    {
+     "file": "vicuna-lthr-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "vicuna-lthr-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "vicuna-lthr-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 75000
+  },
+  {
+   "slug": "ibraq-malayan-lthr",
+   "nameAr": "مالايان ليذر",
+   "nameLatin": "IBRAQ Malayan LTHR",
+   "collection": "leather",
+   "kind": "full",
+   "code": "IBQ-MALAYAN-LTHR",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/malayan-lthr/p788905531",
+   "images": [
+    {
+     "file": "malayan-lthr-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "malayan-lthr-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "malayan-lthr-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 75000
+  },
+  {
+   "slug": "ibraq-manta-lthr",
+   "nameAr": "مانتا ليذر",
+   "nameLatin": "IBRAQ Manta LTHR",
+   "collection": "leather",
+   "kind": "full",
+   "code": "IBQ-MANTA-LTHR",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/manta-lthr/p1755802804",
+   "images": [
+    {
+     "file": "manta-lthr-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "manta-lthr-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "manta-lthr-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 75000
+  },
+  {
+   "slug": "ibraq-massai-lthr",
+   "nameAr": "ماساي ليذر",
+   "nameLatin": "IBRAQ Massai LTHR",
+   "collection": "leather",
+   "kind": "full",
+   "code": "IBQ-MASSAI-LTHR",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/massai-lthr/p600930336",
+   "images": [
+    {
+     "file": "massai-lthr-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "massai-lthr-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "massai-lthr-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 75000
+  },
+  {
+   "slug": "ibraq-mini-lthr-collection",
+   "nameAr": "ميني ليذر كولكشن",
+   "nameLatin": "IBRAQ Mini LTHR Collection",
+   "collection": "leather",
+   "kind": "discovery_box",
+   "code": "IBQ-MINI-LTHR-COLLECTION",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/mini-lthr-collection/p1457200920",
+   "images": [
+    {
+     "file": "mini-lthr-collection-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "mini-lthr-collection-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "mini-lthr-collection-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 45000
+  },
+  {
+   "slug": "ibraq-mega-mini-diamond",
+   "nameAr": "ميغا ميني دايموند",
+   "nameLatin": "IBRAQ Mega Mini Diamond",
+   "collection": "coffrets",
+   "kind": "discovery_box",
+   "code": "IBQ-MEGA-MINI-DIAMOND",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/mega-mini-diamond/p939243037",
+   "images": [
+    {
+     "file": "mega-mini-diamond-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "mega-mini-diamond-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "ibraq-irth-oils",
+   "nameAr": "زيوت إرث",
+   "nameLatin": "IBRAQ Irth Oils",
+   "collection": "irth",
+   "kind": "discovery_box",
+   "code": "IBQ-IRTH-OILS",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/irth-oils/p776593798",
+   "images": [
+    {
+     "file": "irth-oils-hero.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "irth-oils-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "irth-oils-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 65000
   },
   {
    "slug": "ibraq-irth-collection",
-   "nameAr": "IRTH NATIONAL BOX 100ML 3 IN 1",
-   "nameLatin": "IBRAQ IRTH NATIONAL BOX 100ML 3 IN 1",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-IRTH-COLLECTION",
-   "sizeMl": 100,
-   "description": "In the heart of the desert, where the palm stands tall as a symbol of life and generosity, the IRTH collection is born.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/irth-collection",
-   "images": [
-    {
-     "file": "irth-collection-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "irth-collection-2.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-gift-musk-qamar-package",
-   "nameAr": "MUSK MINI QAMAR 10ML + 6ML",
-   "nameLatin": "IBRAQ MUSK MINI QAMAR 10ML + 6ML",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-GIFT-MUSK-QAMAR-PACKAGE",
-   "sizeMl": 10,
-   "description": "Qamar Musk Oil 3ML Qamar Musk 10ML",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/gift-musk-qamar-package",
-   "images": [
-    {
-     "file": "gift-musk-qamar-package-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-royal-musk-collection",
-   "nameAr": "MUSK COLLECTION - 3*3 SLQ",
-   "nameLatin": "IBRAQ MUSK COLLECTION - 3*3 SLQ",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-ROYAL-MUSK-COLLECTION",
+   "nameAr": "مجموعة إرث",
+   "nameLatin": "IBRAQ Irth Collection",
+   "collection": "irth",
+   "kind": "discovery_box",
+   "code": "IBQ-IRTH-COLLECTION",
    "sizeMl": null,
-   "description": "A luxurious musk fragrance set featuring three of Ibraq’s most loved and distinctive musk scents. Inspired by the harmony of the sky, this elegant collection captures the beauty of the night, the warmth of the sun, and the serenity of the moon. Soft musk blends with delicate notes to create fragrances that feel fresh, radiant, and comforting throughout the day. Perfect for everyday wear or as a thoughtful gift for musk lovers. Main Perfumes (75 mL): Al Qamar Musk Al Shams Musk Al Layl Musk Mini Musk Collection (10 mL): Al Qamar Musk Al Shams Musk Al Layl Musk",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/royal-musk-collection",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/irth-collection/p1219908928",
    "images": [
     {
-     "file": "royal-musk-collection-1.webp",
+     "file": "irth-collection-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "irth-collection-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "irth-collection-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 65000
   },
   {
-   "slug": "ibraq-musk-selection",
-   "nameAr": "Musk Selection",
-   "nameLatin": "IBRAQ Musk Selection",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-MUSK-SELECTION",
+   "slug": "ibraq-irth-collection-2",
+   "nameAr": "مجموعة إرث — الإصدار الثاني",
+   "nameLatin": "IBRAQ Irth Collection II",
+   "collection": "irth",
+   "kind": "discovery_box",
+   "code": "IBQ-IRTH-COLLECTION-2",
    "sizeMl": null,
-   "description": "A luxurious musk fragrance set featuring a curated selection. Designed for musk lovers who enjoy soft, elegant fragrances that feel fresh and comforting throughout the day. Delicate fruity and powdery notes blend with smooth musk, creating a balanced scent experience perfect for daily wear or as a thoughtful gift. Main Perfumes (75 mL): Pomegranate Musk Powder Musk Dusk Musk Mini Musk Collection (10 mL): Sun Musk Moon Musk Night Musk",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/musk-selection",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/irth-collection/p487797033",
    "images": [
     {
-     "file": "musk-selection-1.webp",
+     "file": "irth-collection-2-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "irth-collection-2-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "irth-collection-2-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 65000
   },
   {
-   "slug": "ibraq-diamond-grey-box-3-in-1",
-   "nameAr": "DIAMOND GREY BOX 75 ML 3 IN 1 (ES, WR, NC)",
-   "nameLatin": "IBRAQ DIAMOND GREY BOX 75 ML 3 IN 1 (ES, WR, NC)",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-DIAMOND-GREY-BOX-3-IN-1",
-   "sizeMl": 75,
-   "description": "The luxurious shades of gray come together in a blend of elegance and tranquility. The collection includes White Regent with its refined purity, Emerald with its captivating warmth, and Gray with its enchanting mystery. A complete experience that embodies serenity of the senses and offers a presence of refined grace that never fades with time. Grey Box (75 mL): Nude Coral Diamond White Regent Diamond Emerald Grey Diamond",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-grey-box-3-in-1",
-   "images": [
-    {
-     "file": "diamond-grey-box-3-in-1-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "diamond-grey-box-3-in-1-2.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "diamond-grey-box-3-in-1-3.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "diamond-grey-box-3-in-1-4.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-diamond-blue-box-3-in-1",
-   "nameAr": "DIAMOND BLUE BOX 75 ML 3 IN 1 (BA, BR, SL)",
-   "nameLatin": "IBRAQ DIAMOND BLUE BOX 75 ML 3 IN 1 (BA, BR, SL)",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-DIAMOND-BLUE-BOX-3-IN-1",
-   "sizeMl": 75,
-   "description": "A collection inspired by the colors of the sea and the clarity of the sky. Blending heritage and modernity in captivating fragrance compositions that touch memories. Each note reflects a balance between freshness and strength, leaving an unforgettable impression. Blue Box (75 mL): Saphire Leather Balas Rose Blue Diamond",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/diamond-blue-box-3-in-1",
-   "images": [
-    {
-     "file": "diamond-blue-box-3-in-1-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    },
-    {
-     "file": "diamond-blue-box-3-in-1-2.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    },
-    {
-     "file": "diamond-blue-box-3-in-1-3.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-musk-duhn-5-in-1",
-   "nameAr": "MUSK DUHN 5 IN 1",
-   "nameLatin": "IBRAQ MUSK DUHN 5 IN 1",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-MUSK-DUHN-5-IN-1",
+   "slug": "ibraq-diamond-blue-box-2",
+   "nameAr": "صندوق دايموند الأزرق",
+   "nameLatin": "IBRAQ Diamond Blue Box 2",
+   "collection": "coffrets",
+   "kind": "bundle",
+   "code": "IBQ-DIAMOND-BLUE-BOX-2",
    "sizeMl": null,
-   "description": "These concentrated, long-lasting, and profound oils evoke authentic Eastern tastes with a touch of modern elegance. They are perfect for everyday use, special occasions, or even as a personal fragrance ritual to accompany you at all times. Each oil in this collection possesses its own unique fragrance signature, but they all share the spirit of purity, longevity, and sophistication for which Ebraq is renowned. Contents of the Musk Oil Box – Ibraq: Special Musk: A pure and elegant musk, serene and profound, reflecting both luxury and simplicity. Powder Musk: A soft, powdery musk, clean and warm, offering a sense of comfort and refined femininity. Raspberry Musk: An alluring blend of musk and raspberry, vibrant, youthful, and with an elegantly sweet touch. Blueberry Musk: A refreshing, fruity musk with soft blueberry notes that add a distinctive radiance. Pomegranate Musk: A rich musk with",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/musk-duhn-5-in-1",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/diamond-blue-box--2/p659576714",
    "images": [
     {
-     "file": "musk-duhn-5-in-1-1.webp",
+     "file": "diamond-blue-box-2-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-summer-musk-collection",
-   "nameAr": "Summer Musk Collection",
-   "nameLatin": "IBRAQ Summer Musk Collection",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-SUMMER-MUSK-COLLECTION",
-   "sizeMl": null,
-   "description": "A luxurious summer-inspired fragrance set featuring Ibraq’s most iconic and best-selling musk perfumes. Designed for musk lovers who seek a lasting sense of freshness, softness, and elegance—even in the summer heat. Delicate fruity and floral notes add a refreshing twist, making it perfect for daily wear or as a thoughtful gift. Main Perfumes (75 mL): Special Musk Powder Musk Pomegranate Musk Mini Musk Collection (10mL): Special Musk Powder Musk Pomegranate Musk Blueberry Musk Sun Musk Powdered Pomegranate Musk",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/summer-musk-collection",
-   "images": [
-    {
-     "file": "summer-musk-collection-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "summer-musk-collection-2.webp",
+     "file": "diamond-blue-box-2-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "summer-musk-collection-3.webp",
+     "file": "diamond-blue-box-2-notes.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 129000
   },
   {
-   "slug": "ibraq-french-tobacco-all-over-spray",
-   "nameAr": "ALL OVER SPRAY FRENCH TOBACCO 125ML",
-   "nameLatin": "IBRAQ ALL OVER SPRAY FRENCH TOBACCO 125ML",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-FRENCH-TOBACCO-ALL-OVER-SPRAY",
-   "sizeMl": 125,
-   "description": "Arm. Refined. Addictive. Indulge in the elegance of French Tobacco by IBRAQ , a luxurious all-over-spray designed for those who appreciate depth, warmth, and sophisticated character. This 125ml body spray delivers a smooth tobacco-inspired fragrance that feels rich yet perfectly balanced, ideal for daily wear, layering with your perfume, or refreshing throughout the day. Crafted for modern individuals who enjoy bold yet refined scents, French Tobacco leaves a memorable trail wherever you go.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/french-tobacco-all-over-spray",
-   "images": [
-    {
-     "file": "french-tobacco-all-over-spray-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-spanish-tobacco-all-over-spray",
-   "nameAr": "ALL-OVER SPRAY SPANISH TOBACCO 125ML",
-   "nameLatin": "IBRAQ ALL-OVER SPRAY SPANISH TOBACCO 125ML",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-SPANISH-TOBACCO-ALL-OVER-SPRAY",
-   "sizeMl": 125,
-   "description": "Spanish Tobacco All Over Spray is an ode to timeless masculinity, where rich tobacco leaves meet smooth spices and golden warmth. Crafted for those who appreciate depth and character, this fragrance wraps the skin in a confident aura that feels both classic and modern. From the very first spray, Spanish Tobacco reveals a deep, smoky elegance softened by subtle sweetness, creating a balanced scent that lingers effortlessly throughout the day. Designed for versatility, it can be worn on the body, clothes, or layered with your favorite fragrance to enhance longevity and projection. Fragrance Character Dominant Notes: Warm tobacco, soft spices Mood: Sophisticated, bold, confident Longevity: Long-lasting, all-day freshness Style: Masculine, elegant, powerful",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/spanish-tobacco-all-over-spray",
-   "images": [
-    {
-     "file": "spanish-tobacco-all-over-spray-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-vintage-tobacco-collection",
-   "nameAr": "VINTAGE TOBACCO COLLECTION",
-   "nameLatin": "IBRAQ VINTAGE TOBACCO COLLECTION",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-VINTAGE-TOBACCO-COLLECTION",
+   "slug": "ibraq-vintage-tobacco-gift",
+   "nameAr": "هدية فينتج توباكو",
+   "nameLatin": "IBRAQ Vintage Tobacco Gift",
+   "collection": "coffrets",
+   "kind": "bundle",
+   "code": "IBQ-VINTAGE-TOBACCO-GIFT",
    "sizeMl": null,
-   "description": "In the world of tobacco, Vintage Tobacco stands apart as a masterpiece that restores the prestige of tobacco with irresistible luxury, a fragrance that blends the authenticity of the past with the elegance of the present. It opens with enveloping notes of oak, amber, and caramel, then unfolds into tonka, oud, and cognac to create a presence that speaks of strength and refinement. The final touch settles into musk, vanilla, and praline, leaving a luxurious, long-lasting trail wherever it goes. Aromatic Note: Top Notes: Cognac, Raspberry Heart Notes: Tonka Bean, Caramel Base Notes: Oak, Parline, Oud, Oakmoss, Vanilla",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/vintage-tobacco-collection",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/vintage-tobacco-gift/p1421357631",
    "images": [
     {
-     "file": "vintage-tobacco-collection-1.webp",
+     "file": "vintage-tobacco-gift-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
     },
     {
-     "file": "vintage-tobacco-collection-2.webp",
+     "file": "vintage-tobacco-gift-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "box"
     },
     {
-     "file": "vintage-tobacco-collection-3.webp",
+     "file": "vintage-tobacco-gift-notes.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "lifestyle"
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 129000
   },
   {
-   "slug": "ibraq-deer-musk-6ml-1",
-   "nameAr": "Deer Musk 6ml",
-   "nameLatin": "IBRAQ Deer Musk 6ml",
-   "collection": null,
+   "slug": "ibraq-diamond-grey",
+   "nameAr": "دايموند غراي",
+   "nameLatin": "IBRAQ Diamond Grey",
+   "collection": "coffrets",
    "kind": "full",
-   "code": "IBR-DEER-MUSK-6ML-1",
+   "code": "IBQ-DIAMOND-GREY",
    "sizeMl": null,
-   "description": null,
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/deer-musk-6ml-1",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/diamond-grey/p2118697053",
    "images": [
     {
-     "file": "deer-musk-6ml-1-1.webp",
+     "file": "diamond-grey-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "diamond-grey-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "diamond-grey-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 129000
   },
   {
-   "slug": "ibraq-deer-musk-3ml",
-   "nameAr": "Deer Musk 3ml",
-   "nameLatin": "IBRAQ Deer Musk 3ml",
-   "collection": null,
+   "slug": "ibraq-dor-tresor-jordi-fernandez",
+   "nameAr": "دور تريزور — جوردي فرنانديز",
+   "nameLatin": "IBRAQ D'Or Trésor — Jordi Fernandez",
+   "collection": "signature",
    "kind": "full",
-   "code": "IBR-DEER-MUSK-3ML",
+   "code": "IBQ-DOR-TRESOR-JORDI-FERNANDEZ",
    "sizeMl": null,
-   "description": null,
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/deer-musk-3ml",
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/dor-tresor-jordi-fernandez/p1732205610",
    "images": [
     {
-     "file": "deer-musk-3ml-1.webp",
+     "file": "dor-tresor-jordi-fernandez-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "dor-tresor-jordi-fernandez-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "dor-tresor-jordi-fernandez-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 149000
   },
   {
-   "slug": "ibraq-summer-collection-6-in-1-10ml-each",
-   "nameAr": "SUMMER COLLECTION 6 IN 1 10 ML/ Each",
-   "nameLatin": "IBRAQ SUMMER COLLECTION 6 IN 1 10 ML/ Each",
-   "collection": null,
+   "slug": "ibraq-elixir-de-bronze-quentin-bisch",
+   "nameAr": "إليكسير دو برونز — كوينتن بيش",
+   "nameLatin": "IBRAQ Elixir de Bronze — Quentin Bisch",
+   "collection": "signature",
    "kind": "full",
-   "code": "IBR-SUMMER-COLLECTION-6-IN-1-10ML-EACH",
-   "sizeMl": 10,
-   "description": "From the first shimmer of sunrise to the last golden flicker of dusk, our Mini Summer Collection captures six moments from a life lived by the sea, where breeze and memory intertwine.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/summer-collection-6-in-1-10ml-each",
+   "code": "IBQ-ELIXIR-DE-BRONZE-QUENTIN-BISCH",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/elixir-de-bronze-quentin-bisch/p1306964269",
    "images": [
     {
-     "file": "summer-collection-6-in-1-10ml-each-1.webp",
+     "file": "elixir-de-bronze-quentin-bisch-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "elixir-de-bronze-quentin-bisch-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "elixir-de-bronze-quentin-bisch-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 149000
   },
   {
-   "slug": "ibraq-all-over-spray-musk-powder-125ml",
-   "nameAr": "MUSK POWDER ALL OVER SPRAY 125ML",
-   "nameLatin": "IBRAQ MUSK POWDER ALL OVER SPRAY 125ML",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-ALL-OVER-SPRAY-MUSK-POWDER-125ML",
-   "sizeMl": 125,
-   "description": "Daily freshness with soft touches of musk and delicate powder, completed with notes of vanilla, amber, and cedarwood. Perfect for daily use, leaving the body with a clean feel and a smooth touch that lasts all day.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/all-over-spray-musk-powder-125ml",
+   "slug": "ibraq-diamond-grey-box-2",
+   "nameAr": "صندوق دايموند الرمادي",
+   "nameLatin": "IBRAQ Diamond Grey Box 2",
+   "collection": "coffrets",
+   "kind": "bundle",
+   "code": "IBQ-DIAMOND-GREY-BOX-2",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/diamond-grey-box-2/p2086553573",
    "images": [
     {
-     "file": "all-over-spray-musk-powder-125ml-1.webp",
+     "file": "diamond-grey-box-2-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "diamond-grey-box-2-box.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "box"
+    },
+    {
+     "file": "diamond-grey-box-2-notes.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 129000
   },
   {
-   "slug": "ibraq-all-over-spray-musk-special-125ml",
-   "nameAr": "MUSK SPECIAL ALL OVER SPRAY 125ML",
-   "nameLatin": "IBRAQ MUSK SPECIAL ALL OVER SPRAY 125ML",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-ALL-OVER-SPRAY-MUSK-SPECIAL-125ML",
-   "sizeMl": 125,
-   "description": "Daily freshness with notes of musk and amber, enriched with lily and rose, resting on a warm tonka base. Designed for everyday use to keep your body refreshed all day long.",
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/all-over-spray-musk-special-125ml",
+   "slug": "ibraq-diamond-maroon-box",
+   "nameAr": "صندوق دايموند العنابي",
+   "nameLatin": "IBRAQ Diamond Maroon Box",
+   "collection": "coffrets",
+   "kind": "bundle",
+   "code": "IBQ-DIAMOND-MAROON-BOX",
+   "sizeMl": null,
+   "sourceUrl": "https://saudi.ibraqperfumes.com/en/diamond-maroon-box/p1949805132",
    "images": [
     {
-     "file": "all-over-spray-musk-special-125ml-1.webp",
+     "file": "diamond-maroon-box-hero.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-gift-musk-sun-package",
-   "nameAr": "MUSK MINI SHAMS 10ML + 6ML",
-   "nameLatin": "IBRAQ MUSK MINI SHAMS 10ML + 6ML",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-GIFT-MUSK-SUN-PACKAGE",
-   "sizeMl": 10,
-   "description": null,
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/gift-musk-sun-package",
-   "images": [
+     "height": 1000,
+     "kind": "hero"
+    },
     {
-     "file": "gift-musk-sun-package-1.webp",
+     "file": "diamond-maroon-box-box.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-gift-musk-dusk-package",
-   "nameAr": "MUSK MINI FAJR 10ML + 6ML",
-   "nameLatin": "IBRAQ MUSK MINI FAJR 10ML + 6ML",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-GIFT-MUSK-DUSK-PACKAGE",
-   "sizeMl": 10,
-   "description": null,
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/gift-musk-dusk-package",
-   "images": [
+     "height": 1000,
+     "kind": "box"
+    },
     {
-     "file": "gift-musk-dusk-package-1.webp",
+     "file": "diamond-maroon-box-notes.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "notes"
     }
    ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "ibraq-iconic-collection-10x10ml",
-   "nameAr": "Iconic Collection 10x10ml",
-   "nameLatin": "IBRAQ Iconic Collection 10x10ml",
-   "collection": null,
-   "kind": "full",
-   "code": "IBR-ICONIC-COLLECTION-10X10ML",
-   "sizeMl": 10,
-   "description": null,
-   "sourceUrl": "https://usaibrahimalqurashi.com/products/iconic-collection-10x10ml",
-   "images": [
-    {
-     "file": "iconic-collection-10x10ml-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
+   "demoPriceMinor": 129000
   }
  ]
 }

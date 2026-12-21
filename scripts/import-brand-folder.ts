@@ -15,6 +15,9 @@ import * as inv from '../src/server/inventory/service';
 
 interface Manifest {
   brand: string; source: string; qty: number; branch: string;
+  /** true: this manifest IS the brand's catalogue — products of the brand not listed are archived, listed ones get these photos */
+  replace?: boolean;
+  collections?: { slug: string; nameAr: string; nameFr: string }[];
   products: { slug: string; nameAr: string; nameLatin: string; collection: string | null; kind: string; code: string;
     images: { file: string; width: number; height: number; kind: string }[]; demoPriceMinor?: number; sizeMl?: number | null; description?: string | null; sourceUrl?: string }[];
 }
@@ -41,8 +44,51 @@ export async function importFolder(dir: string, opts: { demoPrices?: boolean } =
     if (!brand) throw new Error(`brand ${m.brand} not found`);
     const [branch] = await t`SELECT id FROM branches WHERE code = ${m.branch}`;
     if (!branch) throw new Error(`branch ${m.branch} not found — create it in the admin first`);
+    for (const [k, c] of (m.collections ?? []).entries()) {
+      const [has] = await t`SELECT id FROM collections WHERE brand_id = ${brand.id} AND slug = ${c.slug}`;
+      if (!has) await catalog.upsertCollection(t, sys, { brandId: Number(brand.id), slug: c.slug, nameAr: c.nameAr, nameFr: c.nameFr, sort: k + 1 });
+    }
+    const attachImages = async (productId: number, p: Manifest['products'][number]) => {
+      for (const img of p.images) {
+        const key = `public/products/${m.brand}/${img.file}`;
+        const dest = join(storage, key);
+        await mkdir(join(dest, '..'), { recursive: true });
+        await copyFile(join(dir, img.file), dest);
+        const bytes = (await stat(dest)).size;
+        const [md] = await t`INSERT INTO media (storage_key, filename, mime, bytes, width, height, alt_ar, alt_fr, license_note)
+          VALUES (${key}, ${img.file}, 'image/webp', ${bytes}, ${img.width}, ${img.height}, ${p.nameAr}, ${p.nameLatin}, ${m.source})
+          ON CONFLICT (storage_key) DO UPDATE SET bytes = EXCLUDED.bytes, width = EXCLUDED.width, height = EXCLUDED.height, alt_ar = EXCLUDED.alt_ar, alt_fr = EXCLUDED.alt_fr, license_note = EXCLUDED.license_note RETURNING id`;
+        await catalog.attachMedia(t, sys, productId, Number(md.id), img.kind === 'notes' ? 'lifestyle' : img.kind === 'box' ? 'box' : 'bottle');
+      }
+    };
+    if (m.replace) {
+      // The manifest is the brand's whole catalogue: archive (never delete — orders keep their history) what it no longer lists.
+      const codes = m.products.map((p) => p.code.toUpperCase());
+      const gone = await t`SELECT DISTINCT p.id FROM products p WHERE p.brand_id = ${brand.id} AND NOT p.is_test_fixture AND p.status <> 'archived'
+        AND NOT EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND upper(s.code) = ANY(${codes}))`;
+      for (const g of gone) await t`UPDATE products SET status = 'archived', updated_at = now() WHERE id = ${g.id}`;
+      if (gone.length) done.push(`archived ${gone.length} ${m.brand} products not in the new catalogue`);
+      // an archived old item may hold the slug a new item needs: move the old one aside (its page was already hidden)
+      await t`UPDATE products SET slug = slug || '-archived-' || id WHERE brand_id = ${brand.id} AND status = 'archived' AND slug = ANY(${m.products.map((p) => p.slug)})
+        AND NOT EXISTS (SELECT 1 FROM skus s WHERE s.product_id = products.id AND upper(s.code) = ANY(${codes}))`;
+    }
     for (const p of m.products) {
       const [existing] = await t`SELECT id, product_id, price_minor FROM skus WHERE upper(code) = upper(${p.code})`;
+      const wantKeys = p.images.map((i) => `public/products/${m.brand}/${i.file}`).join('|');
+      const [cur] = existing ? await t`SELECT string_agg(md.storage_key, '|' ORDER BY pm.sort) AS k FROM product_media pm JOIN media md ON md.id = pm.media_id WHERE pm.product_id = ${existing.product_id}` : [];
+      if (existing && m.replace && cur?.k !== wantKeys) {
+        // Same perfume already in the store: switch it to the new photos, names and collection; stock and price history stay.
+        const productId = Number(existing.product_id);
+        const [col] = p.collection ? await t`SELECT id FROM collections WHERE brand_id = ${brand.id} AND slug = ${p.collection}` : [];
+        await t`UPDATE products SET name_ar = ${p.nameAr}, name_latin = ${p.nameLatin}, name_fr = ${p.nameLatin}, collection_id = ${col ? col.id : null}, theme = theme - 'accent' - 'accentSource', updated_at = now() WHERE id = ${productId}`;
+        await t`UPDATE skus SET size_ml = ${p.sizeMl ?? null} WHERE id = ${existing.id}`;
+        await t`DELETE FROM product_media WHERE product_id = ${productId}`;
+        await attachImages(productId, p);
+        await catalog.rebuildSearchDoc(t, productId);
+        if (opts.demoPrices && p.demoPriceMinor && Number(existing.price_minor) !== p.demoPriceMinor && existing.price_minor == null) await applyDemo(t, Number(existing.id), productId, p.demoPriceMinor);
+        done.push(`${p.code}  ${p.nameAr}  photos replaced`);
+        continue;
+      }
       if (existing) {
         // Already imported: only fill DEMO prices on a staging run when no price was set yet.
         if (opts.demoPrices && p.demoPriceMinor && existing.price_minor == null) {
@@ -57,16 +103,7 @@ export async function importFolder(dir: string, opts: { demoPrices?: boolean } =
         // official text from the brand's own store (source kept in media license notes and the manifest)
         ...(p.description ? (/[\u0600-\u06FF]/.test(p.description) ? { descriptionAr: p.description } : { descriptionFr: p.description }) : {}) });
       const skuId = await catalog.upsertSku(t, sys, { productId, code: p.code, kind: p.kind, sizeMl: p.sizeMl ?? null, priceMinor: null, status: 'draft' });
-      for (const img of p.images) {
-        const key = `public/products/${m.brand}/${img.file}`;
-        const dest = join(storage, key);
-        await mkdir(join(dest, '..'), { recursive: true });
-        await copyFile(join(dir, img.file), dest);
-        const bytes = (await stat(dest)).size;
-        const [md] = await t`INSERT INTO media (storage_key, filename, mime, bytes, width, height, alt_ar, alt_fr, license_note)
-          VALUES (${key}, ${img.file}, 'image/webp', ${bytes}, ${img.width}, ${img.height}, ${p.nameAr}, ${p.nameLatin}, ${m.source}) RETURNING id`;
-        await catalog.attachMedia(t, sys, productId, Number(md.id), img.kind === 'notes' ? 'lifestyle' : 'bottle');
-      }
+      await attachImages(productId, p);
       await inv.receive(t, sys, { skuId, branchId: Number(branch.id), qty: m.qty, unitCostMinor: 0, refType: 'opening_stock', refId: `import:${m.brand}`,
         reason: `رصيد افتتاحي من المالك — ${m.source}`, idempotencyKey: `import:${p.code}`, locationKind: 'sellable' });
       if (opts.demoPrices && p.demoPriceMinor) await applyDemo(t, skuId, productId, p.demoPriceMinor);

@@ -11,7 +11,8 @@ async function load(slug: string) {
   const sql = getSql();
   const [b] = await sql`SELECT id, slug, name_ar, name_fr, name_latin, description_ar, description_fr, (SELECT m.storage_key FROM media m WHERE m.id = brands.logo_media_id AND NOT m.is_private) AS logo_key FROM brands WHERE slug = ${slug} AND published`;
   if (!b) return null;
-  const cols = await sql`SELECT slug, name_ar, name_fr FROM collections WHERE brand_id = ${b.id} ORDER BY sort, id`;
+  const cols = await sql`SELECT slug, name_ar, name_fr FROM collections c WHERE brand_id = ${b.id}
+    AND EXISTS (SELECT 1 FROM products p WHERE p.collection_id = c.id AND p.status = 'published') ORDER BY sort, id`;
   return { b, cols };
 }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

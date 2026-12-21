@@ -183,12 +183,17 @@ export async function brandTiles(sql: Sql) {
 }
 /** Up to n white-background bottle shots of published products (for the hero trio), preferring the given brand. */
 export async function heroBottles(sql: Sql, brand = 'ibraq', n = 3) {
-  const rows = await sql`SELECT DISTINCT ON (p.id) p.slug, p.name_latin, m.storage_key, b.slug = ${brand} AS pref, p.published_at
+  const rows = await sql`SELECT DISTINCT ON (p.id) p.slug, p.name_latin, m.storage_key, b.slug = ${brand} AS pref, p.published_at, p.collection_id
     FROM products p JOIN brands b ON b.id = p.brand_id JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
     WHERE p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'bottle' AND NOT m.is_private AND p.collection_id IS NOT NULL
     ORDER BY p.id, pm.sort`;
   rows.sort((a, b) => Number(b.pref) - Number(a.pref) || String(a.slug).localeCompare(String(b.slug)));
-  return rows.slice(0, n).map((r) => ({ slug: r.slug as string, name: r.name_latin as string, url: '/media/' + String(r.storage_key).replace(/^public\//, '') }));
+  // one per collection first, so the trio shows the range (e.g. Diamond, Tobacco, Summer) rather than three of a kind
+  const seen = new Set<string>(); const pick = [];
+  for (const r of rows) if (!seen.has(String(r.collection_id)) && pick.length < n) { seen.add(String(r.collection_id)); pick.push(r); }
+  for (const r of rows) if (pick.length < n && !pick.includes(r)) pick.push(r);
+  return pick.map((r) => ({ slug: r.slug as string, name: r.name_latin as string, url: '/media/' + String(r.storage_key).replace(/^public\//, ''),
+    scene: /-hero\.webp$/.test(String(r.storage_key)) }));
 }
 /** A real lifestyle photo of the newest published product, for a hero that has no owner photo yet. */
 export async function heroFallbackPhoto(sql: Sql): Promise<{ url: string; slug: string; name: string } | null> {

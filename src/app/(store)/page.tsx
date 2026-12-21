@@ -54,7 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <Link href="/match" className="a-link">{ar ? 'لقى عطرك فـ 60 ثانية' : 'Trouver mon parfum'}</Link>
             </div>
           </div>
-          <div className="a-trio" aria-hidden={!bottles.length}>
+          <div className={`a-trio${bottles.length && bottles.every((b) => b.scene) ? ' a-trio-photos' : ''}`} aria-hidden={!bottles.length}>
             {bottles.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className={`a-bottle a-b${k}`} aria-label={b.name}><img src={b.url} alt={b.name} /></Link>)}
             <div className="a-plinth" aria-hidden />
           </div>
