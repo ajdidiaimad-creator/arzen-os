@@ -1,5 +1,6 @@
 import { getSql } from '@/server/core/db';
 import { getConfig } from '@/server/core/config';
+import { publicDeliveryInfo } from '@/server/shipping/service';
 import { lang as getLang, cartToken } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { Header, Footer } from '@/components/SiteChrome';
@@ -15,6 +16,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   // owner's uploaded logo (Site editor → store info) wins over the bundled brand file
   const [logo] = store.logo_media_id ? await sql`SELECT storage_key FROM media WHERE id = ${store.logo_media_id}` : [];
   store.logoUrl = logo ? '/media/' + String(logo.storage_key).replace(/^public\//, '') : '/brand/arzen-logo.png';
+  store.delivery = await publicDeliveryInfo(sql);
   const token = await cartToken();
   let count = 0;
   if (token && /^[0-9a-f-]{36}$/i.test(token)) {

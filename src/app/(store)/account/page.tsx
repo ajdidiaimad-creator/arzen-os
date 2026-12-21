@@ -7,6 +7,7 @@ import { customerOrders } from '@/server/orders/service';
 import * as loyalty from '@/server/loyalty/service';
 import * as customers from '@/server/customers/service';
 import * as store from '@/server/storefront/service';
+import { ReviewForms } from '@/components/ReviewForms';
 import { money, t } from '@/lib/i18n';
 import { OtpLogin, ConsentToggles, LogoutButton, DataRequests } from '@/components/AccountClient';
 import { statusLabel } from '@/components/OrderView';
@@ -22,6 +23,7 @@ export default async function Account() {
   const id = ctx.actor.customerId!;
   const [c] = await sql`SELECT name, phone_e164, referral_code, tier, tier_expires_at, loyalty_token FROM customers WHERE id = ${id}`;
   const [orders, points, card, consents, favs, credit] = await Promise.all([customerOrders(sql, ctx.actor), loyalty.pointsBalance(sql, id), loyalty.stampCard(sql, id), customers.consents(sql, id), store.favorites(sql, ctx.actor), loyalty.creditBalance(sql, id)]);
+  const toReview = await store.reviewable(sql, ctx.actor);
   // R16.01 membership card: the QR holds only an opaque token (no name/phone); the till resolves it on the server.
   // R17.05 share QR: only the public referral code, never the phone.
   const base = process.env.APP_URL ?? '';
@@ -57,6 +59,11 @@ export default async function Account() {
           </div>
         </div>
       </section>
+      {toReview.length > 0 && (
+        <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{lang === 'ar' ? 'قيّم العطور اللي شريتي' : 'Notez vos parfums'}</h2>
+          <ReviewForms lines={toReview.map((r: any) => ({ line_id: Number(r.line_id), name: r.name, name_latin: r.name_latin, number: r.number }))} csrf={ctx.csrf} lang={lang} />
+        </section>
+      )}
       <div className="two-col">
         <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{d.myOrders}</h2>
           {orders.length ? <table className="table"><tbody>{orders.map((o) => <tr key={o.id}><td><Link href={`/order/${o.trackingToken}`} dir="ltr">{o.number}</Link></td><td>{statusLabel(o.status, lang)}</td><td>{money(o.totalMinor, lang)}</td></tr>)}</tbody></table> : <p className="muted">—</p>}

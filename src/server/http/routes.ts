@@ -114,6 +114,7 @@ export const ROUTES: Record<string, Route> = {
     return { ok: true };
   } },
   'POST auth/customer/logout': { who: 'customer', run: async (c) => { if (c.customerToken) await auth.logout(c.sql, c.customerToken); c.clearCookie('arzen_customer'); return { ok: true }; } },
+  'POST reviews': { who: 'customer', schema: z.object({ orderLineId: id, rating: z.coerce.number().int().min(1).max(5), body: z.string().max(1000).optional() }), run: (c, b) => store.submitReview(c.sql, c.customer, b) },
   'POST favorites/toggle': { who: 'customer', schema: z.object({ productId: id }), run: (c, b) => store.toggleFavorite(c.sql, c.customer, b.productId) },
   'POST stock-alert': { who: 'customer', schema: z.object({ skuId: id, channel }), run: (c, b) => store.subscribeStockAlert(c.sql, c.customer, b.skuId, b.channel) },
   'POST consents': { who: 'customer', schema: z.object({ channel: z.enum(['whatsapp', 'sms', 'email', 'analytics', 'taste_profile']), granted: z.boolean() }), run: (c, b) => customers.recordConsent(c.sql, c.customer, c.customer.customerId!, b.channel, b.granted, 'account_settings') },

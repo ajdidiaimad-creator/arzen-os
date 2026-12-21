@@ -160,3 +160,10 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - Owner: «العطور المتحركة في مشاكل عند ازالة الخلفية» and «في التلفون مكيتحركوش هما الشريط ديال البراندات».
 - Cut-outs are now made with rembg's ISNet model (`scripts/hero-cutouts.py`) instead of the colour flood-fill (removed). 18 bottles from Assaf, Dkhoon Emirates and Laverne, each checked zoomed in; shots that kept a cast shadow or stray line are excluded.
 - The phone had reduced motion switched on, which stopped every animation. By the owner's choice the slow brand ribbon, the floating bottles and the hero rotation now run even then; everything else still honours reduced motion. A tap on a phone no longer pauses the ribbon or the rotation (pause only under a mouse hover).
+
+## ADR-028 — Owner review: trust row, free delivery over 800 MAD, real reviews, mobile fixes
+- Free delivery over 800 MAD (owner, 2026-12-21): migration 0009 sets `delivery_zones.free_threshold_minor` default 80000 and fills empty zones; still editable per zone in Shipping. The pricing engine already applies it and shows "remaining for free delivery".
+- Shown up front from the owner's own settings (`shipping.publicDeliveryInfo`): announcement bar ("توصيل مجاني فوق 800 درهم"), and a trust row under the hero: authenticity guarantee (emerald, first), free delivery threshold, delivery from the cheapest zone price (with days only when the owner sets them), cash on delivery. Nothing hard-coded.
+- Reviews: customers rate lines of their delivered/completed orders from their account (`POST reviews`); one per line; saved as `pending`; shown only after the owner publishes them in Catalog → Reviews. The home shows "آراء الزبناء" (first name, "شراء مؤكد", product link, average) only once real published reviews exist; no placeholder reviews.
+- Mobile: hero bottles sized in pixels so each bottle shows whole; «اسألنا» becomes a small round chat button in the free corner above the tab bar.
+- Still needed from the owner before launch: real prices, descriptions, delivery fees per city and delivery days.

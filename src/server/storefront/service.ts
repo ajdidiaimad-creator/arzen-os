@@ -131,3 +131,35 @@ export async function subscribeStockAlert(sql: Sql, actor: Actor, skuId: number,
     ON CONFLICT (customer_id, sku_id) DO UPDATE SET channel = EXCLUDED.channel, consented_at = EXCLUDED.consented_at, notified_at = NULL`;
   return { subscribed: true };
 }
+
+// ===== Customer reviews: verified purchases only, moderated before they show (ADR-028) =====
+/** Lines of this customer's delivered/completed orders that have no review yet. */
+export async function reviewable(sql: Sql, actor: Actor) {
+  if (actor.kind !== 'customer') return [];
+  return sql`SELECT ol.id AS line_id, p.id AS product_id, p.slug, COALESCE(p.name_ar, p.name_latin) AS name, p.name_latin, o.number
+    FROM order_lines ol JOIN orders o ON o.id = ol.order_id JOIN skus s ON s.id = ol.sku_id JOIN products p ON p.id = s.product_id
+    WHERE o.customer_id = ${actor.customerId} AND o.status IN ('delivered', 'completed') AND ol.kind = 'sale'
+      AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.order_line_id = ol.id)
+    ORDER BY o.created_at DESC, ol.id LIMIT 20`;
+}
+export async function submitReview(sql: Sql, actor: Actor, i: { orderLineId: number; rating: number; body?: string }) {
+  if (actor.kind !== 'customer') throw forbidden('سجّل الدخول باش تقيّم');
+  const [l] = await sql`SELECT ol.id, s.product_id FROM order_lines ol JOIN orders o ON o.id = ol.order_id JOIN skus s ON s.id = ol.sku_id
+    WHERE ol.id = ${i.orderLineId} AND o.customer_id = ${actor.customerId} AND o.status IN ('delivered', 'completed') AND ol.kind = 'sale'`;
+  if (!l || !l.product_id) throw forbidden('التقييم متاح غير للعطور اللي شريتي وتوصلتي بيها');
+  const [r] = await sql`INSERT INTO reviews (order_line_id, customer_id, product_id, rating, body, status)
+    SELECT ${l.id}, ${actor.customerId}, ${l.product_id}, ${i.rating}, ${i.body?.trim() || null}, 'pending'
+    WHERE NOT EXISTS (SELECT 1 FROM reviews WHERE order_line_id = ${l.id}) RETURNING id`;
+  if (!r) throw conflict('already_reviewed', 'سبق ليك قيّمتي هاد العطر');
+  return { id: Number(r.id), status: 'pending' as const };
+}
+/** Latest published reviews for the home page: first name only, verified purchase. Empty until real customers review. */
+export async function latestReviews(sql: Sql, n = 6) {
+  const rows = await sql`SELECT r.rating, r.body, r.created_at, split_part(COALESCE(c.name, ''), ' ', 1) AS first_name, p.slug, p.name_latin
+    FROM reviews r JOIN products p ON p.id = r.product_id LEFT JOIN customers c ON c.id = r.customer_id
+    WHERE r.status = 'published' AND r.body IS NOT NULL AND length(r.body) >= 10 AND p.status = 'published' ${process.env.APP_ENV === 'production' ? sql`AND NOT p.is_test_fixture` : sql``}
+    ORDER BY r.created_at DESC LIMIT ${n}`;
+  const [agg] = await sql`SELECT COUNT(*)::int AS n, ROUND(AVG(rating)::numeric, 1) AS avg FROM reviews r JOIN products p ON p.id = r.product_id WHERE r.status = 'published' ${process.env.APP_ENV === 'production' ? sql`AND NOT p.is_test_fixture` : sql``}`;
+  return { items: rows.map((r) => ({ rating: Number(r.rating), body: String(r.body), name: (r.first_name as string) || null, slug: r.slug as string, product: r.name_latin as string })),
+    count: Number(agg?.n ?? 0), average: agg?.avg != null ? Number(agg.avg) : null };
+}

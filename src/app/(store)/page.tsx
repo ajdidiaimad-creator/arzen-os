@@ -1,6 +1,8 @@
 import { getSql } from '@/server/core/db';
 import { renderPage, heroFallbackPhoto, brandTiles, heroBottles, heroCutouts } from '@/server/cms/service';
 import { HeroRotator } from '@/components/HeroRotator';
+import { publicDeliveryInfo } from '@/server/shipping/service';
+import { latestReviews } from '@/server/storefront/service';
 import * as flash from '@/server/flash/service';
 import * as catalog from '@/server/catalog/service';
 import { lang as getLang, staffContext } from '@/server/http/context';
@@ -29,6 +31,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const [dayPick, bottles, cutouts, tiles, best, ibraq, newest] = await Promise.all([catalog.perfumeOfTheDay(sql, undefined, liveFlash?.slug), heroBottles(sql), heroCutouts(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
     catalog.listProducts(sql, { brand: 'ibraq' }), catalog.listProducts(sql, { sort: 'new' })]);
   const total = tiles.reduce((a, b) => a + b.count, 0);
+  const [delivery, reviews] = await Promise.all([publicDeliveryInfo(sql), latestReviews(sql)]);
+  const mad = (m: number) => (m / 100).toLocaleString('en-US');
   const notes = ar ? ['عود', 'مسك', 'عنبر', 'ورد', 'زعفران'] : ['Oud', 'Musc', 'Ambre', 'Rose', 'Safran'];
   const moods: { k: string; t: [string, string]; s: [string, string] }[] = [
     { k: 'seduction', t: ['جاذبية', 'Séduction'], s: ['ورد، فواكه، فانيلا… حضور ما يتنساش', 'Rose, fruits, vanille'] },
@@ -61,11 +65,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <div className="a-plinth" aria-hidden />
           </div>)}
         </div>
-        <ul className="container a-facts" data-reveal>
-          <li><b>06</b><span>{ar ? 'دور عطور خليجية' : 'maisons du Golfe'}</span></li>
-          <li><b>{total}+</b><span>{ar ? 'عطر أصلي' : 'parfums authentiques'}</span></li>
-          <li><b>COD</b><span>{ar ? 'الدفع عند الاستلام' : 'paiement à la livraison'}</span></li>
-          <li><b>MA</b><span>{ar ? 'توصيل لكل المدن' : 'livraison partout'}</span></li>
+        <ul className="container a-trust" data-reveal aria-label={ar ? 'ضماناتنا' : 'Nos garanties'}>
+          <li className="a-trust-main"><i aria-hidden><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg></i>
+            <span><b>{ar ? 'ضمان الأصالة' : 'Authenticité garantie'}</b>{ar ? `${total}+ عطر أصلي 100% من ${tiles.length} دور خليجية` : `${total}+ parfums 100% originaux de ${tiles.length} maisons du Golfe`}</span></li>
+          {delivery?.freeOverMinor ? <li><i aria-hidden><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg></i>
+            <span><b>{ar ? 'التوصيل مجاني' : 'Livraison offerte'}</b>{ar ? `فوق ${mad(delivery.freeOverMinor)} درهم` : `dès ${mad(delivery.freeOverMinor)} MAD`}</span></li> : null}
+          {delivery?.fromMinor != null ? <li><i aria-hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></i>
+            <span><b>{ar ? `التوصيل من ${mad(delivery.fromMinor)} درهم` : `Livraison dès ${mad(delivery.fromMinor)} MAD`}</b>{delivery.etaMin && delivery.etaMax ? (ar ? `كيوصلك فـ ${delivery.etaMin}–${delivery.etaMax} أيام` : `en ${delivery.etaMin}–${delivery.etaMax} jours`) : (ar ? 'الثمن حسب المدينة، كيبان قبل التأكيد' : 'selon la ville, affiché avant validation')}</span></li> : null}
+          <li><i aria-hidden><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></svg></i>
+            <span><b>{ar ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</b>{ar ? 'خلّص ملي يوصلك العطر' : 'vous payez à réception'}</span></li>
         </ul>
       </section>
 
@@ -128,6 +136,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <div className="a-head" data-reveal><span className="a-idx">03</span><h2>{ar ? 'وصل حديثاً' : 'Nouveautés'}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div>
         <div className="grid m-grid">{newest.items.slice(0, 10).map((p, i) => <div key={p.id} data-reveal style={{ transitionDelay: `${(i % 5) * 50}ms` }}><ProductCard p={p} lang={lang} i={i} /></div>)}</div>
       </section>
+      {reviews.items.length > 0 && (
+        <section className="container a-sec a-reviews" aria-label={ar ? 'آراء الزبناء' : 'Avis clients'}>
+          <div className="a-head" data-reveal><h2>{ar ? 'آراء الزبناء' : 'Avis clients'}</h2>{reviews.average != null && <p>★ {reviews.average}/5 · {reviews.count} {ar ? 'تقييم من مشتريات مؤكدة' : 'avis d’achats vérifiés'}</p>}</div>
+          <div className="a-reviews-row">
+            {reviews.items.map((r, k) => (
+              <figure key={k} className="a-review" data-reveal>
+                <div className="a-review-stars" aria-label={`${r.rating}/5`}>{'★'.repeat(r.rating)}<span>{'★'.repeat(5 - r.rating)}</span></div>
+                <blockquote>{r.body}</blockquote>
+                <figcaption>{r.name ?? (ar ? 'زبون' : 'Client')} · <span className="a-verified">{ar ? 'شراء مؤكد' : 'Achat vérifié'}</span> · <Link href={`/p/${r.slug}`}>{r.product}</Link></figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
       <LoyaltyStrip lang={lang} />
     </div>
   );
