@@ -1415,10 +1415,3 @@ hr, .divider { border-color: var(--c-line); }
 .hs-v-night .hs-dust i { opacity: 0; }
 .hs-v-night .hs-trio .hs-reflect { position: absolute; top: 100%; left: 50%; translate: -50% 0; margin-top: 2px; }
 @media (max-width: 960px) { .hs-v-night { --beam-h: 236px; } }
-/* «عطر اليوم» picture (owner: «ضبط صورة العطر»): the whole bottle, not darkened, and the timer moved under the dial so it no longer covers it */
-.dd-in img.dd-photo { mix-blend-mode: normal; object-fit: cover; object-position: center 45%; transform: scale(1.02); }
-.dd-in:has(.dd-cut) { background: radial-gradient(circle at 50% 42%, #fffdf6 0%, #F3EFE8 58%, #E2D6BE 100%); }
-.dd-in img.dd-cut { width: auto; height: 74%; max-width: 70%; object-fit: contain; mix-blend-mode: normal; filter: drop-shadow(0 18px 16px rgba(6,31,25,.35)); }
-.dd-stage:hover .dd-in img.dd-photo { transform: scale(1.06); }
-.dd-time { bottom: -3%; }
-.dd { margin-bottom: 34px; }
