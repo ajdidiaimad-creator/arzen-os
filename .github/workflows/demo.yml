@@ -66,8 +66,10 @@ jobs:
           echo "::notice title=DEMO_READY::$APP_URL"
           # Publish the live URL on a side branch so it can be read while the job is still running.
           git config user.name "arzen-demo-bot"; git config user.email "actions@users.noreply.github.com"
-          git checkout --orphan demo-status && git rm -rqf . && echo "$APP_URL" > DEMO_URL.txt && date -u >> DEMO_URL.txt
-          git add DEMO_URL.txt && git commit -qm "demo url" && git push -qf origin demo-status
+          # in a separate worktree: emptying the app's own checkout would delete public/ under the running server
+          git worktree add -q --detach /tmp/demo-status && cd /tmp/demo-status
+          git checkout -q --orphan demo-status && git rm -rqf . && echo "$APP_URL" > DEMO_URL.txt && date -u >> DEMO_URL.txt
+          git add DEMO_URL.txt && git commit -qm "demo url" && git push -qf origin demo-status && cd "$GITHUB_WORKSPACE"
           SECS=$(python3 -c "print(int(min(float('${{ inputs.hours }}'),5.8)*3600))")
           sleep "$SECS" || true
       - if: always()
