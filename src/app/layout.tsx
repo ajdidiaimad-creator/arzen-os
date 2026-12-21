@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { languages: { ar: '/', fr: '/?lang=fr' } },
   };
 }
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFDF9' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();

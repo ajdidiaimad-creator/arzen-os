@@ -39,12 +39,12 @@ describe('E14 CMS & storefront state', () => {
 
   it('theme: colour and font change with contrast guard, publish and rollback', async () => {
     const t0 = await cms.getTheme(sql());
-    expect(t0.colors.background).toBe('#FFFFFF');
+    expect(t0.colors.background).toBe('#FAF8F4');
     await expect(tx((t) => cms.saveThemeDraft(t, owner, { colors: { ...t0.colors, text: '#DDDDDD' } }))).rejects.toMatchObject({ code: 'low_contrast' });
     await expect(tx((t) => cms.saveThemeDraft(t, cashier, { colors: t0.colors }))).rejects.toMatchObject({ code: 'forbidden' });
     const d = await tx((t) => cms.saveThemeDraft(t, marketing, { colors: { ...t0.colors, accent: '#9C7F4F' }, fonts: { arabic: 'IBM Plex Sans Arabic', latin: 'Cormorant Garamond' } }, 'ذهبي أغمق'));
     expect(d.contrast.text).toBeGreaterThanOrEqual(4.5);
-    expect((await cms.getTheme(sql())).colors.accent).toBe('#B08D57'); // draft is not live
+    expect((await cms.getTheme(sql())).colors.accent).toBe('#C3A16A'); // draft is not live
     await expect(tx((t) => cms.publishTheme(t, cashier, 'x'))).rejects.toMatchObject({ code: 'forbidden' });
     const v = await tx((t) => cms.publishTheme(t, owner, 'اعتماد'));
     expect((await cms.getTheme(sql())).colors.accent).toBe('#9C7F4F');

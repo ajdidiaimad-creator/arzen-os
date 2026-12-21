@@ -10,7 +10,7 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   store: { name: 'ARZEN PARFUMS', tagline_ar: 'عطرك… بصمتك', tagline_fr: 'Votre parfum… votre empreinte', domain: 'arzenparfums.com',
     currency: 'MAD', languages: ['ar', 'fr'], default_language: 'ar', timezone: 'Africa/Casablanca',
     contact: { whatsapp: null, phone: null, email: null, address: null }, socials: { instagram: 'https://instagram.com/arzen.offers', tiktok: 'https://www.tiktok.com/@arzn.arzn' } },
-  theme: { colors: { background: '#FFFFFF', surface: '#F7F2EA', text: '#15120E', accent: '#B08D57', border: '#E9E1D3', accentText: '#FFFFFF', success: '#2F6B3F', warning: '#8A5A00', danger: '#A12C2C' },
+  theme: { colors: { background: '#FAF8F4', surface: '#F3EFE8', text: '#222522', accent: '#C3A16A', border: '#E8E2D9', accentText: '#FFFFFF', success: '#2F6B3F', warning: '#8A5A00', danger: '#8A3040' },
     fonts: { arabic: 'Tajawal', latin: 'Cormorant Garamond', headingArabic: 'Tajawal' }, radius: 14, spacing: 1, card: 'soft', grid: 'editorial',
     announcement: null, logo_media_id: null },
   tax: { enabled: false, rate_bps: null, prices_include_tax: true },
