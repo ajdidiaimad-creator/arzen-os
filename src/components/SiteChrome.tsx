@@ -37,6 +37,7 @@ export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: numb
           <Link href="/brand/dukhni">{ar ? 'دخون' : 'Dkhoon'}</Link>
           <Link href="/gift">{d.gifts}</Link>
           <Link href="/flash" className="m-nav-hot">{d.flash}</Link>
+          <Link href="/twin">{ar ? 'التوأم العطري' : 'Jumeau olfactif'}</Link>
           <Link href="/match">{d.discover}</Link>
         </div>
       </nav>

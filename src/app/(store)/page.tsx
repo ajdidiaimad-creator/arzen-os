@@ -58,6 +58,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <Link href="/shop" className="a-btn">{ar ? 'اكتشف المجموعة' : 'Découvrir'}<span aria-hidden>←</span></Link>
               <Link href="/match" className="a-link">{ar ? 'لقى عطرك فـ 60 ثانية' : 'Trouver mon parfum'}</Link>
             </div>
+            <Link href="/twin" className="a-twin-link">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا' : 'Un parfum culte en tête ? Trouvez son jumeau'}<span aria-hidden> ←</span></Link>
           </div>
           {cutouts.length >= 3 ? <HeroRotator items={cutouts} /> : (
           <div className={`a-trio${bottles.length && bottles.every((b) => b.scene) ? ' a-trio-photos' : ''}`} aria-hidden={!bottles.length}>

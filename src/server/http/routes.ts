@@ -38,6 +38,7 @@ import * as purchasing from '../purchasing/service';
 import * as lab from '../lab/service';
 import * as loyalty from '../loyalty/service';
 import * as referral from '../referral/service';
+import * as scent from '../scent/service';
 
 export interface Ctx {
   sql: Sql;
@@ -134,6 +135,14 @@ export const ROUTES: Record<string, Route> = {
   'GET match/options': { who: 'public', run: (c) => match.quizOptions(c.sql) },
   'POST match/recommend': { who: 'public', schema: z.object({ forWhom: z.enum(['me_men', 'me_women', 'men', 'women', 'any']).nullish(), families: z.array(z.string().max(40)).max(10).optional(), avoid: z.array(z.string().max(40)).max(10).optional(),
     occasion: z.string().max(40).nullish(), intensity: z.coerce.number().int().min(1).max(5).nullish(), budgetMinor: minor.nullish(), mode: z.enum(['full', 'try']).nullish() }), run: (c, b) => match.recommend(c.sql, b) },
+  'GET twin/suggest': { who: 'public', schema: z.object({ q: z.string().max(80) }), run: (c, b) => scent.suggest(c.sql, b.q) },
+  'POST twin/find': { who: 'public', schema: z.object({ q: z.string().max(80).optional(), referenceId: id.optional(), notes: z.array(z.string().max(40)).max(8).optional() }), run: async (c, b) => {
+    if (b.notes?.length) return { reference: null, items: await scent.twinsByNotes(c.sql, b.notes) };
+    let refId = b.referenceId ?? null;
+    if (!refId && b.q) refId = (await scent.suggest(c.sql, b.q, 1))[0]?.id ?? null;
+    if (b.q) await scent.logSearch(c.sql, b.q, refId);
+    return refId ? await scent.twinsFor(c.sql, refId) : { reference: null, items: [] };
+  } },
   'POST match/compare': { who: 'public', schema: z.object({ productIds: z.array(id).min(2).max(4) }), run: (c, b) => match.compare(c.sql, b.productIds) },
   'POST match/taste': { who: 'customer', schema: z.object({ answers: z.record(z.string(), z.any()), consent: z.boolean() }), run: (c, b) => match.saveTaste(c.sql, c.customer, b.answers as any, b.consent) },
   'POST match/forget': { who: 'customer', run: (c) => match.forgetTaste(c.sql, c.customer) },
@@ -189,6 +198,14 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/shipping/zone': { who: 'staff', schema: z.object({ id: id.optional(), city: z.string().min(2), district: z.string().max(80).nullish(), carrier: z.string().max(40).optional(), method: z.enum(['standard', 'express', 'pickup']).optional(), priceMinor: minor, perKgMinor: minor.optional(), freeThresholdMinor: minor.nullish(), etaMin: z.coerce.number().int().min(0).optional(), etaMax: z.coerce.number().int().min(0).optional(), codAvailable: z.boolean().optional(), active: z.boolean().optional() }), run: (c, b) => shipping.upsertZone(c.sql, c.staff, b as any) },
 
   // ======================= catalog =======================
+  'POST admin/scent/reference': { who: 'staff', schema: z.object({ id: id.optional(), name: z.string().min(1).max(120), house: z.string().min(1).max(120), aliases: z.array(z.string().max(80)).max(20).optional(),
+    gender: z.enum(['men', 'women', 'unisex']).nullish(), top: z.string().max(400).optional(), heart: z.string().max(400).optional(), base: z.string().max(400).optional(), key: z.string().max(400).optional(),
+    sourceUrl: z.string().url().max(400), active: z.boolean().optional() }), run: (c, b) => scent.upsertReference(c.sql, c.staff, b).then((id) => ({ id })) },
+  'POST admin/scent/picks': { who: 'staff', schema: z.object({ referenceId: id, productIds: z.array(id).max(6) }), run: (c, b) => scent.setPicks(c.sql, c.staff, b.referenceId, b.productIds).then(() => ({ ok: true })) },
+  'POST admin/products/scent': { who: 'staff', schema: z.object({ productId: id, top: z.string().max(400).optional(), heart: z.string().max(400).optional(), base: z.string().max(400).optional(), key: z.string().max(400).optional(),
+    source: z.enum(['official', 'supplier', 'arzen_opinion']), sourceUrl: z.string().url().max(400).optional().or(z.literal('').transform(() => undefined)), longevityH: z.coerce.number().int().min(1).max(72).nullish(),
+    sillage: z.coerce.number().int().min(1).max(4).nullish(), perfKind: z.enum(['official', 'opinion']).optional(), quote: z.string().max(400).optional(), seasons: z.array(z.enum(['spring', 'summer', 'autumn', 'winter'])).optional(),
+    wear: z.array(z.enum(['day', 'evening'])).optional() }), run: (c, b) => scent.saveProductScent(c.sql, c.staff, b.productId, b).then(() => ({ ok: true })) },
   'GET admin/skus': { who: 'staff', schema: z.object({ q: z.string().max(60).optional() }), run: (c, b) => catalog.adminSkuList(c.sql, c.staff, b.q) },
   'POST admin/products': { who: 'staff', schema: z.object({
     product: z.object({ id: id.optional(), brandId: id, collectionId: id.nullish(), nameAr: z.string().min(2).max(160), nameFr: z.string().min(2).max(160), nameLatin: z.string().min(2).max(160), descriptionAr: z.string().max(5000).optional(), descriptionFr: z.string().max(5000).optional(),

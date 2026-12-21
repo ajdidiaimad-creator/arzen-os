@@ -24,7 +24,7 @@ export async function rebuildSearchDoc(sql: Sql, productId: number) {
   const [p] = await sql`SELECT p.*, b.name_ar AS b_ar, b.name_fr AS b_fr, b.name_latin AS b_latin, b.synonyms AS b_syn, c.name_ar AS c_ar, c.name_fr AS c_fr
     FROM products p JOIN brands b ON b.id = p.brand_id LEFT JOIN collections c ON c.id = p.collection_id WHERE p.id = ${productId}`;
   const skus = await sql`SELECT code, barcode FROM skus WHERE product_id = ${productId}`;
-  const notes = ['top', 'heart', 'base'].flatMap((k) => (p.notes?.[k] ?? []).map((x: any) => `${x.ar ?? ''} ${x.fr ?? ''}`));
+  const notes = ['top', 'heart', 'base', 'key'].flatMap((k) => (p.notes?.[k] ?? []).map((x: any) => `${x.ar ?? ''} ${x.fr ?? ''}`));
   const doc = normalizeText([p.name_ar, p.name_fr, p.name_latin, ...(p.synonyms ?? []), p.b_ar, p.b_fr, p.b_latin, ...(p.b_syn ?? []), p.c_ar, p.c_fr, ...(p.families ?? []), ...notes,
     ...skus.map((s) => `${s.code} ${s.barcode ?? ''}`)].filter(Boolean).join(' '));
   await sql`UPDATE products SET search_doc = ${doc} WHERE id = ${productId}`;
@@ -77,8 +77,8 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
     if (!before) throw notFound('المنتج');
     await sql`UPDATE products SET brand_id = ${p.brandId}, collection_id = ${p.collectionId ?? null}, slug = ${slug}, name_ar = ${p.nameAr}, name_fr = ${p.nameFr}, name_latin = ${p.nameLatin},
       synonyms = ${p.synonyms ?? []}, description_ar = ${p.descriptionAr ?? null}, description_fr = ${p.descriptionFr ?? null}, gender = ${p.gender ?? null}, families = ${p.families ?? []},
-      moods = ${p.moods ?? []}, occasions = ${p.occasions ?? []}, seasons = ${p.seasons ?? []}, intensity = ${p.intensity ?? null}, concentration = ${p.concentration ?? null},
-      notes = ${sql.json(p.notes ?? {})}, performance = ${sql.json(p.performance ?? {})}, faq = ${sql.json(p.faq ?? [])}, theme = ${sql.json(p.theme ?? {})}, seo = ${sql.json(p.seo ?? {})},
+      moods = ${p.moods ?? []}, occasions = ${p.occasions ?? []}, seasons = ${p.seasons ?? before.seasons ?? []}, intensity = ${p.intensity ?? null}, concentration = ${p.concentration ?? null},
+      notes = ${sql.json(p.notes ?? before.notes ?? {})}, performance = ${sql.json(p.performance ?? before.performance ?? {})}, faq = ${sql.json(p.faq ?? before.faq ?? [])}, theme = ${sql.json(p.theme ?? before.theme ?? {})}, seo = ${sql.json(p.seo ?? before.seo ?? {})},
       origin = ${p.origin ?? null}, updated_at = now() WHERE id = ${id}`;
     if (before.slug !== slug && before.status === 'published') {
       await sql`INSERT INTO redirects (from_path, to_path) VALUES (${'/p/' + before.slug}, ${'/p/' + slug}) ON CONFLICT (from_path) DO UPDATE SET to_path = EXCLUDED.to_path`;
