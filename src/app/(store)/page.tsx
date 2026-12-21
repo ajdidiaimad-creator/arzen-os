@@ -67,9 +67,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </ul>
       </section>
 
-      <div className="a-ribbon" aria-hidden>
-        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}>{b.logo ? <img className="a-rib-logo" src={b.logo} alt="" /> : <i className="latin">{b.nameLatin}</i>}<span className="a-rib-sep" /></em>)}</span>)}</div>
-      </div>
+      <section className="container a-maisons" aria-label={ar ? 'الدور' : 'Les maisons'}>
+        <div className="a-maisons-k"><span>{ar ? 'الدور المختارة' : 'Maisons sélectionnées'}</span></div>
+        <ul className="a-maisons-row">
+          {tiles.map((b) => (
+            <li key={b.slug}>
+              <Link href={`/brand/${b.slug}`} className="a-maison">
+                {b.logo ? <img src={b.logo} alt={b.nameLatin} /> : <span className="latin a-maison-word">{b.nameLatin}</span>}
+                <span className="a-maison-meta">{ar ? b.nameAr : b.nameLatin} · {b.count} {ar ? 'عطر' : 'parfums'}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <DayPerfume p={dayPick} flash={liveFlash} lang={lang} />
 
