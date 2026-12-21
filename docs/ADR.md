@@ -100,3 +100,10 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - `src/lib/floral.ts` maps colour → flower; beige/gold bottles rotate through warm flowers so the grid stays varied.
 - Atelier accents move from saffron to a rose → coral → lavender gradient; hero gets four flower-coloured auras and falling petals (hidden with reduced motion).
 - Photos keep white source files; `mix-blend-mode: multiply` lets the backdrop show through.
+
+## ADR-019 — Moroccan touch (owner request: «ضف لمسة مغربية على نفس الديزاين»)
+- Same floral Atelier design; Moroccan elements added on top, no new photos or fonts.
+- Zellige khatam (eight-pointed star) tile as inline SVG: a band under the hero, a band on top of the footer, faint fill in the discovery box.
+- A Moroccan arch (doorway) with zellige fill and a star finial frames the hero bottles; mood cards become arched doorways.
+- Section numbers sit inside a khatam star; brand ribbon alternates ❀ with the star. Majorelle blue (#2f4fb5) is the Moroccan accent.
+- Hero line «عطور الخليج بذوق مغربي».

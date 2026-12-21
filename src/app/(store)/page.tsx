@@ -43,6 +43,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <div className="container a-hero-grid">
           <div className="a-hero-copy" data-reveal>
             <span className="a-kicker">{ar ? 'دار العطور الخليجية · المغرب' : 'Maison des parfums du Golfe · Maroc'}</span>
+            <span className="a-kicker-ma">{ar ? 'عطور الخليج بذوق مغربي' : 'Le Golfe, au goût marocain'}</span>
             <h1>{ar ? <>عطرك<br />بصمتك.</> : <>Votre parfum,<br />votre signature.</>}</h1>
             <div className="a-rotator" aria-label={notes.join(' · ')}>
               <span className="a-rot-label">{ar ? 'فيه ريحة' : 'Notes de'}</span>
@@ -54,6 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             </div>
           </div>
           <div className="a-trio" aria-hidden={!bottles.length}>
+            <div className="a-arch" aria-hidden />
             {bottles.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className={`a-bottle a-b${k}`} aria-label={b.name}><img src={b.url} alt={b.name} /></Link>)}
             <div className="a-plinth" aria-hidden />
           </div>
@@ -65,9 +67,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <li><b>MA</b><span>{ar ? 'توصيل لكل المدن' : 'livraison partout'}</span></li>
         </ul>
       </section>
+      <div className="ma-band" aria-hidden />
 
       <div className="a-ribbon" aria-hidden>
-        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}><i className="latin">{b.nameLatin}</i> {b.nameAr} <b>❀</b> </em>)}</span>)}</div>
+        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}><i className="latin">{b.nameLatin}</i> {b.nameAr} <b>❀</b><span className="a-khatam" /> </em>)}</span>)}</div>
       </div>
 
       <section className="container a-sec">
