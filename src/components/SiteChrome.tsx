@@ -12,7 +12,7 @@ export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: numb
       <div className="announce">{ar ? 'الدفع عند الاستلام  ·  توصيل لجميع مدن المغرب  ·  عطور أصلية 100%' : 'Paiement à la livraison  ·  Livraison partout au Maroc  ·  Parfums 100% authentiques'}</div>
       <div className="container m-hdr">
         <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
-          <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} />
+          <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />
         </Link>
         <form action="/shop" role="search" className="m-search">
           <label className="sr" htmlFor="hq">{d.search}</label>
@@ -49,7 +49,7 @@ export function Footer({ lang, store, pages = [] }: { lang: Lang; store: any; pa
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <img src={store?.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} style={{ height: 44 }} />
+          <img src={store?.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} style={{ height: 44 }} />
           <p className="muted">{d.footerAbout}</p>
           <p className="muted" style={{ fontSize: 13 }}>{store?.domain}</p>
         </div>

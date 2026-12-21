@@ -864,14 +864,15 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
   -webkit-background-clip: text; background-clip: text; opacity: .42;
 }
 /* ARZEN behind the hero in the logo's own letterforms (the wordmark image used as a mask), filled metallic gold */
-.a-word.a-word-logo { inset-inline: 0; margin-inline: auto; width: min(94vw, 1320px); aspect-ratio: 900 / 160; font-size: 0;
+.a-word.a-word-logo { inset-inline: 0; margin-inline: auto; width: min(94vw, 1320px); aspect-ratio: 1200 / 212; font-size: 0;
   -webkit-mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; mask: url(/brand/arzen-wordmark.png) center / contain no-repeat;
   -webkit-text-stroke: 0; color: transparent; }
 .pal-emerald .a-word.a-word-logo { background: linear-gradient(180deg, #f3e2b3 0%, #c9a464 45%, #a07b3c 100%); -webkit-background-clip: border-box; background-clip: border-box; opacity: .5; }
 @media (max-width: 960px) { .a-word.a-word-logo { top: 24%; width: 96vw; } }
 
 /* ADR-025 — POS in the storefront's emerald & gold: photo shelf by brand, calm cart, big pay button */
-.pos { --pe: #0e4a38; --pe2: #1f6b52; --pg: #b8955a; --pg2: #e9d39a; --pi: #faf7f0; background: var(--pi); }
+.pos, .pos-center { --pe: #0e4a38; --pe2: #1f6b52; --pg: #b8955a; --pg2: #e9d39a; --pi: #faf7f0; }
+.pos { background: var(--pi); }
 .pos-top { background: var(--pe); color: #f4ecd8; border-bottom: 0; box-shadow: inset 0 -3px 0 -2px var(--pg); padding: 12px 20px; }
 .pos-brand { display: inline-flex; align-items: center; gap: 10px; }
 .pos-brand img { height: 20px; width: auto; }
@@ -934,3 +935,68 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
 .pos-mark { height: 22px; width: auto; align-self: center; margin-bottom: 4px; }
 @media (max-width: 1100px) { .pos .pos-grid { grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; padding: 12px; } .pos-results { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .pos-who { display: none; } }
 @media (max-width: 700px) { .pos .pos-grid { grid-template-columns: 1fr; } .pos .pos-right { position: static; max-height: none; } }
+
+/* ADR-026 — back-office in the storefront's emerald & gold */
+.admin { --accent: #1f6b52; --accent-dark: #0e4a38; --accent-btn-top: #1f6b52; --accent-btn-bottom: #0e4a38; --surface: #f3efe4; --border: #e6dfcf; --ae: #0e4a38; --ag: #b8955a; --ag2: #e9d39a; background: #faf7f0; }
+.admin aside { background: linear-gradient(180deg, #0e4a38 0%, #0b3d2e 100%); border-inline-end: 0; box-shadow: inset -1px 0 0 rgba(233,211,154,.35); color: #f4ecd8; }
+.admin aside .logo { color: #f4ecd8; border-bottom: 1px solid rgba(233,211,154,.25); margin-bottom: 6px; }
+.admin aside .logo .s { color: var(--ag2); }
+.admin aside a { color: rgba(244,236,216,.82); position: relative; transition: background .15s, color .15s; }
+.admin aside a:hover { background: rgba(233,211,154,.1); color: #fff; }
+.admin aside a[aria-current='page'] { background: rgba(233,211,154,.16); color: #fff; font-weight: 700; }
+.admin aside a[aria-current='page']::before { content: ''; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--ag); }
+.admin aside .grp { color: var(--ag2); opacity: .8; }
+.admin h1 { color: var(--ae); }
+.admin h1::after { content: ''; display: block; width: 44px; height: 2px; margin-top: 8px; background: var(--ag); border-radius: 2px; }
+.admin .panel { border-color: var(--border); border-radius: 16px; box-shadow: 0 12px 28px -24px rgba(14,74,56,.45); }
+.admin .panel.soft { background: #f3efe4; }
+.admin .btn-gold { background: var(--ae); box-shadow: inset 0 -3px 0 var(--ag), 0 8px 18px -10px rgba(14,74,56,.6); }
+.admin .btn-gold:hover { background: #1f6b52; filter: none; }
+.admin .btn-outline { border-color: var(--ae); color: var(--ae); }
+.admin .chip.on, .admin .chip[aria-pressed='true'] { background: var(--ae); border-color: var(--ae); color: #fff; box-shadow: inset 0 -2px 0 var(--ag); }
+.admin .table th { color: var(--ae); background: #f3efe4; }
+.admin .table tr:hover td { background: #fcfaf4; }
+.admin .input:focus { border-color: var(--ag); box-shadow: 0 0 0 3px rgba(184,149,90,.22); }
+.admin a { color: var(--ae); }
+.admin aside a { color: rgba(244,236,216,.82); }
+@media (max-width: 900px) { .admin aside { box-shadow: inset 0 -1px 0 rgba(233,211,154,.35); } .admin aside .logo { border-bottom: 0; margin: 0 8px 0 0; } }
+
+/* ADR-026 — POS receipt: 80 mm roll, black on white for thermal printers, framed card on screen */
+.pos-done { width: 100%; max-width: 420px; gap: 14px; }
+.pos-done-head { text-align: center; color: #f4ecd8; }
+.pos-done-head h2 { margin: 0; font-size: 26px; color: #fff; }
+.pos-change { margin-top: 8px; display: inline-flex; gap: 10px; align-items: baseline; background: rgba(233,211,154,.16); border: 1px solid rgba(233,211,154,.5); border-radius: 999px; padding: 8px 18px; font-size: 16px; }
+.pos-change b { font-size: 22px; color: #e9d39a; }
+.pos-done-btns { justify-content: center; gap: 10px; }
+.pos-done-btns .btn-outline { background: transparent; color: #f4ecd8; border-color: rgba(233,211,154,.6); }
+.rcpt { width: 80mm; max-width: 100%; margin: 0 auto; background: #fff; color: #111; padding: 18px 16px 16px; font-size: 12.5px; line-height: 1.45; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+  -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; mask: radial-gradient(circle 6px at 50% calc(100% + 1px), transparent 98%, #000) 0 0 / 16px 100% repeat-x; padding-bottom: 24px; }
+.rcpt-head { display: grid; justify-items: center; gap: 2px; text-align: center; padding-bottom: 10px; border-bottom: 1px dashed #999; }
+.rcpt-head img { width: 62%; height: auto; }
+.rcpt-sub { font-size: 9px; letter-spacing: .6em; margin: 2px 0 6px; margin-inline-end: -.6em; }
+.rcpt-small { font-size: 10.5px; color: #444; }
+.rcpt-meta { padding: 8px 0; border-bottom: 1px dashed #999; display: grid; gap: 2px; }
+.rcpt-meta div, .rcpt-totals div { display: flex; justify-content: space-between; gap: 8px; }
+.rcpt-meta span { color: #555; }
+.rcpt-lines { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.rcpt-lines td { padding: 6px 0; vertical-align: top; border-bottom: 1px dotted #ccc; }
+.rcpt-item { display: grid; gap: 1px; justify-items: start; }
+.rcpt-item b { font-weight: 700; }
+.rcpt-item span { color: #555; }
+.rcpt-lines td:last-child { text-align: end; white-space: nowrap; font-weight: 700; padding-inline-start: 8px; }
+.rcpt-disc { font-size: 11px; }
+.rcpt-totals { padding: 6px 0 8px; display: grid; gap: 2px; }
+.rcpt-grand { font-size: 16px; font-weight: 800; border-top: 1.5px solid #111; border-bottom: 1.5px solid #111; padding: 6px 0; margin: 4px 0; }
+.rcpt-pay { color: #333; }
+.rcpt-code { text-align: center; border: 1px dashed #999; border-radius: 6px; padding: 6px; margin: 4px 0 8px; font-size: 11.5px; }
+.rcpt-code b { display: block; font-size: 14px; letter-spacing: .12em; }
+.rcpt-foot { display: grid; justify-items: center; text-align: center; gap: 1px; padding-top: 8px; border-top: 1px dashed #999; }
+.rcpt-foot b { font-size: 14px; }
+@media print {
+  @page { size: 80mm auto; margin: 3mm; }
+  body * { visibility: hidden !important; }
+  .rcpt, .rcpt * { visibility: visible !important; }
+  .rcpt { position: absolute; inset: 0 auto auto 0; width: 74mm; box-shadow: none; border-radius: 0; padding: 0; -webkit-mask: none; mask: none; }
+  .pos-center { background: #fff !important; }
+}
+.pos-done-btns .btn-gold { background: linear-gradient(180deg, #e9d39a, #c9a464); color: #0e4a38; box-shadow: none; }

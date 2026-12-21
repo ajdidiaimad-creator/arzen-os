@@ -24,7 +24,7 @@ export default async function PartnerPortal() {
     <StaffProvider csrf={s.csrf}>
       <div dir="rtl" className="container" style={{ padding: '24px 16px 60px', maxWidth: 1100 }}>
         <div className="row between" style={{ marginBottom: 12 }}>
-          <div><img src="/brand/arzen-wordmark.png" alt="ARZEN" className="logo-img" style={{ height: 22 }} width={900} height={160} /><h1 style={{ margin: '6px 0 0' }}>مرحبًا {p.partner.name}</h1><p className="muted" style={{ margin: 0 }}>بوابة الشركاء · الحالة: {p.partner.status}</p></div>
+          <div><img src="/brand/arzen-wordmark.png" alt="ARZEN" className="logo-img" style={{ height: 22 }} width={1200} height={212} /><h1 style={{ margin: '6px 0 0' }}>مرحبًا {p.partner.name}</h1><p className="muted" style={{ margin: 0 }}>بوابة الشركاء · الحالة: {p.partner.status}</p></div>
           <LogoutButton />
         </div>
         {p.partner.status !== 'active' && <div className="alert alert-error">حسابك غير نشط حاليًا — لا تُحتسب عمولات جديدة. تواصل مع ARZEN.</div>}

@@ -43,5 +43,5 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
   await tender.fill('5000');
   await expect(page.locator('.pos-pay')).toBeEnabled();
   await page.locator('.pos-pay').click();
-  await expect(page.locator('pre.receipt')).toContainText('TOTAL MAD');
+  await expect(page.locator('.rcpt')).toContainText('TOTAL MAD');
 });

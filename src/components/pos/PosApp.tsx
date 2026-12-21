@@ -26,7 +26,7 @@ function OpenShift({ call, registers, me }: any) {
   return (
     <div className="pos-center">
       <div className="panel stack pos-card" style={{ maxWidth: 420, width: '100%' }}>
-        <img src="/brand/arzen-wordmark.png" alt="ARZEN" className="pos-mark" width={900} height={160} />
+        <img src="/brand/arzen-wordmark.png" alt="ARZEN" className="pos-mark" width={1200} height={212} />
         <h1 style={{ margin: 0 }}>فتح الوردية</h1>
         <p className="muted">{me}</p>
         {!registers.length && <div className="alert alert-error">لا يوجد صندوق في فرعك. اطلب من المدير إضافة فرع/صندوق من «الموظفون والفروع».</div>}
@@ -58,7 +58,7 @@ function Till({ call, shift, me, brands }: any) {
   const [pays, setPays] = useState<Pay[]>([{ method: 'cash', amount: '', tendered: '' }]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [receipt, setReceipt] = useState<{ text: string; number: string; orderId: number } | null>(null);
+  const [receipt, setReceipt] = useState<{ text: string; number: string; orderId: number; data: any } | null>(null);
   const [panel, setPanel] = useState<'none' | 'cash' | 'close' | 'held'>('none');
   const [key, setKey] = useState(newKey);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -138,7 +138,7 @@ function Till({ call, shift, me, brands }: any) {
         idempotencyKey: key, expectedTotalMinor: quote?.pricing?.totalMinor ?? null,
       });
       const rc: any = await call('GET', 'pos/receipt', { orderId: r.orderId });
-      setReceipt({ text: rc.text, number: r.number, orderId: r.orderId });
+      setReceipt({ text: rc.text, number: r.number, orderId: r.orderId, data: rc.receipt });
     } catch (e: any) { setErr(e.message); }
     setBusy(false);
   }
@@ -154,11 +154,13 @@ function Till({ call, shift, me, brands }: any) {
 
   if (receipt) return (
     <div className="pos-center">
-      <div className="panel stack pos-card" style={{ maxWidth: 460, width: '100%' }}>
-        <h2 style={{ margin: 0 }}>تم البيع ✓ {receipt.number}</h2>
-        {change > 0 && <div className="alert alert-ok" style={{ fontSize: 20 }}>الباقي للعميل: <b>{mad(change)}</b></div>}
-        <pre className="receipt" dir="ltr">{receipt.text}</pre>
-        <div className="row"><button className="btn btn-outline" onClick={() => window.print()}>طباعة الإيصال</button><button className="btn btn-gold" onClick={reset} autoFocus>بيع جديد</button></div>
+      <div className="pos-done stack">
+        <div className="pos-done-head">
+          <h2>تم البيع ✓</h2>
+          {change > 0 && <div className="pos-change">الباقي للعميل <b>{mad(change)}</b></div>}
+        </div>
+        <Receipt r={receipt.data} />
+        <div className="row pos-done-btns"><button className="btn btn-outline" onClick={() => window.print()}>طباعة الفاتورة</button><button className="btn btn-gold" onClick={reset} autoFocus>بيع جديد</button></div>
       </div>
     </div>
   );
@@ -167,7 +169,7 @@ function Till({ call, shift, me, brands }: any) {
   return (
     <div className="pos">
       <header className="pos-top">
-        <span className="pos-brand"><img src="/brand/arzen-wordmark-white.png" alt="ARZEN" width={900} height={160} /><b>POS</b></span>
+        <span className="pos-brand"><img src="/brand/arzen-wordmark-white.png" alt="ARZEN" width={1200} height={212} /><b>POS</b></span>
         <span className="pos-who">{shift.branch} · {shift.register} · {me}</span>
         <div className="pos-actions">
           <button className={`pos-tbtn${panel === 'held' ? ' on' : ''}`} onClick={() => setPanel(panel === 'held' ? 'none' : 'held')}>المعلّقة</button>
@@ -367,5 +369,59 @@ function HeldPanel({ call, shiftId, onResume }: any) {
     <div className="panel row" style={{ margin: 10, gap: 8, flexWrap: 'wrap' }}>
       {rows === null ? '…' : rows.length ? rows.map((r) => <button key={r.id} className="btn btn-outline btn-sm" onClick={async () => onResume(await call('POST', 'pos/resume', { id: Number(r.id) }))}>{r.label}</button>) : <span className="muted">لا عمليات معلّقة.</span>}
     </div>
+  );
+}
+
+const METHOD: Record<string, [string, string]> = { cash: ['نقدًا', 'Espèces'], card_pos: ['بطاقة', 'Carte'], bank_transfer: ['تحويل', 'Virement'] };
+const dh = (m: number) => (m / 100).toLocaleString('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Printable till receipt, laid out for an 80 mm thermal roll (also prints cleanly on A4). Data comes from pos/receipt. */
+function Receipt({ r }: { r: any }) {
+  const at = new Date(r.at);
+  const items = r.lines.reduce((t: number, l: any) => t + Number(l.qty), 0);
+  return (
+    <article className="rcpt" aria-label="الفاتورة">
+      <header className="rcpt-head">
+        <img src="/brand/arzen-wordmark.png" alt="ARZEN" width={1200} height={212} />
+        <span className="rcpt-sub">PARFUMS</span>
+        <span>{r.branch}</span>
+        {r.branchAddress && <span className="rcpt-small">{r.branchAddress}</span>}
+      </header>
+      <div className="rcpt-meta">
+        <div><span>فاتورة · Ticket</span><b dir="ltr">{r.number}</b></div>
+        <div><span>التاريخ · Date</span><b dir="ltr">{at.toLocaleDateString('fr-MA', { timeZone: 'Africa/Casablanca' })} {at.toLocaleTimeString('fr-MA', { timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit' })}</b></div>
+        {r.employee && <div><span>البائع · Vendeur</span><b>{r.employee}</b></div>}
+      </div>
+      <table className="rcpt-lines">
+        <tbody>
+          {r.lines.map((l: any, k: number) => (
+            <tr key={k}>
+              <td><div className="rcpt-item">
+                <b dir="ltr">{l.name}{l.size_ml ? ` · ${Number(l.size_ml)}ml` : ''}</b>
+                <span dir="ltr">{Number(l.qty)} × {dh(l.unit_price_minor)}{l.kind === 'gift' ? ' · هدية' : ''}</span>
+                {l.discount_minor > 0 && <span className="rcpt-disc">خصم · Remise −{dh(l.discount_minor)}</span>}
+              </div></td>
+              <td dir="ltr">{dh(l.line_total_minor)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="rcpt-totals">
+        <div><span>{items} قطعة · articles</span><span dir="ltr">{dh(r.subtotalMinor)}</span></div>
+        {r.discountMinor > 0 && <div><span>الخصومات · Remises</span><span dir="ltr">−{dh(r.discountMinor)}</span></div>}
+        {r.creditUsedMinor > 0 && <div><span>الرصيد · Avoir</span><span dir="ltr">−{dh(r.creditUsedMinor)}</span></div>}
+        <div className="rcpt-grand"><span>المجموع · TOTAL MAD</span><span dir="ltr">{dh(r.totalMinor)}</span></div>
+        {r.payments.map((p: any, k: number) => (
+          <div key={k} className="rcpt-pay"><span>{(METHOD[p.method] ?? [p.method, p.method]).join(' · ')}{p.reference ? ` (${p.reference})` : ''}</span><span dir="ltr">{dh(p.amount_minor)}</span></div>
+        ))}
+        {r.payments.filter((p: any) => Number(p.change_minor) > 0).map((p: any, k: number) => <div key={'c' + k} className="rcpt-pay"><span>الباقي · Rendu</span><span dir="ltr">{dh(Number(p.change_minor))}</span></div>)}
+      </div>
+      {r.referralCode && <div className="rcpt-code">كود الإحالة ديالك · Code parrainage <b dir="ltr">{r.referralCode}</b></div>}
+      <footer className="rcpt-foot">
+        <b>شكرًا لثقتكم</b>
+        <span>عطرك… بصمتك</span>
+        <span dir="ltr" className="rcpt-small">arzenparfums.com</span>
+      </footer>
+    </article>
   );
 }
