@@ -25,7 +25,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   return (
     <>
       <h1>الكتالوج</h1>
-      <Tabs base="/admin/catalog" current={tab} tabs={[['skus', 'المنتجات وSKU'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
+      <Tabs base="/admin/catalog" current={tab} tabs={[['skus', 'المنتجات وSKU'], ['decants', 'التقسيمات'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
       {product && <Section title={`${product.name_latin} — ${product.status}`} actions={<Link className="btn btn-ghost btn-sm" href="/admin/catalog">إغلاق</Link>}>
         <div className="row">{['draft', 'review', 'published', 'archived'].map((s) => s !== product.status && <Btn key={s} route="admin/products/status" fixed={{ productId: Number(product.id), status: s }} label={{ draft: 'مسودة', review: 'للمراجعة', published: 'نشر', archived: 'أرشفة' }[s]!} kind={s === 'published' ? 'gold' : 'outline'} />)}
           <Link className="btn btn-ghost btn-sm" href={`/p/${product.slug}`} target="_blank">عرض ↗</Link></div>
@@ -42,12 +42,14 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
         ]} />}
         {edit && <ScentForm product={product} />}
         {can(actor, 'price.edit') && <Act route="admin/skus/price" label="تغيير السعر" kind="outline" fields={[{ name: 'skuId', label: 'SKU', type: 'select', options: pSkus.map((s) => [Number(s.id), s.code] as [number, string]), required: true }, { name: 'priceMinor', label: 'السعر الجديد', type: 'money', required: true }, { name: 'compareAtMinor', label: 'السعر قبل التخفيض (اختياري)', type: 'money' }, { name: 'reason', label: 'السبب', required: true }]} />}
+        {edit && <Act route="admin/skus/decants" label="زيد تقسيمات لهاد العطر" kind="outline" fixed={{ productIds: [Number(product.id)] }} fields={[{ name: 'sizesMl', label: 'الأحجام بالمل (مثلا 5, 10)', required: true }]} />}
         {edit && <Act route="admin/skus" label="إضافة حجم/SKU" kind="outline" fixed={{ productId: Number(product.id), status: 'active' }} fields={[{ name: 'code', label: 'رمز SKU', required: true }, { name: 'barcode', label: 'الباركود' }, { name: 'kind', label: 'النوع', type: 'select', options: KINDS, required: true, def: 'full' }, { name: 'sizeMl', label: 'الحجم مل', type: 'number' }, { name: 'priceMinor', label: 'السعر', type: 'money' }, { name: 'weightG', label: 'الوزن غ', type: 'number' }, { name: 'parentSkuId', label: 'SKU الأصل (للعينات)', type: 'number' }]} />}
         <div className="row">{pMedia.map((m) => <img key={m.id} src={'/media/' + String(m.storage_key).replace(/^public\//, '')} alt={m.alt_ar ?? ''} style={{ width: 90, height: 90, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border)' }} />)}</div>
         {edit && <Upload productId={Number(product.id)} csrf={csrf} label="رفع صورة وإرفاقها" />}
         {priceHist.length > 0 && <Table rows={priceHist as any[]} cols={[['SKU', (h) => h.sku_id], ['السعر', (h) => mad(h.price_minor)], ['قبل التخفيض', (h) => mad(h.compare_at_minor)], 'reason', ['بواسطة', (h) => h.name ?? ''], ['الوقت', (h) => dt(h.at)]]} />}
       </Section>}
       {tab === 'skus' && <SkuTab actor={actor} sql={sql} q={sp.q} />}
+      {tab === 'decants' && <DecantTab actor={actor} sql={sql} />}
       {tab === 'new' && edit && <Section title="منتج جديد">
         <Act route="admin/products" label="إنشاء المنتج كمسودة" fields={[
           { name: 'product.brandId', label: 'العلامة', type: 'select', options: brandOpts, required: true }, { name: 'product.collectionId', label: 'المجموعة', type: 'select', options: colOpts },
@@ -132,4 +134,22 @@ async function TwinTab({ actor, sql, edit }: { actor: any; sql: any; edit: boole
       <Table rows={o.unmatched as any[]} empty="مازال ما كاين حتى طلب بلا نتيجة" cols={[['البحث', (r) => r.q_display], ['عدد المرات', (r) => r.hits], ['آخر مرة', (r) => dt(r.last_at)]]} />
     </Section>
   </>;
+}
+
+async function DecantTab({ actor, sql }: { actor: any; sql: any }) {
+  const rows = await catalog.decantList(sql, actor);
+  const waiting = rows.filter((r) => r.priceMinor == null).length;
+  const perMl = (r: any) => r.priceMinor != null && r.sizeMl ? `${(r.priceMinor / 100 / r.sizeMl).toFixed(1)} د/مل` : '—';
+  const bottlePerMl = (r: any) => r.parentPriceMinor != null && r.parentMl ? `${(r.parentPriceMinor / 100 / r.parentMl).toFixed(1)} د/مل` : '—';
+  return (
+    <Section title={`التقسيمات: ${rows.length} (${waiting} بلا سعر، مخبية)`}>
+      <p className="muted">كل تقسيمة مرتبطة بالقنينة الأصلية ديال العطر. التقسيمة اللي ما عندهاش سعر ما كتبانش فالموقع ولا فنقطة البيع. ملي كتحط السعر كتولي متاحة، وإلا حيدتي السعر كترجع مخبية. المخزون ديالها كيجي من إنتاج المختبر (فتح قنينة ← وصفة تقسيم).</p>
+      <div className="row">
+        {can(actor, 'catalog.edit') && <Act route="admin/skus/decants" label="زيد أحجام التقسيمات لكل العطور" kind="gold" fields={[{ name: 'sizesMl', label: 'الأحجام بالمل، مفصولة بفاصلة (مثلا 5, 10)', required: true }]} />}
+        {can(actor, 'price.edit') && rows.length > 0 && <Act route="admin/skus/price" label="حط/بدّل سعر تقسيمة" kind="outline" fixed={{ compareAtMinor: null }} fields={[{ name: 'skuId', label: 'التقسيمة', type: 'select', options: rows.map((r) => [r.id, `${r.name} ${r.sizeMl ?? ''}ml${r.priceMinor == null ? ' (بلا سعر)' : ''}`] as [number, string]), required: true }, { name: 'priceMinor', label: 'السعر', type: 'money', required: true }, { name: 'reason', label: 'السبب', required: true, def: 'سعر التقسيمة' }]} />}
+      </div>
+      <Table rows={rows as any[]} cols={[['العلامة', (r) => r.brand ?? ''], ['العطر', (r) => <Link href={`/admin/catalog?p=${r.productId}`}>{r.name}</Link>], ['الحجم', (r) => r.sizeMl ? `${r.sizeMl} مل` : '—'], 'code',
+        ['السعر', (r) => r.priceMinor == null ? 'بلا سعر' : mad(r.priceMinor)], ['ثمن المل', perMl], ['ثمن المل فالقنينة', bottlePerMl], ['الحالة', (r) => r.status === 'active' ? 'متاحة' : 'مخبية']]} />
+    </Section>
+  );
 }

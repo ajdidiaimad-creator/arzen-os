@@ -154,9 +154,55 @@ export async function changePrice(sql: Sql, actor: Actor, skuId: number, priceMi
   await sql`INSERT INTO price_history (sku_id, price_minor, compare_at_minor, changed_by, reason, at) VALUES (${skuId}, ${priceMinor}, ${compareAtMinor}, ${actor.userId ?? null}, ${reason}, ${clock.now()})`;
   await audit(sql, actor, 'price.change', 'sku', skuId, { before: { price: n(s.price_minor), compareAt: s.compare_at_minor }, after: { price: priceMinor, compareAt: compareAtMinor }, reason });
   await emit(sql, 'PriceChanged', 'sku', skuId, { priceMinor });
+  // A decant created by addDecantSizes waits as draft with no price; the owner's first price makes it sellable,
+  // and removing the price hides it again (never sold at an invented price).
+  if (s.kind === 'decant' && s.parent_sku_id) {
+    if (priceMinor != null && s.status === 'draft') await sql`UPDATE skus SET status = 'active', updated_at = now() WHERE id = ${skuId}`;
+    if (priceMinor == null && s.status === 'active') await sql`UPDATE skus SET status = 'draft', updated_at = now() WHERE id = ${skuId}`;
+  }
   if (n(s.cost_minor) > 0 && priceMinor != null && priceMinor < n(s.cost_minor)) {
     await sql`INSERT INTO security_alerts (kind, subject_user_id, evidence) VALUES ('price_below_cost', ${actor.userId ?? null}, ${sql.json({ skuId, priceMinor, cost: n(s.cost_minor) })})`;
   }
+}
+
+/**
+ * Decants for every perfume: for each size the owner chose, create one decant SKU per perfume that has an active
+ * full bottle, linked to that bottle (parent_sku_id). Each starts as draft with no price, so it stays hidden on the
+ * site and in POS until the owner prices it. Sizes that already exist for a perfume are skipped.
+ */
+export async function addDecantSizes(sql: Sql, actor: Actor, i: { sizesMl: number[]; productIds?: number[] }) {
+  requirePerm(actor, 'catalog.edit');
+  const sizes = [...new Set(i.sizesMl.map(Number))].filter((x) => x > 0 && x <= 50).sort((a, b) => a - b);
+  if (!sizes.length) throw invalid('no_sizes', 'حدد حجمًا واحدًا على الأقل (بين 1 و50 مل)');
+  const fulls = await sql`SELECT DISTINCT ON (s.product_id) s.id, s.code, s.product_id, s.is_test_fixture FROM skus s JOIN products p ON p.id = s.product_id
+    WHERE s.kind = 'full' AND s.status = 'active' AND p.status <> 'archived'
+      ${i.productIds?.length ? sql`AND s.product_id = ANY(${i.productIds})` : sql``}
+    ORDER BY s.product_id, s.size_ml DESC NULLS LAST, s.id`;
+  let created = 0, skipped = 0;
+  for (const f of fulls) {
+    for (const ml of sizes) {
+      const [have] = await sql`SELECT 1 FROM skus WHERE product_id = ${f.product_id} AND kind = 'decant' AND size_ml = ${ml} AND status <> 'archived'`;
+      if (have) { skipped++; continue; }
+      let code = `${String(f.code).toUpperCase()}-D${ml}`.slice(0, 41);
+      for (let k = 2; (await sql`SELECT 1 FROM skus WHERE upper(code) = ${code}`).length; k++) code = `${String(f.code).toUpperCase()}-D${ml}-${k}`.slice(0, 41);
+      const [r] = await sql`INSERT INTO skus (product_id, code, kind, size_ml, price_minor, parent_sku_id, status, channel_web, channel_pos, is_test_fixture)
+        VALUES (${f.product_id}, ${code}, 'decant', ${ml}, NULL, ${f.id}, 'draft', true, true, ${f.is_test_fixture}) RETURNING id`;
+      await audit(sql, actor, 'sku.create', 'sku', Number(r.id), { after: { code, kind: 'decant', sizeMl: ml, parentSkuId: Number(f.id) } });
+      created++;
+    }
+  }
+  return { perfumes: fulls.length, sizes, created, skipped };
+}
+
+/** Decants of every perfume with their price state, for the admin pricing screen. */
+export async function decantList(sql: Sql, actor: Actor) {
+  requirePerm(actor, 'catalog.view');
+  const rows = await sql`SELECT s.id, s.code, s.size_ml, s.price_minor, s.status, p.id AS product_id, p.name_latin, b.name_ar AS brand, f.price_minor AS parent_price, f.size_ml AS parent_ml
+    FROM skus s JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN skus f ON f.id = s.parent_sku_id
+    WHERE s.kind = 'decant' AND s.status <> 'archived' ORDER BY b.sort NULLS LAST, p.name_latin, s.size_ml`;
+  return rows.map((r) => ({ id: Number(r.id), code: r.code as string, sizeMl: r.size_ml != null ? Number(r.size_ml) : null, priceMinor: r.price_minor != null ? n(r.price_minor) : null,
+    status: r.status as string, productId: Number(r.product_id), name: r.name_latin as string, brand: r.brand as string | null,
+    parentPriceMinor: r.parent_price != null ? n(r.parent_price) : null, parentMl: r.parent_ml != null ? Number(r.parent_ml) : null }));
 }
 
 /** Publish requires: at least one image, an active SKU with price, and review permission (R11.01 draft→review→published). */

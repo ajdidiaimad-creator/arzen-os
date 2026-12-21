@@ -1,5 +1,5 @@
 /**
- * Pictures for the «صندوق الاكتشاف» home section (concepts under review, ?disc=box | rack | steps).
+ * The «التقسيمات» home section picture (ADR-038): a gold-edged shelf of sample vials.
  * Glass sample vials are drawn in SVG (gold cap, tinted juice, glass highlight); names on the tags are real products with a cut-out.
  */
 type Item = { slug: string; name: string; url: string };
@@ -26,30 +26,12 @@ export function Vial({ tint, h = 150, label }: { tint: string; h?: number; label
   );
 }
 
-export function DiscoveryArt({ v, items, ar }: { v: string; items: Item[]; ar: boolean }) {
+export function DiscoveryArt({ items }: { items: Item[] }) {
   const six = items.slice(0, 6);
-  if (v === 'box') return (
-    <div className="dv-box" aria-hidden>
-      <span className="dv-lid"><b className="latin">ARZEN</b><i>{ar ? 'تقسيمات' : 'Décants'}</i></span>
-      <span className="dv-tray">
-        <span className="dv-ribbon" />
-        <span className="dv-slots">{six.map((b, k) => <Vial key={b.slug} tint={TINTS[k % TINTS.length]} h={128} />)}</span>
-      </span>
-      <span className="dv-card latin">ARZEN<small>{ar ? 'جرّب · اختار · خود القنينة' : 'Essayez · choisissez · adoptez'}</small></span>
-    </div>
-  );
-  if (v === 'rack') return (
+  return (
     <div className="dv-rack" aria-hidden>
       <span className="dv-row">{six.map((b, k) => <Vial key={b.slug} tint={TINTS[k % TINTS.length]} h={k % 2 ? 150 : 170} label={b.name.replace(/\s*-?\s*\d+\s*ml$/i, '')} />)}</span>
       <span className="dv-shelf" />
     </div>
   );
-  if (v === 'steps') return (
-    <ol className="dv-steps">
-      <li><span className="dv-ico dv-ico-pick">{items.slice(0, 3).map((b) => <img key={b.slug} src={b.url} alt="" loading="lazy" />)}</span><b>{ar ? 'اختار أي عطر' : 'Choisissez un parfum'}</b><small>{ar ? 'من المجموعة كاملة' : 'dans toute la collection'}</small></li>
-      <li><span className="dv-ico dv-ico-box"><Vial tint={TINTS[0]} h={92} /><Vial tint={TINTS[1]} h={104} /><Vial tint={TINTS[2]} h={92} /></span><b>{ar ? 'توصلك التقسيمات' : 'Recevez vos décants'}</b><small>{ar ? 'فصندوق أنيق لباب الدار' : 'dans un coffret élégant'}</small></li>
-      <li><span className="dv-ico dv-ico-full">{items[3] && <img src={items[3].url} alt="" loading="lazy" />}</span><b>{ar ? 'خود القنينة اللي عجباتك' : 'Adoptez votre flacon'}</b><small>{ar ? 'بعد ما تعيش معاها أيام' : 'après l’avoir vécu'}</small></li>
-    </ol>
-  );
-  return null;
 }
