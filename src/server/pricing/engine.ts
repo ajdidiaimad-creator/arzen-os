@@ -50,7 +50,7 @@ export interface PricingResult {
   creditUsedMinor: number; pointsRedeemed: number; amountDueMinor: number; savingsMinor: number;
   applied: { id: number | string; name: string; amountMinor: number }[];
   rejected: { id: number | string; name: string; reason: string }[];
-  progress: { promotionId: number; label: string; remainingMinor: number; kind: 'gift' | 'free_shipping' }[];
+  progress: { promotionId: number; label: string; remainingMinor: number; kind: 'gift' | 'free_shipping' | 'tier'; remainingQty?: number; bps?: number; currentBps?: number }[];
   weightG: number;
   computedAt: string;
 }
@@ -213,6 +213,19 @@ export function computePricing(input: PricingInput, now: Date): PricingResult {
   } else for (const s of scored) applyPromo(s.p, false); // records reasons
   // 2) stackable promotions in priority order
   for (const p of usable.filter((p) => p.stackable && !['gift_threshold', 'free_shipping'].includes(p.type)).sort((a, b) => a.priority - b.priority || a.id - b.id)) applyPromo(p, false);
+
+  // 2b) quantity tiers: tell the shopper how many more perfumes unlock the next tier (progress instead of a rejection)
+  for (const p of usable.filter((p) => p.type === 'tiered_qty')) {
+    const qty = lines.filter((l) => lineMatches(p, l)).reduce((s, l) => s + l.qty, 0);
+    const tiers = [...(p.rule?.tiers ?? [])].sort((a: any, b: any) => a.min_qty - b.min_qty);
+    const next = tiers.find((t: any) => t.min_qty > qty);
+    const cur = [...tiers].reverse().find((t: any) => qty >= t.min_qty);
+    const beaten = rejected.some((r) => r.id === p.id && r.reason.startsWith('لا يُدمج'));
+    if (next && !beaten) {
+      progress.push({ promotionId: p.id, label: p.name, remainingMinor: 0, kind: 'tier', remainingQty: next.min_qty - qty, bps: next.bps, currentBps: cur?.bps ?? 0 });
+      for (let i = rejected.length - 1; i >= 0; i--) if (rejected[i].id === p.id && rejected[i].reason.startsWith('أضف')) rejected.splice(i, 1);
+    }
+  }
 
   // referral friend discount (stack rule from referral policy handled upstream by `valid`)
   if (input.referral) {

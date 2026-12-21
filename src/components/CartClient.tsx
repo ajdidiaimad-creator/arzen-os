@@ -7,7 +7,7 @@ import { api, newKey } from './api';
 import { t, money, type Lang } from '@/lib/i18n';
 import { Bottle } from './Bottle';
 
-export function CartClient({ lang, initial, cities, webBranchId, stores, profile }: { lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any }) {
+export function CartClient({ lang, initial, cities, webBranchId, stores, profile, freeOverMinor = null }: { lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any; freeOverMinor?: number | null }) {
   const d = t(lang);
   const router = useRouter();
   const [cart, setCart] = useState<any>(initial);
@@ -19,6 +19,9 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
   const [codes, setCodes] = useState({ couponCode: initial?.codes?.coupon ?? '', referralCode: initial?.codes?.referral ?? '' });
 
   useEffect(() => { if (initial?.items?.length) track('checkout_start'); }, [initial?.items?.length]);
+  const [sugg, setSugg] = useState<any[]>([]);
+  const itemKey = (cart?.items ?? []).map((i: any) => i.productId).join(',');
+  useEffect(() => { if (itemKey) api<any[]>('GET', 'cart/suggest').then(setSugg).catch(() => setSugg([])); }, [itemKey]);
   async function refresh(c = city, m = method) { setCart(await api('GET', 'cart', { city: c || undefined, deliveryMethod: m })); }
   async function setQty(skuId: number, qty: number, flashCampaignId: number | null) {
     setErr(null);
@@ -74,6 +77,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
             );
           })}
           {cart.discovery && <div className="alert">{lang === 'ar' ? `صندوق الاكتشاف: ${cart.discovery.componentSkuIds.length} عينات محجوزة لك` : `Coffret découverte : ${cart.discovery.componentSkuIds.length} échantillons réservés`} · <Link href="/discovery">{lang === 'ar' ? 'تعديل' : 'Modifier'}</Link></div>}
+          <SmartOffers lang={lang} pr={pr} freeOverMinor={freeOverMinor} sugg={sugg} onAdd={async (skuId: number) => { try { await api('POST', 'cart/line', { skuId, qty: 1 }); await refresh(); router.refresh(); } catch (e: any) { setErr(e.message); } }} />
           <GiftOptions lang={lang} gift={cart.gift} onChange={async (g) => { setErr(null); try { await api('POST', 'cart/gift', { gift: g }); await refresh(); } catch (e: any) { setErr(e.message); } }} />
           <div className="panel soft stack">
             <div className="row">
@@ -82,7 +86,6 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
             </div>
             <button type="button" className="btn btn-outline btn-sm" onClick={applyCodes} style={{ justifySelf: 'start' }}>{d.apply}</button>
             {pr?.rejected?.map((r: any) => <div key={String(r.id)} className="alert alert-warn">{r.name}: {r.reason}</div>)}
-            {pr?.progress?.map((p: any) => <div key={p.promotionId} className="alert">{p.label}: {money(p.remainingMinor, lang)}</div>)}
           </div>
         </div>
         <form className="panel stack" onSubmit={submit}>
@@ -147,5 +150,40 @@ function GiftOptions({ lang, gift, onChange }: { lang: Lang; gift: any; onChange
         <div className="row"><button type="button" className="btn btn-outline btn-sm" onClick={async () => { await onChange(g); setSaved(true); }}>{t(lang).save}</button>{saved && <span className="muted" role="status">✓</span>}</div>
       </>}
     </div>
+  );
+}
+
+/** Bundle tiers, free-delivery bar and "complete the set" suggestions — all from the pricing engine and declared notes. */
+function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr: any; freeOverMinor: number | null; sugg: any[]; onAdd: (skuId: number) => void }) {
+  const ar = lang === 'ar';
+  const tiers = (pr?.progress ?? []).filter((p: any) => p.kind === 'tier');
+  const net = (pr?.subtotalMinor ?? 0) - (pr?.discountMinor ?? 0);
+  const ship = (pr?.progress ?? []).find((p: any) => p.kind === 'free_shipping');
+  const remaining = ship ? ship.remainingMinor : freeOverMinor != null && net < freeOverMinor ? freeOverMinor - net : 0;
+  const threshold = ship ? net + ship.remainingMinor : freeOverMinor;
+  const gifts = (pr?.progress ?? []).filter((p: any) => p.kind === 'gift');
+  const savings = pr?.discountMinor ?? 0;
+  if (!tiers.length && !remaining && !gifts.length && !savings && !sugg.length) return null;
+  return (
+    <section className="smart" aria-label={ar ? 'العروض' : 'Offres'}>
+      {savings > 0 && <div className="smart-saved">{ar ? 'وفّرتي' : 'Vous économisez'} <b>{money(savings, lang)}</b></div>}
+      {tiers.map((t: any) => <div key={t.promotionId} className="smart-row">
+        <div className="smart-txt"><b>{t.label}</b><span>{ar ? `زيد ${t.remainingQty === 1 ? 'عطر واحد' : `${t.remainingQty} عطور`} وخذ ${t.bps / 100}% تخفيض${t.currentBps ? ` (دابا ${t.currentBps / 100}%)` : ''}` : `Ajoutez ${t.remainingQty} parfum(s) : -${t.bps / 100}%${t.currentBps ? ` (actuellement -${t.currentBps / 100}%)` : ''}`}</span></div>
+      </div>)}
+      {remaining > 0 && threshold ? <div className="smart-row">
+        <div className="smart-txt"><b>{ar ? 'التوصيل المجاني' : 'Livraison offerte'}</b><span>{ar ? `باقي ${money(remaining, lang)} والتوصيل عليك فابور` : `Plus que ${money(remaining, lang)}`}</span></div>
+        <span className="smart-bar"><b style={{ width: `${Math.min(100, Math.round((1 - remaining / threshold) * 100))}%` }} /></span>
+      </div> : (freeOverMinor != null && net >= freeOverMinor ? <div className="smart-row smart-ok"><b>{ar ? 'التوصيل مجاني على هاد الطلب' : 'Livraison offerte sur cette commande'}</b></div> : null)}
+      {gifts.map((g: any) => <div key={g.promotionId} className="smart-row"><div className="smart-txt"><b>{ar ? 'هدية' : 'Cadeau'}</b><span>{ar ? `باقي ${money(g.remainingMinor, lang)} وتاخد الهدية` : `Plus que ${money(g.remainingMinor, lang)}`}</span></div></div>)}
+      {sugg.length > 0 && <div className="smart-sugg">
+        <b>{ar ? 'كمّل الباقة بعطر قريب من ذوقك' : 'Complétez avec un parfum proche'}</b>
+        <div className="smart-sugg-row">{sugg.map((p: any) => <div key={p.id} className="smart-item">
+          <Link href={`/p/${p.slug}`}>{p.media?.[0]?.key && !String(p.media[0].key).startsWith('public/test/') ? <img src={'/media/' + String(p.media[0].key).replace(/^public\//, '')} alt="" /> : <span className="bottle-ph"><Bottle label={p.nameLatin} /></span>}</Link>
+          <div><Link href={`/p/${p.slug}`} className="latin">{String(p.nameLatin).replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</Link>
+            <small>{p.match}% {ar ? 'تشابه فالنوتات' : 'notes proches'} · {money(p.primary?.priceMinor, lang)}</small></div>
+          <button type="button" className="btn btn-sm smart-add" onClick={() => onAdd(p.primary.id)} aria-label={(ar ? 'زيد ' : 'Ajouter ') + p.nameLatin}>+</button>
+        </div>)}</div>
+      </div>}
+    </section>
   );
 }

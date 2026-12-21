@@ -30,6 +30,13 @@ export default async function Promotions({ searchParams }: { searchParams: Promi
           ['', (f) => <div className="row">{f.status === 'draft' && can(actor, 'marketing.approve') && <Btn route="admin/flash/approve" fixed={{ id: Number(f.id) }} label="اعتماد وجدولة" confirm="اعتماد العرض للنشر في وقته" />}{['draft', 'scheduled', 'live'].includes(f.status) && <Act route="admin/flash/cancel" fixed={{ id: Number(f.id) }} label="إيقاف" kind="ghost" inline confirm="إيقاف العرض وتحرير الحجز" fields={[{ name: 'reason', label: 'السبب', required: true, placeholder: 'السبب' }]} />}</div>]]} />
         {rep && <pre className="alert" dir="ltr" style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>{JSON.stringify(rep, null, 2)}</pre>}
       </Section>
+      <Section title="باقة: كل ما زاد عدد العطور، زاد التخفيض">
+        <p className="muted" style={{ fontSize: 13 }}>كيتطبق أوتوماتيكيًا فالسلة وفـ«الباقات» (/build)، وكيبان فصفحة كل عطر معني. الهامش الأدنى ديال كل منتج محمي دائمًا. كيتسجل كمسودة، ومن بعد كتفعّلو من الجدول تحت.</p>
+        <Act route="admin/promotions/bundle" label="إنشاء الباقة (مسودة)" fields={[{ name: 'name', label: 'الاسم اللي كيشوفو الزبون', required: true, placeholder: 'باقة ARZEN' },
+          { name: 'pct2', label: '% تخفيض على 2 عطور', type: 'number', required: true }, { name: 'pct3', label: '% على 3 عطور', type: 'number' }, { name: 'pct4', label: '% على 4 عطور أو أكثر', type: 'number' },
+          { name: 'brandIds', label: 'غير لهاد العلامات (أرقام ID، فارغ = الكل)', type: 'idlist' }, { name: 'startsAt', label: 'يبدأ', type: 'datetime' }, { name: 'endsAt', label: 'ينتهي', type: 'datetime' },
+          { name: 'pos', label: 'حتى فنقطة البيع', type: 'checkbox' }]} />
+      </Section>
       <Section title="محرر قواعد العروض والكوبونات">
         <p className="muted" style={{ fontSize: 13 }}>قاعدة الجمع: العروض غير القابلة للجمع يُطبَّق أفضلها للزبون، ثم القابلة للجمع حسب الأولوية. العرض يُنشأ مسودة ولا يعمل إلا بعد تفعيله. أمثلة القواعد: <code dir="ltr">{JSON.stringify(EX)}</code></p>
         <Act route="admin/promotions" label="إنشاء عرض (مسودة)" fields={[{ name: 'promotion.name', label: 'الاسم', required: true }, { name: 'promotion.type', label: 'النوع', type: 'select', options: TYPES, required: true },

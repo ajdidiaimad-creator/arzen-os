@@ -12,6 +12,7 @@ import { ProductBuy } from '@/components/ProductBuy';
 import { ShareButton } from '@/components/ShareButton';
 import { ProductCard } from '@/components/ProductCard';
 import { similarProducts } from '@/server/scent/service';
+import { bundleOffers } from '@/server/pricing/service';
 import { FAMILIES, SILLAGE, SEASONS, WEAR, familyProfile, hasNotes, noteByKey } from '@/lib/scent';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -37,6 +38,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const profile = showNotes ? familyProfile(notes).slice(0, 5) : [];
   const similar = showNotes ? await similarProducts(getSql(), Number(p.id), 4) : [];
   const ar = lang === 'ar';
+  const offers = await bundleOffers(getSql(), Number(p.id));
   const srcLabel = notes.source === 'official' ? (ar ? 'حسب الصفحة الرسمية للدار' : 'Selon la page officielle') : notes.source === 'supplier' ? (ar ? 'حسب المورد' : 'Selon le fournisseur') : (ar ? 'رأي ARZEN' : 'Avis ARZEN');
   const perfLabel = perf.kind === 'opinion' ? (ar ? 'رأي ARZEN' : 'Avis ARZEN') : (ar ? 'حسب الدار' : 'Selon la maison');
   const chip = (x: any) => { const f = x.family ?? noteByKey(x.key)?.family; return <span key={x.key} className="note-chip"><i style={{ ['--c' as any]: f ? FAMILIES[f as keyof typeof FAMILIES].color : undefined }} />{ar ? x.ar : x.fr}</span>; };
@@ -61,6 +63,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <ShareButton title={p.nameLatin} path={`/p/${p.slug}`} lang={lang} />
           <ProductBuy skus={p.skus} lang={lang} signedIn={cust.signedIn} productId={p.id}
             labels={{ size: d.size, add: d.addToCart, added: d.added, out: d.outOfStock, notify: d.notifyMe, fav: d.favorite, inStock: d.inStock, login: lang === 'ar' ? 'سجّل الدخول برقم هاتفك أولًا' : 'Connectez-vous d’abord' }} />
+          {offers.map((o) => <Link key={o.id} href="/build" className="pdp-bundle">
+            <span><b>{o.name}</b><small>{o.tiers.map((t) => ar ? `${t.minQty} عطور: خصم ${t.pct}%` : `${t.minQty} parfums −${t.pct}%`).join(' · ')}</small></span>
+            <em>{ar ? 'صاوب الباقة ←' : 'Composer ←'}</em></Link>)}
           <ul className="m-pdp-usp">
             <li>{lang === 'ar' ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</li>
             <li>{lang === 'ar' ? 'توصيل لجميع مدن المغرب' : 'Livraison partout au Maroc'}</li>

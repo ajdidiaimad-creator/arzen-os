@@ -3,6 +3,7 @@ import { getSql } from '@/server/core/db';
 import { lang as getLang, cartToken, customerContext } from '@/server/http/context';
 import * as store from '@/server/storefront/service';
 import { CartClient } from '@/components/CartClient';
+import { publicDeliveryInfo } from '@/server/shipping/service';
 
 export const metadata: Metadata = { title: 'السلة · Panier', robots: { index: false } };
 export default async function CartPage() {
@@ -16,5 +17,5 @@ export default async function CartPage() {
   const cust = await customerContext();
   let profile: any = null;
   if (cust.signedIn) [profile] = await sql`SELECT name, phone_e164, email, city FROM customers WHERE id = ${cust.actor.customerId!}`;
-  return <CartClient lang={lang} initial={cart} cities={cities} webBranchId={web ? Number(web.id) : null} stores={stores.map((s) => ({ id: Number(s.id), name: lang === 'ar' ? s.name_ar : s.name_fr, city: s.city }))} profile={profile} />;
+  return <CartClient lang={lang} initial={cart} cities={cities} webBranchId={web ? Number(web.id) : null} stores={stores.map((s) => ({ id: Number(s.id), name: lang === 'ar' ? s.name_ar : s.name_fr, city: s.city }))} profile={profile} freeOverMinor={(await publicDeliveryInfo(sql))?.freeOverMinor ?? null} />;
 }

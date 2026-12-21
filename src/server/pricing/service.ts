@@ -147,3 +147,23 @@ export async function priceCart(sql: Sql, req: PriceRequest): Promise<PricingRes
   }, now);
   void refCfg;
 }
+
+/**
+ * Public view of the owner's active "buy more, save more" offers (tiered_qty, web, no coupon), optionally only those that cover one product.
+ * Used for the bundle banner on product pages and /build; the cart price always comes from the engine.
+ */
+export async function bundleOffers(sql: Sql, productId?: number) {
+  const now = new Date();
+  const rows = await sql`SELECT id, name, rule, conditions, ends_at FROM promotions WHERE status = 'active' AND type = 'tiered_qty' AND NOT requires_coupon AND 'web' = ANY(channels)
+    AND (starts_at IS NULL OR starts_at <= ${now}) AND (ends_at IS NULL OR ends_at > ${now}) ORDER BY priority, id`;
+  let prod: any = null;
+  if (productId) [prod] = await sql`SELECT p.brand_id, p.collection_id, array(SELECT id FROM skus WHERE product_id = p.id) AS skus FROM products p WHERE p.id = ${productId}`;
+  return rows.filter((p) => {
+    if (!prod) return true;
+    const c = p.conditions ?? {};
+    const any = (c.sku_ids?.length ?? 0) + (c.brand_ids?.length ?? 0) + (c.collection_ids?.length ?? 0) > 0;
+    if (!any) return true;
+    return (prod.skus ?? []).some((s: any) => c.sku_ids?.includes(Number(s))) || c.brand_ids?.includes(Number(prod.brand_id)) || (prod.collection_id && c.collection_ids?.includes(Number(prod.collection_id)));
+  }).map((p) => ({ id: Number(p.id), name: p.name as string, endsAt: p.ends_at as Date | null,
+    tiers: [...(p.rule?.tiers ?? [])].sort((a: any, b: any) => a.min_qty - b.min_qty).map((t: any) => ({ minQty: Number(t.min_qty), pct: Number(t.bps) / 100 })) }));
+}

@@ -136,6 +136,11 @@ export const ROUTES: Record<string, Route> = {
   'POST match/recommend': { who: 'public', schema: z.object({ forWhom: z.enum(['me_men', 'me_women', 'men', 'women', 'any']).nullish(), families: z.array(z.string().max(40)).max(10).optional(), avoid: z.array(z.string().max(40)).max(10).optional(),
     occasion: z.string().max(40).nullish(), intensity: z.coerce.number().int().min(1).max(5).nullish(), budgetMinor: minor.nullish(), mode: z.enum(['full', 'try']).nullish() }), run: (c, b) => match.recommend(c.sql, b) },
   'GET twin/suggest': { who: 'public', schema: z.object({ q: z.string().max(80) }), run: (c, b) => scent.suggest(c.sql, b.q) },
+  'GET cart/suggest': { who: 'public', run: async (c) => {
+    const cart = c.cart ? await store.viewCart(c.sql, c.cart, {}).catch(() => null) : null;
+    const ids = (cart?.items ?? []).map((i: any) => i.productId).filter(Boolean) as number[];
+    return ids.length ? scent.completeTheSet(c.sql, ids) : [];
+  } },
   'POST twin/find': { who: 'public', schema: z.object({ q: z.string().max(80).optional(), referenceId: id.optional(), notes: z.array(z.string().max(40)).max(8).optional() }), run: async (c, b) => {
     if (b.notes?.length) return { reference: null, items: await scent.twinsByNotes(c.sql, b.notes) };
     let refId = b.referenceId ?? null;
@@ -332,6 +337,13 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/tickets/reply': { who: 'staff', schema: z.object({ ticketId: id, body: z.string().max(4000).default(''), internal: z.boolean().default(false), status: z.enum(['open', 'pending_customer', 'resolved', 'closed']).optional() }), run: (c, b) => bo.replyTicket(c.sql, c.staff, b.ticketId, b.body, b.internal, b.status) },
   'POST admin/reviews/moderate': { who: 'staff', schema: z.object({ id, status: z.enum(['published', 'rejected']), reason: z.string().max(300).optional() }), run: (c, b) => bo.moderateReview(c.sql, c.staff, b.id, b.status, b.reason) },
   'POST admin/promotions': { who: 'staff', schema: z.object({ id: id.optional(), promotion: z.record(z.string(), z.any()) }), run: (c, b) => bo.savePromotion(c.sql, c.staff, b.promotion, b.id) },
+  'POST admin/promotions/bundle': { who: 'staff', schema: z.object({ name: z.string().min(2).max(120), pct2: z.coerce.number().min(1).max(60), pct3: z.coerce.number().min(1).max(60).nullish(), pct4: z.coerce.number().min(1).max(60).nullish(),
+    brandIds: z.array(id).max(20).optional(), startsAt: z.coerce.date().nullish(), endsAt: z.coerce.date().nullish(), pos: z.boolean().optional() }), run: (c, b) => {
+    const tiers = [[2, b.pct2], [3, b.pct3], [4, b.pct4]].filter(([, v]) => v).map(([q, v]) => ({ min_qty: q, bps: Math.round(Number(v) * 100) }));
+    if (tiers.some((t, i) => i > 0 && t.bps < tiers[i - 1].bps)) throw invalid('tiers_order', 'خاص التخفيض يكبر مع عدد العطور');
+    return bo.savePromotion(c.sql, c.staff, { name: b.name, type: 'tiered_qty', rule: { tiers }, conditions: { exclude_flash: true, ...(b.brandIds?.length ? { brand_ids: b.brandIds } : {}) },
+      priority: 50, stackable: false, channels: b.pos ? ['web', 'pos'] : ['web'], startsAt: b.startsAt ?? undefined, endsAt: b.endsAt ?? undefined });
+  } },
   'POST admin/promotions/status': { who: 'staff', schema: z.object({ id, status: z.enum(['active', 'paused', 'ended']) }), run: (c, b) => bo.setPromotionStatus(c.sql, c.staff, b.id, b.status) },
   'POST admin/coupons': { who: 'staff', schema: z.object({ promotionId: id, code: z.string().min(3).max(30), maxRedemptions: z.coerce.number().int().positive().nullish(), perCustomer: z.coerce.number().int().positive().default(1) }), run: (c, b) => bo.addCoupon(c.sql, c.staff, b.promotionId, b.code, b.maxRedemptions, b.perCustomer) },
   'POST admin/redirects': { who: 'staff', schema: z.object({ from: z.string(), to: z.string() }), run: (c, b) => bo.saveRedirect(c.sql, c.staff, b.from, b.to) },

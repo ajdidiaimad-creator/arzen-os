@@ -130,6 +130,17 @@ export async function similarProducts(sql: Sql, productId: number, limit = 4) {
   return withCards(sql, rank(noteSet(me.notes), rows, new Set([productId])).slice(0, limit));
 }
 
+/** "Complete the set": perfumes closest to what is already in the cart (declared notes), excluding the cart itself. */
+export async function completeTheSet(sql: Sql, productIds: number[], limit = 4) {
+  const rows = await publishedWithNotes(sql);
+  const inCart = new Set(productIds);
+  const best = new Map<number, { id: number; score: number; shared: string[] }>();
+  for (const r of rows.filter((r) => inCart.has(Number(r.id))))
+    for (const x of rank(noteSet(r.notes), rows, inCart)) if ((best.get(x.id)?.score ?? 0) < x.score) best.set(x.id, x);
+  const items = await withCards(sql, [...best.values()].sort((a, b) => b.score - a.score).slice(0, limit * 2));
+  return items.filter((c: any) => c.inStock).slice(0, limit);
+}
+
 /** Log a submitted search (not every keystroke). */
 export async function logSearch(sql: Sql, q: string, referenceId: number | null) {
   const qn = normalizeText(q).slice(0, 80);

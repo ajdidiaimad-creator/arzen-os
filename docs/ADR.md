@@ -176,3 +176,10 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - Six demo references (Aventus, Sauvage, BR540, Tobacco Vanille, La Vie Est Belle, Libre) exist only in staging as test fixtures with a "مرجع تجريبي" badge, hidden in production; the owner verifies and enters real ones.
 - Product page: notes pyramid with family-coloured chips and source link, "الطابع" family bars computed from the declared notes (labelled as computed), performance cards (longevity, sillage, day/night, season) only when set, the house's own quote, a link to the twin, and "عطور نوتاتها قريبة" from the same engine.
 - Back-office: catalog tab «التوأم العطري» (references, owner picks, unmatched searches, notes coverage) and a «النوتات والأداء» form on each product (replaces the raw JSON field). Saving product info no longer wipes notes/performance/seasons.
+
+## ADR-030 — Bundles and smart discounts
+- Owner roadmap, priority 3. The engine already had `tiered_qty`; what was missing was setting it simply, showing it, and nudging.
+- Back-office (Promotions): a «باقة» form — name, % for 2 / 3 / 4+ perfumes, optional brands, dates, web or web+POS → a `tiered_qty` draft the owner activates. Tiers must grow with quantity; each product's minimum margin still caps the discount.
+- Engine: tiered offers now emit `progress` (kind `tier`, `remainingQty`, next and current %) instead of a "not eligible" rejection, unless another exclusive offer won.
+- Store: `bundleOffers()` lists active web tier offers; a banner on each covered product page links to «الباقات» (/build, now defaulting to full bottles and listed in the nav); /build shows the tiers. Cart «العروض» panel: savings so far, "زيد عطر واحد وخذ 15%", free-delivery bar (from the zones' threshold even before the city is chosen), gift threshold, and «كمّل الباقة» — in-stock perfumes whose declared notes are closest to the cart (`completeTheSet`, nothing shown when no close match).
+- Demo only: `scripts/demo-bundle-offer.ts` activates «باقة ARZEN (عرض تجريبي)» 2 → 10%, 3 → 15% on staging; real percentages are the owner's call.

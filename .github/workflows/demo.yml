@@ -63,6 +63,8 @@ jobs:
         run: npx tsx scripts/import-official-notes.ts
       - name: Demo references for the scent twin (staging only, labelled)
         run: npx tsx scripts/demo-scent-references.ts
+      - name: Demo bundle offer (staging only, labelled)
+        run: npx tsx scripts/demo-bundle-offer.ts
       - name: Serve
         run: |
           nohup npm start -- -p 3000 > app.log 2>&1 &

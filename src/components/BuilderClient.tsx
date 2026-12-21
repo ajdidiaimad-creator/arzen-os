@@ -13,7 +13,7 @@ type Format = keyof typeof FORMATS;
 export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: string[] }) {
   const ar = lang === 'ar';
   const router = useRouter();
-  const [format, setFormat] = useState<Format>('decant');
+  const [format, setFormat] = useState<Format>('full');
   const [occasion, setOccasion] = useState<string | null>(null);
   const [items, setItems] = useState<any[] | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
