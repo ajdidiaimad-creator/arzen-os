@@ -68,7 +68,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
 
       <div className="a-ribbon" aria-hidden>
-        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}>{b.logo ? <img className="a-rib-logo" src={b.logo} alt="" /> : <i className="latin">{b.nameLatin}</i>} <b>❀</b> </em>)}</span>)}</div>
+        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}>{b.logo ? <img className="a-rib-logo" src={b.logo} alt="" /> : <i className="latin">{b.nameLatin}</i>}<span className="a-rib-sep" /></em>)}</span>)}</div>
       </div>
 
       <DayPerfume p={dayPick} flash={liveFlash} lang={lang} />
