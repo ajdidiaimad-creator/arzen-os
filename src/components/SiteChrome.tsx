@@ -1,35 +1,44 @@
 import Link from 'next/link';
 import { t, type Lang } from '@/lib/i18n';
-import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift } from './Icons';
-import { LangSwitch, SearchToggle } from './HeaderClient';
+import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
+import { LangSwitch } from './HeaderClient';
 
 export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: number; store: { socials?: Record<string, string>; logoUrl?: string } }) {
   const d = t(lang);
+  const ar = lang === 'ar';
   return (
-    <header className="site-header">
-      <a href="#main" className="skip">{lang === 'ar' ? 'انتقل إلى المحتوى' : 'Aller au contenu'}</a>
-      <div className="announce">{lang === 'ar' ? 'عطور خليجية أصلية  ·  الدفع عند الاستلام  ·  توصيل لمدن المغرب' : 'Parfums du Golfe authentiques  ·  Paiement à la livraison  ·  Livraison au Maroc'}</div>
-      <div className="container" style={{ position: 'relative' }}>
-        <div className="hdr-row">
-          <div className="hdr-start">
-            <Link href="/cart" className="icon-btn" aria-label={`${d.cart} (${cartCount})`}><IBag />{cartCount > 0 && <span className="badge">{cartCount}</span>}</Link>
-            <Link href="/account" className="icon-btn" aria-label={d.account}><IUser /></Link>
-            <SearchToggle label={d.search} placeholder={d.searchPh} />
-          </div>
-          <Link href="/" className="logo" aria-label="ARZEN PARFUMS">
-            <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} />
-          </Link>
-          <div className="hdr-end"><LangSwitch lang={lang} /></div>
+    <header className="site-header m-header">
+      <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : 'Aller au contenu'}</a>
+      <div className="announce">{ar ? 'الدفع عند الاستلام  ·  توصيل لجميع مدن المغرب  ·  عطور أصلية 100%' : 'Paiement à la livraison  ·  Livraison partout au Maroc  ·  Parfums 100% authentiques'}</div>
+      <div className="container m-hdr">
+        <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
+          <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={900} height={240} />
+        </Link>
+        <form action="/shop" role="search" className="m-search">
+          <label className="sr" htmlFor="hq">{d.search}</label>
+          <ISearch />
+          <input id="hq" name="q" type="search" placeholder={d.searchPh} autoComplete="off" />
+        </form>
+        <div className="m-actions">
+          <LangSwitch lang={lang} />
+          <Link href="/account" className="m-act" aria-label={d.account}><IUser /><span>{d.account}</span></Link>
+          <Link href="/cart" className="m-act" aria-label={`${d.cart} (${cartCount})`}><IBag />{cartCount > 0 && <span className="badge">{cartCount}</span>}<span>{d.cart}</span></Link>
         </div>
-        <nav className="main-nav" aria-label={lang === 'ar' ? 'القائمة الرئيسية' : 'Menu principal'}>
-          <Link href="/shop">{d.allPerfumes}</Link>
-          <Link href="/brand/ibraq">{d.ibraq}</Link>
-          <Link href="/brands">{d.brands}</Link>
-          <Link href="/flash">{d.flash}</Link>
-          <Link href="/match">{d.discover}</Link>
-          <Link href="/gift">{d.gifts}</Link>
-        </nav>
       </div>
+      <nav className="m-nav" aria-label={ar ? 'القائمة الرئيسية' : 'Menu principal'}>
+        <div className="container m-nav-row">
+          <Link href="/shop">{d.allPerfumes}</Link>
+          <Link href="/brand/ibraq">{ar ? 'إبراق' : 'Ibraq'}</Link>
+          <Link href="/brand/assaf">{ar ? 'عساف' : 'Assaf'}</Link>
+          <Link href="/brand/laverne">{ar ? 'لافيرن' : 'Laverne'}</Link>
+          <Link href="/brand/reef">{ar ? 'ريف' : 'Reef'}</Link>
+          <Link href="/brand/qissa">{ar ? 'قصة' : 'Qissa'}</Link>
+          <Link href="/brand/dukhni">{ar ? 'دخوني' : 'Dukhni'}</Link>
+          <Link href="/gift">{d.gifts}</Link>
+          <Link href="/flash" className="m-nav-hot">{d.flash}</Link>
+          <Link href="/match">{d.discover}</Link>
+        </div>
+      </nav>
     </header>
   );
 }

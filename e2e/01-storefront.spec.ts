@@ -11,7 +11,7 @@ test('visitor buys a product with cash on delivery', async ({ page }, info) => {
   await expect(card).toBeVisible();
   await card.click();
   await page.waitForURL(/\/p\//);
-  await page.locator('.size-opt').first().click().catch(() => {});
+  if (await page.locator('.size-opt').count()) await page.locator('.size-opt').first().click();
   await page.locator('button.btn-gold').first().click();
   await page.waitForTimeout(800);
   await page.goto('/cart');

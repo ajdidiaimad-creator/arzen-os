@@ -24,29 +24,49 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
     return `/shop${q.toString() ? '?' + q : ''}`;
   };
   const activeBrand = brands.find((b) => b.slug === sp.brand);
+  const ar = lang === 'ar';
+  const sortOpts = [['best', d.sortBest], ['new', d.sortNew], ['price_asc', d.sortPriceAsc], ['price_desc', d.sortPriceDesc]] as const;
+  const filters = (
+    <>
+      <div className="m-filter">
+        <h3>{d.brands}</h3>
+        <Link className={!sp.brand ? 'on' : ''} href={href({ brand: undefined })}>{d.all}</Link>
+        {brands.map((b) => <Link key={b.slug} className={sp.brand === b.slug ? 'on' : ''} href={href({ brand: sp.brand === b.slug ? undefined : b.slug })}>{ar ? b.name_ar : b.name_latin}</Link>)}
+      </div>
+      <div className="m-filter">
+        <h3>{ar ? 'الذوق' : 'Famille'}</h3>
+        {MOODS.map((m) => <Link key={m} className={sp.mood === m ? 'on' : ''} href={href({ mood: sp.mood === m ? undefined : m })}>{MOOD_LABEL[m][ar ? 0 : 1]}</Link>)}
+      </div>
+      <div className="m-filter">
+        <h3>{ar ? 'التوفر' : 'Disponibilité'}</h3>
+        <Link className={sp.stock === '1' ? 'on' : ''} href={href({ stock: sp.stock === '1' ? undefined : '1' })}>{d.inStock}</Link>
+      </div>
+    </>
+  );
   return (
-    <div className="container page">
-      <h1>{activeBrand ? (lang === 'ar' ? activeBrand.name_ar : activeBrand.name_latin) : sp.q ? `${d.search}: ${sp.q}` : d.allPerfumes}</h1>
-      <div className="stack" style={{ marginBottom: 18 }}>
-        <div className="chips" role="group" aria-label={d.brands}>
-          <Link className={`chip ${!sp.brand ? 'on' : ''}`} href={href({ brand: undefined })}>{d.all}</Link>
-          {brands.map((b) => <Link key={b.slug} className={`chip ${sp.brand === b.slug ? 'on' : ''}`} href={href({ brand: b.slug })}>{lang === 'ar' ? b.name_ar : b.name_latin}</Link>)}
-        </div>
-        <div className="chips" role="group" aria-label={d.filters}>
-          {MOODS.map((m) => <Link key={m} className={`chip ${sp.mood === m ? 'on' : ''}`} href={href({ mood: sp.mood === m ? undefined : m })}>{MOOD_LABEL[m][lang === 'ar' ? 0 : 1]}</Link>)}
-          <Link className={`chip ${sp.stock === '1' ? 'on' : ''}`} href={href({ stock: sp.stock === '1' ? undefined : '1' })}>{d.inStock}</Link>
-        </div>
-        <div className="row between">
-          <span className="muted">{res.total} {d.results}</span>
-          <div className="chips" role="group" aria-label={d.sort}>
-            {([['best', d.sortBest], ['new', d.sortNew], ['price_asc', d.sortPriceAsc], ['price_desc', d.sortPriceDesc]] as const).map(([k, l]) => <Link key={k} className={`chip ${sort === k ? 'on' : ''}`} href={href({ sort: k })}>{l}</Link>)}
+    <div className="container page m-shop">
+      <nav aria-label="breadcrumb" className="m-crumbs"><Link href="/">{d.home}</Link> / <span>{d.allPerfumes}</span></nav>
+      <div className="m-shop-grid">
+        <aside className="m-side" aria-label={d.filters}>
+          <details className="m-side-mobile"><summary>{d.filters}</summary>{filters}</details>
+          <div className="m-side-desk">{filters}</div>
+        </aside>
+        <div>
+          <div className="m-shop-head">
+            <h1>{activeBrand ? (ar ? activeBrand.name_ar : activeBrand.name_latin) : sp.q ? `${d.search}: ${sp.q}` : d.allPerfumes}</h1>
+            <div className="m-shop-bar">
+              <span className="muted">{res.total} {d.results}</span>
+              <div className="m-sort" role="group" aria-label={d.sort}>
+                {sortOpts.map(([k, l]) => <Link key={k} className={sort === k ? 'on' : ''} href={href({ sort: k })}>{l}</Link>)}
+              </div>
+            </div>
           </div>
+          {res.items.length ? <div className="grid m-grid m-grid-4">{res.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div> : <div className="panel soft" style={{ textAlign: 'center' }}>{d.noResults}</div>}
+          {res.pages > 1 && <nav className="m-pages" aria-label="pages">
+            {Array.from({ length: res.pages }, (_, i) => <Link key={i} className={res.page === i + 1 ? 'on' : ''} href={href({ page: String(i + 1) })}>{i + 1}</Link>)}
+          </nav>}
         </div>
       </div>
-      {res.items.length ? <div className="grid">{res.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} vertical />)}</div> : <div className="panel soft" style={{ textAlign: 'center' }}>{d.noResults}</div>}
-      {res.pages > 1 && <nav className="row" style={{ justifyContent: 'center', marginTop: 20 }} aria-label="pages">
-        {Array.from({ length: res.pages }, (_, i) => <Link key={i} className={`chip ${res.page === i + 1 ? 'on' : ''}`} href={href({ page: String(i + 1) })}>{i + 1}</Link>)}
-      </nav>}
     </div>
   );
 }

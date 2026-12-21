@@ -45,10 +45,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <Link href={`/brand/${p.brandSlug}`} className="pdp-brand">{p.brandLatin}{lang === 'ar' ? ` · ${p.brandAr}` : ''}</Link>
           <h1 className="latin pdp-title">{String(p.nameLatin).replace(new RegExp('^' + p.brandLatin + '\\s+', 'i'), '')}</h1>
           {lang === 'ar' && <div className="pdp-sub">{p.nameAr}</div>}
-          <div className="pdp-rule" aria-hidden />
+          
           <ShareButton title={p.nameLatin} path={`/p/${p.slug}`} lang={lang} />
           <ProductBuy skus={p.skus} lang={lang} signedIn={cust.signedIn} productId={p.id}
             labels={{ size: d.size, add: d.addToCart, added: d.added, out: d.outOfStock, notify: d.notifyMe, fav: d.favorite, inStock: d.inStock, login: lang === 'ar' ? 'سجّل الدخول برقم هاتفك أولًا' : 'Connectez-vous d’abord' }} />
+          <ul className="m-pdp-usp">
+            <li>{lang === 'ar' ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</li>
+            <li>{lang === 'ar' ? 'توصيل لجميع مدن المغرب' : 'Livraison partout au Maroc'}</li>
+            <li>{lang === 'ar' ? 'منتج أصلي مضمون' : 'Produit authentique garanti'}</li>
+          </ul>
           {desc && <section><h2 style={{ fontSize: 18 }}>{d.description}</h2><p style={{ whiteSpace: 'pre-line' }}>{desc}</p></section>}
           {(notes.top || notes.heart || notes.base) && <section><h2 style={{ fontSize: 18 }}>{d.notes}</h2>
             <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 14px' }}>
