@@ -9,7 +9,10 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
-const DEFAULT = ['balas-rose', 'arabian-tobacco', 'blue-diamond-aqua'];
+// IBRAQ single-bottle packshots that cut cleanly (white caps and holographic boxes merge with the sweep, so they are left out)
+const DEFAULT = ['arabian-tobacco', 'balas-rose', 'black-diamond-incense', 'blue-diamond-aqua', 'brazilian-tobacco', 'cuban-tobacco',
+  'dominican-tobacco', 'greek-tobacco', 'grey-pearl-diamond', 'jamaican-tobacco', 'mexican-tobacco', 'nude-coral', 'pink-diamond-sakura',
+  'purple-heart-diamond', 'sapphire-leather', 'spanish-tobacco'];
 const NEAR = 26, SHADOW_DEV = 12;
 
 export async function cutout(src: string, dest: string) {

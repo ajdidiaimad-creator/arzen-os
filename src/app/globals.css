@@ -848,13 +848,16 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
 @keyframes a-drift { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -18px; rotate: 1.2deg; } }
 @keyframes a-shadow-breathe { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .82; opacity: .6; } }
 @media (max-width: 960px) { .a-trio-cut { height: 300px; padding: 0 14px 20px; } .a-trio-cut .a-bottle img { width: 86%; } .a-trio-cut .a-b1 img { transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .a-trio-cut .a-bottle, .a-trio-cut .a-shadow, .pal-emerald .a-word { animation: none !important; } }
+.a-cut-in { display: block; width: 100%; animation: a-cut-in .9s cubic-bezier(.2,.8,.2,1) both; }
+.a-cut-in img { display: block; }
+.a-trio-cut.is-leaving .a-cut-in { animation: a-cut-out .6s cubic-bezier(.6,0,.8,.2) both; }
+.a-trio-cut.is-leaving .a-shadow { opacity: 0; transition: opacity .5s; }
+@keyframes a-cut-in { from { opacity: 0; transform: translateY(36px) scale(.94); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes a-cut-out { to { opacity: 0; transform: translateY(-26px) scale(.97); filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) { .a-trio-cut .a-bottle, .a-trio-cut .a-shadow, .a-cut-in, .pal-emerald .a-word { animation: none !important; } }
 
 .pal-emerald .a-word {
-  color: transparent; -webkit-text-stroke: 1.6px rgba(184, 149, 90, .85);
-  background: linear-gradient(110deg, rgba(184,149,90,.10) 0%, rgba(233,211,154,.38) 30%, rgba(184,149,90,.12) 45%, rgba(246,232,192,.55) 55%, rgba(169,132,63,.14) 70%, rgba(184,149,90,.10) 100%);
-  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text;
-  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, .6));
-  animation: a-gold-sheen 12s ease-in-out infinite;
+  color: transparent; -webkit-text-stroke: 0;
+  background: linear-gradient(180deg, #f3e2b3 0%, #c9a464 45%, #a07b3c 100%);
+  -webkit-background-clip: text; background-clip: text; opacity: .42;
 }
-@keyframes a-gold-sheen { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }

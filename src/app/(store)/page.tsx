@@ -1,5 +1,6 @@
 import { getSql } from '@/server/core/db';
-import { renderPage, heroFallbackPhoto, brandTiles, heroBottles } from '@/server/cms/service';
+import { renderPage, heroFallbackPhoto, brandTiles, heroBottles, heroCutouts } from '@/server/cms/service';
+import { HeroRotator } from '@/components/HeroRotator';
 import * as flash from '@/server/flash/service';
 import * as catalog from '@/server/catalog/service';
 import { lang as getLang, staffContext } from '@/server/http/context';
@@ -25,7 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (page && (page.published || preview) && page.blocks.length) return <><Blocks page={page} lang={lang} flashData={flashData} /><LoyaltyStrip lang={lang} /></>;
   const ar = lang === 'ar';
   const liveFlash = flashData?.today?.status === 'live' ? flashData.today : null;
-  const [dayPick, bottles, tiles, best, ibraq, newest] = await Promise.all([catalog.perfumeOfTheDay(sql, undefined, liveFlash?.slug), heroBottles(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
+  const [dayPick, bottles, cutouts, tiles, best, ibraq, newest] = await Promise.all([catalog.perfumeOfTheDay(sql, undefined, liveFlash?.slug), heroBottles(sql), heroCutouts(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
     catalog.listProducts(sql, { brand: 'ibraq' }), catalog.listProducts(sql, { sort: 'new' })]);
   const total = tiles.reduce((a, b) => a + b.count, 0);
   const notes = ar ? ['عود', 'مسك', 'عنبر', 'ورد', 'زعفران'] : ['Oud', 'Musc', 'Ambre', 'Rose', 'Safran'];
@@ -54,10 +55,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <Link href="/match" className="a-link">{ar ? 'لقى عطرك فـ 60 ثانية' : 'Trouver mon parfum'}</Link>
             </div>
           </div>
-          <div className={`a-trio${bottles.length && bottles.every((b) => b.cutout) ? ' a-trio-cut' : bottles.length && bottles.every((b) => b.scene) ? ' a-trio-photos' : ''}`} aria-hidden={!bottles.length}>
-            {bottles.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className={`a-bottle a-b${k}`} aria-label={b.name}><img src={b.cutout ?? b.url} alt={b.name} /><i className="a-shadow" aria-hidden /></Link>)}
+          {cutouts.length >= 3 ? <HeroRotator items={cutouts} /> : (
+          <div className={`a-trio${bottles.length && bottles.every((b) => b.scene) ? ' a-trio-photos' : ''}`} aria-hidden={!bottles.length}>
+            {bottles.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className={`a-bottle a-b${k}`} aria-label={b.name}><img src={b.url} alt={b.name} /></Link>)}
             <div className="a-plinth" aria-hidden />
-          </div>
+          </div>)}
         </div>
         <ul className="container a-facts" data-reveal>
           <li><b>06</b><span>{ar ? 'دور عطور خليجية' : 'maisons du Golfe'}</span></li>

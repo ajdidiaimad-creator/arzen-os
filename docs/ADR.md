@@ -140,3 +140,4 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - ARZEN word on the emerald palette: gold outline (#b8955a) with a faint gold sheen fill that moves slowly.
 - Owner asked to remove the «الدور» houses list from the home page; brands remain in the ribbon, the nav and /brands. Section numbers renumbered.
 - Also removed four stray CSS lines left over from earlier palettes (invalid rule).
+- Revision (same day): owner wants the hero perfumes to change, not stay the same three. `heroCutouts` lists every published product with a cut-out (16 clean IBRAQ packshots, interleaved by collection); `HeroRotator` shows three at a time and swaps to the next three every 6 s (rise-and-blur in, lift-and-fade out), pauses on hover, and stops rotating under reduced motion. The gold outline ARZEN was rejected; it is now a solid metallic-gold gradient fill at 42% (option C of four shown to the owner).

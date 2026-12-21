@@ -3,7 +3,7 @@
  * Theme tokens are versioned config with a WCAG contrast check. Articles with revisions. Publishing never touches past orders.
  */
 import { z } from 'zod';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
@@ -189,17 +189,27 @@ export async function heroBottles(sql: Sql, brand = 'ibraq', n = 3) {
     FROM products p JOIN brands b ON b.id = p.brand_id JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
     WHERE p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'bottle' AND NOT m.is_private AND p.collection_id IS NOT NULL
     ORDER BY p.id, pm.sort`;
-  // products with a transparent cut-out in public/hero (scripts/make-hero-cutouts.ts) float in the hero without a photo frame
-  const cut = (slug: string) => existsSync(join(process.cwd(), 'public', 'hero', `${slug}.webp`));
-  for (const r of rows) r.cutout = cut(String(r.slug));
-  rows.sort((a, b) => Number(b.cutout) - Number(a.cutout) || Number(b.pref) - Number(a.pref) || String(a.slug).localeCompare(String(b.slug)));
+  rows.sort((a, b) => Number(b.pref) - Number(a.pref) || String(a.slug).localeCompare(String(b.slug)));
   // one per collection first, so the trio shows the range (e.g. Diamond, Tobacco, Summer) rather than three of a kind
   const seen = new Set<string>(); const pick = [];
-  for (const r of rows) if (r.cutout && pick.length < n) { seen.add(String(r.collection_id)); pick.push(r); }
-  for (const r of rows) if (!pick.includes(r) && !seen.has(String(r.collection_id)) && pick.length < n) { seen.add(String(r.collection_id)); pick.push(r); }
+  for (const r of rows) if (!seen.has(String(r.collection_id)) && pick.length < n) { seen.add(String(r.collection_id)); pick.push(r); }
   for (const r of rows) if (pick.length < n && !pick.includes(r)) pick.push(r);
   return pick.map((r) => ({ slug: r.slug as string, name: r.name_latin as string, url: '/media/' + String(r.storage_key).replace(/^public\//, ''),
-    scene: /-hero\.webp$/.test(String(r.storage_key)), cutout: r.cutout ? `/hero/${r.slug}.webp` : null as string | null }));
+    scene: /-hero\.webp$/.test(String(r.storage_key)) }));
+}
+/** Every published product with a transparent cut-out in public/hero, interleaved by collection so each trio the hero shows is varied. */
+export async function heroCutouts(sql: Sql) {
+  const dir = join(process.cwd(), 'public', 'hero');
+  if (!existsSync(dir)) return [];
+  const slugs = readdirSync(dir).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
+  if (!slugs.length) return [];
+  const rows = await sql`SELECT p.slug, p.name_latin, p.collection_id FROM products p
+    WHERE p.status = 'published' AND NOT p.is_test_fixture AND p.slug = ANY(${slugs}) ORDER BY p.slug`;
+  const groups = new Map<string, { slug: string; name_latin: string }[]>();
+  for (const r of rows) { const k = String(r.collection_id); groups.set(k, [...(groups.get(k) ?? []), r as unknown as { slug: string; name_latin: string }]); }
+  const lists = [...groups.values()]; const out: { slug: string; name: string; url: string }[] = [];
+  for (let i = 0; out.length < rows.length; i++) for (const l of lists) { const r = l[i]; if (r) out.push({ slug: r.slug, name: r.name_latin, url: `/hero/${r.slug}.webp` }); }
+  return out;
 }
 /** A real lifestyle photo of the newest published product, for a hero that has no owner photo yet. */
 export async function heroFallbackPhoto(sql: Sql): Promise<{ url: string; slug: string; name: string } | null> {
