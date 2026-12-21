@@ -291,20 +291,26 @@ export async function shiftSummary(sql: Sql, actor: Actor, shiftId: number) {
 }
 
 /** POS product lookup: barcode/SKU code exact match first, then name; shows this branch's sellable stock and the POS price. R05.* */
-export async function search(sql: Sql, actor: Actor, shiftId: number, q: string) {
+/** Till catalogue: barcode / SKU / name search, or browse (optionally one brand) when the box is empty. Branch stock and a photo per item. */
+export async function search(sql: Sql, actor: Actor, shiftId: number, q: string, brand?: string) {
   const shift = await shiftFor(sql, actor, shiftId);
   const branch = Number(shift.branch_id);
   const term = q.trim();
-  if (!term) return [];
-  const rows = await sql`SELECT s.id, s.code, s.barcode, s.kind, s.size_ml, s.price_minor, s.compare_at_minor, s.hidden_branch_ids, p.name_latin, p.name_ar, b.name_latin AS brand,
-      (s.barcode = ${term} OR upper(s.code) = upper(${term})) AS exact
+  const like = '%' + term + '%';
+  const rows = await sql`SELECT s.id, s.code, s.barcode, s.kind, s.size_ml, s.price_minor, s.compare_at_minor, s.hidden_branch_ids, p.name_latin, p.name_ar, b.name_latin AS brand, b.slug AS brand_slug,
+      ${term ? sql`(s.barcode = ${term} OR upper(s.code) = upper(${term}))` : sql`false`} AS exact,
+      (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id AND NOT m.is_private ORDER BY (pm.kind = 'bottle') DESC, pm.sort, pm.id LIMIT 1) AS image
     FROM skus s LEFT JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id
-    WHERE s.status = 'active' AND s.channel_pos AND (s.barcode = ${term} OR upper(s.code) = upper(${term}) OR p.name_latin ILIKE ${'%' + term + '%'} OR p.name_ar ILIKE ${'%' + term + '%'} OR b.name_latin ILIKE ${'%' + term + '%'})
+    WHERE s.status = 'active' AND s.channel_pos
+      ${term ? sql`AND (s.barcode = ${term} OR upper(s.code) = upper(${term}) OR p.name_latin ILIKE ${like} OR p.name_ar ILIKE ${like} OR b.name_latin ILIKE ${like} OR b.name_ar ILIKE ${like})` : sql``}
+      ${brand ? sql`AND b.slug = ${brand}` : sql``}
+      ${!term && !brand ? sql`AND p.status = 'published'` : sql``}
       ${process.env.APP_ENV === 'production' ? sql`AND NOT s.is_test_fixture` : sql``}
-    ORDER BY exact DESC, p.name_latin, s.size_ml LIMIT 30`;
+    ORDER BY exact DESC, b.sort NULLS LAST, p.name_latin, s.size_ml LIMIT ${term ? 30 : 120}`;
   const visible = rows.filter((r) => !(r.hidden_branch_ids ?? []).map(Number).includes(branch));
   const stock = await inv.availableMap(sql, visible.map((r) => Number(r.id)), branch);
   return visible.map((r) => ({ skuId: Number(r.id), code: r.code as string, barcode: r.barcode as string | null, kind: r.kind as string, sizeMl: r.size_ml, name: (r.name_latin ?? r.name_ar ?? r.code) as string, nameAr: r.name_ar as string | null, brand: r.brand as string | null,
+    brandSlug: r.brand_slug as string | null, image: r.image ? '/media/' + String(r.image).replace(/^public\//, '') : null,
     priceMinor: n(r.price_minor), available: stock.get(Number(r.id)) ?? 0, exact: !!r.exact }));
 }
 

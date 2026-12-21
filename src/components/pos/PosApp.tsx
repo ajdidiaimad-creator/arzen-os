@@ -4,16 +4,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, newKey } from '../api';
 
-type Sku = { skuId: number; code: string; barcode: string | null; name: string; nameAr: string | null; brand: string | null; sizeMl: number | null; priceMinor: number; available: number; exact: boolean };
-type Line = { skuId: number; qty: number; name: string; code: string; priceMinor: number; available: number; flashCampaignId?: number | null };
+type Sku = { skuId: number; code: string; barcode: string | null; name: string; nameAr: string | null; brand: string | null; brandSlug?: string | null; image?: string | null; sizeMl: number | null; priceMinor: number; available: number; exact: boolean };
+type Brand = { slug: string; nameAr: string; nameLatin: string; logo: string | null };
+type Line = { skuId: number; qty: number; name: string; code: string; priceMinor: number; available: number; image?: string | null; brand?: string | null; flashCampaignId?: number | null };
 type Pay = { method: 'cash' | 'card_pos' | 'bank_transfer'; amount: string; tendered?: string; reference?: string };
 const mad = (m: number | null | undefined) => (m == null ? '—' : (m / 100).toLocaleString('en-US', { minimumFractionDigits: m % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' د');
+const ml = (v: unknown) => (v == null ? '' : `${Number(v)}ml`);
+const bare = (name: string, brand?: string | null) => (brand && name.toUpperCase().startsWith(brand.toUpperCase() + ' ') ? name.slice(brand.length + 1) : name);
 const toMinor = (s: string | undefined) => Math.round(Number(String(s ?? '').replace(',', '.')) * 100) || 0;
 
-export function PosApp({ csrf, shift, registers, me }: { csrf: string | null; shift: { id: number; branch: string; register: string; openedAt: string } | null; registers: { id: number; name: string; branch: string }[]; me: string }) {
+export function PosApp({ csrf, shift, registers, me, brands = [] }: { csrf: string | null; shift: { id: number; branch: string; register: string; openedAt: string } | null; registers: { id: number; name: string; branch: string }[]; me: string; brands?: Brand[] }) {
   const call = useCallback((m: 'GET' | 'POST', p: string, b?: any) => api(m, p, b, csrf), [csrf]);
   if (!shift) return <OpenShift call={call} registers={registers} me={me} />;
-  return <Till call={call} shift={shift} me={me} />;
+  return <Till call={call} shift={shift} me={me} brands={brands} />;
 }
 
 function OpenShift({ call, registers, me }: any) {
@@ -22,7 +25,8 @@ function OpenShift({ call, registers, me }: any) {
   const [err, setErr] = useState<string | null>(null);
   return (
     <div className="pos-center">
-      <div className="panel stack" style={{ maxWidth: 420, width: '100%' }}>
+      <div className="panel stack pos-card" style={{ maxWidth: 420, width: '100%' }}>
+        <img src="/brand/arzen-wordmark.png" alt="ARZEN" className="pos-mark" width={900} height={160} />
         <h1 style={{ margin: 0 }}>فتح الوردية</h1>
         <p className="muted">{me}</p>
         {!registers.length && <div className="alert alert-error">لا يوجد صندوق في فرعك. اطلب من المدير إضافة فرع/صندوق من «الموظفون والفروع».</div>}
@@ -36,9 +40,11 @@ function OpenShift({ call, registers, me }: any) {
   );
 }
 
-function Till({ call, shift, me }: any) {
+function Till({ call, shift, me, brands }: any) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Sku[]>([]);
+  const [brand, setBrand] = useState('');
+  const [browse, setBrowse] = useState<Sku[]>([]);
   const [lines, setLines] = useState<Line[]>([]);
   const [phone, setPhone] = useState('');
   const [cust, setCust] = useState<any>(undefined); // undefined = not looked up, null = new customer
@@ -79,14 +85,18 @@ function Till({ call, shift, me }: any) {
   }, [lines, codes, key, draftKey]);
 
   const add = (s: Sku) => {
-    setLines((ls) => { const ex = ls.find((l) => l.skuId === s.skuId); return ex ? ls.map((l) => (l.skuId === s.skuId ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { skuId: s.skuId, qty: 1, name: s.name, code: s.code, priceMinor: s.priceMinor, available: s.available }]; });
+    setLines((ls) => { const ex = ls.find((l) => l.skuId === s.skuId); return ex ? ls.map((l) => (l.skuId === s.skuId ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { skuId: s.skuId, qty: 1, name: s.name, code: s.code, priceMinor: s.priceMinor, available: s.available, image: s.image, brand: s.brand }]; });
     setQ(''); setResults([]); searchRef.current?.focus();
   };
+  // browse the shelf (all perfumes, or one brand) whenever the search box is empty
+  useEffect(() => {
+    call('GET', 'pos/search', { shiftId: shift.id, q: '', brand: brand || undefined }).then(setBrowse).catch((e: any) => setErr(e.message));
+  }, [brand, call, shift.id]);
   async function doSearch(term: string, enter = false) {
     setQ(term);
     if (term.trim().length < 2) { setResults([]); return; }
     try {
-      const r: Sku[] = await call('GET', 'pos/search', { shiftId: shift.id, q: term });
+      const r: Sku[] = await call('GET', 'pos/search', { shiftId: shift.id, q: term, brand: brand || undefined });
       if (enter && r[0]?.exact) { add(r[0]); return; } // barcode scanner sends Enter after the code
       setResults(r);
     } catch (e: any) { setErr(e.message); }
@@ -144,7 +154,7 @@ function Till({ call, shift, me }: any) {
 
   if (receipt) return (
     <div className="pos-center">
-      <div className="panel stack" style={{ maxWidth: 460, width: '100%' }}>
+      <div className="panel stack pos-card" style={{ maxWidth: 460, width: '100%' }}>
         <h2 style={{ margin: 0 }}>تم البيع ✓ {receipt.number}</h2>
         {change > 0 && <div className="alert alert-ok" style={{ fontSize: 20 }}>الباقي للعميل: <b>{mad(change)}</b></div>}
         <pre className="receipt" dir="ltr">{receipt.text}</pre>
@@ -157,12 +167,13 @@ function Till({ call, shift, me }: any) {
   return (
     <div className="pos">
       <header className="pos-top">
-        <span className="row" style={{ gap: 6, alignItems: "center" }}><img src="/brand/arzen-wordmark.png" alt="ARZEN" style={{ height: 18, width: "auto" }} width={900} height={160} /><b>POS</b></span><span className="muted">{shift.branch} · {shift.register} · {me}</span>
-        <div className="row" style={{ gap: 6 }}>
-          <button className="btn btn-ghost btn-sm" onClick={() => setPanel(panel === 'held' ? 'none' : 'held')}>المعلّقة</button>
-          <button className="btn btn-ghost btn-sm" onClick={() => setPanel(panel === 'cash' ? 'none' : 'cash')}>إدخال/إخراج نقد</button>
-          <button className="btn btn-outline btn-sm" onClick={() => setPanel(panel === 'close' ? 'none' : 'close')}>إغلاق الوردية</button>
-          <a className="btn btn-ghost btn-sm" href="/admin">الإدارة</a>
+        <span className="pos-brand"><img src="/brand/arzen-wordmark-white.png" alt="ARZEN" width={900} height={160} /><b>POS</b></span>
+        <span className="pos-who">{shift.branch} · {shift.register} · {me}</span>
+        <div className="pos-actions">
+          <button className={`pos-tbtn${panel === 'held' ? ' on' : ''}`} onClick={() => setPanel(panel === 'held' ? 'none' : 'held')}>المعلّقة</button>
+          <button className={`pos-tbtn${panel === 'cash' ? ' on' : ''}`} onClick={() => setPanel(panel === 'cash' ? 'none' : 'cash')}>إدخال/إخراج نقد</button>
+          <button className={`pos-tbtn${panel === 'close' ? ' on' : ''}`} onClick={() => setPanel(panel === 'close' ? 'none' : 'close')}>إغلاق الوردية</button>
+          <a className="pos-tbtn" href="/admin">الإدارة</a>
         </div>
       </header>
       {!online && <div className="alert alert-error" role="alert">لا يوجد اتصال بالخادم. السلة محفوظة محليًا على هذا الجهاز، ولن يُؤكَّد أي بيع حتى يعود الاتصال. يمكنك متابعة إعداد السلة ثم الدفع عند عودة الشبكة.</div>}
@@ -172,21 +183,36 @@ function Till({ call, shift, me }: any) {
       {panel === 'held' && <HeldPanel call={call} shiftId={shift.id} onResume={(p: any) => { setLines(p.lines ?? []); setPhone(p.phone ?? ''); setCodes(p.codes ?? codes); setPanel('none'); }} />}
       <div className="pos-grid">
         <section className="pos-left">
-          <input ref={searchRef} autoFocus className="input pos-search" placeholder="امسح الباركود أو اكتب اسم العطر / رمز SKU" value={q}
-            onChange={(e) => doSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(q, true); } }} aria-label="بحث المنتجات" />
-          <div className="pos-results">
-            {results.map((s) => (
-              <button key={s.skuId} className="pos-item" onClick={() => add(s)} disabled={s.available <= 0}>
-                <span className="n">{s.brand ? s.brand + ' · ' : ''}{s.name}{s.sizeMl ? ` ${s.sizeMl}ml` : ''}</span>
-                <span className="muted" dir="ltr">{s.code}</span>
-                <span className="p">{mad(s.priceMinor)}</span>
-                <span className={s.available > 0 ? 'muted' : 'bad'}>{s.available > 0 ? `متوفر: ${s.available}` : 'نفد في هذا الفرع'}</span>
-              </button>
-            ))}
-            {q.length >= 2 && !results.length && <p className="muted">لا نتائج.</p>}
+          <div className="pos-searchbar">
+            <svg viewBox="0 0 24 24" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input ref={searchRef} autoFocus className="input pos-search" placeholder="امسح الباركود أو اكتب اسم العطر / رمز SKU" value={q}
+              onChange={(e) => doSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(q, true); } }} aria-label="بحث المنتجات" />
           </div>
-          <div className="panel stack" style={{ gap: 8 }}>
-            <b>العميل (اختياري)</b>
+          <div className="pos-brands" role="tablist" aria-label="العلامات">
+            <button role="tab" aria-selected={!brand} className={`pos-chip${!brand ? ' on' : ''}`} onClick={() => setBrand('')}>الكل</button>
+            {brands.map((b: Brand) => <button key={b.slug} role="tab" aria-selected={brand === b.slug} className={`pos-chip${brand === b.slug ? ' on' : ''}`} onClick={() => { setBrand(b.slug); setQ(''); setResults([]); }}>{b.nameAr}</button>)}
+          </div>
+          <div className="pos-results">
+            {(q.trim().length >= 2 ? results : browse).map((s) => {
+              const inCart = lines.find((l) => l.skuId === s.skuId)?.qty ?? 0;
+              return (
+                <button key={s.skuId} className={`pos-item${inCart ? ' in-cart' : ''}`} onClick={() => add(s)} disabled={s.available <= 0}>
+                  <span className="pos-img">{s.image ? <img src={s.image} alt="" loading="lazy" /> : <i aria-hidden>{(s.brand ?? s.name).slice(0, 1)}</i>}{inCart > 0 && <em>{inCart}</em>}</span>
+                  {s.brand && <span className="b">{s.brand}</span>}
+                  <span className="n">{bare(s.name, s.brand)}{s.sizeMl ? <small> · {ml(s.sizeMl)}</small> : null}</span>
+                  <span className="pos-item-foot"><span className="p">{mad(s.priceMinor)}</span><span className={s.available > 0 ? 'st' : 'bad'}>{s.available > 0 ? `متوفر ${s.available}` : 'نفد'}</span></span>
+                </button>
+              );
+            })}
+            {q.trim().length >= 2 && !results.length && <p className="muted">لا نتائج.</p>}
+          </div>
+        </section>
+
+        <section className="pos-right panel">
+          <div className="pos-cart-head"><b>السلة</b>{lines.length > 0 && <span>{lines.reduce((t, l) => t + l.qty, 0)} قطعة</span>}</div>
+          <details className="pos-extra pos-cust">
+            <summary>العميل {cust ? `· ${cust.name ?? cust.phone}` : '(اختياري)'}</summary>
+            <div className="stack" style={{ gap: 8, paddingTop: 8 }}>
             <div className="row"><input className="input" dir="ltr" placeholder="06XXXXXXXX / بطاقة العضوية" aria-label="هاتف العميل أو مسح بطاقة العضوية" value={phone} onChange={(e) => { setPhone(e.target.value); setCust(undefined); }} onKeyDown={(e) => { if (e.key === 'Enter' && phone.length >= 9) { e.preventDefault(); lookup(); } }} /><button className="btn btn-outline btn-sm" disabled={phone.length < 9} onClick={lookup}>بحث</button></div>
             {cust && (
               <div className="muted">
@@ -206,19 +232,17 @@ function Till({ call, shift, me }: any) {
                 </div>
               </div>
             )}
-          </div>
-        </section>
-
-        <section className="pos-right panel">
-          <b>السلة</b>
-          {!lines.length && <p className="muted">امسح منتجًا للبدء.</p>}
+            </div>
+          </details>
+          {!lines.length && <div className="pos-empty"><span aria-hidden>◇</span>اختار عطر من اليمين ولا امسح الباركود.</div>}
           {lines.map((l) => {
             const ql = pr?.lines?.find((x: any) => x.skuId === l.skuId && x.kind === 'sale');
             const short = quote?.shortages?.find((s: any) => s.skuId === l.skuId);
             return (
               <div key={l.skuId} className="pos-line">
-                <div style={{ flex: 1 }}><div>{l.name}</div><small className="muted" dir="ltr">{l.code}</small>{ql?.promos?.length ? <div className="ok" style={{ fontSize: 12 }}>{ql.promos.map((p: any) => p.name).join('، ')}</div> : null}{short && <div className="bad" style={{ fontSize: 12 }}>المتوفر {short.available} فقط</div>}</div>
-                <div className="row" style={{ gap: 4 }}>
+                <span className="pos-thumb">{l.image ? <img src={l.image} alt="" /> : null}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>{l.brand && <small className="pos-line-b">{l.brand}</small>}<div className="pos-line-n">{bare(l.name, l.brand)}</div><small className="muted" dir="ltr">{l.code}</small>{ql?.promos?.length ? <div className="ok" style={{ fontSize: 12 }}>{ql.promos.map((p: any) => p.name).join('، ')}</div> : null}{short && <div className="bad" style={{ fontSize: 12 }}>المتوفر {short.available} فقط</div>}</div>
+                <div className="pos-qty">
                   <button className="btn btn-ghost btn-sm" aria-label="إنقاص" onClick={() => setLines((ls) => ls.flatMap((x) => (x.skuId === l.skuId ? (x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : []) : [x])))}>−</button>
                   <b>{l.qty}</b>
                   <button className="btn btn-ghost btn-sm" aria-label="زيادة" onClick={() => setLines((ls) => ls.map((x) => (x.skuId === l.skuId ? { ...x, qty: x.qty + 1 } : x)))}>+</button>

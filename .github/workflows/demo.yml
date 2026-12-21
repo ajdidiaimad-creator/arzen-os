@@ -53,6 +53,8 @@ jobs:
         run: npm run seed:staging
       - name: Import owner products (staging demo, labelled DEMO prices)
         run: for d in imports/*/; do if [ -f "$d/manifest.json" ]; then npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; fi; done
+      - name: Put demo stock in the boutique too (transfer from the online branch)
+        run: npx tsx scripts/demo-store-stock.ts 3
       - name: Read bottle colours for floral backdrops
         run: npx tsx scripts/product-colors.ts
       - name: Attach official brand logos

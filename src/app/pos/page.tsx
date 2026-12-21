@@ -13,9 +13,11 @@ export default async function Pos() {
   const registers = await sql`SELECT r.id, r.name, b.name_ar AS branch FROM registers r JOIN branches b ON b.id = r.branch_id
     WHERE r.active AND b.active AND b.kind = 'store' ${scope ? sql`AND b.id = ANY(${scope})` : sql``}
       AND NOT EXISTS (SELECT 1 FROM shifts s WHERE s.register_id = r.id AND s.status = 'open') ORDER BY b.id, r.id`;
+  const brands = await sql`SELECT b.slug, b.name_ar, b.name_latin, m.storage_key AS logo FROM brands b LEFT JOIN media m ON m.id = b.logo_media_id
+    WHERE b.published AND EXISTS (SELECT 1 FROM products p JOIN skus s ON s.product_id = p.id WHERE p.brand_id = b.id AND p.status = 'published' AND s.status = 'active' AND s.channel_pos) ORDER BY b.sort, b.id`;
   return (
     <div dir="rtl">
-      <PosApp csrf={csrf} me={actor.name ?? ''} shift={open ? { id: Number(open.id), branch: open.branch, register: open.register, openedAt: String(open.opened_at) } : null}
+      <PosApp csrf={csrf} me={actor.name ?? ''} brands={brands.map((b: any) => ({ slug: b.slug, nameAr: b.name_ar, nameLatin: b.name_latin, logo: b.logo ? '/media/' + String(b.logo).replace(/^public\//, '') : null }))} shift={open ? { id: Number(open.id), branch: open.branch, register: open.register, openedAt: String(open.opened_at) } : null}
         registers={registers.map((r: any) => ({ id: Number(r.id), name: r.name, branch: r.branch }))} />
     </div>
   );

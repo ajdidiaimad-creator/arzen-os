@@ -400,7 +400,7 @@ export const ROUTES: Record<string, Route> = {
     payments: z.array(z.object({ method: z.enum(['cash', 'card_pos', 'bank_transfer']), amountMinor: minor, tenderedMinor: minor.optional(), reference: z.string().max(60).optional() })).default([]), idempotencyKey: z.string().min(8),
     creditToUseMinor: minor.optional(), sixthGiftSkuId: id.nullish(), expectedTotalMinor: minor.nullish() }),
     run: (c, b) => pos.sell(c.sql, c.staff, b) },
-  'GET pos/search': { who: 'staff', schema: z.object({ shiftId: id, q: z.string().max(80) }), run: (c, b) => pos.search(c.sql, c.staff, b.shiftId, b.q) },
+  'GET pos/search': { who: 'staff', schema: z.object({ shiftId: id, q: z.string().max(80).default(''), brand: z.string().max(60).optional() }), run: (c, b) => pos.search(c.sql, c.staff, b.shiftId, b.q, b.brand) },
   'POST pos/quote': { who: 'staff', schema: z.object({ shiftId: id, lines, phone: z.string().max(100).nullish(), couponCode: z.string().max(40).nullish(), referralCode: z.string().max(40).nullish(), pointsToRedeem: z.coerce.number().int().min(0).optional(), creditToUseMinor: minor.optional(),
       manualDiscount: z.object({ bps: z.coerce.number().int().optional(), amountMinor: minor.optional(), reason: z.string().optional() }).nullish(), approved: z.boolean().optional() }), run: (c, b) => pos.quote(c.sql, c.staff, b) },
   'POST pos/hold': { who: 'staff', schema: z.object({ shiftId: id, label: z.string().min(1).max(60), payload: z.any() }), run: (c, b) => pos.holdSale(c.sql, c.staff, b.shiftId, b.label, b.payload) },
