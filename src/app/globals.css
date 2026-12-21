@@ -200,7 +200,7 @@ html[dir='ltr'] .hero-copy h1 { font-family: var(--font-lat); font-weight: 600; 
   .footer-grid { grid-template-columns: 1fr; }
 }
 /* Reduced motion is honoured everywhere except the slow brand ribbon and the floating hero perfumes, which the owner wants moving on every phone (ADR-027). */
-@media (prefers-reduced-motion: reduce) { *:not(.a-marq-track):not(.mv-ring):not(.mv-w):not(.hv-car-word):not(.a-bottle):not(.a-cut-in):not(.a-shadow):not(.hs-b):not(.hs-float):not(.hs-sheen):not(.hs-dust i):not(.hs-smoke path):not(.hs-title):not(.hs-gold):not(.hs-magic-w):not(.hs-dots i) { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *:not(.a-marq-track):not(.mv-ring):not(.mv-w):not(.mv-b):not(.hv-car-word):not(.a-bottle):not(.a-cut-in):not(.a-shadow):not(.hs-b):not(.hs-float):not(.hs-sheen):not(.hs-dust i):not(.hs-smoke path):not(.hs-title):not(.hs-gold):not(.hs-magic-w):not(.hs-dots i) { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 /* ===== admin / POS ===== */
 .admin { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; background: #fbfaf7; }
@@ -1414,7 +1414,7 @@ hr, .divider { border-color: var(--c-line); }
 .hs-v-carousel .hs-btn:hover { background: var(--hp-h); }
 .hs-v-carousel .hs-btn2 { color: var(--hp-head) !important; }
 
-/* ===== «اختار مزاجك» concepts under review (?mood=noir | panels | notes) ===== */
+/* ===== «اختار مزاجك»: floating notes (owner's choice, ADR-037) ===== */
 .a-moods[data-v] .a-mood { min-height: 470px; isolation: isolate; }
 .a-moods[data-v] .a-mood-aura { display: none; }
 .mv-art { position: absolute; inset: 0 0 38% 0; z-index: -1; pointer-events: none; }
@@ -1424,31 +1424,17 @@ hr, .divider { border-color: var(--c-line); }
 .mv-b2 { transform: translateX(18%) rotate(7deg) scale(.86); transform-origin: 50% 100%; }
 .mv-ring { position: absolute; left: 50%; bottom: -6%; width: 70%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; }
 
-/* A · noir vitrine: onyx cards, a fanned trio of real bottles, gold hairline frame, the mood in champagne */
-.a-moods[data-v="noir"] .a-mood { background: radial-gradient(90% 60% at 50% 30%, #2A2622 0%, #141210 60%, #0B0A09 100%); border: 0; color: #F3ECDF; }
-.a-moods[data-v="noir"] .a-mood::before { content: ''; position: absolute; inset: 12px; border: 1px solid rgba(195,161,106,.45); border-radius: 14px; pointer-events: none; }
-.a-moods[data-v="noir"] .mv-ring { background: radial-gradient(closest-side, rgba(233,213,166,.32), rgba(195,161,106,.08) 60%, transparent); }
-.a-moods[data-v="noir"] .a-mood-t { color: #E9D5A6; } .a-moods[data-v="noir"] .a-mood-s { color: rgba(243,236,223,.72); } .a-moods[data-v="noir"] .a-mood-go { color: #F3ECDF; }
-.a-moods[data-v="noir"] .a-mood:hover .mv-b0 { transform: translateX(-50%) translateY(-6%) scale(1.04); }
-.a-moods[data-v="noir"] .a-mood:hover .mv-b1 { transform: translateX(-140%) rotate(-12deg) scale(.86); } .a-moods[data-v="noir"] .a-mood:hover .mv-b2 { transform: translateX(40%) rotate(12deg) scale(.86); }
-
-/* B · panels: three tall ivory panels tinted per mood; the one under the mouse opens wide and fans out its bottles */
-.a-moods[data-v="panels"] { display: flex; gap: 12px; }
-.a-moods[data-v="panels"] .a-mood { flex: 1; min-height: 520px; transition: flex .8s cubic-bezier(.2,.7,.2,1); border: 1px solid #E8E2D9; }
-.a-moods[data-v="panels"]:not(:hover) .a-mood:nth-child(2), .a-moods[data-v="panels"] .a-mood:hover { flex: 2.1; }
-.a-moods[data-v="panels"] .a-mood-seduction { background: linear-gradient(180deg, #FBF3F1, #F1DEDA); }
-.a-moods[data-v="panels"] .a-mood-prestige { background: linear-gradient(180deg, #FBF6EE, #EBDCC2); }
-.a-moods[data-v="panels"] .a-mood-fresh { background: linear-gradient(180deg, #F8FAFB, #DFE7EC); }
-.a-moods[data-v="panels"] .mv-b1, .a-moods[data-v="panels"] .mv-b2 { opacity: 0; transition: opacity .6s, transform .8s cubic-bezier(.2,.7,.2,1); }
-.a-moods[data-v="panels"]:not(:hover) .a-mood:nth-child(2) .mv-b1, .a-moods[data-v="panels"]:not(:hover) .a-mood:nth-child(2) .mv-b2,
-.a-moods[data-v="panels"] .a-mood:hover .mv-b1, .a-moods[data-v="panels"] .a-mood:hover .mv-b2 { opacity: 1; }
-.a-moods[data-v="panels"] .mv-ring { width: 60%; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0)); }
-.a-moods[data-v="panels"] .a-mood-t { color: #1B1815; }
-
 /* C · notes: a single hero bottle on a gold ring, its notes drifting around it like scent in the air */
 .a-moods[data-v="notes"] .a-mood { background: linear-gradient(180deg, #FFFDF9, #F3EFE8); border: 1px solid #E8E2D9; }
-.a-moods[data-v="notes"] .mv-b1, .a-moods[data-v="notes"] .mv-b2 { display: none; }
-.a-moods[data-v="notes"] .mv-b0 { max-height: 80%; }
+.a-moods[data-v="notes"] .mv-b { max-height: 80%; max-width: 40%; transform: translateX(-50%); opacity: 0; animation: mv-cycle 12s ease-in-out infinite; }
+.a-moods[data-v="notes"] .mv-b1 { animation-delay: 4s; } .a-moods[data-v="notes"] .mv-b2 { animation-delay: 8s; }
+.a-moods[data-v="notes"] .a-mood:nth-child(2) .mv-b { animation-delay: 1.3s; } .a-moods[data-v="notes"] .a-mood:nth-child(2) .mv-b1 { animation-delay: 5.3s; } .a-moods[data-v="notes"] .a-mood:nth-child(2) .mv-b2 { animation-delay: 9.3s; }
+.a-moods[data-v="notes"] .a-mood:nth-child(3) .mv-b { animation-delay: 2.6s; } .a-moods[data-v="notes"] .a-mood:nth-child(3) .mv-b1 { animation-delay: 6.6s; } .a-moods[data-v="notes"] .a-mood:nth-child(3) .mv-b2 { animation-delay: 10.6s; }
+.a-moods[data-v="notes"] .mv-b:only-of-type { opacity: 1; animation: none; }
+@keyframes mv-cycle { 0% { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.96); } 6%, 30% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } 36%, 100% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.98); } }
+.a-moods[data-v="notes"] .a-mood-t { color: #1B1815; } .a-moods[data-v="notes"] .a-mood-go { color: #1B1815; }
+.a-moods[data-v="notes"] .a-mood:hover { border-color: rgba(195,161,106,.7); box-shadow: 0 30px 60px -40px rgba(20,18,16,.45); }
+.a-moods[data-v="notes"] .a-mood:hover .mv-w { border-color: #C3A16A; }
 .a-moods[data-v="notes"] .mv-ring { bottom: 2%; width: 62%; border: 1px solid rgba(195,161,106,.6); box-shadow: inset 0 0 0 10px rgba(195,161,106,.06); animation: mv-turn 30s linear infinite; }
 .a-moods[data-v="notes"] .mv-ring::before { content: ''; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #C3A16A; }
 @keyframes mv-turn { to { transform: translateX(-50%) rotate(360deg); } }
@@ -1456,10 +1442,7 @@ hr, .divider { border-color: var(--c-line); }
   animation: mv-drift 7s ease-in-out infinite alternate; white-space: nowrap; }
 .mv-w0 { top: 14%; inset-inline-start: 10%; } .mv-w1 { top: 34%; inset-inline-end: 8%; animation-delay: -2.5s; } .mv-w2 { top: 56%; inset-inline-start: 6%; animation-delay: -5s; }
 @keyframes mv-drift { from { transform: translateY(0); } to { transform: translateY(-14px); } }
-.a-moods[data-v="notes"] .a-mood:hover .mv-b0 { transform: translateX(-50%) translateY(-5%) rotate(-3deg); }
 
 @media (max-width: 960px) {
   .a-moods[data-v] .a-mood { min-height: 400px; }
-  .a-moods[data-v="panels"] { flex-direction: column; } .a-moods[data-v="panels"] .a-mood { min-height: 380px; flex: none; }
-  .a-moods[data-v="panels"] .mv-b1, .a-moods[data-v="panels"] .mv-b2 { opacity: 1; }
 }
