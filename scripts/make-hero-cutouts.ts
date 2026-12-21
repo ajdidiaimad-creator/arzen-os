@@ -1,18 +1,25 @@
 /**
- * Cut the home-hero perfumes out of their studio backdrop (IBRAQ packshots on a cream sweep) into transparent WebP,
+ * Cut the home-hero perfume bottles out of their studio backdrop (white or cream sweep) into transparent WebP,
  * written to public/hero/<slug>.webp. The home hero shows these floating, with no photo frame.
  * Background = per-row blend of the left/right edge colours; a pixel is backdrop if it is close to that colour or is a
  * darker copy of it (soft shadow). Backdrop is flood-filled from the image border, so light parts inside a product stay.
- * Usage: npx tsx scripts/make-hero-cutouts.ts [slug ...]   (default: the three below)
+ * Usage: npx tsx scripts/make-hero-cutouts.ts
  */
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
-// IBRAQ single-bottle packshots that cut cleanly (white caps and holographic boxes merge with the sweep, so they are left out)
-const DEFAULT = ['arabian-tobacco', 'balas-rose', 'black-diamond-incense', 'blue-diamond-aqua', 'brazilian-tobacco', 'cuban-tobacco',
-  'dominican-tobacco', 'greek-tobacco', 'grey-pearl-diamond', 'jamaican-tobacco', 'mexican-tobacco', 'nude-coral', 'pink-diamond-sakura',
-  'purple-heart-diamond', 'sapphire-leather', 'spanish-tobacco'];
+// Bottle-only studio shots (no box) that cut cleanly. IBRAQ's photos all show the carton, so none of them are here.
+// [source image, product slug]
+const DEFAULT: [string, string][] = [
+  ['imports/assaf/miss-sakura-100-ml-1.webp', 'assaf-miss-sakura-100-ml'], // nomad: silver grille leaves speckles,
+  ['imports/assaf/rebel-enable-1.webp', 'assaf-rebel-enable'], ['imports/assaf/sea-waves-perfume-1.webp', 'assaf-sea-waves-perfume'],
+  ['imports/assaf/wild-colt-tobacco-200-1.webp', 'assaf-wild-colt-tobacco-200'],
+  ['imports/dukhni/105116-1.webp', 'dukhni-105116'],
+  ['imports/dukhni/105117-1.webp', 'dukhni-105117'], ['imports/dukhni/105118-1.webp', 'dukhni-105118'], ['imports/dukhni/105120-1.webp', 'dukhni-105120'],
+  ['imports/dukhni/105187-1.webp', 'dukhni-105187'],
+  ['imports/laverne/lador-santorini-200ml-1.webp', 'laverne-lador-santorini-200ml'], ['imports/laverne/wanted-magnetic-1.webp', 'laverne-wanted-magnetic'],
+];
 const NEAR = 26, SHADOW_DEV = 12;
 
 export async function cutout(src: string, dest: string) {
@@ -50,6 +57,5 @@ export async function cutout(src: string, dest: string) {
 }
 
 if (process.argv[1]?.endsWith('make-hero-cutouts.ts')) {
-  const slugs = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT;
-  (async () => { for (const s of slugs) { await cutout(join('imports/ibraq', `${s}-box.webp`), join('public/hero', `ibraq-${s}.webp`)); console.log('cut', s); } })();
+  (async () => { for (const [src, slug] of DEFAULT) { await cutout(src, join('public/hero', `${slug}.webp`)); console.log('cut', slug); } })();
 }

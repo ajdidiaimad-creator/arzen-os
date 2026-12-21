@@ -847,9 +847,11 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
 .a-trio-cut .a-plinth { display: none; }
 @keyframes a-drift { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -18px; rotate: 1.2deg; } }
 @keyframes a-shadow-breathe { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .82; opacity: .6; } }
-@media (max-width: 960px) { .a-trio-cut { height: 300px; padding: 0 14px 20px; } .a-trio-cut .a-bottle img { width: 86%; } .a-trio-cut .a-b1 img { transform: scale(1.06); } }
+@media (max-width: 960px) { .a-trio-cut { height: 300px; padding: 0 14px 20px; } .a-trio-cut .a-bottle img { width: 86%; } .a-trio-cut .a-b1 img { transform: scale(1.06); } .a-trio-cut .a-cut-in img { max-height: 64%; } }
 .a-cut-in { display: block; width: 100%; animation: a-cut-in .9s cubic-bezier(.2,.8,.2,1) both; }
-.a-cut-in img { display: block; }
+.a-cut-in { height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.a-trio-cut .a-bottle { height: 100%; justify-content: flex-end; }
+.a-trio-cut .a-cut-in img { display: block; width: auto; max-width: 92%; max-height: 72%; height: auto; }
 .a-trio-cut.is-leaving .a-cut-in { animation: a-cut-out .6s cubic-bezier(.6,0,.8,.2) both; }
 .a-trio-cut.is-leaving .a-shadow { opacity: 0; transition: opacity .5s; }
 @keyframes a-cut-in { from { opacity: 0; transform: translateY(36px) scale(.94); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
@@ -861,3 +863,9 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
   background: linear-gradient(180deg, #f3e2b3 0%, #c9a464 45%, #a07b3c 100%);
   -webkit-background-clip: text; background-clip: text; opacity: .42;
 }
+/* ARZEN behind the hero in the logo's own letterforms (the wordmark image used as a mask), filled metallic gold */
+.a-word.a-word-logo { inset-inline: 0; margin-inline: auto; width: min(94vw, 1320px); aspect-ratio: 900 / 160; font-size: 0;
+  -webkit-mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; mask: url(/brand/arzen-wordmark.png) center / contain no-repeat;
+  -webkit-text-stroke: 0; color: transparent; }
+.pal-emerald .a-word.a-word-logo { background: linear-gradient(180deg, #f3e2b3 0%, #c9a464 45%, #a07b3c 100%); -webkit-background-clip: border-box; background-clip: border-box; opacity: .5; }
+@media (max-width: 960px) { .a-word.a-word-logo { top: 24%; width: 96vw; } }

@@ -41,7 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <section className="a-hero">
         <div className="a-aura a-aura-1" aria-hidden /><div className="a-aura a-aura-2" aria-hidden /><div className="a-aura a-aura-3" aria-hidden /><div className="a-aura a-aura-4" aria-hidden />
         {PETALS.map((pt, k) => <span key={k} className="a-petal" aria-hidden style={{ insetInlineStart: pt[0] + '%', top: pt[1] + '%', animationDelay: pt[2] + 's', animationDuration: pt[3] + 's' }} />)}
-        <div className="a-word latin" aria-hidden>ARZEN</div>
+        <div className="a-word a-word-logo" aria-hidden />
         <div className="container a-hero-grid">
           <div className="a-hero-copy" data-reveal>
             <span className="a-kicker">{ar ? 'دار العطور الخليجية · المغرب' : 'Maison des parfums du Golfe · Maroc'}</span>
