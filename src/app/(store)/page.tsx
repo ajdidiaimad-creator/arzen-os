@@ -19,8 +19,10 @@ import { dayOffer } from '@/server/catalog/day';
 
 // [left %, top %, delay s, duration s] — decorative falling petals in the hero
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
-  const { preview } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; mood?: string }> }) {
+  const { preview, mood } = await searchParams;
+  // «اختار مزاجك» concepts under review (owner picks one): ?mood=noir | panels | notes
+  const moodV = mood && /^(noir|panels|notes)$/.test(mood) ? mood : '';
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -42,6 +44,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     { k: 'fresh', t: ['انتعاش', 'Fraîcheur'], s: ['حمضيات، بحر، مسك أبيض… خفة كل يوم', 'Agrumes, marine, musc blanc'] },
   ];
   const picks = mixBrands(best.items).slice(0, 8);
+  // real cut-out bottles for each mood, taken from the hero scenes built from declared notes (rose/musk → seduction, oud/prestige → prestige, fresh → fresh)
+  const allCut = scenes.flatMap((x) => x.items);
+  const moodBottles = (keys: string[]) => { const out: typeof allCut = []; for (const b of [...scenes.filter((x) => keys.includes(x.key)).flatMap((x) => x.items), ...allCut]) { if (out.length >= 3) break; if (!out.some((o) => o.slug === b.slug)) out.push(b); } return out; };
+  const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   return (
     <div className="atelier">
       {scenes.length ? <section className="a-hero2">
@@ -108,10 +114,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       <section className="container a-sec">
         <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اختار مزاجك' : 'Votre humeur'}</h2><p>{d.tasteQ}</p></div>
-        <div className="a-moods">
+        <div className="a-moods" data-v={moodV || undefined}>
           {moods.map((m, k) => (
             <Link key={m.k} href={`/shop?mood=${m.k}`} className={`a-mood a-mood-${m.k}`} data-reveal style={{ transitionDelay: `${k * 90}ms` }}>
               <span className="a-mood-aura" aria-hidden />
+              {moodV && <span className="mv-art" aria-hidden>
+                <span className="mv-ring" />
+                {(moodSet[m.k] ?? []).map((b, j) => <img key={b.slug} className={`mv-b mv-b${j}`} src={b.url} alt="" loading="lazy" draggable={false} />)}
+                {moodV === 'notes' && m.s[ar ? 0 : 1].split('…')[0].split(/[،,]\s*/).map((w, j) => <em key={w} className={`mv-w mv-w${j}`}>{w.trim()}</em>)}
+              </span>}
               <span className="a-mood-t">{m.t[ar ? 0 : 1]}</span>
               <span className="a-mood-s">{m.s[ar ? 0 : 1]}</span>
               <span className="a-mood-go">{ar ? 'تسوق' : 'Voir'} ←</span>
