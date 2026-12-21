@@ -54,8 +54,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <Link href="/match" className="a-link">{ar ? 'لقى عطرك فـ 60 ثانية' : 'Trouver mon parfum'}</Link>
             </div>
           </div>
-          <div className={`a-trio${bottles.length && bottles.every((b) => b.scene) ? ' a-trio-photos' : ''}`} aria-hidden={!bottles.length}>
-            {bottles.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className={`a-bottle a-b${k}`} aria-label={b.name}><img src={b.url} alt={b.name} /></Link>)}
+          <div className={`a-trio${bottles.length && bottles.every((b) => b.cutout) ? ' a-trio-cut' : bottles.length && bottles.every((b) => b.scene) ? ' a-trio-photos' : ''}`} aria-hidden={!bottles.length}>
+            {bottles.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className={`a-bottle a-b${k}`} aria-label={b.name}><img src={b.cutout ?? b.url} alt={b.name} /><i className="a-shadow" aria-hidden /></Link>)}
             <div className="a-plinth" aria-hidden />
           </div>
         </div>
@@ -84,25 +84,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <DayPerfume p={dayPick} flash={liveFlash} lang={lang} />
 
       <section className="container a-sec">
-        <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'الدور' : 'Les maisons'}</h2><p>{ar ? 'ست دور عطور خليجية، مختارة وحدة وحدة.' : 'Six maisons, choisies une à une.'}</p></div>
-        <ol className="a-houses">
-          {tiles.map((b, k) => (
-            <li key={b.slug} data-reveal style={{ transitionDelay: `${k * 60}ms` }}>
-              <Link href={`/brand/${b.slug}`} className="a-house">
-                <span className="a-house-n">{String(k + 1).padStart(2, '0')}</span>
-                {b.logo ? <span className="a-house-name a-house-logo"><img src={b.logo} alt={b.nameLatin} loading="lazy" /></span> : <span className="a-house-name latin">{b.nameLatin}</span>}
-                <span className="a-house-ar">{b.nameAr}</span>
-                <span className="a-house-count">{b.count} {ar ? 'عطر' : 'parfums'}</span>
-                {b.img && <img className="a-house-img" src={b.img} alt="" loading="lazy" />}
-                <span className="a-house-go" aria-hidden>←</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="container a-sec">
-        <div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختار مزاجك' : 'Votre humeur'}</h2><p>{d.tasteQ}</p></div>
+        <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اختار مزاجك' : 'Votre humeur'}</h2><p>{d.tasteQ}</p></div>
         <div className="a-moods">
           {moods.map((m, k) => (
             <Link key={m.k} href={`/shop?mood=${m.k}`} className={`a-mood a-mood-${m.k}`} data-reveal style={{ transitionDelay: `${k * 90}ms` }}>
@@ -117,7 +99,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
 
       <section className="a-sec a-picks-wrap">
-        <div className="container"><div className="a-head" data-reveal><span className="a-idx">03</span><h2>{ar ? 'اختيارات الأتولييه' : "Choix de l'atelier"}</h2><Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>
+        <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختيارات الأتولييه' : "Choix de l'atelier"}</h2><Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>
         <div className="a-picks">
           {picks.map((p, k) => (
             <div key={p.id} className="a-pick" data-reveal style={{ transitionDelay: `${(k % 4) * 70}ms` }}>
@@ -141,7 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
 
       <section className="container a-sec">
-        <div className="a-head" data-reveal><span className="a-idx">04</span><h2>{ar ? 'وصل حديثاً' : 'Nouveautés'}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div>
+        <div className="a-head" data-reveal><span className="a-idx">03</span><h2>{ar ? 'وصل حديثاً' : 'Nouveautés'}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div>
         <div className="grid m-grid">{newest.items.slice(0, 10).map((p, i) => <div key={p.id} data-reveal style={{ transitionDelay: `${(i % 5) * 50}ms` }}><ProductCard p={p} lang={lang} i={i} /></div>)}</div>
       </section>
       <LoyaltyStrip lang={lang} />

@@ -132,3 +132,11 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - Catalogue and logo come from the brand's official store https://dkhoonemirates.com (its logo reads «دخوني DKHONI»). 13 items kept: perfumes, oud and bakhoor. Home fresheners and promo bundles whose photos print Saudi prices were left out; SAR prices were stripped from descriptions. The UK «Dukhni» catalogue (dukhni.com) is archived.
 - 10 units each, DEMO prices on staging (perfumes 590, Sense 75 ml 490, oud/bakhoor 450, Oud Moroki 28 g 1290, gift set 890 MAD).
 - Fix: gift boxes sold as one item use SKU kind `full` (kind `bundle` means stock comes from listed parts and showed «غير متوفر»).
+
+## ADR-024 — Home hero: cut-out floating perfumes, gold ARZEN; houses list removed from home
+- Owner asked (2026-12-21) for the hero perfumes «بدون خلفية وتتحرك» and the big ARZEN word in a colour that reads as luxurious.
+- `scripts/make-hero-cutouts.ts` cuts IBRAQ packshots (`imports/ibraq/<slug>-box.webp`, cream studio sweep) to transparent WebP in `public/hero/<product-slug>.webp`: backdrop = per-row blend of edge colours, plus darker copies of it (soft shadow), flood-filled from the border so light parts inside the product stay. Default trio: Blue Diamond Aqua, Balas Rose, Arabian Tobacco (all real IBRAQ product photos).
+- `heroBottles` prefers products that have a cut-out; the hero renders them unframed (`.a-trio-cut`) with a slow drift and a breathing ground shadow. Falls back to the framed scene photos when no cut-out exists. Motion off under `prefers-reduced-motion`.
+- ARZEN word on the emerald palette: gold outline (#b8955a) with a faint gold sheen fill that moves slowly.
+- Owner asked to remove the «الدور» houses list from the home page; brands remain in the ribbon, the nav and /brands. Section numbers renumbered.
+- Also removed four stray CSS lines left over from earlier palettes (invalid rule).
