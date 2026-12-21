@@ -52,7 +52,7 @@ jobs:
           SEED_OWNER_PASSWORD: ${{ inputs.owner_password }}
         run: npm run seed:staging
       - name: Import owner products (staging demo, labelled DEMO prices)
-        run: for d in imports/*/; do [ -f "$d/manifest.json" ] && npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; done
+        run: for d in imports/*/; do if [ -f "$d/manifest.json" ]; then npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; fi; done
       - name: Read bottle colours for floral backdrops
         run: npx tsx scripts/product-colors.ts
       - name: Attach official brand logos
