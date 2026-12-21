@@ -706,3 +706,52 @@ html[dir='rtl'] .a-facts b { text-align: right; }
 .badge, .card .badge { border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .a-petal { display: none; } }
 .a-hero { overflow: hidden; isolation: isolate; background: #fff; } .a-aura { z-index: -2; } .a-petal { z-index: -1; }
+
+/* ===== «عطر اليوم» spotlight on the home page ===== */
+.dp-wrap { padding-top: 34px; }
+.dp { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 26px; border-radius: 28px; background: linear-gradient(135deg, #fff7fa, #faf7ff 55%, #fff8f1); border: 1px solid #f1e4ec; }
+.dp-media { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden; border: 1px solid transparent;
+  background: radial-gradient(60% 55% at 50% 58%, color-mix(in srgb, var(--fl-glow) 60%, transparent) 0%, transparent 72%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--fl-glow) 30%, transparent), transparent 60%), var(--fl-bg); }
+.dp-img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 1s cubic-bezier(.2,.7,.2,1); }
+.dp-media:hover .dp-img { transform: scale(1.04) rotate(-1deg); }
+.dp-stamp { position: absolute; z-index: 2; top: 18px; inset-inline-start: 18px; width: 92px; height: 92px; border-radius: 50%; display: grid; place-content: center; text-align: center; line-height: 1.15;
+  background: var(--a-grad); color: #fff; font-size: 15px; box-shadow: 0 14px 30px -14px rgba(214,79,134,.8); transform: rotate(-10deg); }
+.dp-info { display: grid; gap: 12px; justify-items: start; padding-inline-end: 12px; }
+.dp-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--a-saffron); }
+.dp-dot { width: 8px; height: 8px; border-radius: 50%; background: #d64f86; box-shadow: 0 0 0 0 rgba(214,79,134,.6); animation: dp-pulse 1.8s infinite; }
+@keyframes dp-pulse { 70% { box-shadow: 0 0 0 10px rgba(214,79,134,0); } 100% { box-shadow: 0 0 0 0 rgba(214,79,134,0); } }
+.dp-brand { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #555; }
+.dp-name { margin: 0; font-size: clamp(34px, 4.2vw, 60px); line-height: 1.02; font-weight: 600; letter-spacing: -.01em; }
+.dp-sub { color: #666; font-size: 17px; }
+.dp-desc { margin: 0; color: #555; font-size: 16px; line-height: 1.7; max-width: 520px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dp-price { display: flex; align-items: baseline; gap: 12px; }
+.dp-price b { font-size: 30px; font-weight: 800; }
+.dp-timer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; color: #555; }
+.dp-timer .countdown { margin: 0; }
+.dp-left { font-size: 14px; }
+.dp-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; width: 100%; }
+.dp-actions .btn-gold { border-radius: 999px; padding-inline: 34px; min-height: 52px; }
+@media (max-width: 960px) {
+  .dp { grid-template-columns: 1fr; gap: 20px; padding: 14px; border-radius: 22px; }
+  .dp-stamp { width: 74px; height: 74px; font-size: 13px; }
+  .dp-info { padding: 0 6px 8px; }
+  .dp-actions .btn-gold { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .dp-dot { animation: none; } }
+
+/* ===== Official brand logos ===== */
+.a-house-logo { display: flex; align-items: center; height: 54px; }
+.a-house-logo img { height: 100%; width: auto; max-width: 260px; object-fit: contain; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.a-house:hover .a-house-logo img { transform: scale(1.05); }
+.a-rib-logo { height: 34px; width: auto; vertical-align: middle; margin-inline: 22px 6px; }
+.brand-logo-box { display: flex; align-items: center; justify-content: center; height: 96px; padding: 10px; border-radius: 14px; background: #faf8fc; }
+.brand-logo-box img { max-height: 76px; max-width: 80%; object-fit: contain; }
+.brand-hero-logo { display: flex; justify-content: center; padding: 26px 10px; border-radius: 22px; background: linear-gradient(135deg, #fff7fa, #faf7ff 55%, #fff8f1); border: 1px solid #f1e4ec; }
+.brand-hero-logo img { max-height: 110px; max-width: min(420px, 80%); object-fit: contain; }
+.pdp-brand-logo, .dp-brand-logo { display: block; height: 40px; width: auto; max-width: 220px; object-fit: contain; }
+@media (max-width: 960px) { .a-house-logo { height: 34px; } .a-house-logo img { max-width: 170px; } .a-rib-logo { height: 24px; } }
+/* equal visual weight: wide wordmarks are limited by width, compact emblems by height */
+.a-house-logo img { width: 210px; height: 54px; max-width: none; object-fit: contain; object-position: inline-start; }
+html[dir='rtl'] .a-house-logo img { object-position: right center; }
+.a-rib-logo { width: 150px; height: 36px; object-fit: contain; }
+@media (max-width: 960px) { .a-house-logo img { width: 140px; height: 36px; } .a-rib-logo { width: 110px; height: 26px; } }

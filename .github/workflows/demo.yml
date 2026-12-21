@@ -55,6 +55,8 @@ jobs:
         run: for d in imports/*/; do [ -f "$d/manifest.json" ] && npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; done
       - name: Read bottle colours for floral backdrops
         run: npx tsx scripts/product-colors.ts
+      - name: Attach official brand logos
+        run: npx tsx scripts/import-brand-logos.ts
       - name: Serve
         run: |
           nohup npm start -- -p 3000 > app.log 2>&1 &

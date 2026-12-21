@@ -15,3 +15,14 @@ describe('floral backdrops', () => {
     expect(floralStyle('rose')).toEqual({ '--fl-bg': FLORALS.rose.bg, '--fl-glow': FLORALS.rose.glow });
   });
 });
+
+import { nextMoroccoMidnight } from '../src/server/catalog/service';
+describe('perfume of the day', () => {
+  it('changes at the next midnight in Morocco', () => {
+    const now = new Date('2026-12-21T04:00:00Z');
+    const next = nextMoroccoMidnight(now);
+    expect(next.getTime()).toBeGreaterThan(now.getTime());
+    expect(next.getTime() - now.getTime()).toBeLessThanOrEqual(24 * 3600000);
+    expect(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(next)).toBe('00:00');
+  });
+});

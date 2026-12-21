@@ -1,0 +1,9 @@
+{
+  "_note": "Official brand logos, taken from each brand's own website by scripts/fetch-brand-logos.mjs (workflow 'Fetch brand logos'), white background removed and trimmed. Used to identify brands ARZEN sells.",
+  "ibraq": "https://usaibrahimalqurashi.com",
+  "assaf": "https://assaf.ae",
+  "laverne": "https://laverne.co",
+  "reef": "https://reefperfumes.com",
+  "qissa": "https://gissah.com",
+  "dukhni": "https://www.dukhni.com"
+}

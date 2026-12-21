@@ -8,7 +8,7 @@ import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
 import Link from 'next/link';
 import { ProductCard } from '@/components/ProductCard';
-import { FlashCard } from '@/components/FlashCard';
+import { DayPerfume } from '@/components/DayPerfume';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
@@ -24,7 +24,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const page = await renderPage(sql, 'home', { lang, ...(staff?.signedIn && preview ? { actor: staff.actor, version: Number(preview) } : {}) });
   if (page && (page.published || preview) && page.blocks.length) return <><Blocks page={page} lang={lang} flashData={flashData} /><LoyaltyStrip lang={lang} /></>;
   const ar = lang === 'ar';
-  const [bottles, tiles, best, ibraq, newest] = await Promise.all([heroBottles(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
+  const liveFlash = flashData?.today?.status === 'live' ? flashData.today : null;
+  const [dayPick, bottles, tiles, best, ibraq, newest] = await Promise.all([catalog.perfumeOfTheDay(sql, undefined, liveFlash?.slug), heroBottles(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
     catalog.listProducts(sql, { brand: 'ibraq' }), catalog.listProducts(sql, { sort: 'new' })]);
   const total = tiles.reduce((a, b) => a + b.count, 0);
   const notes = ar ? ['عود', 'مسك', 'عنبر', 'ورد', 'زعفران'] : ['Oud', 'Musc', 'Ambre', 'Rose', 'Safran'];
@@ -67,8 +68,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
 
       <div className="a-ribbon" aria-hidden>
-        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}><i className="latin">{b.nameLatin}</i> {b.nameAr} <b>❀</b> </em>)}</span>)}</div>
+        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}>{b.logo ? <img className="a-rib-logo" src={b.logo} alt="" /> : <i className="latin">{b.nameLatin}</i>} <b>❀</b> </em>)}</span>)}</div>
       </div>
+
+      <DayPerfume p={dayPick} flash={liveFlash} lang={lang} />
 
       <section className="container a-sec">
         <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'الدور' : 'Les maisons'}</h2><p>{ar ? 'ست دور عطور خليجية، مختارة وحدة وحدة.' : 'Six maisons, choisies une à une.'}</p></div>
@@ -77,7 +80,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <li key={b.slug} data-reveal style={{ transitionDelay: `${k * 60}ms` }}>
               <Link href={`/brand/${b.slug}`} className="a-house">
                 <span className="a-house-n">{String(k + 1).padStart(2, '0')}</span>
-                <span className="a-house-name latin">{b.nameLatin}</span>
+                {b.logo ? <span className="a-house-name a-house-logo"><img src={b.logo} alt={b.nameLatin} loading="lazy" /></span> : <span className="a-house-name latin">{b.nameLatin}</span>}
                 <span className="a-house-ar">{b.nameAr}</span>
                 <span className="a-house-count">{b.count} {ar ? 'عطر' : 'parfums'}</span>
                 {b.img && <img className="a-house-img" src={b.img} alt="" loading="lazy" />}
@@ -102,7 +105,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </div>
       </section>
 
-      {flashData?.today && <section className="container a-sec"><FlashCard data={flashData} lang={lang} /></section>}
 
       <section className="a-sec a-picks-wrap">
         <div className="container"><div className="a-head" data-reveal><span className="a-idx">03</span><h2>{ar ? 'اختيارات الأتولييه' : "Choix de l'atelier"}</h2><Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>

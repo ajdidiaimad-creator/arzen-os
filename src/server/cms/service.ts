@@ -173,12 +173,13 @@ export async function publishScheduled(sql: Sql, actor: Actor) {
 /** Resolve blocks into render-ready data (real products, real Flash state). `version` lets staff preview a draft. */
 /** One tile per published brand: name + first real photo of one of its published products + count. */
 export async function brandTiles(sql: Sql) {
-  const rows = await sql`SELECT b.slug, b.name_ar, b.name_latin,
+  const rows = await sql`SELECT b.slug, b.name_ar, b.name_latin, (SELECT m.storage_key FROM media m WHERE m.id = b.logo_media_id AND NOT m.is_private) AS logo_key,
       (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id AND p.status = 'published') AS n,
       (SELECT m.storage_key FROM products p JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
         WHERE p.brand_id = b.id AND p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'bottle' AND NOT m.is_private ORDER BY p.published_at, pm.sort LIMIT 1) AS key
     FROM brands b WHERE b.published ORDER BY b.sort, b.id`;
-  return rows.map((r) => ({ slug: r.slug as string, nameAr: r.name_ar as string, nameLatin: r.name_latin as string, count: Number(r.n), img: r.key ? '/media/' + String(r.key).replace(/^public\//, '') : null }));
+  return rows.map((r) => ({ slug: r.slug as string, nameAr: r.name_ar as string, nameLatin: r.name_latin as string, count: Number(r.n), img: r.key ? '/media/' + String(r.key).replace(/^public\//, '') : null,
+    logo: r.logo_key ? '/media/' + String(r.logo_key).replace(/^public\//, '') : null }));
 }
 /** Up to n white-background bottle shots of published products (for the hero trio), preferring the given brand. */
 export async function heroBottles(sql: Sql, brand = 'ibraq', n = 3) {

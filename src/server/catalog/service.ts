@@ -5,7 +5,7 @@ import type { Actor } from '../core/actor';
 import { requirePerm, can } from '../core/actor';
 import { audit } from '../core/audit';
 import { emit } from '../core/outbox';
-import { clock } from '../core/clock';
+import { clock, moroccoDay, TZ } from '../core/clock';
 import { conflict, invalid, notFound } from '../core/errors';
 import { slugify } from '../core/util';
 import * as inv from '../inventory/service';
@@ -214,6 +214,7 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
   if (!productIds.length) return [];
   const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, p.moods, p.families, p.gender, p.theme, p.published_at,
       b.slug AS brand_slug, b.name_ar AS brand_ar, b.name_fr AS brand_fr, b.name_latin AS brand_latin, c.slug AS collection_slug,
+      (SELECT bm.storage_key FROM media bm WHERE bm.id = b.logo_media_id AND NOT bm.is_private) AS brand_logo_key,
       (SELECT json_agg(json_build_object('id', s.id, 'code', s.code, 'kind', s.kind, 'size_ml', s.size_ml, 'price_minor', s.price_minor, 'compare_at_minor', s.compare_at_minor) ORDER BY s.size_ml DESC NULLS LAST)
          FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL) AS skus,
       (SELECT json_agg(json_build_object('key', m.storage_key, 'alt_ar', m.alt_ar, 'alt_fr', m.alt_fr, 'w', m.width, 'h', m.height, 'mime', m.mime) ORDER BY pm.sort) FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id) AS media,
@@ -230,6 +231,7 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
       compareAtMinor: s.compare_at_minor != null ? Number(s.compare_at_minor) : null, available: await inv.available(sql, s.id) });
     const primary = skus.find((s) => s.kind === 'full') ?? skus[0] ?? null;
     out.push({ id, slug: r.slug, nameAr: r.name_ar, nameFr: r.name_fr, nameLatin: r.name_latin, brandSlug: r.brand_slug, brandAr: r.brand_ar, brandFr: r.brand_fr, brandLatin: r.brand_latin,
+      brandLogo: r.brand_logo_key ? '/media/' + String(r.brand_logo_key).replace(/^public\//, '') : null as string | null,
       collectionSlug: r.collection_slug, moods: r.moods, families: r.families, gender: r.gender, theme: r.theme, media: r.media ?? [], skus, primary,
       inStock: skus.some((s) => s.available > 0), rating: r.rating != null ? Number(r.rating) : null, reviews: Number(r.reviews), sold: Number(r.sold), publishedAt: r.published_at });
   }
@@ -378,4 +380,36 @@ export async function adminSkuList(sql: Sql, actor: Actor, q?: string) {
     compare_at_minor: r.compare_at_minor != null ? n(r.compare_at_minor) : null, cost_minor: showCost ? n(r.cost_minor) : undefined,
     available: await inv.available(sql, Number(r.id)) });
   return out;
+}
+
+/** Next midnight in Morocco (when the perfume of the day changes). */
+export function nextMoroccoMidnight(now = clock.now()): Date {
+  const [y, m, d] = moroccoDay(now).split('-').map(Number);
+  const off = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'shortOffset' }).formatToParts(now).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
+  const mm = /GMT([+-]\d+)(?::(\d+))?/.exec(off); const offMin = mm ? Number(mm[1]) * 60 + Math.sign(Number(mm[1])) * Number(mm[2] ?? 0) : 0;
+  return new Date(Date.UTC(y, m - 1, d + 1, 0, 0) - offMin * 60000);
+}
+
+/**
+ * Perfume of the day: one in-stock, priced, published product with a bottle photo, picked deterministically from the
+ * Morocco date so everyone sees the same perfume all day and it changes at midnight. Normal price — never a fake discount.
+ */
+export async function perfumeOfTheDay(sql: Sql, day = moroccoDay(), flashSlug?: string | null) {
+  if (flashSlug) {
+    const [f] = await sql`SELECT id FROM products WHERE slug = ${flashSlug} AND status = 'published'`;
+    if (f) return withDayDetails(sql, (await cardsFor(sql, [Number(f.id)]))[0], day);
+  }
+  const rows = await sql`SELECT p.id FROM products p WHERE p.status = 'published' AND NOT p.is_test_fixture
+      AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL)
+      AND EXISTS (SELECT 1 FROM product_media pm WHERE pm.product_id = p.id AND pm.kind = 'bottle')
+    ORDER BY md5(p.id::text || ${day}) LIMIT 12`;
+  const cards = await cardsFor(sql, rows.map((r) => Number(r.id)));
+  const pick = cards.find((c) => c.inStock && c.primary);
+  return pick ? withDayDetails(sql, pick, day) : null;
+}
+
+async function withDayDetails(sql: Sql, pick: Awaited<ReturnType<typeof cardsFor>>[number], day: string) {
+  if (!pick) return null;
+  const [p] = await sql`SELECT description_ar, description_fr, notes FROM products WHERE id = ${pick.id}`;
+  return { ...pick, descriptionAr: p.description_ar as string | null, descriptionFr: p.description_fr as string | null, notes: p.notes, day, changesAt: nextMoroccoMidnight().toISOString(), serverNow: clock.now().toISOString() };
 }

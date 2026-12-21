@@ -5,18 +5,25 @@ import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { FlashCard } from '@/components/FlashCard';
 import { FlashExtras } from '@/components/FlashExtras';
+import { DayPerfume } from '@/components/DayPerfume';
+import { perfumeOfTheDay } from '@/server/catalog/service';
 
 export const metadata: Metadata = { title: 'ARZEN FLASH — عرض اليوم' };
 export default async function FlashPage() {
   const lang = await getLang();
   const d = t(lang);
   const data = await flash.publicToday(getSql(), lang);
+  const live = data.today?.status === 'live' ? data.today : null;
+  const pick = await perfumeOfTheDay(getSql(), undefined, live?.slug);
   return (
+    <>
+    <DayPerfume p={pick} flash={live} lang={lang} />
     <div className="container page" style={{ maxWidth: 720 }}>
       <h1>{d.flash}</h1>
       <p className="muted">{lang === 'ar' ? 'عرض واحد كل يوم بكمية محدودة وسعر حقيقي. الوقت والكمية يحسبان على الخادم.' : 'Une offre par jour, quantité limitée, prix réel. Le temps et le stock sont calculés côté serveur.'}</p>
       <FlashCard data={data} lang={lang} />
       <FlashExtras lang={lang} tomorrow={data.tomorrow} />
     </div>
+    </>
   );
 }

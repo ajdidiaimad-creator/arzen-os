@@ -110,3 +110,7 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 
 ## ADR-019 — Moroccan touch (reverted)
 - Tried zellige bands, arch frames and Majorelle accents; the owner asked to go back («لا رجعه كيف كان»). Reverted to ADR-018 floral design.
+
+## ADR-020 — Official brand logos and «عطر اليوم» on the home page
+- Logos: `scripts/fetch-brand-logos.mjs` (workflow "Fetch brand logos", branch `brand-logos`) collects logo candidates from each brand's official website; one per brand was picked by eye, background removed and trimmed into `imports/<brand>/logo.png` (sources in `imports/LOGO_SOURCES.json`). `scripts/import-brand-logos.ts` attaches them to `brands.logo_media_id`; a logo the owner uploads in the back-office is never overwritten. Shown on the home houses list, brand ribbon, /brands, brand pages, product pages and the perfume of the day.
+- Perfume of the day: `perfumeOfTheDay()` picks one in-stock published perfume from the Morocco date (same for everyone, changes at Moroccan midnight, countdown to the change). Normal price only, never an invented discount. When the owner has an approved ARZEN FLASH live, the spotlight shows that offer instead (real reference price, flash price, quota, server countdown). Shown on the home page under the hero and on /flash.
