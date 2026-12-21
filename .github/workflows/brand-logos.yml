@@ -1,0 +1,29 @@
+# Fetch each brand's official logo candidates from its official website.
+# Results go to the "brand-logos" branch for review; a person picks one per brand before it is used.
+name: Fetch brand logos
+on:
+  workflow_dispatch:
+    inputs:
+      brands:
+        description: Brands to fetch (space separated; empty = all)
+        default: ''
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/fetch-brand-logos.mjs ${{ inputs.brands }}
+      - name: Commit to brand-logos branch
+        run: |
+          git config user.name "arzen-catalog-bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout -B brand-logos
+          git add -f imports/*/logo-candidates imports/LOGO_REPORT.txt
+          git commit -qm "Fetched brand logo candidates ($(date -u +%F))" || echo "nothing new"
+          git push -qf origin brand-logos
