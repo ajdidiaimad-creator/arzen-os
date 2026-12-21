@@ -1,6 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Tajawal, Cormorant_Garamond } from 'next/font/google';
+import { Tajawal, Cormorant_Garamond, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { getSql } from '@/server/core/db';
 import { getTheme } from '@/server/cms/service';
 import { getConfig } from '@/server/core/config';
@@ -9,6 +9,7 @@ import { dir } from '@/lib/i18n';
 import { themeCss } from '@/lib/theme';
 
 const tajawal = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700', '800'], variable: '--font-ar-fallback', display: 'swap' });
+const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-hero', display: 'swap' });
 const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-lat-fallback', display: 'swap' });
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   const theme = await getTheme(getSql());
   return (
-    <html lang={lang} dir={dir(lang)} suppressHydrationWarning className={`${tajawal.variable} ${cormorant.variable}`}>
+    <html lang={lang} dir={dir(lang)} suppressHydrationWarning className={`${tajawal.variable} ${cormorant.variable} ${plex.variable}`}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
         {/* Palette preview for the owner: ?pal=sable|noir-or|nuit|rose (remembered on this device), ?pal=off to reset. Allow-listed values only. */}

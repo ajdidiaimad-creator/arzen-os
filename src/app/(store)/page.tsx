@@ -1,5 +1,6 @@
 import { getSql } from '@/server/core/db';
-import { renderPage, heroFallbackPhoto, brandTiles, heroBottles, heroCutouts } from '@/server/cms/service';
+import { renderPage, heroFallbackPhoto, brandTiles, heroBottles, heroCutouts, heroScenes } from '@/server/cms/service';
+import { HeroStage } from '@/components/HeroStage';
 import { HeroRotator } from '@/components/HeroRotator';
 import { publicDeliveryInfo } from '@/server/shipping/service';
 import { latestReviews } from '@/server/storefront/service';
@@ -32,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const [dayPick, bottles, cutouts, tiles, best, ibraq, newest] = await Promise.all([dayOffer(sql), heroBottles(sql), heroCutouts(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
     catalog.listProducts(sql, { brand: 'ibraq' }), catalog.listProducts(sql, { sort: 'new' })]);
   const total = tiles.reduce((a, b) => a + b.count, 0);
-  const [delivery, reviews] = await Promise.all([publicDeliveryInfo(sql), latestReviews(sql)]);
+  const [delivery, reviews, scenes] = await Promise.all([publicDeliveryInfo(sql), latestReviews(sql), heroScenes(sql)]);
   const mad = (m: number) => (m / 100).toLocaleString('en-US');
   const notes = ar ? ['عود', 'مسك', 'عنبر', 'ورد', 'زعفران'] : ['Oud', 'Musc', 'Ambre', 'Rose', 'Safran'];
   const moods: { k: string; t: [string, string]; s: [string, string] }[] = [
@@ -43,6 +44,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const picks = mixBrands(best.items).slice(0, 8);
   return (
     <div className="atelier">
+      {scenes.length ? <section className="a-hero2">
+        <HeroStage scenes={scenes} lang={lang}>
+          <ul className="hs-trust" aria-label={ar ? 'ضماناتنا' : 'Nos garanties'}>
+            <li><svg viewBox="0 0 24 24" aria-hidden><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>{ar ? 'توصيل لكل المغرب' : 'Livraison partout au Maroc'}{delivery?.freeOverMinor ? (ar ? ` · مجاني فوق ${mad(delivery.freeOverMinor)} درهم` : ` · offerte dès ${mad(delivery.freeOverMinor)} MAD`) : ''}</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>{ar ? `أصالة مضمونة · ${total}+ عطر أصلي` : `Authenticité garantie · ${total}+ parfums`}</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></svg>{ar ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</li>
+          </ul>
+        </HeroStage>
+      </section> : (
       <section className="a-hero">
         <div className="a-aura a-aura-1" aria-hidden /><div className="a-aura a-aura-2" aria-hidden /><div className="a-aura a-aura-3" aria-hidden /><div className="a-aura a-aura-4" aria-hidden />
         {PETALS.map((pt, k) => <span key={k} className="a-petal" aria-hidden style={{ insetInlineStart: pt[0] + '%', top: pt[1] + '%', animationDelay: pt[2] + 's', animationDuration: pt[3] + 's' }} />)}
@@ -78,6 +88,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <span><b>{ar ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</b>{ar ? 'خلّص ملي يوصلك العطر' : 'vous payez à réception'}</span></li>
         </ul>
       </section>
+      )}
 
       <section className="a-marq" aria-label={ar ? 'الدور' : 'Les maisons'}>
         {[0, 1].map((row) => (

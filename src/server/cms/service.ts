@@ -17,6 +17,8 @@ import { sanitizeRich, safeLink, plainText } from '../core/sanitize';
 import { slugify } from '../core/util';
 import * as catalog from '../catalog/service';
 import * as flash from '../flash/service';
+import { familyProfile, type Family } from '../../lib/scent';
+import { noteSet } from '../scent/service';
 
 // ===== Theme =====
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -209,6 +211,47 @@ export async function heroCutouts(sql: Sql) {
   for (const r of rows) { const k = String(r.brand_id); groups.set(k, [...(groups.get(k) ?? []), r as unknown as { slug: string; name_latin: string }]); }
   const lists = [...groups.values()]; const out: { slug: string; name: string; url: string }[] = [];
   for (let i = 0; out.length < rows.length; i++) for (const l of lists) { const r = l[i]; if (r) out.push({ slug: r.slug, name: r.name_latin, url: `/hero/${r.slug}.webp` }); }
+  return out;
+}
+/** Hero scenes (ADR-032): the cut-out bottles grouped by the character of their *declared* notes. A perfume joins a themed scene only
+ * when its official notes put it there; perfumes without notes, and scenes with fewer than three bottles, stay in the main "prestige" scene. */
+export type HeroBottle = { slug: string; name: string; brand: string | null; url: string; priceMinor: number | null; notes: string[]; notesFr: string[] };
+export type HeroScene = { key: 'prestige' | 'oud' | 'rose' | 'fresh' | 'musk'; items: HeroBottle[] };
+const SCENE_FAMILIES: Record<Exclude<HeroScene['key'], 'prestige'>, Partial<Record<Family, number>>> = {
+  oud: { oud: 1, amber: 1, resin: 1, leather: 1, tobacco: 1, woody: 0.5, spicy: 0.5 },
+  rose: { floral: 1, gourmand: 1, fruity: 0.8 },
+  fresh: { aquatic: 1, citrus: 1, aromatic: 0.8, green: 1 },
+  musk: { musk: 1, white_floral: 0.8, powdery: 1 },
+};
+export async function heroScenes(sql: Sql): Promise<HeroScene[]> {
+  const cut = await heroCutouts(sql);
+  if (cut.length < 3) return [];
+  const rows = await sql`SELECT id, slug, notes FROM products WHERE slug = ANY(${cut.map((c) => c.slug)})`;
+  const bySlug = new Map(rows.map((r) => [r.slug as string, r]));
+  const cards = new Map((await catalog.cardsFor(sql, rows.map((r) => Number(r.id)))).map((c: any) => [c.slug as string, c]));
+  const buckets: Record<HeroScene['key'], HeroBottle[]> = { prestige: [], oud: [], rose: [], fresh: [], musk: [] };
+  for (const c of cut) {
+    const r = bySlug.get(c.slug); const card: any = cards.get(c.slug);
+    const n = r?.notes ?? {};
+    const list = ['top', 'heart', 'base', 'key'].flatMap((k) => n[k] ?? []);
+    const b: HeroBottle = { slug: c.slug, name: String(c.name).replace(new RegExp('^' + (card?.brandLatin ?? '') + '\\s+', 'i'), ''), brand: card?.brandLatin ?? null, url: c.url,
+      priceMinor: card?.primary?.priceMinor ?? null, notes: list.slice(0, 3).map((x: any) => x.ar), notesFr: list.slice(0, 3).map((x: any) => x.fr) };
+    const prof = familyProfile(noteSet(n));
+    let best: HeroScene['key'] = 'prestige', top = 0.35;
+    for (const [k, w] of Object.entries(SCENE_FAMILIES)) {
+      const sc = prof.reduce((a, f) => a + f.share * ((w as any)[f.family] ?? 0), 0);
+      if (sc > top) { top = sc; best = k as HeroScene['key']; }
+    }
+    buckets[best].push(b);
+  }
+  for (const k of ['oud', 'rose', 'fresh', 'musk'] as const) if (buckets[k].length < 3) { buckets.prestige.push(...buckets[k]); buckets[k] = []; }
+  const out: HeroScene[] = [];
+  const chunk = (key: HeroScene['key'], items: HeroBottle[]) => { for (let i = 0; i < items.length; i += 3) { const t = items.slice(i, i + 3); for (const x of [...items, ...buckets.prestige, ...cut.map(() => items[0])]) { if (t.length >= 3) break; if (x && !t.some((y) => y.slug === x.slug)) t.push(x); } out.push({ key, items: t }); } };
+  const prest = buckets.prestige;
+  if (prest.length >= 3) chunk('prestige', prest.slice(0, 3));
+  for (const k of ['oud', 'rose', 'fresh', 'musk'] as const) if (buckets[k].length) chunk(k, buckets[k]);
+  if (prest.length > 3) chunk('prestige', prest.slice(3));
+  if (!out.length) chunk('prestige', prest);
   return out;
 }
 /** A real lifestyle photo of the newest published product, for a hero that has no owner photo yet. */
