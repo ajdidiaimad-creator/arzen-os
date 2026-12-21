@@ -1446,3 +1446,9 @@ hr, .divider { border-color: var(--c-line); }
 @media (max-width: 960px) {
   .a-moods[data-v] .a-mood { min-height: 400px; }
 }
+/* ingredients as pictures (owner: «خلي المكونات تبين مكان ما تكون مكتوبة»): round ivory medallions with a drawn note inside */
+.a-moods[data-v="notes"] .mv-w { display: grid; place-items: center; width: clamp(58px, 5.4vw, 78px); aspect-ratio: 1; padding: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF, #F6F1E8 70%); border: 1px solid rgba(195,161,106,.6); box-shadow: 0 12px 24px -14px rgba(20,18,16,.45), inset 0 0 0 4px rgba(255,255,255,.7); }
+.a-moods[data-v="notes"] .mv-w svg { width: 92%; height: 92%; filter: drop-shadow(0 3px 3px rgba(20,18,16,.15)); }
+.a-moods[data-v="notes"] .mv-w0 { top: 8%; inset-inline-start: 8%; } .a-moods[data-v="notes"] .mv-w1 { top: 30%; inset-inline-end: 7%; } .a-moods[data-v="notes"] .mv-w2 { top: 58%; inset-inline-start: 9%; }
+.a-moods[data-v="notes"] .a-mood:hover .mv-w { transform: scale(1.08); }

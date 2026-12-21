@@ -12,6 +12,7 @@ import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
 import Link from 'next/link';
 import { ProductCard } from '@/components/ProductCard';
+import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
 
@@ -119,7 +120,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               {<span className="mv-art" aria-hidden>
                 <span className="mv-ring" />
                 {(moodSet[m.k] ?? []).map((b, j) => <img key={b.slug} className={`mv-b mv-b${j}`} src={b.url} alt="" loading="lazy" draggable={false} />)}
-                {m.s[ar ? 0 : 1].split('…')[0].split(/[،,]\s*/).map((w, j) => <em key={w} className={`mv-w mv-w${j}`}>{w.trim()}</em>)}
+                {m.s[0].split('…')[0].split(/[،,]\s*/).map((w, j) => <NoteArt key={w} word={w.trim()} className={`mv-w mv-w${j}`} />)}
               </span>}
               <span className="a-mood-t">{m.t[ar ? 0 : 1]}</span>
               <span className="a-mood-s">{m.s[ar ? 0 : 1]}</span>
