@@ -12,6 +12,7 @@ import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
 import Link from 'next/link';
 import { ProductCard } from '@/components/ProductCard';
+import { DiscoveryArt } from '@/components/DiscoveryArt';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
@@ -20,8 +21,10 @@ import { dayOffer } from '@/server/catalog/day';
 
 // [left %, top %, delay s, duration s] — decorative falling petals in the hero
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
-  const { preview } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; disc?: string }> }) {
+  const { preview, disc } = await searchParams;
+  // «صندوق الاكتشاف» concepts under review (owner picks one): ?disc=box | rack | steps
+  const discV = disc && /^(box|rack|steps)$/.test(disc) ? disc : '';
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -144,14 +147,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
 
       <section className="container a-sec">
-        <div className="a-story" data-reveal>
+        <div className="a-story" data-reveal data-v={discV || undefined}>
           <div className="a-story-copy">
-            <span className="a-kicker">{ar ? 'جرّب قبل ما تشري' : 'Essayer avant d’acheter'}</span>
-            <h2>{ar ? 'صندوق الاكتشاف' : 'Coffret découverte'}</h2>
-            <p>{ar ? 'عينات صغيرة من العطور اللي عجباتك، باش تعيش معاها أيام قبل ما تختار القنينة الكاملة.' : 'Des échantillons pour vivre vos parfums avant le flacon.'}</p>
-            <Link href="/discovery" className="a-btn">{ar ? 'صمّم صندوقك' : 'Composer'}<span aria-hidden>←</span></Link>
+            <span className="a-kicker">{ar ? 'تقسيمات لكل العطور' : 'Décants de chaque parfum'}</span>
+            <h2>{ar ? 'التقسيمات' : 'Les décants'}</h2>
+            <p>{ar ? 'كل عطر فالمجموعة كاين حتى بحجم صغير مقسّم من القنينة الأصلية، باش تجربو وتعيش معاه قبل ما تشري القنينة الكاملة.' : 'Chaque parfum existe aussi en petit format, décanté du flacon d’origine, pour le vivre avant le flacon entier.'}</p>
+            <Link href="/discovery" className="a-btn">{ar ? 'اكتشف التقسيمات' : 'Voir les décants'}<span aria-hidden>←</span></Link>
           </div>
-          <div className="a-vials" aria-hidden>{Array.from({ length: 7 }).map((_, k) => <i key={k} style={{ animationDelay: `${k * 0.25}s` }} />)}</div>
+          {discV ? <DiscoveryArt v={discV} items={allCut} ar={ar} /> : <div className="a-vials" aria-hidden>{Array.from({ length: 7 }).map((_, k) => <i key={k} style={{ animationDelay: `${k * 0.25}s` }} />)}</div>}
         </div>
       </section>
 
