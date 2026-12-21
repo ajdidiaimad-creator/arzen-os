@@ -11,7 +11,7 @@ import { requirePerm } from '../core/actor';
 import { audit } from '../core/audit';
 import { invalid, notFound } from '../core/errors';
 import { cardsFor, normalizeText, showTestFixtures, rebuildSearchDoc } from '../catalog/service';
-import { parseNotes, similarity, hasNotes, noteByKey, type NoteSet, type Notes, type Tier } from '@/lib/scent';
+import { parseNotes, similarity, hasNotes, noteByKey, type NoteSet, type Notes, type Tier } from '../../lib/scent';
 
 const TIERS: Tier[] = ['top', 'heart', 'base', 'key'];
 const MIN_SCORE = 0.3;

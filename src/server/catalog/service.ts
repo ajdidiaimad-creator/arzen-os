@@ -399,12 +399,9 @@ export async function perfumeOfTheDay(sql: Sql, day = moroccoDay(), flashSlug?: 
     const [f] = await sql`SELECT id FROM products WHERE slug = ${flashSlug} AND status = 'published'`;
     if (f) return withDayDetails(sql, (await cardsFor(sql, [Number(f.id)]))[0], day);
   }
-  const rows = await sql`SELECT p.id FROM products p WHERE p.status = 'published' AND NOT p.is_test_fixture
-      AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL)
-      AND EXISTS (SELECT 1 FROM product_media pm WHERE pm.product_id = p.id AND pm.kind = 'bottle')
-    ORDER BY md5(p.id::text || ${day}) LIMIT 12`;
-  const cards = await cardsFor(sql, rows.map((r) => Number(r.id)));
-  const pick = cards.find((c) => c.inStock && c.primary);
+  const { dayPick } = await import('./day');
+  const id = await dayPick(sql, day);
+  const pick = id ? (await cardsFor(sql, [id]))[0] : null;
   return pick ? withDayDetails(sql, pick, day) : null;
 }
 

@@ -12,6 +12,7 @@ import { LoyaltyStrip } from '@/components/SiteChrome';
 import Link from 'next/link';
 import { ProductCard } from '@/components/ProductCard';
 import { DayPerfume } from '@/components/DayPerfume';
+import { dayOffer } from '@/server/catalog/day';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
@@ -28,7 +29,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (page && (page.published || preview) && page.blocks.length) return <><Blocks page={page} lang={lang} flashData={flashData} /><LoyaltyStrip lang={lang} /></>;
   const ar = lang === 'ar';
   const liveFlash = flashData?.today?.status === 'live' ? flashData.today : null;
-  const [dayPick, bottles, cutouts, tiles, best, ibraq, newest] = await Promise.all([catalog.perfumeOfTheDay(sql, undefined, liveFlash?.slug), heroBottles(sql), heroCutouts(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
+  const [dayPick, bottles, cutouts, tiles, best, ibraq, newest] = await Promise.all([dayOffer(sql), heroBottles(sql), heroCutouts(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
     catalog.listProducts(sql, { brand: 'ibraq' }), catalog.listProducts(sql, { sort: 'new' })]);
   const total = tiles.reduce((a, b) => a + b.count, 0);
   const [delivery, reviews] = await Promise.all([publicDeliveryInfo(sql), latestReviews(sql)]);
@@ -92,7 +93,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         ))}
       </section>
 
-      <DayPerfume p={dayPick} flash={liveFlash} lang={lang} />
+      <DayPerfume p={dayPick} lang={lang} />
 
       <section className="container a-sec">
         <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اختار مزاجك' : 'Votre humeur'}</h2><p>{d.tasteQ}</p></div>

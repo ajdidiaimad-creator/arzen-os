@@ -34,6 +34,8 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   security: { mfa_required_roles: ['owner', 'admin', 'finance'], session_hours: 12, login_max_attempts: 5 },
   modules: { flash: true, discovery: true, loyalty: true, referral: true, partners: true, stories: true, social: true, ai: true, wholesale: false },
   pricing: { default_min_margin_bps: null },
+  // perfume of the day: discount set by the owner (null = no discount, never a made-up default)
+  day_perfume: { discount_pct: null, channels: ['web'], demo: false },
 };
 
 const cache = new Map<string, { at: number; data: any }>();

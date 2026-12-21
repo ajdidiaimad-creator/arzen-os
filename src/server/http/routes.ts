@@ -39,6 +39,7 @@ import * as lab from '../lab/service';
 import * as loyalty from '../loyalty/service';
 import * as referral from '../referral/service';
 import * as scent from '../scent/service';
+import * as day from '../catalog/day';
 
 export interface Ctx {
   sql: Sql;
@@ -344,6 +345,8 @@ export const ROUTES: Record<string, Route> = {
     return bo.savePromotion(c.sql, c.staff, { name: b.name, type: 'tiered_qty', rule: { tiers }, conditions: { exclude_flash: true, ...(b.brandIds?.length ? { brand_ids: b.brandIds } : {}) },
       priority: 50, stackable: false, channels: b.pos ? ['web', 'pos'] : ['web'], startsAt: b.startsAt ?? undefined, endsAt: b.endsAt ?? undefined });
   } },
+  'POST admin/day/settings': { who: 'staff', schema: z.object({ discountPct: z.coerce.number().min(1).max(60).nullish(), pos: z.boolean().optional() }), run: (c, b) => day.setDaySettings(c.sql, c.staff, { discountPct: b.discountPct ?? null, pos: b.pos }).then(() => ({ ok: true })) },
+  'POST admin/day/choose': { who: 'staff', schema: z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), productId: id }), run: (c, b) => day.chooseDay(c.sql, c.staff, b.day, b.productId).then(() => ({ ok: true })) },
   'POST admin/promotions/status': { who: 'staff', schema: z.object({ id, status: z.enum(['active', 'paused', 'ended']) }), run: (c, b) => bo.setPromotionStatus(c.sql, c.staff, b.id, b.status) },
   'POST admin/coupons': { who: 'staff', schema: z.object({ promotionId: id, code: z.string().min(3).max(30), maxRedemptions: z.coerce.number().int().positive().nullish(), perCustomer: z.coerce.number().int().positive().default(1) }), run: (c, b) => bo.addCoupon(c.sql, c.staff, b.promotionId, b.code, b.maxRedemptions, b.perCustomer) },
   'POST admin/redirects': { who: 'staff', schema: z.object({ from: z.string(), to: z.string() }), run: (c, b) => bo.saveRedirect(c.sql, c.staff, b.from, b.to) },

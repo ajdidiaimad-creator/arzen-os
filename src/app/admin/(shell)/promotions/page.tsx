@@ -30,6 +30,7 @@ export default async function Promotions({ searchParams }: { searchParams: Promi
           ['', (f) => <div className="row">{f.status === 'draft' && can(actor, 'marketing.approve') && <Btn route="admin/flash/approve" fixed={{ id: Number(f.id) }} label="اعتماد وجدولة" confirm="اعتماد العرض للنشر في وقته" />}{['draft', 'scheduled', 'live'].includes(f.status) && <Act route="admin/flash/cancel" fixed={{ id: Number(f.id) }} label="إيقاف" kind="ghost" inline confirm="إيقاف العرض وتحرير الحجز" fields={[{ name: 'reason', label: 'السبب', required: true, placeholder: 'السبب' }]} />}</div>]]} />
         {rep && <pre className="alert" dir="ltr" style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>{JSON.stringify(rep, null, 2)}</pre>}
       </Section>
+      <DaySection actor={actor} sql={sql} />
       <Section title="باقة: كل ما زاد عدد العطور، زاد التخفيض">
         <p className="muted" style={{ fontSize: 13 }}>كيتطبق أوتوماتيكيًا فالسلة وفـ«الباقات» (/build)، وكيبان فصفحة كل عطر معني. الهامش الأدنى ديال كل منتج محمي دائمًا. كيتسجل كمسودة، ومن بعد كتفعّلو من الجدول تحت.</p>
         <Act route="admin/promotions/bundle" label="إنشاء الباقة (مسودة)" fields={[{ name: 'name', label: 'الاسم اللي كيشوفو الزبون', required: true, placeholder: 'باقة ARZEN' },
@@ -48,5 +49,20 @@ export default async function Promotions({ searchParams }: { searchParams: Promi
             <Act route="admin/coupons" fixed={{ promotionId: Number(p.id) }} label="+ كوبون" kind="ghost" inline fields={[{ name: 'code', label: 'الكود', required: true, placeholder: 'CODE' }]} /></div>]]} />
       </Section>
     </>
+  );
+}
+
+async function DaySection({ actor, sql }: { actor: any; sql: any }) {
+  const { dayAdmin } = await import('@/server/catalog/day');
+  const o = await dayAdmin(sql, actor);
+  const prods = await sql`SELECT p.id, p.name_latin FROM products p WHERE p.status = 'published' AND NOT p.is_test_fixture ORDER BY p.name_latin`;
+  return (
+    <Section title="عطر اليوم — ديما بثمن ناقص">
+      <p className="muted" style={{ fontSize: 13 }}>كل نهار عطر واحد كيتختار أوتوماتيكيًا (متوفر، فيه صورة، ما تعاودش فـ14 يوم)، وكيتبدل مع نص الليل بتوقيت المغرب. النسبة كتطبق فالسلة{o.settings.channels.includes('pos') ? ' ونقطة البيع' : ''} غير على عطر اليوم، والهامش الأدنى محمي.
+        {' '}النسبة دابا: <b>{o.settings.pct ? `${o.settings.pct}%` : 'ما محددة (العطر كيبان بثمنو العادي)'}</b>{o.settings.demo && <span className="pill">قيمة تجريبية</span>} · بيع آخر 30 يوم: {o.sold30.units} قطعة فـ{o.sold30.orders} طلب.</p>
+      <Act route="admin/day/settings" label="حفظ نسبة التخفيض" kind="gold" fields={[{ name: 'discountPct', label: 'نسبة التخفيض على عطر اليوم %', type: 'number', def: o.settings.pct ?? '', help: 'فارغ = بلا تخفيض' }, { name: 'pos', label: 'حتى فنقطة البيع', type: 'checkbox', def: o.settings.channels.includes('pos') }]} />
+      <Table rows={o.rows as any[]} cols={[['النهار', (r) => r.day === o.today ? <b>{r.day} (اليوم)</b> : r.day], ['العطر', (r) => <a href={`/p/${r.slug}`} target="_blank" rel="noreferrer">{r.name_latin}</a>], ['الاختيار', (r) => (r.chosen_by ? 'المالك' : 'أوتوماتيكي')]]} />
+      <Act route="admin/day/choose" label="اختار عطر نهار جاي" kind="outline" fields={[{ name: 'day', label: 'النهار (YYYY-MM-DD)', required: true, placeholder: 'من غدا فما فوق' }, { name: 'productId', label: 'العطر', type: 'select', required: true, options: prods.map((p: any) => [Number(p.id), p.name_latin] as [number, string]) }]} />
+    </Section>
   );
 }

@@ -7,6 +7,7 @@ import { FlashCard } from '@/components/FlashCard';
 import { FlashExtras } from '@/components/FlashExtras';
 import { DayPerfume } from '@/components/DayPerfume';
 import { perfumeOfTheDay } from '@/server/catalog/service';
+import { dayOffer } from '@/server/catalog/day';
 
 export const metadata: Metadata = { title: 'ARZEN FLASH — عرض اليوم' };
 export default async function FlashPage() {
@@ -14,7 +15,7 @@ export default async function FlashPage() {
   const d = t(lang);
   const data = await flash.publicToday(getSql(), lang);
   const live = data.today?.status === 'live' ? data.today : null;
-  const pick = await perfumeOfTheDay(getSql(), undefined, live?.slug);
+  const pick = live?.status === 'live' ? await perfumeOfTheDay(getSql(), undefined, live?.slug) : await dayOffer(getSql());
   return (
     <>
     <DayPerfume p={pick} flash={live} lang={lang} />

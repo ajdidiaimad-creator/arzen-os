@@ -9,6 +9,7 @@ import { computePricing, type PricingInput, type PricingPromotion, type PricingR
 import { effectiveStatus } from '../flash/service';
 import * as inv from '../inventory/service';
 import * as loyalty from '../loyalty/service';
+import { dayPromotion } from '../catalog/day';
 import { checkReferral } from '../referral/service';
 
 export interface PriceRequest {
@@ -96,6 +97,10 @@ export async function priceCart(sql: Sql, req: PriceRequest): Promise<PricingRes
       conditions: p.conditions, rule: p.rule, minMarginBps: p.min_margin_bps, budgetRemainingMinor: p.budget_minor != null ? n(p.budget_minor) - n(p.spent_minor) : null,
       usageRemaining: p.usage_limit != null ? p.usage_limit - p.usage_count : null, customerUsesLeft });
   }
+  // perfume of the day: the owner's % on today's perfume only (stacks after the best exclusive offer; margin floors still apply)
+  const day = await dayPromotion(sql, req.channel);
+  if (day && day.skuIds.some((id) => req.lines.some((l) => l.skuId === id))) promotions.push({ id: -2, name: `عطر اليوم −${day.pct}%`, type: 'percent', priority: 0, stackable: true, requiresCoupon: false,
+    channels: [req.channel], conditions: { sku_ids: day.skuIds, exclude_flash: true }, rule: { bps: Math.round(day.pct * 100) }, minMarginBps: null, budgetRemainingMinor: null, usageRemaining: null, customerUsesLeft: null });
   const giftAvailability = new Map<number, number>();
   for (const p of promotions) if (p.type === 'gift_threshold' && p.rule?.gift_sku_id) {
     giftAvailability.set(p.rule.gift_sku_id, await inv.available(sql, p.rule.gift_sku_id, req.branchId));

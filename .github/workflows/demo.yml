@@ -65,6 +65,8 @@ jobs:
         run: npx tsx scripts/demo-scent-references.ts
       - name: Demo bundle offer (staging only, labelled)
         run: npx tsx scripts/demo-bundle-offer.ts
+      - name: Demo discount on the perfume of the day (staging only, labelled)
+        run: npx tsx scripts/demo-day-discount.ts 15
       - name: Serve
         run: |
           nohup npm start -- -p 3000 > app.log 2>&1 &
