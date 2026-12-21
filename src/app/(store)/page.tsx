@@ -67,18 +67,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </ul>
       </section>
 
-      <section className="container a-maisons" aria-label={ar ? 'الدور' : 'Les maisons'}>
-        <div className="a-maisons-k"><span>{ar ? 'الدور المختارة' : 'Maisons sélectionnées'}</span></div>
-        <ul className="a-maisons-row">
-          {tiles.map((b) => (
-            <li key={b.slug}>
-              <Link href={`/brand/${b.slug}`} className="a-maison">
-                {b.logo ? <img src={b.logo} alt={b.nameLatin} /> : <span className="latin a-maison-word">{b.nameLatin}</span>}
-                <span className="a-maison-meta">{ar ? b.nameAr : b.nameLatin} · {b.count} {ar ? 'عطر' : 'parfums'}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <section className="a-marq" aria-label={ar ? 'الدور' : 'Les maisons'}>
+        {[0, 1].map((row) => (
+          <div key={row} className={`a-marq-row${row ? ' rev' : ''}`}>
+            <div className="a-marq-track">
+              {[0, 1, 2].map((rep) => (row ? [...tiles].reverse() : tiles).map((b) => (
+                <Link key={`${b.slug}-${rep}`} href={`/brand/${b.slug}`} className="a-marq-item" tabIndex={rep ? -1 : 0} aria-hidden={rep ? true : undefined}>
+                  {b.logo ? <img src={b.logo} alt={rep ? '' : b.nameLatin} /> : <span className="latin">{b.nameLatin}</span>}
+                </Link>
+              )))}
+            </div>
+          </div>
+        ))}
       </section>
 
       <DayPerfume p={dayPick} flash={liveFlash} lang={lang} />
