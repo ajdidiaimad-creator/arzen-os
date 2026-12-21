@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { money, t, type Lang } from '@/lib/i18n';
 import { mediaUrl } from './ProductImage';
 import { AddToCart } from './AddToCart';
@@ -17,6 +19,8 @@ export function DayPerfume({ p, flash, lang }: { p: any; flash?: any; lang: Lang
   if (live) return <FlashDay p={p} live={live} lang={lang} />;
   const sku = p.primary;
   const photo = (p.media ?? []).find((m: any) => m?.key && !String(m.key).startsWith('public/test/'));
+  // the transparent cut-out made for the hero (public/hero/<slug>.webp) shows the whole bottle cleanly; otherwise the product photo
+  const cut = /^[a-z0-9-]+$/.test(String(p.slug)) && existsSync(join(process.cwd(), 'public/hero', `${p.slug}.webp`)) ? `/hero/${p.slug}.webp` : null;
   const name = String(p.nameLatin ?? p.nameAr ?? '').replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '');
   const dateLabel = new Intl.DateTimeFormat(ar ? 'ar-MA' : 'fr-MA', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Casablanca' }).format(new Date(p.serverNow));
   const notes = ['top', 'heart', 'base', 'key'].flatMap((k) => p.notes?.[k] ?? []).slice(0, 5);
@@ -34,7 +38,7 @@ export function DayPerfume({ p, flash, lang }: { p: any; flash?: any; lang: Lang
         <div className="dd-main">
           <Link href={`/p/${p.slug}`} className="dd-stage" aria-label={name}>
             <DayDial endsAt={p.changesAt} serverNow={p.serverNow} labels={{ left: ar ? 'باقي على نص الليل' : 'Jusqu’à minuit', h: d.hours, m: d.minutes, s: d.seconds }}>
-              {photo && <img src={mediaUrl(photo)!} alt={name} width={600} height={600} />}
+              {cut ? <img className="dd-cut" src={cut} alt={name} /> : photo && <img className="dd-photo" src={mediaUrl(photo)!} alt={name} width={600} height={600} />}
             </DayDial>
             {pct && <span className="dd-badge"><b dir="ltr">−{pct}%</b><small>{ar ? 'غير اليوم' : 'aujourd’hui'}</small></span>}
           </Link>
