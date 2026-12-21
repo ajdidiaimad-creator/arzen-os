@@ -29,6 +29,9 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [w, setW] = useState(0);
+  // hero concepts under review (owner picks one): ?hero=carousel | silk | editorial; default stays the current one
+  const [v, setV] = useState('night');
+  useEffect(() => { const q = new URLSearchParams(window.location.search).get('hero'); if (q && /^(carousel|silk|editorial)$/.test(q)) setV(q); }, []);
   const stage = useRef<HTMLDivElement>(null);
   const n = scenes.length;
   const go = (to: number) => { if (to === i) return; setLeaving(true); setTimeout(() => { setI(((to % n) + n) % n); setLeaving(false); }, 520); };
@@ -36,6 +39,8 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
   useEffect(() => { const t = setInterval(() => setW((x) => x + 1), 2600); return () => clearInterval(t); }, []);
   useEffect(() => { const nx = scenes[(i + 1) % n]; nx?.items.forEach((b) => { const im = new Image(); im.src = b.url; }); }, [i, n, scenes]);
   const sc = scenes[i];
+  // every distinct bottle across the scenes (the carousel concept shows them all)
+  const all = Array.from(new Map(scenes.flatMap((x) => x.items).map((b) => [b.slug, b])).values()).slice(0, 8);
   if (!sc) return null;
   const T = TITLES[sc.key][ar ? 'ar' : 'fr'];
   const words = ar ? MAGIC_AR : MAGIC_FR;
@@ -46,7 +51,7 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
     stage.current.style.setProperty('--my', String(((e.clientY - r.top) / r.height - 0.5).toFixed(3)));
   };
   return (
-    <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''} hs-v hs-v-night`} ref={stage} onPointerMove={move}>
+    <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''} hs-v hs-v-${v}`} ref={stage} onPointerMove={move}>
       <div className="hs-dust" aria-hidden>{DUST.map((d, k) => <i key={k} style={{ left: d[0] + '%', top: d[1] + '%', width: d[2], height: d[2], animationDelay: d[3] + 's', animationDuration: d[4] + 's' }} />)}</div>
       <div className="container hs-grid">
         <div className="hs-copy">
@@ -64,7 +69,32 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
         </div>
         <div className="hs-stage" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={() => setHover(false)}>
           <div className="hs-glow" aria-hidden />
-          <div className="hv-night" aria-hidden><span className="hv-big">ARZEN</span><b className="hv-floor" /></div>
+          {v === 'night' && <div className="hv-night" aria-hidden><span className="hv-big">ARZEN</span><b className="hv-floor" /></div>}
+          {v === 'carousel' && <div className="hv-car" aria-hidden={false}>
+            <span className="hv-car-word" aria-hidden />
+            <div className="hv-car-ring" style={{ ['--n' as any]: all.length }}>
+              {all.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className="hv-car-item" style={{ ['--k' as any]: k }} aria-label={b.name}><img src={b.url} alt={b.name} draggable={false} /></Link>)}
+            </div>
+            <b className="hv-car-floor" aria-hidden />
+          </div>}
+          {v === 'silk' && <div className="hv-silk" aria-hidden>
+            <svg viewBox="0 0 600 400" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="hv-sg1" x1="0" x2="1"><stop offset="0" stopColor="#E9D5A6" stopOpacity="0" /><stop offset=".3" stopColor="#D9BF8C" /><stop offset=".55" stopColor="#F4E6C4" /><stop offset=".8" stopColor="#C3A16A" /><stop offset="1" stopColor="#C3A16A" stopOpacity="0" /></linearGradient>
+                <linearGradient id="hv-sg2" x1="0" x2="1"><stop offset="0" stopColor="#5A3E2B" stopOpacity="0" /><stop offset=".4" stopColor="#5A3E2B" stopOpacity=".85" /><stop offset="1" stopColor="#3F2A1C" stopOpacity="0" /></linearGradient>
+              </defs>
+              <path className="hv-s3" d="M-20 300 C 120 220, 220 360, 330 280 S 520 200, 640 260 L 640 300 C 520 250, 430 340, 330 320 S 120 270, -20 340 Z" fill="url(#hv-sg2)" />
+              <path className="hv-s1" d="M-20 250 C 100 150, 230 330, 340 240 S 520 150, 640 210 L 640 250 C 520 200, 430 300, 340 285 S 110 210, -20 300 Z" fill="url(#hv-sg1)" />
+              <path className="hv-s2" d="M-20 230 C 140 190, 240 290, 330 230 S 510 170, 640 190" fill="none" stroke="#F4E6C4" strokeWidth="1.2" />
+            </svg>
+            <span className="hv-silk-word" />
+          </div>}
+          {v === 'editorial' && <div className="hv-ed" aria-hidden>
+            <span className="hv-ed-frame" /><span className="hv-ed-word" />
+            <span className="hv-ed-no"><b>{String(i + 1).padStart(2, '0')}</b><i>/ {String(n).padStart(2, '0')}</i></span>
+            <span className="hv-ed-notes">{(ar ? sc.items[1]?.notes : sc.items[1]?.notesFr)?.slice(0, 4).map((x) => <em key={x}>{x}</em>)}</span>
+            <span className="hv-ed-house">{sc.items[1]?.brand}<br /><b>{sc.items[1]?.name}</b></span>
+          </div>}
           <svg className="hs-smoke" viewBox="0 0 400 400" aria-hidden preserveAspectRatio="none">
             <path d="M120 400 C 90 320, 170 290, 130 210 S 150 90, 110 10" /><path d="M210 400 C 250 330, 170 280, 220 200 S 190 80, 240 0" /><path d="M300 400 C 270 330, 340 300, 300 220 S 320 110, 280 20" />
           </svg>

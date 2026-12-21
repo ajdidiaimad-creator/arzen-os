@@ -200,7 +200,7 @@ html[dir='ltr'] .hero-copy h1 { font-family: var(--font-lat); font-weight: 600; 
   .footer-grid { grid-template-columns: 1fr; }
 }
 /* Reduced motion is honoured everywhere except the slow brand ribbon and the floating hero perfumes, which the owner wants moving on every phone (ADR-027). */
-@media (prefers-reduced-motion: reduce) { *:not(.a-marq-track):not(.a-bottle):not(.a-cut-in):not(.a-shadow):not(.hs-b):not(.hs-float):not(.hs-sheen):not(.hs-dust i):not(.hs-smoke path):not(.hs-title):not(.hs-gold):not(.hs-magic-w):not(.hs-dots i) { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *:not(.a-marq-track):not(.hv-car-ring):not(.hv-car-item img):not(.hv-silk path):not(.hv-ed-frame):not(.a-bottle):not(.a-cut-in):not(.a-shadow):not(.hs-b):not(.hs-float):not(.hs-sheen):not(.hs-dust i):not(.hs-smoke path):not(.hs-title):not(.hs-gold):not(.hs-magic-w):not(.hs-dots i) { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 /* ===== admin / POS ===== */
 .admin { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; background: #fbfaf7; }
@@ -1415,3 +1415,76 @@ hr, .divider { border-color: var(--c-line); }
 .hs-v-night .hs-dust i { opacity: 0; }
 .hs-v-night .hs-trio .hs-reflect { position: absolute; top: 100%; left: 50%; translate: -50% 0; margin-top: 2px; }
 @media (max-width: 960px) { .hs-v-night { --beam-h: 236px; } }
+
+/* ===== Hero concepts, round 2 (owner picks one; ?hero=carousel | silk | editorial) ===== */
+.hs-v:not(.hs-v-night) .hv-spot { display: none; }
+.hs-v:not(.hs-v-night) .hs-trio .hs-reflect { display: none; }
+
+/* 1 · 3D carousel: every bottle on a slowly turning ring, always facing you; the front one is the largest */
+.hs-v-carousel .hs-trio, .hs-v-carousel .hs-glow, .hs-v-carousel .hs-smoke { display: none; }
+.hv-car { position: absolute; inset: 0; perspective: 1100px; }
+.hv-car-word { position: absolute; left: 50%; top: 10%; width: 100cqw; aspect-ratio: 1200 / 212; transform: translateX(-50%); opacity: .2;
+  background: linear-gradient(100deg, #A8834A, #C3A16A 45%, #D9BF8C 55%, #A8834A); -webkit-mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; }
+.hv-car-ring { --r: min(44cqw, 300px); --h: min(28vh, 220px); --w: min(14cqw, 100px); position: absolute; left: 50%; top: 66%; width: 0; height: 0; transform-style: preserve-3d;
+  transform: rotateX(-6deg) rotateY(0deg); animation: hv-car 40s linear infinite; }
+@keyframes hv-car { to { transform: rotateX(-6deg) rotateY(-360deg); } }
+.hv-car-item { position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) * -1); width: var(--w); height: var(--h); display: flex; align-items: flex-end; justify-content: center;
+  transform: rotateY(calc(var(--k) * 360deg / var(--n))) translateZ(var(--r)); transform-style: preserve-3d; }
+.hv-car-item img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 16px 14px rgba(16,40,30,.28));
+  animation: hv-car-face 40s linear infinite; --a: calc(var(--k) * -360deg / var(--n)); transform: rotateY(var(--a)); }
+@keyframes hv-car-face { from { transform: rotateY(var(--a)); } to { transform: rotateY(calc(var(--a) + 360deg)); } }
+.hv-car:hover .hv-car-ring, .hv-car:hover .hv-car-item img { animation-play-state: paused; }
+.hv-car-floor { position: absolute; left: 50%; top: 66%; width: calc(min(44cqw, 300px) * 2.2); height: calc(min(44cqw, 300px) * .4); transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px solid rgba(195,161,106,.6); background: radial-gradient(closest-side, rgba(195,161,106,.18), transparent); box-shadow: 0 0 0 10px rgba(195,161,106,.06); }
+
+/* 2 · Gold silk: champagne and emerald silk ribbons flowing through, the bottles floating at different heights on the waves */
+.hs-v-silk .hs-glow, .hs-v-silk .hs-smoke { display: none; }
+.hv-silk { position: absolute; inset: 0; }
+.hv-silk svg { position: absolute; left: -8%; width: 116%; top: 12%; height: 86%; }
+.hv-silk path { transform-box: fill-box; animation: hv-wave 8s ease-in-out infinite alternate; } .hv-silk .hv-s3 { animation-duration: 11s; animation-direction: alternate-reverse; } .hv-silk .hv-s2 { animation-duration: 6s; }
+@keyframes hv-wave { from { transform: translate(-18px, 6px) skewY(1deg); } to { transform: translate(18px, -8px) skewY(-1.5deg); } }
+.hv-silk-word { position: absolute; left: 50%; top: 4%; width: 92cqw; aspect-ratio: 1200 / 212; transform: translateX(-50%); opacity: .12; background: #0B352B;
+  -webkit-mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; }
+.hs-v-silk .hs-trio { width: min(78cqw, 520px); top: 4%; bottom: 20%; }
+.hs-v-silk .hs-trio .hs-b0 { bottom: 4%; } .hs-v-silk .hs-trio .hs-b1 { bottom: 20%; } .hs-v-silk .hs-trio .hs-b2 { bottom: 10%; }
+.hs-v-silk .hs-trio .hs-float img { max-height: min(30vh, 250px); filter: drop-shadow(0 26px 20px rgba(16,40,30,.3)); } .hs-v-silk .hs-trio .hs-b1 .hs-float img { max-height: min(35vh, 290px); }
+.hs-v-silk .hs-trio .hs-float { animation: hs-float 6s ease-in-out infinite; }
+
+/* 3 · Magazine cover: one bottle large in a tall double gold frame, ARZEN set vertically beside it, the issue number and its notes like an editorial */
+.hs-v-editorial .hs-glow, .hs-v-editorial .hs-smoke { display: none; }
+.hv-ed { position: absolute; inset: 0; --fw: min(44cqw, 290px); }
+.hv-ed-frame { position: absolute; left: 50%; top: 3%; bottom: 9%; width: var(--fw); transform: translateX(-50%); border: 1px solid #C3A16A; outline: 1px solid rgba(195,161,106,.45); outline-offset: 7px;
+  background: linear-gradient(180deg, #FFFDF9, #F3EFE8 70%, #EDE4D6); box-shadow: 0 40px 80px -50px rgba(16,40,30,.5); }
+.hv-ed-word { position: absolute; left: calc(50% + var(--fw) / 2 + 44px); top: 48%; width: min(54vh, 420px); aspect-ratio: 1200 / 212; transform: translate(-50%, -50%) rotate(90deg); background: #0B352B; opacity: .88;
+  -webkit-mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; mask: url(/brand/arzen-wordmark.png) center / contain no-repeat; }
+.hv-ed-no { position: absolute; right: calc(50% + var(--fw) / 2 + 26px); top: 6%; display: grid; justify-items: end; font-family: var(--font-lat), Georgia, serif; direction: ltr; }
+.hv-ed-no b { font-size: 64px; line-height: 1; font-weight: 500; color: #C3A16A; } .hv-ed-no i { font-style: normal; font-size: 14px; color: #68645E; letter-spacing: .2em; }
+.hv-ed-notes { position: absolute; right: calc(50% + var(--fw) / 2 + 26px); top: 32%; display: grid; justify-items: end; gap: 8px; }
+.hv-ed-notes em { font-style: normal; font-size: 14px; color: #0B352B; display: flex; align-items: center; gap: 8px; } .hv-ed-notes em::after { content: ''; width: 14px; height: 1px; background: #C3A16A; }
+.hv-ed-house { position: absolute; right: calc(50% + var(--fw) / 2 + 26px); bottom: 14%; text-align: end; font-size: 11px; letter-spacing: .2em; color: #68645E; text-transform: uppercase; }
+.hv-ed-house b { font-family: var(--font-lat), Georgia, serif; font-size: 20px; letter-spacing: .04em; color: #0B352B; text-transform: none; }
+.hs-v-editorial .hs-trio { width: min(44cqw, 290px); top: 3%; bottom: 9%; }
+.hs-v-editorial .hs-trio .hs-b1 { left: 50%; margin-left: -40%; width: 80%; bottom: 7%; } .hs-v-editorial .hs-trio .hs-b1 .hs-float img { max-height: min(46vh, 380px); max-width: 100%; }
+.hs-v-editorial .hs-trio .hs-b0, .hs-v-editorial .hs-trio .hs-b2 { display: none; }
+
+@media (max-width: 960px) {
+  .hs-v-carousel .hs-stage, .hs-v-silk .hs-stage, .hs-v-editorial .hs-stage { height: 330px; }
+  .hv-car-ring { --h: 140px; --w: 72px; --r: 30cqw; top: 70%; } .hv-car-floor { top: 70%; }
+  .hs-v-silk .hs-trio { width: 92cqw; bottom: 22%; } .hs-v-silk .hs-trio .hs-float img { max-height: 130px; } .hs-v-silk .hs-trio .hs-b1 .hs-float img { max-height: 150px; }
+  .hv-ed { --fw: 46cqw; } .hv-ed-frame { bottom: 50px; } .hs-v-editorial .hs-trio { bottom: 50px; } .hs-v-editorial .hs-trio .hs-b1 .hs-float img { max-height: 200px; }
+  .hv-ed-word { width: 230px; left: calc(50% + var(--fw) / 2 + 30px); } .hv-ed-no b { font-size: 40px; } .hv-ed-notes em { font-size: 12px; } .hv-ed-house { display: none; }
+}
+
+/* round-2 palettes (the owner turned down green): each concept carries its own colour family so look and colour are chosen together */
+.hs-v-carousel { --hp: #1B1815; --hp-h: #000000; --hp-head: #1B1815; --hp-bg1: #FBF9F5; --hp-bg2: #EFE8DC; }   /* ivory, onyx black, champagne gold */
+.hs-v-silk { --hp: #5A3E2B; --hp-h: #3F2A1C; --hp-head: #4A3222; --hp-bg1: #FBF7F1; --hp-bg2: #EADBC8; }       /* cream, mocha brown, champagne */
+.hs-v-editorial { --hp: #6B1E2E; --hp-h: #4E1421; --hp-head: #4E1421; --hp-bg1: #FBF8F5; --hp-bg2: #EFE3DC; }  /* ivory, bordeaux, gold */
+.a-hero2:has(.hs-v-carousel), .a-hero2:has(.hs-v-silk), .a-hero2:has(.hs-v-editorial) { background: transparent; }
+.hs-v-carousel, .hs-v-silk, .hs-v-editorial { background: linear-gradient(180deg, var(--hp-bg1), var(--hp-bg2)); }
+.hs-v-carousel .hs-title, .hs-v-silk .hs-title, .hs-v-editorial .hs-title, .hs-v-carousel .hs-kicker, .hs-v-silk .hs-kicker, .hs-v-editorial .hs-kicker { color: var(--hp-head); }
+.hs-v-carousel .hs-magic-w, .hs-v-silk .hs-magic-w, .hs-v-editorial .hs-magic-w { color: var(--hp-head); }
+.hs-v-carousel .hs-btn, .hs-v-silk .hs-btn, .hs-v-editorial .hs-btn { background: var(--hp); border-color: var(--hp); box-shadow: 0 12px 26px -16px var(--hp); }
+.hs-v-carousel .hs-btn:hover, .hs-v-silk .hs-btn:hover, .hs-v-editorial .hs-btn:hover { background: var(--hp-h); }
+.hs-v-carousel .hs-btn2, .hs-v-silk .hs-btn2, .hs-v-editorial .hs-btn2 { color: var(--hp-head) !important; }
+.hv-silk-word, .hv-ed-word { background: var(--hp-head); } .hv-ed-notes em, .hv-ed-house b { color: var(--hp-head); }
+.hs-v-silk .hv-silk stop[stop-color="#104536"], .hs-v-silk .hv-silk stop[stop-color="#0B352B"] { stop-color: var(--hp); }
