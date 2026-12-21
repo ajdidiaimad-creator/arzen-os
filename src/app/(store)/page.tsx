@@ -11,6 +11,9 @@ import { ProductCard } from '@/components/ProductCard';
 import { FlashCard } from '@/components/FlashCard';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
+
+// [left %, top %, delay s, duration s] — decorative falling petals in the hero
+const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
   const { preview } = await searchParams;
   const sql = getSql();
@@ -34,7 +37,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   return (
     <div className="atelier">
       <section className="a-hero">
-        <div className="a-aura a-aura-1" aria-hidden /><div className="a-aura a-aura-2" aria-hidden />
+        <div className="a-aura a-aura-1" aria-hidden /><div className="a-aura a-aura-2" aria-hidden /><div className="a-aura a-aura-3" aria-hidden /><div className="a-aura a-aura-4" aria-hidden />
+        {PETALS.map((pt, k) => <span key={k} className="a-petal" aria-hidden style={{ insetInlineStart: pt[0] + '%', top: pt[1] + '%', animationDelay: pt[2] + 's', animationDuration: pt[3] + 's' }} />)}
         <div className="a-word latin" aria-hidden>ARZEN</div>
         <div className="container a-hero-grid">
           <div className="a-hero-copy" data-reveal>
@@ -63,7 +67,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
 
       <div className="a-ribbon" aria-hidden>
-        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}><i className="latin">{b.nameLatin}</i> {b.nameAr} ✦ </em>)}</span>)}</div>
+        <div className="a-ribbon-track">{[0, 1].map((r) => <span key={r}>{tiles.map((b) => <em key={b.slug + r}><i className="latin">{b.nameLatin}</i> {b.nameAr} <b>❀</b> </em>)}</span>)}</div>
       </div>
 
       <section className="container a-sec">

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { floralFor, floralStyle } from '@/lib/floral';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
 import * as catalog from '@/server/catalog/service';
@@ -40,7 +41,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <Link href="/">{d.home}</Link> / <Link href={`/shop?brand=${p.brandSlug}`}>{lang === 'ar' ? p.brandAr : p.brandLatin}</Link> / <span>{p.nameLatin}</span>
       </nav>
       <div className="pdp">
-        <div className="pdp-gallery"><ProductGallery media={p.media} name={p.nameLatin} moods={p.moods} lang={lang} /></div>
+        <div className="pdp-gallery floral" style={floralStyle(floralFor(p.theme?.accent, Number(p.id)))}><ProductGallery media={p.media} name={p.nameLatin} moods={p.moods} lang={lang} /></div>
         <div className="stack pdp-info">
           <Link href={`/brand/${p.brandSlug}`} className="pdp-brand">{p.brandLatin}{lang === 'ar' ? ` · ${p.brandAr}` : ''}</Link>
           <h1 className="latin pdp-title">{String(p.nameLatin).replace(new RegExp('^' + p.brandLatin + '\\s+', 'i'), '')}</h1>

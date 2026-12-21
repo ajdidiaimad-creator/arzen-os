@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { money, t, type Lang } from '@/lib/i18n';
 import { ProductImage, mediaUrl } from './ProductImage';
 import { AddToCart } from './AddToCart';
+import { floralFor, floralStyle } from '@/lib/floral';
 
 /** Boutique card: tall photo (second photo on hover), brand line, serif name, price and a full-width add button. */
 export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number; vertical?: boolean }) {
@@ -13,7 +14,8 @@ export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number
   const soldOut = !(sku && sku.available > 0);
   return (
     <article className={`card${soldOut ? ' sold-out' : ''}`}>
-      <Link href={`/p/${p.slug}`} aria-label={name} className="card-media">
+      <Link href={`/p/${p.slug}`} aria-label={name} className="card-media floral" style={floralStyle(floralFor(p.theme?.accent, Number(p.id) || i))}>
+        <span className="fl-petals" aria-hidden />
         <ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} />
         {hover && <img className="prod-img alt" src={mediaUrl(hover)!} alt="" aria-hidden loading="lazy" width={400} height={500} />}
         {sku?.compareAtMinor && <span className="card-badge">{lang === 'ar' ? 'تخفيض' : 'Promo'}</span>}

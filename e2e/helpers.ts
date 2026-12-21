@@ -30,6 +30,8 @@ export async function signIn(page: Page, role: 'owner' | 'cashier') {
   await Promise.race([code.waitFor({ timeout: 15000 }), page.waitForURL(/\/admin(?!\/login)/, { timeout: 15000 })]).catch(() => {});
   if (await code.count()) {
     const shown = page.locator('code');
+    // first sign-in shows the enrolment secret; give it a moment to render before falling back to the saved one
+    if (!existsSync(statePath(role))) await shown.first().waitFor({ timeout: 5000 }).catch(() => {});
     let secret: string;
     if (await shown.count()) secret = (await shown.first().textContent())!.trim();
     else secret = (JSON.parse(readFileSync(statePath(role), 'utf8')) as TotpState).secret;

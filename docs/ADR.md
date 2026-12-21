@@ -93,3 +93,10 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - Home: giant outlined ARZEN wordmark behind a floating trio of real bottle photos, drifting scent "auras", rotating notes (عود، مسك، عنبر…), key facts, scrolling brand ribbon, numbered editorial sections (houses list with hover photos, mood tiles with coloured auras, numbered picks scroller, discovery-box story with animated vials, new arrivals).
 - Motion: CSS only plus a tiny IntersectionObserver for scroll reveals; disabled under prefers-reduced-motion; content stays visible if JS is off.
 - Shop/product pages keep the clean modern usability layer, with rounded aura-glow cards.
+
+## ADR-018 — Floral bloom (owner request: «ادخال الوان مزهرة»)
+- Each product photo sits on a soft floral backdrop (rose, peach, jasmine, mint, sky, lavender, peony) chosen from its bottle colour.
+- `scripts/product-colors.ts` reads the bottle colour from the main photo (cap ignored, strongest hue wins) into `products.theme.accent` with `accentSource: 'photo'`; an owner-set colour (`accentSource: 'owner'`) is never overwritten. The demo workflow runs it after import.
+- `src/lib/floral.ts` maps colour → flower; beige/gold bottles rotate through warm flowers so the grid stays varied.
+- Atelier accents move from saffron to a rose → coral → lavender gradient; hero gets four flower-coloured auras and falling petals (hidden with reduced motion).
+- Photos keep white source files; `mix-blend-mode: multiply` lets the backdrop show through.
