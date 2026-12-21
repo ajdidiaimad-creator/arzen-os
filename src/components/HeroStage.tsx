@@ -22,6 +22,68 @@ const DUST: [number, number, number, number, number][] = [[8, 70, 3, 0, 14], [18
 
 const money = (m: number | null, lang: Lang) => (m == null ? '' : `${(m / 100).toLocaleString(lang === 'ar' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 2 })} ${lang === 'ar' ? 'درهم' : 'MAD'}`);
 
+/**
+ * 3D carousel (owner's choice, ADR-036): every cut-out bottle on a slowly turning ring. The bottles always face the visitor;
+ * depth sets their light, blur and stacking, the front one sits in a pool of gold light and is named below with its price.
+ * Drag or swipe to turn it, arrows step one bottle, it pauses under the mouse. Positions are set each frame from one angle.
+ */
+function Carousel({ items, lang }: { items: Bottle[]; lang: Lang }) {
+  const ar = lang === 'ar';
+  const box = useRef<HTMLDivElement>(null);
+  const els = useRef<(HTMLAnchorElement | null)[]>([]);
+  const st = useRef({ a: 0, v: 0, target: null as number | null, drag: false, x: 0, moved: 0, hover: false });
+  const [front, setFront] = useState(0);
+  const n = items.length, step = (2 * Math.PI) / Math.max(n, 1);
+  useEffect(() => {
+    let raf = 0, last = performance.now(), cur = -1;
+    const tick = (t: number) => {
+      const dt = Math.min(64, t - last); last = t; const s = st.current;
+      if (s.target != null) { const d = s.target - s.a; s.a += d * Math.min(1, dt / 160); if (Math.abs(d) < 0.001) { s.a = s.target; s.target = null; } }
+      else if (!s.drag) { s.a += s.v; s.v *= 0.94; if (Math.abs(s.v) < 0.0004 && !s.hover) s.a -= (dt / 1000) * (2 * Math.PI / 42); }
+      const r = box.current ? Math.min(box.current.clientWidth * 0.42, 300) : 260;
+      let best = 0, bestC = -2;
+      els.current.forEach((el, k) => {
+        if (!el) return;
+        const ang = k * step + s.a, x = Math.sin(ang) * r, c = Math.cos(ang), z = c * r, d = (c + 1) / 2;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px)`;
+        el.style.opacity = (0.28 + 0.72 * d ** 1.4).toFixed(3);
+        el.style.filter = `blur(${((1 - d) * 2.2).toFixed(2)}px) brightness(${(0.78 + 0.22 * d).toFixed(3)})`;
+        el.style.zIndex = String(Math.round(d * 100));
+        if (c > bestC) { bestC = c; best = k; }
+      });
+      if (best !== cur) { cur = best; setFront(best); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [n, step]);
+  const snap = (k: number) => { const s = st.current; const want = -k * step; const turns = Math.round((s.a - want) / (2 * Math.PI)); s.target = want + turns * 2 * Math.PI; s.v = 0; };
+  const go = (dir: number) => snap((front + dir + n) % n);
+  const f = items[front];
+  return (
+    <div className="hv-car" ref={box} onPointerEnter={(e) => { if (e.pointerType === 'mouse') st.current.hover = true; }} onPointerLeave={() => { st.current.hover = false; st.current.drag = false; }}
+      onPointerDown={(e) => { const s = st.current; s.drag = true; s.x = e.clientX; s.moved = 0; s.target = null; }}
+      onPointerMove={(e) => { const s = st.current; if (!s.drag) return; const dx = e.clientX - s.x; s.x = e.clientX; s.moved += Math.abs(dx); s.a += dx * 0.006; s.v = dx * 0.006; }}
+      onPointerUp={() => { st.current.drag = false; }}>
+      <span className="hv-car-word" aria-hidden />
+      <b className="hv-car-floor" aria-hidden><i /></b>
+      <div className="hv-car-ring">
+        {items.map((b, k) => (
+          <Link key={b.slug} ref={(el) => { els.current[k] = el; }} href={`/p/${b.slug}`} className={`hv-car-item${k === front ? ' on' : ''}`} aria-label={`${b.name}${b.brand ? ' — ' + b.brand : ''}`}
+            onClick={(e) => { if (st.current.moved > 6) e.preventDefault(); else if (k !== front) { e.preventDefault(); snap(k); } }} draggable={false}>
+            <img src={b.url} alt={b.name} draggable={false} />
+          </Link>
+        ))}
+      </div>
+      {f && <div className="hv-car-cap" aria-live="polite" key={f.slug}>
+        <button type="button" onClick={() => go(ar ? -1 : 1)} aria-label={ar ? 'العطر السابق' : 'Précédent'}>‹</button>
+        <Link href={`/p/${f.slug}`}>{f.brand && <small>{f.brand}</small>}<b className="latin">{f.name}</b>{f.priceMinor != null && <em>{money(f.priceMinor, lang)}</em>}</Link>
+        <button type="button" onClick={() => go(ar ? 1 : -1)} aria-label={ar ? 'العطر التالي' : 'Suivant'}>›</button>
+      </div>}
+    </div>
+  );
+}
+
 export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Scene[]; lang: Lang; every?: number; children?: React.ReactNode }) {
   const ar = lang === 'ar';
   const [i, setI] = useState(0);
@@ -29,9 +91,6 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [w, setW] = useState(0);
-  // hero concepts under review (owner picks one): ?hero=carousel | silk | editorial; default stays the current one
-  const [v, setV] = useState('night');
-  useEffect(() => { const q = new URLSearchParams(window.location.search).get('hero'); if (q && /^(carousel|silk|editorial)$/.test(q)) setV(q); }, []);
   const stage = useRef<HTMLDivElement>(null);
   const n = scenes.length;
   const go = (to: number) => { if (to === i) return; setLeaving(true); setTimeout(() => { setI(((to % n) + n) % n); setLeaving(false); }, 520); };
@@ -51,7 +110,7 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
     stage.current.style.setProperty('--my', String(((e.clientY - r.top) / r.height - 0.5).toFixed(3)));
   };
   return (
-    <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''} hs-v hs-v-${v}`} ref={stage} onPointerMove={move}>
+    <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''} hs-v hs-v-carousel`} ref={stage} onPointerMove={move}>
       <div className="hs-dust" aria-hidden>{DUST.map((d, k) => <i key={k} style={{ left: d[0] + '%', top: d[1] + '%', width: d[2], height: d[2], animationDelay: d[3] + 's', animationDuration: d[4] + 's' }} />)}</div>
       <div className="container hs-grid">
         <div className="hs-copy">
@@ -69,40 +128,11 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
         </div>
         <div className="hs-stage" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={() => setHover(false)}>
           <div className="hs-glow" aria-hidden />
-          {v === 'night' && <div className="hv-night" aria-hidden><span className="hv-big">ARZEN</span><b className="hv-floor" /></div>}
-          {v === 'carousel' && <div className="hv-car" aria-hidden={false}>
-            <span className="hv-car-word" aria-hidden />
-            <div className="hv-car-ring" style={{ ['--n' as any]: all.length }}>
-              {all.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className="hv-car-item" style={{ ['--k' as any]: k }} aria-label={b.name}><img src={b.url} alt={b.name} draggable={false} /></Link>)}
-            </div>
-            <b className="hv-car-floor" aria-hidden />
-          </div>}
-          {v === 'silk' && <div className="hv-silk" aria-hidden>
-            <svg viewBox="0 0 600 400" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="hv-sg1" x1="0" x2="1"><stop offset="0" stopColor="#E9D5A6" stopOpacity="0" /><stop offset=".3" stopColor="#D9BF8C" /><stop offset=".55" stopColor="#F4E6C4" /><stop offset=".8" stopColor="#C3A16A" /><stop offset="1" stopColor="#C3A16A" stopOpacity="0" /></linearGradient>
-                <linearGradient id="hv-sg2" x1="0" x2="1"><stop offset="0" stopColor="#5A3E2B" stopOpacity="0" /><stop offset=".4" stopColor="#5A3E2B" stopOpacity=".85" /><stop offset="1" stopColor="#3F2A1C" stopOpacity="0" /></linearGradient>
-              </defs>
-              <path className="hv-s3" d="M-20 300 C 120 220, 220 360, 330 280 S 520 200, 640 260 L 640 300 C 520 250, 430 340, 330 320 S 120 270, -20 340 Z" fill="url(#hv-sg2)" />
-              <path className="hv-s1" d="M-20 250 C 100 150, 230 330, 340 240 S 520 150, 640 210 L 640 250 C 520 200, 430 300, 340 285 S 110 210, -20 300 Z" fill="url(#hv-sg1)" />
-              <path className="hv-s2" d="M-20 230 C 140 190, 240 290, 330 230 S 510 170, 640 190" fill="none" stroke="#F4E6C4" strokeWidth="1.2" />
-            </svg>
-            <span className="hv-silk-word" />
-          </div>}
-          {v === 'editorial' && <div className="hv-ed" aria-hidden>
-            <span className="hv-ed-frame" /><span className="hv-ed-word" />
-            <span className="hv-ed-no"><b>{String(i + 1).padStart(2, '0')}</b><i>/ {String(n).padStart(2, '0')}</i></span>
-            <span className="hv-ed-notes">{(ar ? sc.items[1]?.notes : sc.items[1]?.notesFr)?.slice(0, 4).map((x) => <em key={x}>{x}</em>)}</span>
-            <span className="hv-ed-house">{sc.items[1]?.brand}<br /><b>{sc.items[1]?.name}</b></span>
-          </div>}
-          <svg className="hs-smoke" viewBox="0 0 400 400" aria-hidden preserveAspectRatio="none">
-            <path d="M120 400 C 90 320, 170 290, 130 210 S 150 90, 110 10" /><path d="M210 400 C 250 330, 170 280, 220 200 S 190 80, 240 0" /><path d="M300 400 C 270 330, 340 300, 300 220 S 320 110, 280 20" />
-          </svg>
+          <Carousel items={all} lang={lang} />
           <div className="hs-trio" key={`s${i}`}>
             <div className="hs-word" aria-hidden />
             {sc.items.map((b, k) => (
               <Link key={b.slug + k} href={`/p/${b.slug}`} className={`hs-b hs-b${k}`} aria-label={`${b.name}${b.brand ? ' — ' + b.brand : ''}`} style={{ animationDelay: `${k * 120}ms` }}>
-                <i className="hv-spot" aria-hidden><b /></i>
                 <span className="hs-float" style={{ animationDelay: `${-k * 1.7}s` }}>
                   <img src={b.url} alt={b.name} draggable={false} />
                   <i className="hs-sheen" style={{ WebkitMaskImage: `url(${b.url})`, maskImage: `url(${b.url})` }} aria-hidden />
