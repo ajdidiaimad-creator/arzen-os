@@ -1337,3 +1337,27 @@ hr, .divider { border-color: var(--c-line); }
 .admin h1, .admin h2, .admin h3 { color: var(--c-head); }
 .pos, .pos-center { --pe: var(--c-buy); --pe2: var(--c-price); --pg: var(--c-gold); --pi: var(--c-bg); }
 .pos-top { background: var(--c-bar); }
+
+/* Hero composition (owner, 2026-12-21): the ARZEN wordmark and the three bottles share one box.
+   The wordmark is the plinth: the bottles stand on its cap line, centred on R, Z and E (measured from the wordmark file:
+   31.7%, 53.5%, 73.7%), with A and N framing them. Thin gold lines mark the cap line and the baseline. */
+.hs-stage { container-type: inline-size; --tw: 112cqw; }
+.hs-trio { position: absolute; left: 50%; top: 2%; bottom: 11%; width: var(--tw); height: auto; display: block; padding: 0;
+  transform: translate(calc(-50% + var(--mx) * -14px), calc(var(--my) * -10px)); --wh: calc(var(--tw) * 212 / 1200); }
+.hs-trio .hs-word { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; top: auto; width: 100%; transform: none; opacity: .42; }
+.hs-trio::before, .hs-trio::after { content: ''; position: absolute; left: 2%; right: 2%; height: 1px; background: linear-gradient(90deg, transparent, rgba(195,161,106,.8) 18%, rgba(195,161,106,.8) 82%, transparent); }
+.hs-trio::before { bottom: calc(var(--wh) + 6px); } .hs-trio::after { bottom: -8px; }
+.hs-trio .hs-b { position: absolute; z-index: 1; bottom: calc(var(--wh) + 7px); width: 19%; margin-inline: 0; }
+.hs-trio .hs-b0 { left: 31.7%; margin-left: -9.5%; } .hs-trio .hs-b1 { left: 53.5%; margin-left: -9.5%; } .hs-trio .hs-b2 { left: 73.7%; margin-left: -9.5%; }
+.hs-trio .hs-b0, .hs-trio .hs-b2 { transform: none; }
+.hs-trio .hs-float { animation-name: hs-float-sm; }
+@keyframes hs-float-sm { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.hs-trio .hs-float img { margin-inline: auto; max-height: min(34vh, 300px); }
+.hs-trio .hs-b1 .hs-float img { max-height: min(39vh, 345px); }
+.hs-trio .hs-reflect { display: none; }
+@media (max-width: 960px) {
+  .hs-stage { --tw: 100cqw; }
+  .hs-stage { height: 290px; }
+  .hs-trio { top: 0; bottom: 46px; }
+  .hs-trio .hs-float img { max-height: 135px; } .hs-trio .hs-b1 .hs-float img { max-height: 158px; }
+}

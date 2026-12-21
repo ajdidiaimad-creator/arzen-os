@@ -47,7 +47,6 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
   };
   return (
     <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''}`} ref={stage} onPointerMove={move}>
-      <div className="hs-word" aria-hidden />
       <div className="hs-dust" aria-hidden>{DUST.map((d, k) => <i key={k} style={{ left: d[0] + '%', top: d[1] + '%', width: d[2], height: d[2], animationDelay: d[3] + 's', animationDuration: d[4] + 's' }} />)}</div>
       <div className="container hs-grid">
         <div className="hs-copy">
@@ -69,6 +68,7 @@ export function HeroStage({ scenes, lang, every = 7000, children }: { scenes: Sc
             <path d="M120 400 C 90 320, 170 290, 130 210 S 150 90, 110 10" /><path d="M210 400 C 250 330, 170 280, 220 200 S 190 80, 240 0" /><path d="M300 400 C 270 330, 340 300, 300 220 S 320 110, 280 20" />
           </svg>
           <div className="hs-trio" key={`s${i}`}>
+            <div className="hs-word" aria-hidden />
             {sc.items.map((b, k) => (
               <Link key={b.slug + k} href={`/p/${b.slug}`} className={`hs-b hs-b${k}`} aria-label={`${b.name}${b.brand ? ' — ' + b.brand : ''}`} style={{ animationDelay: `${k * 120}ms` }}>
                 <span className="hs-float" style={{ animationDelay: `${-k * 1.7}s` }}>
