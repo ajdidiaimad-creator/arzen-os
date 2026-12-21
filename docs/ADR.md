@@ -88,3 +88,8 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 ## ADR-016 — Storefront rebuilt as a "clean modern shop" (owner choice, 2026-12-21)
 - **Context:** the owner rejected the boutique/luxury iterations and picked the "clean modern shop" direction (Sephora / Notino style).
 - **Decision:** white background, black type in one sans family (Tajawal), flat black buttons, gold only as a small hint; header with a large always-visible search bar and a brand/category menu; home = photo banner + brand tiles + product grids with "view all"; shop page with filters always visible in a side column (collapsible on mobile); square product photos; product page with trust list (COD, delivery, authenticity).
+
+## ADR-017 — "Atelier" signature identity (owner asked for a unique, stunning design, 2026-12-21)
+- Home: giant outlined ARZEN wordmark behind a floating trio of real bottle photos, drifting scent "auras", rotating notes (عود، مسك، عنبر…), key facts, scrolling brand ribbon, numbered editorial sections (houses list with hover photos, mood tiles with coloured auras, numbered picks scroller, discovery-box story with animated vials, new arrivals).
+- Motion: CSS only plus a tiny IntersectionObserver for scroll reveals; disabled under prefers-reduced-motion; content stays visible if JS is off.
+- Shop/product pages keep the clean modern usability layer, with rounded aura-glow cards.

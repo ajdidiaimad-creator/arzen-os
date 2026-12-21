@@ -180,6 +180,15 @@ export async function brandTiles(sql: Sql) {
     FROM brands b WHERE b.published ORDER BY b.sort, b.id`;
   return rows.map((r) => ({ slug: r.slug as string, nameAr: r.name_ar as string, nameLatin: r.name_latin as string, count: Number(r.n), img: r.key ? '/media/' + String(r.key).replace(/^public\//, '') : null }));
 }
+/** Up to n white-background bottle shots of published products (for the hero trio), preferring the given brand. */
+export async function heroBottles(sql: Sql, brand = 'ibraq', n = 3) {
+  const rows = await sql`SELECT DISTINCT ON (p.id) p.slug, p.name_latin, m.storage_key, b.slug = ${brand} AS pref, p.published_at
+    FROM products p JOIN brands b ON b.id = p.brand_id JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
+    WHERE p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'bottle' AND NOT m.is_private AND p.collection_id IS NOT NULL
+    ORDER BY p.id, pm.sort`;
+  rows.sort((a, b) => Number(b.pref) - Number(a.pref) || String(a.slug).localeCompare(String(b.slug)));
+  return rows.slice(0, n).map((r) => ({ slug: r.slug as string, name: r.name_latin as string, url: '/media/' + String(r.storage_key).replace(/^public\//, '') }));
+}
 /** A real lifestyle photo of the newest published product, for a hero that has no owner photo yet. */
 export async function heroFallbackPhoto(sql: Sql): Promise<{ url: string; slug: string; name: string } | null> {
   const [f] = await sql`SELECT m.storage_key, p.slug, p.name_latin FROM product_media pm JOIN media m ON m.id = pm.media_id JOIN products p ON p.id = pm.product_id

@@ -6,6 +6,7 @@ import { Header, Footer } from '@/components/SiteChrome';
 import { TabBar } from '@/components/TabBar';
 import { Tracker } from '@/components/Tracker';
 import { ShopChat } from '@/components/ShopChat';
+import { Reveal } from '@/components/Reveal';
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const sql = getSql();
@@ -27,6 +28,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Header lang={lang} cartCount={count} store={store} />
       <main id="main">{children}</main>
       <Footer lang={lang} store={store} pages={pages} />
+      <Reveal />
       <Tracker lang={lang} />
       <ShopChat lang={lang} />
       <TabBar labels={{ home: d.home, shop: d.allPerfumes, flash: d.flash, discover: lang === 'ar' ? 'اكتشف' : 'Découvrir', account: d.account }} />
