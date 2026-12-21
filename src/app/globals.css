@@ -706,27 +706,3 @@ html[dir='rtl'] .a-facts b { text-align: right; }
 .badge, .card .badge { border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .a-petal { display: none; } }
 .a-hero { overflow: hidden; isolation: isolate; background: #fff; } .a-aura { z-index: -2; } .a-petal { z-index: -1; }
-
-/* ===== Moroccan touch (ADR-019): zellige khatam stars, arches, Majorelle blue ===== */
-:root { --ma-majorelle: #2f4fb5; --ma-zellige: #1f7a5a; --ma-terracotta: #c8643c;
-  --ma-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%232f4fb5' stroke-width='1.6' opacity='1'%3E%3Crect x='22' y='22' width='20' height='20' fill='rgba%28214%2C79%2C134%2C.18%29'/%3E%3Cpath d='M32 18L46 32L32 46L18 32Z' fill='rgba%28214%2C79%2C134%2C.18%29'/%3E%3Cpath d='M32 0V18M64 32H46M32 64V46M0 32H18M0 0L22 22M64 0L42 22M64 64L42 42M0 64L22 42'/%3E%3Ccircle cx='32' cy='32' r='3.2'/%3E%3C/g%3E%3C/svg%3E"); --ma-tile-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c9507d' stroke-width='1' opacity='0.16'%3E%3Crect x='22' y='22' width='20' height='20' fill='none'/%3E%3Cpath d='M32 18L46 32L32 46L18 32Z' fill='none'/%3E%3Cpath d='M32 0V18M64 32H46M32 64V46M0 32H18M0 0L22 22M64 0L42 22M64 64L42 42M0 64L22 42'/%3E%3Ccircle cx='32' cy='32' r='3.2'/%3E%3C/g%3E%3C/svg%3E"); --ma-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%232f4fb5' stroke-width='1.6'%3E%3Crect x='8' y='8' width='24' height='24'/%3E%3Cpath d='M20 3L37 20L20 37L3 20Z'/%3E%3C/g%3E%3C/svg%3E"); }
-.ma-band { height: 18px; background: var(--ma-tile) center / 18px 18px repeat-x, linear-gradient(90deg, #fdeef3, #eef1fd 50%, #fdf1e8); border-block: 1px solid #e7e3f3; }
-.site-footer { position: relative; }
-.site-footer::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 18px; background: var(--ma-tile) center / 18px 18px repeat-x, linear-gradient(90deg, #fdeef3, #eef1fd 50%, #fdf1e8); }
-.site-footer { padding-top: calc(18px + 40px); }
-/* arch window behind the hero bottles, filled with faint zellige */
-.a-arch { position: absolute; z-index: 0; left: 50%; bottom: 3%; transform: translateX(-50%); width: 58%; height: 88%; border-radius: 999px 999px 0 0; background: var(--ma-tile-faint) center / 46px 46px, linear-gradient(180deg, rgba(251,227,236,.9), rgba(236,229,250,.75) 60%, rgba(255,255,255,0)); border: 1.5px solid rgba(47,79,181,.28); }
-.a-arch::before { content: ''; position: absolute; inset: 12px 12px 0; border-radius: 999px 999px 0 0; border: 1px solid rgba(201,80,125,.30); border-bottom: 0; }
-.a-arch::after { content: ''; position: absolute; top: -26px; left: 50%; width: 36px; height: 36px; transform: translateX(-50%); background: var(--ma-star) center / contain no-repeat, #fff; border-radius: 50%; }
-/* section numbers inside a khatam star */
-.a-idx { display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0; background: var(--ma-star) center / contain no-repeat; color: var(--ma-majorelle); font-size: 13px; align-self: center; }
-/* mood cards become arched doorways */
-.a-mood { border-radius: 50% 50% 22px 22px / 38% 38% 22px 22px; border-color: #e5e1f2; }
-.a-mood::after { content: ''; position: absolute; inset: 10px; border-radius: inherit; border: 1px dashed rgba(47,79,181,.18); pointer-events: none; }
-/* ribbon separator: eight-pointed star */
-.a-khatam { display: inline-block; width: 18px; height: 18px; vertical-align: middle; margin-inline: 14px 4px; background: var(--ma-star) center / contain no-repeat; }
-/* discovery box: faint zellige */
-.a-story { background: radial-gradient(90% 120% at 100% 0%, rgba(253,227,236,.95) 0%, rgba(253,227,236,0) 60%), radial-gradient(80% 110% at 0% 100%, rgba(235,227,251,.95) 0%, rgba(235,227,251,0) 60%), var(--ma-tile-faint) center / 56px 56px, #fff; }
-.a-kicker-ma { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ma-majorelle); }
-.a-kicker-ma::before { content: ''; width: 16px; height: 16px; background: var(--ma-star) center / contain no-repeat; }
-@media (max-width: 960px) { .a-arch { width: 66%; height: 92%; } .a-mood { border-radius: 50% 50% 18px 18px / 42% 42% 18px 18px; min-height: 300px; padding-top: 90px; } }

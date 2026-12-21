@@ -107,3 +107,6 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - A Moroccan arch (doorway) with zellige fill and a star finial frames the hero bottles; mood cards become arched doorways.
 - Section numbers sit inside a khatam star; brand ribbon alternates ❀ with the star. Majorelle blue (#2f4fb5) is the Moroccan accent.
 - Hero line «عطور الخليج بذوق مغربي».
+
+## ADR-019 — Moroccan touch (reverted)
+- Tried zellige bands, arch frames and Majorelle accents; the owner asked to go back («لا رجعه كيف كان»). Reverted to ADR-018 floral design.
