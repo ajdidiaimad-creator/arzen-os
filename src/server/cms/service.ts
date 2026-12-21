@@ -197,16 +197,16 @@ export async function heroBottles(sql: Sql, brand = 'ibraq', n = 3) {
   return pick.map((r) => ({ slug: r.slug as string, name: r.name_latin as string, url: '/media/' + String(r.storage_key).replace(/^public\//, ''),
     scene: /-hero\.webp$/.test(String(r.storage_key)) }));
 }
-/** Every published product with a transparent cut-out in public/hero, interleaved by collection so each trio the hero shows is varied. */
+/** Every published product with a transparent cut-out in public/hero, interleaved by brand so each trio the hero shows mixes houses. */
 export async function heroCutouts(sql: Sql) {
   const dir = join(process.cwd(), 'public', 'hero');
   if (!existsSync(dir)) return [];
   const slugs = readdirSync(dir).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
   if (!slugs.length) return [];
-  const rows = await sql`SELECT p.slug, p.name_latin, p.collection_id FROM products p
+  const rows = await sql`SELECT p.slug, p.name_latin, p.brand_id FROM products p
     WHERE p.status = 'published' AND NOT p.is_test_fixture AND p.slug = ANY(${slugs}) ORDER BY p.slug`;
   const groups = new Map<string, { slug: string; name_latin: string }[]>();
-  for (const r of rows) { const k = String(r.collection_id); groups.set(k, [...(groups.get(k) ?? []), r as unknown as { slug: string; name_latin: string }]); }
+  for (const r of rows) { const k = String(r.brand_id); groups.set(k, [...(groups.get(k) ?? []), r as unknown as { slug: string; name_latin: string }]); }
   const lists = [...groups.values()]; const out: { slug: string; name: string; url: string }[] = [];
   for (let i = 0; out.length < rows.length; i++) for (const l of lists) { const r = l[i]; if (r) out.push({ slug: r.slug, name: r.name_latin, url: `/hero/${r.slug}.webp` }); }
   return out;

@@ -199,7 +199,8 @@ html[dir='ltr'] .hero-copy h1 { font-family: var(--font-lat); font-weight: 600; 
   .tabbar a[aria-current='page'] { color: var(--accent-dark); font-weight: 700; }
   .footer-grid { grid-template-columns: 1fr; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+/* Reduced motion is honoured everywhere except the slow brand ribbon and the floating hero perfumes, which the owner wants moving on every phone (ADR-027). */
+@media (prefers-reduced-motion: reduce) { *:not(.a-marq-track):not(.a-bottle):not(.a-cut-in):not(.a-shadow) { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 /* ===== admin / POS ===== */
 .admin { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; background: #fbfaf7; }
@@ -503,7 +504,7 @@ h1, h2, h3 { color: var(--m-ink); }
 :root { --a-ink: #121110; --a-saffron: #c8702c; --a-amber: #e7b066; --a-grad: linear-gradient(90deg, #b8541f, #e3a75a 55%, #c8702c); }
 html.reveal-on [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
 html.reveal-on [data-reveal].in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } .a-aura, .a-bottle, .a-ribbon-track, .a-rot-words, .a-vials i { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } .a-aura, .a-ribbon-track, .a-rot-words, .a-vials i { animation: none !important; } }
 
 .atelier { overflow-x: clip; }
 .a-kicker { display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; background: var(--a-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -786,7 +787,7 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
 .a-marq-row { overflow: hidden; direction: ltr; }
 .a-marq-track { display: flex; gap: 18px; width: max-content; animation: a-marq 48s linear infinite; padding: 8px 0; }
 .a-marq-row.rev .a-marq-track { animation-direction: reverse; animation-duration: 56s; }
-.a-marq:hover .a-marq-track { animation-play-state: paused; }
+@media (hover: hover) { .a-marq:hover .a-marq-track { animation-play-state: paused; } }
 @keyframes a-marq { from { transform: translateX(0); } to { transform: translateX(-33.3333%); } }
 .a-marq-item { flex: none; width: 230px; height: 84px; display: grid; place-items: center; border-radius: 999px; padding: 0 30px;
   background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.95);
@@ -795,7 +796,6 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
 .a-marq-item span { font-size: 20px; letter-spacing: .2em; }
 .a-marq-item:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 1px 0 #fff inset, 0 22px 40px -18px rgba(214,79,134,.45), 0 0 0 1.5px rgba(214,79,134,.35); }
 @media (max-width: 960px) { .a-marq { margin-top: 34px; padding: 18px 0; gap: 10px; } .a-marq-item { width: 160px; height: 62px; padding: 0 20px; } .a-marq-item img { height: 30px; } .a-marq-track { gap: 12px; animation-duration: 36s; } .a-marq-row.rev .a-marq-track { animation-duration: 42s; } }
-@media (prefers-reduced-motion: reduce) { .a-marq-track { animation: none; } .a-marq-row { overflow-x: auto; } }
 
 /* ===== Emerald & gold palette (ADR-022, owner choice; white background kept). Applied by the storefront wrapper .pal-emerald ===== */
 .pal-emerald { --accent: #b8955a; --accent-dark: #0e4a38; --a-saffron: #1f6b52; --a-ink: #0b3a2c;
@@ -856,7 +856,7 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
 .a-trio-cut.is-leaving .a-shadow { opacity: 0; transition: opacity .5s; }
 @keyframes a-cut-in { from { opacity: 0; transform: translateY(36px) scale(.94); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes a-cut-out { to { opacity: 0; transform: translateY(-26px) scale(.97); filter: blur(4px); } }
-@media (prefers-reduced-motion: reduce) { .a-trio-cut .a-bottle, .a-trio-cut .a-shadow, .a-cut-in, .pal-emerald .a-word { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pal-emerald .a-word { animation: none !important; } }
 
 .pal-emerald .a-word {
   color: transparent; -webkit-text-stroke: 0;

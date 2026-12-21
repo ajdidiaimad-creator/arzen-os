@@ -155,3 +155,8 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - Back-office (`.admin`): emerald sidebar with the white wordmark and a gold marker on the current page, emerald buttons with a gold edge, emerald active tabs, cream table headers. Layout and screens unchanged.
 - POS receipt: rendered from the structured `pos/receipt` data (not the plain-text block): logo, branch, ticket number/date/seller, items with qty × price, discounts, total, payments, change, referral code, thank-you line; bilingual labels. Print CSS targets an 80 mm roll (`@page size: 80mm auto`) and prints only the receipt. The 42-column text (`receiptText`) stays for ESC/POS printers.
 - Fixed: the open-shift button was invisible (emerald variables were only defined inside the till).
+
+## ADR-027 — Hero cut-outs by a neural model; ribbon and hero keep moving on phones
+- Owner: «العطور المتحركة في مشاكل عند ازالة الخلفية» and «في التلفون مكيتحركوش هما الشريط ديال البراندات».
+- Cut-outs are now made with rembg's ISNet model (`scripts/hero-cutouts.py`) instead of the colour flood-fill (removed). 18 bottles from Assaf, Dkhoon Emirates and Laverne, each checked zoomed in; shots that kept a cast shadow or stray line are excluded.
+- The phone had reduced motion switched on, which stopped every animation. By the owner's choice the slow brand ribbon, the floating bottles and the hero rotation now run even then; everything else still honours reduced motion. A tap on a phone no longer pauses the ribbon or the rotation (pause only under a mouse hover).
