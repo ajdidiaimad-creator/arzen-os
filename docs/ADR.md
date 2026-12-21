@@ -121,3 +121,8 @@ Client components are limited to interactive parts (cart, MATCH, set builder, ga
 - 10 units each; DEMO prices on staging only (Diamond 790, Tobacco 690, sets 590, Summer 590, minis 450, LTHR 750, Irth 650, boxes 1290, signatures 1490 MAD). Source pages from the owner's sheet are kept per product.
 - Arabic names are transliterations written by us; sizes come from the official product URLs (Diamond 150 ml, Tobacco 100 ml) or the set names; others left empty.
 - Home hero trio shows three scene photos (one per collection) as fanned framed shots when scene photos exist.
+
+## ADR-022 — Emerald & gold palette (owner choice)
+- Owner found the pastel colours washed out and wanted something luxurious and easy on the eyes; from three deep palettes (emerald, bordeaux, plum) they chose emerald green and gold. White background kept.
+- Applied by a `.pal-emerald` wrapper in the storefront layout (back-office untouched): emerald buttons and announcement bar, gold accents, soft sage photo backdrops instead of pastel flowers, no falling petals.
+- Brand ribbon: one slow row on a deep emerald band with ivory logos, gold hairlines and gold dots between houses.

@@ -24,7 +24,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const pages = (await sql`SELECT p.slug FROM pages p JOIN content_revisions r ON r.entity = 'page' AND r.entity_id = p.id AND r.status = 'published'`).map((r) => r.slug as string);
   const d = t(lang);
   return (
-    <>
+    <div className="pal-emerald">
       <Header lang={lang} cartCount={count} store={store} />
       <main id="main">{children}</main>
       <Footer lang={lang} store={store} pages={pages} />
@@ -32,6 +32,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Tracker lang={lang} />
       <ShopChat lang={lang} />
       <TabBar labels={{ home: d.home, shop: d.allPerfumes, flash: d.flash, discover: lang === 'ar' ? 'اكتشف' : 'Découvrir', account: d.account }} />
-    </>
+    </div>
   );
 }
