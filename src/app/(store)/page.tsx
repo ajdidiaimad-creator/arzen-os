@@ -137,7 +137,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       <section className="a-sec a-picks-wrap">
         <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختيارات الأتولييه' : "Choix de l'atelier"}</h2><Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>
-        {picksV ? <AtelierPicks v={picksV} items={mixBrands(best.items).slice(0, 24)} lang={lang} /> : <div className="a-picks">
+        {picksV ? <AtelierPicks v={picksV} items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} /> : <div className="a-picks">
           {picks.map((p, k) => (
             <div key={p.id} className="a-pick" data-reveal style={{ transitionDelay: `${(k % 4) * 70}ms` }}>
               <span className="a-pick-n latin" aria-hidden>{String(k + 1).padStart(2, '0')}</span>
