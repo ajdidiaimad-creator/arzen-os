@@ -1736,48 +1736,53 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 .lw-ref { font-size: 15.5px !important; } .lw-ref b { color: #A8854B; }
 @media (max-width: 760px) { .lw-gifts { justify-items: start; } .lw-gifts li { font-size: 14px; justify-self: start; } }
 .hs-gold { padding-bottom: .14em; margin-bottom: -.14em; } /* keeps the descenders of the gold line from being clipped */
-/* ===== new hero concepts, no perfumes (?hero=crown | houses | deco) ===== */
-.hx { position: relative; overflow: hidden; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #FFFDF8 0%, #F6EFE2 60%, #EFE5D3 100%); padding: 74px 0 60px; }
-.hx .container { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
-.hx-logo { display: block; aspect-ratio: 1200 / 330; width: min(560px, 80vw); -webkit-mask: url(/brand/arzen-logo.png) center / contain no-repeat; mask: url(/brand/arzen-logo.png) center / contain no-repeat;
-  background: linear-gradient(100deg, #7E5E32 0%, #B08C52 30%, #EBD8A8 48%, #B08C52 64%, #7E5E32 100%); background-size: 170% 100%; animation: hx-foil 8s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(120, 88, 40, .22)); position: relative; }
-.hx-logo-xl { width: min(860px, 88vw); margin: 18px 0 26px; }
-.hx-logo-sm { width: min(300px, 62vw); margin-bottom: 22px; }
-@keyframes hx-foil { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
-.hx-glint { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .9) 50%, transparent 60%); background-size: 300% 100%; animation: hx-glint 6s ease-in-out infinite 1s; }
-@keyframes hx-glint { 0%, 30% { background-position: 130% 0; } 75%, 100% { background-position: -130% 0; } }
-.hx-kick { font-size: 13px; letter-spacing: .22em; color: #A8854B; }
-.hx h1 { font-family: var(--font-hero), var(--font-ar-fallback), sans-serif; font-weight: 700; font-size: clamp(32px, 4.4vw, 60px); line-height: 1.2; color: #1B1815; margin: 0 0 14px; }
-.hx h1 em { font-style: normal; background: linear-gradient(100deg, #9a7638, #C3A16A 35%, #ecd9a4 50%, #C3A16A 65%, #9a7638); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .12em; animation: hx-foil 7s ease-in-out infinite; }
-.hx-sub { font-size: 17px; color: #5E554A; margin: 0 0 26px; max-width: 560px; }
-.hx-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 30px; }
-.hx-btn { display: inline-flex; gap: 10px; align-items: center; padding: 15px 34px; border-radius: 99px; background: #121110; color: #F4EFE6; font-weight: 600; box-shadow: 0 14px 28px -16px rgba(18, 17, 16, .7); transition: transform .2s; }
-.hx-btn:hover { color: #F4EFE6; transform: translateY(-2px); }
-.hx-btn2 { display: inline-flex; align-items: center; padding: 15px 30px; border-radius: 99px; border: 1px solid #C3A16A; color: #121110; font-weight: 600; background: rgba(255, 255, 255, .6); }
-.hx-facts { list-style: none; margin: 0; padding: 18px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0; border-top: 1px solid rgba(195, 161, 106, .45); }
-.hx-facts li { display: flex; flex-direction: column; gap: 2px; padding: 0 28px; font-size: 13px; color: #6E655A; }
-.hx-facts li + li { border-inline-start: 1px solid rgba(195, 161, 106, .35); }
-.hx-facts b { font-size: 22px; color: #1B1815; font-weight: 700; }
-.hx-spot { position: absolute; left: 50%; top: -30%; width: 900px; height: 900px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255, 246, 222, .95), rgba(255, 246, 222, 0)); z-index: 1; pointer-events: none; }
-.hx-dust { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.hx-dust i { position: absolute; left: calc(var(--k) * 7% + 3%); bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #D6BA80; opacity: 0; box-shadow: 0 0 8px #E9D5A6; animation: hx-up 9s linear infinite; animation-delay: calc(var(--k) * -.7s); }
-.hx-dust i:nth-child(3n) { width: 3px; height: 3px; animation-duration: 12s; } .hx-dust i:nth-child(4n) { width: 6px; height: 6px; animation-duration: 14s; }
-@keyframes hx-up { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translateY(-560px); opacity: 0; } }
-/* houses */
-.hx-house-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; width: 100%; max-width: 1100px; margin: 0 0 30px; }
-.hx-house { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 120px; padding: 14px; background: #fff; border: 1px solid #EADFCB; border-radius: 18px; transition: transform .25s, box-shadow .25s; }
-.hx-house:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -22px rgba(60, 44, 20, .5); border-color: #D6BA80; }
-.hx-house img { max-height: 54px; max-width: 100%; object-fit: contain; } .hx-house small { font-size: 12px; color: #A8854B; }
-/* deco: an art-deco gold frame around the logo */
-.hx-frame { position: relative; width: 100%; max-width: 980px; padding: 56px 40px 26px; margin-bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 16px; border: 1px solid rgba(195, 161, 106, .6); outline: 1px solid rgba(195, 161, 106, .35); outline-offset: 8px; background: rgba(255, 253, 248, .55); }
-.hx-frame .hx-logo { width: min(520px, 76vw); }
-.hx-frame h1 { margin-top: 6px; }
-.hx-corner { position: absolute; width: 64px; height: 64px; fill: none; stroke: #C3A16A; stroke-width: 1.4; }
-.hx-corner circle { fill: #C3A16A; stroke: none; }
-.hx-corner.c0 { top: -10px; left: -10px; } .hx-corner.c1 { top: -10px; right: -10px; transform: scaleX(-1); } .hx-corner.c2 { bottom: -10px; left: -10px; transform: scaleY(-1); } .hx-corner.c3 { bottom: -10px; right: -10px; transform: scale(-1); }
-@media (max-width: 960px) {
-  .hx { padding: 46px 0 40px; } .hx-house-row { grid-template-columns: repeat(3, 1fr); } .hx-house { height: 96px; }
-  .hx-facts li { padding: 8px 14px; } .hx-facts b { font-size: 18px; } .hx-frame { padding: 44px 18px 22px; } .hx-corner { width: 44px; height: 44px; }
-  .hx-ctas { width: 100%; } .hx-btn, .hx-btn2 { flex: 1 1 100%; justify-content: center; }
+/* ===== hero "Onyx" (?hero=onyx): stone, smoke and a light that follows the pointer ===== */
+@property --lx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --ly { syntax: '<percentage>'; inherits: true; initial-value: 42%; }
+.hz { --lx: 50%; --ly: 42%; --px: 0; --py: 0; --gold: linear-gradient(115deg, #8A6A3C 0%, #D9BC84 30%, #FFF1CE 48%, #C9A468 64%, #7A5A2E 100%);
+  position: relative; isolation: isolate; overflow: hidden; min-height: min(86vh, 860px); display: grid; place-items: center; background: #090807; color: #F4EEE4; text-align: center;
+  animation: hz-orbit 16s ease-in-out infinite; }
+.hz.hz-live { animation: none; }
+@keyframes hz-orbit { 0%, 100% { --lx: 30%; --ly: 36%; } 25% { --lx: 58%; --ly: 30%; } 50% { --lx: 72%; --ly: 44%; } 75% { --lx: 44%; --ly: 50%; } }
+.hz > span { position: absolute; pointer-events: none; }
+.hz-stone { inset: -4%; background: url('/brand/hero-onyx.jpg') center / cover; opacity: 1;
+  -webkit-mask: radial-gradient(46vmax 38vmax at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,.14) 100%); mask: radial-gradient(46vmax 38vmax at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,.14) 100%); transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -8px), 0) scale(1.04); z-index: -3; }
+.hz-light { inset: 0; z-index: -1; background:
+    radial-gradient(38vmax 30vmax at var(--lx) var(--ly), rgba(255, 214, 150, .32), rgba(255, 190, 110, .1) 45%, transparent 70%),
+    radial-gradient(120% 80% at 50% 115%, rgba(0, 0, 0, .9), transparent 60%),
+    radial-gradient(140% 100% at 50% 50%, transparent 45%, rgba(0, 0, 0, .75) 100%);
+  mix-blend-mode: normal; }
+.hz-smoke { width: 120%; height: 80%; left: -10%; top: 12%; background: url('/brand/hero-smoke.webp') center / 100% 100% no-repeat; opacity: .32; z-index: -2; mix-blend-mode: screen; will-change: transform; }
+.hz-smoke.s1 { animation: hz-drift 38s ease-in-out infinite alternate; translate: calc(var(--px) * 18px) calc(var(--py) * 10px); }
+.hz-smoke.s2 { top: 30%; opacity: .22; transform: scaleX(-1); animation: hz-drift2 52s ease-in-out infinite alternate; translate: calc(var(--px) * 34px) calc(var(--py) * 18px); }
+@keyframes hz-drift { from { transform: translate3d(-4%, 2%, 0) scale(1); } to { transform: translate3d(5%, -3%, 0) scale(1.12); } }
+@keyframes hz-drift2 { from { transform: scaleX(-1) translate3d(4%, 0, 0); } to { transform: scaleX(-1) translate3d(-6%, -4%, 0) scale(1.1); } }
+.hz-grain { inset: 0; background: url('/brand/grain.png'); opacity: .07; mix-blend-mode: overlay; z-index: 3; }
+.hz-stage { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 72px 20px 96px; width: 100%; }
+.hz-kick { font-size: 13px; letter-spacing: .32em; color: rgba(236, 214, 170, .85); margin-bottom: 34px; font-weight: 500; }
+html[dir='ltr'] .hz-kick { text-transform: uppercase; letter-spacing: .4em; font-size: 11px; }
+/* the mark: engraved base, gold lit by the light, a bright edge right under it */
+.hz-mark { position: relative; width: min(760px, 84vw); aspect-ratio: 1200 / 330; transform: perspective(900px) rotateY(calc(var(--px) * 4deg)) rotateX(calc(var(--py) * -3deg)); }
+.hz-mark > span { position: absolute; inset: 0; -webkit-mask: url('/brand/arzen-logo.png') center / contain no-repeat; mask: url('/brand/arzen-logo.png') center / contain no-repeat; }
+.hz-engrave { background: linear-gradient(180deg, #2A251F, #14110E); filter: drop-shadow(0 1px 0 rgba(255, 236, 200, .07)) drop-shadow(0 -1px 0 #000); }
+.hz-gold { background: var(--gold); background-size: 200% 100%; background-position: calc(100% - var(--lx)) 0; opacity: .2; }
+.hz-edge { background: radial-gradient(26vmax 22vmax at var(--lx) calc(var(--ly) * 2.4 - 50%), rgba(255, 240, 205, 1), rgba(226, 188, 120, .75) 30%, transparent 62%), var(--gold); background-blend-mode: normal; background-size: 100% 100%, 200% 100%;
+  -webkit-mask: url('/brand/arzen-logo.png') center / contain no-repeat, radial-gradient(20vmax 18vmax at var(--lx) calc(var(--ly) * 2.4 - 50%), #000 0%, rgba(0,0,0,.35) 55%, transparent 85%);
+  -webkit-mask-composite: source-in; mask: url('/brand/arzen-logo.png') center / contain no-repeat intersect, radial-gradient(20vmax 18vmax at var(--lx) calc(var(--ly) * 2.4 - 50%), #000 0%, rgba(0,0,0,.35) 55%, transparent 85%); }
+.hz h1 { margin: 64px 0 0; font-weight: 300; font-size: clamp(26px, 3.2vw, 46px); line-height: 1.35; letter-spacing: .01em; color: #F6F0E6; text-shadow: 0 2px 30px rgba(0, 0, 0, .6); }
+html[dir='ltr'] .hz h1 { font-family: var(--font-lat); font-weight: 400; font-style: italic; }
+.hz-btn { margin-top: 34px; display: inline-flex; align-items: center; gap: 10px; padding: 15px 34px; border-radius: 999px; color: #F6F0E6; font-weight: 600; font-size: 15px; letter-spacing: .04em;
+  border: 1px solid rgba(233, 207, 156, .45); background: rgba(255, 245, 225, .05); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .35s, color .35s, border-color .35s, box-shadow .35s; text-decoration: none; }
+.hz-btn:hover, .hz-btn:focus-visible { background: #E7CF9E; color: #15110C; border-color: #E7CF9E; box-shadow: 0 10px 40px rgba(231, 207, 158, .28); }
+.hz-cue { bottom: 26px; left: 50%; width: 1px; height: 44px; background: linear-gradient(rgba(233, 207, 156, 0), rgba(233, 207, 156, .7)); overflow: hidden; z-index: 2; }
+.hz-cue::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #FFF1CE; animation: hz-cue 2.4s ease-in-out infinite; }
+@keyframes hz-cue { to { top: 100%; } }
+@media (max-width: 760px) {
+  .hz { min-height: 78svh; animation-duration: 12s; }
+  .hz-stage { padding: 56px 18px 84px; }
+  .hz-kick { font-size: 11.5px; letter-spacing: .22em; margin-bottom: 26px; }
+  .hz-mark { width: 88vw; }
+  .hz h1 { margin-top: 52px; font-size: 25px; }
+  .hz-smoke { width: 220%; left: -60%; }
 }
-@media (prefers-reduced-motion: reduce) { .hx-logo, .hx-glint, .hx h1 em, .hx-dust i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hz, .hz-smoke, .hz-cue::after { animation: none; } }
