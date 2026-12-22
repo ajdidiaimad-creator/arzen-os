@@ -22,10 +22,8 @@ import { dayOffer } from '@/server/catalog/day';
 
 // [left %, top %, delay s, duration s] — decorative falling petals in the hero
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; picks?: string }> }) {
-  const { preview, picks: picksQ } = await searchParams;
-  // «اختيارات الأتولييه» concepts under review (owner picks one): ?picks=gallery | rail | frames
-  const picksV = picksQ && /^(gallery|rail|frames)$/.test(picksQ) ? picksQ : undefined;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
+  const { preview } = await searchParams;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -46,7 +44,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     { k: 'prestige', t: ['هيبة', 'Prestige'], s: ['عود، جلد، عنبر… توقيع الكبار', 'Oud, cuir, ambre'] },
     { k: 'fresh', t: ['انتعاش', 'Fraîcheur'], s: ['حمضيات، بحر، مسك أبيض… خفة كل يوم', 'Agrumes, marine, musc blanc'] },
   ];
-  const picks = mixBrands(best.items).slice(0, 8);
   // real cut-out bottles for each mood, taken from the hero scenes built from declared notes (rose/musk → seduction, oud/prestige → prestige, fresh → fresh)
   const allCut = scenes.flatMap((x) => x.items);
   const moodBottles = (keys: string[]) => { const out: typeof allCut = []; for (const b of [...scenes.filter((x) => keys.includes(x.key)).flatMap((x) => x.items), ...allCut]) { if (out.length >= 3) break; if (!out.some((o) => o.slug === b.slug)) out.push(b); } return out; };
@@ -136,15 +133,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
 
       <section className="a-sec a-picks-wrap">
-        <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختيارات الأتولييه' : "Choix de l'atelier"}</h2><Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>
-        {picksV ? <AtelierPicks v={picksV} items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} /> : <div className="a-picks">
-          {picks.map((p, k) => (
-            <div key={p.id} className="a-pick" data-reveal style={{ transitionDelay: `${(k % 4) * 70}ms` }}>
-              <span className="a-pick-n latin" aria-hidden>{String(k + 1).padStart(2, '0')}</span>
-              <ProductCard p={p} lang={lang} i={k} />
-            </div>
-          ))}
-        </div>}
+        <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختياراتنا الأكثر مبيعا' : 'Nos meilleures ventes'}</h2>{!best.items.some((p: any) => p.sold > 0) && <p className="a-note">{ar ? 'حتى تبدا المبيعات، هادو مختارات الأتولييه' : 'En attendant les premières ventes : la sélection de l’atelier'}</p>}<Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>
+        <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
       </section>
 
       <section className="container a-sec">
@@ -192,12 +182,3 @@ function ProductSection({ title, more, moreLabel, items, lang }: { title: string
   );
 }
 
-/** Until there are sales, "best sellers" ties are broken by alternating brands so the shelf shows the whole house. */
-function mixBrands(items: any[]) {
-  if (items.some((p) => p.sold > 0)) return items;
-  const by = new Map<string, any[]>();
-  for (const p of items) by.set(p.brandSlug, [...(by.get(p.brandSlug) ?? []), p]);
-  const out: any[] = [];
-  for (let k = 0; out.length < items.length; k++) { let any = false; for (const l of by.values()) if (l[k]) { out.push(l[k]); any = true; } if (!any) break; }
-  return out;
-}
