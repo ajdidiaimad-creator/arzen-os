@@ -1,0 +1,281 @@
+{
+ "brand": "dukhni",
+ "replace": true,
+ "source": "Owner stock list with Dkhoon photo set (Dokhoni Website Images.zip, 2026-12-22); product pages on dkhoonemirates.com",
+ "qty": 0,
+ "branch": "WEB",
+ "note": "Owner stock list 2026-12-22 (ADR-057). qty 0: no stock is invented; prices only where the shop already had one (DEMO on staging).",
+ "products": [
+  {
+   "slug": "dukhni-signature-rose-gold",
+   "nameAr": "سجنتشر روز جولد",
+   "nameLatin": "DKHOON Signature Rose Gold",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-SIGNATURE-ROSEGOLD",
+   "sizeMl": 100,
+   "sourceUrl": "https://dkhoonemirates.com/products/Signature-rosegold-Perfume",
+   "images": [
+    {
+     "file": "signature-rose-gold-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "signature-rose-gold-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "signature-rose-gold-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-zomorod",
+   "nameAr": "عطر زمرد",
+   "nameLatin": "DKHOON Zomorod",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-ZOMOROD",
+   "sizeMl": 100,
+   "sourceUrl": "https://dkhoonemirates.com/products/Zomorod-Perfume",
+   "images": [
+    {
+     "file": "zomorod-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "zomorod-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "zomorod-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-oud",
+   "nameAr": "دخون عود",
+   "nameLatin": "DKHOON Oud",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-DKHOON-OUD",
+   "sizeMl": null,
+   "sourceUrl": "https://dkhoonemirates.com/products/Dkhoon-Aloud-perfume",
+   "images": [
+    {
+     "file": "oud-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "oud-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "oud-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-queen",
+   "nameAr": "عطر كوين",
+   "nameLatin": "DKHOON Queen",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-QUEEN",
+   "sizeMl": null,
+   "sourceUrl": "https://dkhoonemirates.com/products/Queen-perfume",
+   "images": [
+    {
+     "file": "queen-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "queen-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "queen-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-105049",
+   "nameAr": "كوتور 100 مل",
+   "nameLatin": "DKHOON Couture",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-105049",
+   "sizeMl": 100,
+   "sourceUrl": "https://dkhoonemirates.com/products/Couture-perfume",
+   "images": [
+    {
+     "file": "105049-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "105049-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "105049-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ],
+   "demoPriceMinor": 59000
+  },
+  {
+   "slug": "dukhni-so-sweety",
+   "nameAr": "عطر سو سويتي",
+   "nameLatin": "DKHOON So Sweety",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-SO-SWEETY",
+   "sizeMl": 100,
+   "sourceUrl": "https://dkhoonemirates.com/products/So-Sweety-Perfume-100-ml",
+   "images": [
+    {
+     "file": "so-sweety-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "so-sweety-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "so-sweety-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-belqis",
+   "nameAr": "عطر بلقيس",
+   "nameLatin": "DKHOON Belqis",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-BELQIS",
+   "sizeMl": null,
+   "sourceUrl": "https://dkhoonemirates.com/products/Belqis-Perfume-",
+   "images": [
+    {
+     "file": "belqis-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "belqis-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "belqis-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-private-2-december",
+   "nameAr": "عطر برايفت 2 ديسمبر",
+   "nameLatin": "DKHOON Private 2 December",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-PRIVATE-2-DECEMBER",
+   "sizeMl": 100,
+   "sourceUrl": "https://dkhoonemirates.com/products/Private-December-2nd-Perfume-Unisex-100-ml",
+   "images": [
+    {
+     "file": "private-2-december-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "private-2-december-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "private-2-december-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-kahilan",
+   "nameAr": "عطر كحيلان 100 مل",
+   "nameLatin": "DKHOON Kahilan",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-KAHILAN",
+   "sizeMl": 100,
+   "sourceUrl": "https://dkhoonemirates.com/products/Kahilan",
+   "images": [
+    {
+     "file": "kahilan-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "kahilan-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "kahilan-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  }
+ ]
+}
