@@ -21,6 +21,7 @@ import * as referral from '../referral/service';
 import * as flash from '../flash/service';
 import { priceCart } from '../pricing/service';
 import { writeLines, recordPromoUsage, postRevenue, afterCompletion } from '../orders/service';
+import * as orders from '../orders/service';
 import { post, ACC } from '../finance/ledger';
 
 export async function openShift(sql: Sql, actor: Actor, registerId: number, openingCashMinor: number) {
@@ -66,7 +67,62 @@ export async function lookupCustomer(sql: Sql, actor: Actor, phone: string) {
   const recent = await sql`SELECT o.number, o.channel, o.total_minor, o.created_at, o.status FROM orders o WHERE o.customer_id = ${c.id} ORDER BY o.created_at DESC LIMIT 5`;
   return { id: Number(c.id), name: c.name, phone: can(actor, 'customers.view_pii') ? c.phone_e164 : maskPhone(c.phone_e164), tier: c.tier,
     points: pts, stamps: card.stamps.length, stampsRequired: card.required, entitlement: card.entitlement, creditMinor: credit.availableMinor,
-    recentOrders: recent.map((r) => ({ number: r.number as string, channel: r.channel as string, status: r.status as string, createdAt: r.created_at as Date, total_minor: n(r.total_minor) })) };
+    recentOrders: recent.map((r) => ({ number: r.number as string, channel: r.channel as string, status: r.status as string, createdAt: r.created_at as Date, total_minor: n(r.total_minor) })),
+    ...(await wallet(sql, Number(c.id), c.referral_code as string | null)) };
+}
+
+/** The customer's account as the website sees it, for the till (ADR-053): points worth in MAD, each store-credit voucher,
+ * the 6th-order gift, the coupons they can still use here (active, POS channel, under both limits), and their open web basket. */
+async function wallet(sql: Sql, customerId: number, referralCode: string | null) {
+  const now = clock.now();
+  const [rw, cr] = await Promise.all([loyalty.checkoutRewards(sql, customerId), loyalty.creditBalance(sql, customerId)]);
+  const coupons = await sql`SELECT c.id, c.code, c.per_customer, c.max_redemptions, p.name, p.type, p.rule, p.ends_at, p.conditions,
+      (SELECT COUNT(*) FROM coupon_redemptions r WHERE r.coupon_id = c.id AND r.status = 'used') AS used_all,
+      (SELECT COUNT(*) FROM coupon_redemptions r WHERE r.coupon_id = c.id AND r.status = 'used' AND r.customer_id = ${customerId}) AS used_me
+    FROM coupons c JOIN promotions p ON p.id = c.promotion_id
+    WHERE c.active AND p.status = 'active' AND 'pos' = ANY(p.channels) AND (p.starts_at IS NULL OR p.starts_at <= ${now}) AND (p.ends_at IS NULL OR p.ends_at > ${now})
+    ORDER BY p.priority, c.id LIMIT 30`;
+  const usable = coupons.filter((c) => Number(c.used_me) < Number(c.per_customer) && (c.max_redemptions == null || Number(c.used_all) < Number(c.max_redemptions)));
+  const [cart] = await sql`SELECT id, coupon_code, referral_code, updated_at FROM carts WHERE customer_id = ${customerId} AND status = 'open' AND channel = 'web' ORDER BY updated_at DESC LIMIT 1`;
+  const cartLines = cart ? await sql`SELECT cl.sku_id, cl.qty, s.code, s.size_ml, s.price_minor, COALESCE(p.name_latin, s.name_fr) AS name, b.name_latin AS brand,
+      (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id AND NOT m.is_private ORDER BY (pm.kind = 'bottle') DESC, pm.sort, pm.id LIMIT 1) AS image
+    FROM cart_lines cl JOIN skus s ON s.id = cl.sku_id LEFT JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id
+    WHERE cl.cart_id = ${cart.id} AND NOT cl.is_optional_sample AND s.status = 'active' AND s.channel_pos ORDER BY cl.id` : [];
+  return {
+    referralCode,
+    pointsUsable: rw.points.usable, pointsValueMinor: rw.points.valueMinor, pointsStep: rw.points.step,
+    giftAvailable: !!rw.gift,
+    vouchers: cr.grants.map((g) => ({ id: g.id, source: g.source as string, remainingMinor: g.remainingMinor, expiresAt: g.expiresAt as Date | null, scoped: !!((g.scope as any)?.sku_ids?.length || (g.scope as any)?.min_order_minor) })),
+    coupons: usable.map((c) => ({ code: c.code as string, name: c.name as string, type: c.type as string, bps: (c.rule as any)?.bps ?? null, amountMinor: (c.rule as any)?.amount_minor ?? null,
+      minSubtotalMinor: (c.conditions as any)?.min_subtotal_minor ?? null, endsAt: c.ends_at as Date | null, left: Number(c.per_customer) - Number(c.used_me) })),
+    webCart: cart && cartLines.length ? { couponCode: cart.coupon_code as string | null, referralCode: cart.referral_code as string | null, updatedAt: cart.updated_at as Date,
+      lines: cartLines.map((l) => ({ skuId: Number(l.sku_id), qty: Number(l.qty), code: l.code as string, sizeMl: l.size_ml == null ? null : Number(l.size_ml), priceMinor: n(l.price_minor), name: l.name as string, brand: l.brand as string | null,
+        image: l.image ? '/media/' + String(l.image).replace(/^public\//, '') : null })) } : null,
+  };
+}
+
+/** Find a sale to take back at the counter: by receipt / order number (POS or delivered web order), with what can still be returned per line. */
+export async function findForReturn(sql: Sql, actor: Actor, number: string) {
+  const [o] = await sql`SELECT o.id, o.number, o.channel, o.status, o.branch_id, o.total_minor, o.created_at, o.customer_id, c.name AS customer FROM orders o LEFT JOIN customers c ON c.id = o.customer_id
+    WHERE upper(o.number) = upper(${number.trim()})`;
+  if (!o) throw notFound('الفاتورة');
+  requirePerm(actor, o.channel === 'pos' ? 'pos.return' : 'returns.approve', Number(o.branch_id));
+  const lines = await sql`SELECT ol.id, ol.qty, ol.qty_returned, ol.kind, ol.line_total_minor, ol.unit_price_minor, s.code, s.kind AS sku_kind, s.size_ml, COALESCE(p.name_latin, s.name_fr) AS name
+    FROM order_lines ol JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE ol.order_id = ${o.id} ORDER BY ol.id`;
+  return { orderId: Number(o.id), number: o.number as string, channel: o.channel as string, status: o.status as string, totalMinor: n(o.total_minor), createdAt: o.created_at as Date,
+    customer: (o.customer as string | null) ?? null, hasCustomer: !!o.customer_id, returnable: ['delivered', 'completed', 'partially_returned'].includes(o.status as string),
+    lines: lines.map((l) => ({ orderLineId: Number(l.id), name: l.name as string, code: l.code as string, sizeMl: l.size_ml == null ? null : Number(l.size_ml), decant: l.sku_kind === 'decant',
+      qty: Number(l.qty), left: l.kind === 'sale' ? Number(l.qty) - Number(l.qty_returned) : 0, unitRefundMinor: Number(l.qty) ? Math.round(n(l.line_total_minor) / Number(l.qty)) : 0, kind: l.kind as string })) };
+}
+
+/** Counter return: the same return service as the back office, tied to the open shift so cash refunds leave this drawer. */
+export async function counterReturn(sql: Sql, actor: Actor, i: { shiftId: number; orderId: number; lines: { orderLineId: number; qty: number; condition: 'sealed' | 'opened' | 'damaged' }[]; reason: string; refund: 'cash' | 'card' | 'store_credit'; idempotencyKey: string }) {
+  const shift = await shiftFor(sql, actor, i.shiftId);
+  if (shift.status !== 'open') throw conflict('shift_closed', 'الوردية غير مفتوحة');
+  const [o] = await sql`SELECT customer_id FROM orders WHERE id = ${i.orderId}`;
+  if (i.refund === 'store_credit' && !o?.customer_id) throw invalid('no_customer', 'الرصيد يحتاج حساب زبون — اختر نقدًا أو بطاقة');
+  return orders.processReturn(sql, actor, { orderId: i.orderId, reason: i.reason, refundMethod: i.refund, idempotencyKey: i.idempotencyKey, shiftId: i.shiftId,
+    lines: i.lines.map((l) => ({ ...l, disposition: l.condition === 'sealed' ? 'restock' : l.condition === 'opened' ? 'quarantine' : 'destroy' })) });
 }
 
 export interface PosSaleInput {
@@ -218,8 +274,13 @@ async function computeShiftSummary(sql: Sql, shiftId: number) {
   const byMethod = await sql`SELECT p.method, COALESCE(SUM(p.amount_minor),0) AS total, COUNT(DISTINCT p.order_id) AS orders FROM payments p JOIN orders o ON o.id = p.order_id
     WHERE o.shift_id = ${shiftId} AND p.status = 'paid' GROUP BY p.method`;
   const [sales] = await sql`SELECT COUNT(*) AS n, COALESCE(SUM(total_minor),0) AS t, COALESCE(SUM(discount_minor),0) AS d FROM orders WHERE shift_id = ${shiftId} AND channel = 'pos'`;
-  return { shiftId, status: s.status, openingCashMinor: n(s.opening_cash_minor), expectedCashMinor: Number(c.cash), salesCount: Number(sales.n), salesTotalMinor: Number(sales.t),
-    discountsMinor: Number(sales.d), byMethod: byMethod.map((r) => ({ method: r.method, totalMinor: Number(r.total), orders: Number(r.orders) })),
+  const [ref] = await sql`SELECT COALESCE(-SUM(amount_minor),0) AS r, COUNT(*) AS n FROM cash_movements WHERE shift_id = ${shiftId} AND type = 'refund'`;
+  const [mv] = await sql`SELECT COALESCE(SUM(amount_minor) FILTER (WHERE type = 'cash_in'),0) AS i, COALESCE(-SUM(amount_minor) FILTER (WHERE type = 'cash_out'),0) AS o FROM cash_movements WHERE shift_id = ${shiftId}`;
+  const top = await sql`SELECT COALESCE(p.name_latin, s.name_fr) AS name, s.size_ml, SUM(ol.qty) AS qty, SUM(ol.line_total_minor) AS total FROM order_lines ol JOIN orders o ON o.id = ol.order_id
+    JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE o.shift_id = ${shiftId} AND o.channel = 'pos' AND ol.kind = 'sale' GROUP BY 1, 2 ORDER BY 3 DESC, 4 DESC LIMIT 5`;
+  return { shiftId, status: s.status, openedAt: s.opened_at as Date, openingCashMinor: n(s.opening_cash_minor), expectedCashMinor: Number(c.cash), salesCount: Number(sales.n), salesTotalMinor: Number(sales.t),
+    discountsMinor: Number(sales.d), cashRefundsMinor: Number(ref.r), refundsCount: Number(ref.n), cashInMinor: Number(mv.i), cashOutMinor: Number(mv.o),
+    topItems: top.map((t) => ({ name: t.name as string, sizeMl: t.size_ml == null ? null : Number(t.size_ml), qty: Number(t.qty), totalMinor: Number(t.total) })), byMethod: byMethod.map((r) => ({ method: r.method, totalMinor: Number(r.total), orders: Number(r.orders) })),
     countedCashMinor: s.counted_cash_minor != null ? n(s.counted_cash_minor) : null, varianceMinor: s.variance_minor != null ? n(s.variance_minor) : null };
 }
 

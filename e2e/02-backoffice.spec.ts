@@ -34,14 +34,25 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
     await page.getByLabel('الصندوق').selectOption((await opt.getAttribute('value')) ?? '');
     await page.locator('input[inputmode=decimal]').fill('100');
     await page.getByRole('button', { name: 'فتح الوردية' }).click();
-    await page.waitForSelector('.pos-search');
+    await page.waitForSelector('.ps-search input');
   }
-  await page.fill('.pos-search', 'TEST');
-  await page.locator('.pos-item:not([disabled])').first().click();
-  const tender = page.locator('input[placeholder="المستلم"]');
+  await page.fill('.ps-search input', 'TEST');
+  await page.locator('.ps-item:not([disabled])').first().click();
+  const tender = page.getByLabel('المبلغ المستلم');
   await expect(tender).toBeVisible();
   await tender.fill('5000');
-  await expect(page.locator('.pos-pay')).toBeEnabled();
-  await page.locator('.pos-pay').click();
+  await expect(page.locator('.ps-change')).toBeVisible();
+  await expect(page.locator('.ps-paybtn')).toBeEnabled();
+  await page.locator('.ps-paybtn').click();
   await expect(page.locator('.rcpt')).toContainText('TOTAL MAD');
+  // the same receipt can be taken back at the counter (return to the drawer)
+  const number = (await page.locator('.rcpt-meta b').first().innerText()).trim();
+  await page.getByRole('button', { name: 'بيع جديد' }).click();
+  await page.getByRole('button', { name: 'إرجاع / تبديل' }).click();
+  await page.getByPlaceholder('رقم الفاتورة (مكتوب فالتيكي)').fill(number);
+  await page.locator('.ps-sheet').getByRole('button', { name: 'لقا', exact: true }).click();
+  await page.locator('.ps-ret-l').first().getByRole('button', { name: 'زيد' }).click();
+  await page.getByPlaceholder('سبب الإرجاع (ضروري)').fill('E2E return test');
+  await page.locator('.ps-sheet .btn-gold').click();
+  await expect(page.locator('.ps-sheet .alert-ok')).toContainText('تسجّل المرتجع');
 });

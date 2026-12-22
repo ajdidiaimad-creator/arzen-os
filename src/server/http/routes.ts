@@ -210,7 +210,7 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/orders/cancel': { who: 'staff', schema: z.object({ orderId: id, reason: z.string().min(3).max(300) }), run: (c, b) => orders.cancelOrder(c.sql, c.staff, b.orderId, b.reason) },
   'POST admin/orders/refuse': { who: 'staff', schema: z.object({ orderId: id, reason: z.string().min(3).max(300) }), run: (c, b) => orders.markRefused(c.sql, c.staff, b.orderId, b.reason) },
   'POST admin/orders/return': { who: 'staff', schema: z.object({ orderId: id, lines: z.array(z.object({ orderLineId: id, qty: z.coerce.number().int().min(1), condition: z.enum(['sealed', 'opened', 'damaged']), disposition: z.enum(['restock', 'quarantine', 'destroy']) })).min(1),
-    reason: z.string().min(3).max(300), refundMethod: z.enum(['cash', 'bank', 'credit', 'none']), idempotencyKey: z.string().min(8) }), run: (c, b) => orders.processReturn(c.sql, c.staff, b as any) },
+    reason: z.string().min(3).max(300), refundMethod: z.enum(['cash', 'bank', 'credit', 'none']), idempotencyKey: z.string().min(8) }), run: (c, b) => orders.processReturn(c.sql, c.staff, { ...b, refundMethod: ({ cash: 'cash', bank: 'bank_transfer', credit: 'store_credit', none: 'none' } as const)[b.refundMethod as 'cash' | 'bank' | 'credit' | 'none'] } as any) },
   'POST admin/shipping/csv': { who: 'staff', schema: z.object({ carrier: z.string().min(2), csv: z.string().min(5).max(2_000_000) }), run: (c, b) => shipping.importStatusCsv(c.sql, c.staff, b.carrier, b.csv) },
   'POST admin/shipping/zone': { who: 'staff', schema: z.object({ id: id.optional(), city: z.string().min(2), district: z.string().max(80).nullish(), carrier: z.string().max(40).optional(), method: z.enum(['standard', 'express', 'pickup']).optional(), priceMinor: minor, perKgMinor: minor.optional(), freeThresholdMinor: minor.nullish(), etaMin: z.coerce.number().int().min(0).optional(), etaMax: z.coerce.number().int().min(0).optional(), codAvailable: z.boolean().optional(), active: z.boolean().optional() }), run: (c, b) => shipping.upsertZone(c.sql, c.staff, b as any) },
 
@@ -462,6 +462,9 @@ export const ROUTES: Record<string, Route> = {
   'POST pos/resume': { who: 'staff', schema: z.object({ id }), run: (c, b) => pos.resumeSale(c.sql, c.staff, b.id) },
   'GET pos/held': { who: 'staff', schema: z.object({ shiftId: id }), run: (c, b) => pos.heldSales(c.sql, c.staff, b.shiftId) },
   'POST pos/cash': { who: 'staff', schema: z.object({ shiftId: id, type: z.enum(['cash_in', 'cash_out']), amountMinor: minor, reason: z.string().min(3), destination: z.enum(['bank', 'expense']).optional() }), run: (c, b) => pos.cashMovement(c.sql, c.staff, b.shiftId, b.type, b.amountMinor, b.reason, b.destination) },
+  'GET pos/order': { who: 'staff', schema: z.object({ number: z.string().min(3).max(40) }), run: (c, b) => pos.findForReturn(c.sql, c.staff, b.number) },
+  'POST pos/return': { who: 'staff', schema: z.object({ shiftId: id, orderId: id, lines: z.array(z.object({ orderLineId: id, qty: z.coerce.number().int().min(1), condition: z.enum(['sealed', 'opened', 'damaged']) })).min(1),
+    reason: z.string().min(3).max(300), refund: z.enum(['cash', 'card', 'store_credit']), idempotencyKey: z.string().min(8) }), run: (c, b) => pos.counterReturn(c.sql, c.staff, b) },
   'GET pos/receipt': { who: 'staff', schema: z.object({ orderId: id }), run: async (c, b) => { const r = await pos.receipt(c.sql, c.staff, b.orderId); return { receipt: r, text: pos.receiptText(r) }; } },
 };
 
