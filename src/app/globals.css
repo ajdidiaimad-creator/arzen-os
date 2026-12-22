@@ -1939,3 +1939,9 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
   .sl-item-img, .sl-item-img img { height: 66px; }
 }
 @media (prefers-reduced-motion: reduce) { .sl-obj.on .sl-obj-img img, .sl-meniscus, .sl-over { animation: none; } .sl-full, .sl-meniscus { transition: none; } }
+/* priority rows on the back-office home */
+.admin .dpr { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; padding: 11px 12px; border-radius: 14px; text-decoration: none; color: #1B1815; transition: background .2s, transform .2s; }
+.admin .dpr-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.admin .dpr b { display: block; font-size: 14px; line-height: 1.5; }
+.admin .dpr small { display: block; font-size: 12.5px; color: var(--c-muted); margin-top: 2px; line-height: 1.5; }
+.admin .dpr:hover { transform: translateX(-3px); }
