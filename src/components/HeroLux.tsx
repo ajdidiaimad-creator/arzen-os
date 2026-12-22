@@ -60,7 +60,7 @@ function Mist({ strong = false }: { strong?: boolean }) {
       const T = reduce ? 99 : (now - t0) / 1000, cyc = TL.cyc, t = T % cyc;
       ctx.clearRect(0, 0, W, H);
       const sa = reduce ? 1 : t < TL.in0 ? 0 : t < TL.in1 ? (t - TL.in0) / (TL.in1 - TL.in0) : t < TL.hold ? 1 : Math.max(0, 1 - (t - TL.hold) / TL.out);
-      if (solid && sa > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = strong ? sa : sa * .92; if (strong) { ctx.shadowColor = 'rgba(40, 26, 8, .35)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 1; } ctx.drawImage(solid, 0, 0); ctx.restore(); }
+      if (solid && sa > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = strong ? sa : sa * .92; ctx.drawImage(solid, 0, 0); ctx.restore(); }
       for (const p of ps) {
         let x: number, y: number, a: number;
         const k = (t - p.d * TL.dS) / TL.fly; // flight
@@ -92,16 +92,17 @@ export type HeroText = { kick?: string; title?: string; cta?: string; link?: str
 function Slides({ list }: { list: string[] }) {
   const SLIDES = list.length ? list : SLIDES_DEFAULT;
   const [i, setI] = useState(0);
+  const [prev, setPrev] = useState(-1); // the picture underneath while the next one is revealed over it (never two half-transparent pictures)
   const [seen, setSeen] = useState(1); // pictures load one step ahead, not all at once
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % SLIDES.length); }, 6500);
+    const t = setInterval(() => { if (!document.hidden) setI((x) => { setPrev(x); return (x + 1) % SLIDES.length; }); }, 6500);
     return () => clearInterval(t);
   }, []);
   useEffect(() => { setSeen((n) => Math.max(n, Math.min(SLIDES.length, i + 2))); }, [i]);
   return (
     <div className="hp-slides" aria-hidden="true">
-      {SLIDES.map((src, k) => <div key={src} className={`hp-slide${k === i ? ' on' : ''}`} style={k < seen ? { backgroundImage: `url(${src})` } : undefined} />)}
+      {SLIDES.map((src, k) => <div key={src} className={`hp-slide${k === i ? ' on' : k === prev ? ' prev' : ''}`} style={k < seen ? { backgroundImage: `url(${src})` } : undefined} />)}
     </div>
   );
 }
@@ -141,7 +142,7 @@ export function HeroLux({ lang, bg, slides = [], text = {} }: { lang: Lang; bg?:
             <Link href="/shop" className="hp-btn">{text.cta || (ar ? 'اكتشف المجموعة' : 'Découvrir la collection')}<span aria-hidden>←</span></Link>
             <Link href="/match" className="hp-link">{text.link || (ar ? 'لقى عطرك ف60 ثانية' : 'Votre parfum en 60 s')}</Link>
           </div>
-          <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →'}</Link>
+          {bg !== 'gallery' && <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →'}</Link>}
         </div>
         {bg !== 'gallery' && <div className="hp-art" role="img" aria-label="ARZEN Parfums">
           <Mist />

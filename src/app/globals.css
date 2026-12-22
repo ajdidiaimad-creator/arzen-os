@@ -2383,3 +2383,16 @@ button.ps-w:hover { border-color: var(--g); }
 @media (max-width: 1100px) { .ps-grid { grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; padding: 12px; } .ps-items { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .ps-act span { display: none; } .ps-act { padding: 6px 10px; } }
 @media (max-width: 780px) { .ps { height: auto; min-height: 100vh; overflow: visible; } .ps-grid { grid-template-columns: minmax(0, 1fr); } .ps-items { max-height: 55vh; } .ps-filters { flex-direction: column; align-items: stretch; } .ps-who { display: none; } }
 @media print { .ps-sheet-bg { position: static; background: none; backdrop-filter: none; } .ps-sheet { box-shadow: none; animation: none; } }
+
+/* ADR-054 — hero, calmer: the next picture is revealed over the previous one by a soft sweep (no double exposure of bottles),
+   more air between logo, tagline and headline, one button and one link */
+.hp-slide { transition: none; z-index: 0; }
+.hp-slide.prev { opacity: 1; z-index: 1; }
+.hp-slide.on { opacity: 1; z-index: 2; -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%); mask-image: linear-gradient(90deg, #000 40%, transparent 60%); -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0; animation: hpSweep 1.8s cubic-bezier(.6, 0, .25, 1) both; }
+@keyframes hpSweep { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.hp-gal .hp-art-top { width: min(100%, 440px); margin: 0; }
+.hp-gal .hp-kick { margin-top: 16px; font-size: 13px; letter-spacing: .08em; color: #8C6C3A; }
+.hp-gal h1 { margin-top: 22px; line-height: 1.05; }
+.hp-gal .hp-line { margin-top: 18px; }
+.hp-gal .hp-ctas { margin-top: 30px; }
+@media (prefers-reduced-motion: reduce) { .hp-slide.on { animation: none; -webkit-mask-image: none; mask-image: none; } }
