@@ -4,7 +4,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AIcon, NAV_ICON } from './Icons';
 import type { Pulse } from '@/server/backoffice/pulse';
-import { LOOKS, type Look } from './look';
 
 
 /** Which live counter shows on which menu entry, and whether it is a warning. */
@@ -30,16 +29,9 @@ export function usePulse(initial: Pulse | null) {
   return p;
 }
 
-export function AdminNav({ nav, name, pulse, look }: { nav: { group: string; items: { href: string; label: string }[] }[]; name: string; pulse: Pulse | null; look: Look }) {
+export function AdminNav({ nav, name, pulse }: { nav: { group: string; items: { href: string; label: string }[] }[]; name: string; pulse: Pulse | null }) {
   const path = usePathname();
   const p = usePulse(pulse);
-  const [cur, setCur] = useState<Look>(look);
-  // ?look=atelier|noir|dock picks a direction and remembers it on this device
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('look');
-    if (q && (LOOKS as readonly string[]).includes(q)) { document.cookie = `arzen_admin_look=${q}; path=/; max-age=31536000; samesite=lax`; setCur(q as Look); }
-  }, [path]);
-  useEffect(() => { document.querySelector('.admin')?.setAttribute('data-look', cur); }, [cur]);
   const item = (href: string, label: string, extra?: { target?: string }) => {
     const on = href === '/admin' ? path === '/admin' : href !== '/' && path.startsWith(href);
     const b = BADGE[href]; const n = b && p ? (p[b.k] as number | null) : null;
