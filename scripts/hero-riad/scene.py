@@ -70,13 +70,13 @@ wall_m, n, l = mat('wall')
 p = n['Principled BSDF']
 tc = n.new('ShaderNodeTexCoord'); geo = n.new('ShaderNodeNewGeometry')
 z = img_node(n, D + 'zellige.png'); zh = img_node(n, D + 'zellige_h.png', True)
-mp = n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.6, 1.6, 1.6)
+mp = n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (0.75, 0.75, 0.75)
 l.new(tc.outputs['UV'], mp.inputs['Vector']); l.new(mp.outputs['Vector'], z.inputs['Vector']); l.new(mp.outputs['Vector'], zh.inputs['Vector'])
 nz = n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3; nz.inputs['Detail'].default_value = 6
 plaster = n.new('ShaderNodeMix'); plaster.data_type = 'RGBA'; plaster.inputs['Factor'].default_value = 0.3
 plaster.inputs[6].default_value = (0.5, 0.34, 0.2, 1); l.new(nz.outputs['Color'], plaster.inputs[7])
 sep = n.new('ShaderNodeSeparateXYZ'); l.new(geo.outputs['Position'], sep.inputs[0])
-lt = n.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = 1.3; l.new(sep.outputs['Z'], lt.inputs[0])
+lt = n.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = 1.9; l.new(sep.outputs['Z'], lt.inputs[0])
 cm = n.new('ShaderNodeMix'); cm.data_type = 'RGBA'; l.new(lt.outputs[0], cm.inputs['Factor'])
 l.new(plaster.outputs[2], cm.inputs[6]); l.new(z.outputs['Color'], cm.inputs[7]); l.new(cm.outputs[2], p.inputs['Base Color'])
 rm = n.new('ShaderNodeMix'); rm.data_type = 'FLOAT'; l.new(lt.outputs[0], rm.inputs['Factor'])
@@ -127,8 +127,8 @@ uv_cube(wall, 1.0)
 # inner courtyard behind the arches, warm wall and lantern glows
 inner = box('inner', (0, 13, 3.5), (20, 0.4, 7), wall_m); uv_cube(inner, 1.0)
 for xx in (-3.4, 0, 3.4):
-    bpy.ops.object.light_add(type='POINT', location=(xx, 11.2, 2.2)); L = bpy.context.object; L.data.energy = 130; L.data.color = (1, 0.6, 0.3); L.data.shadow_soft_size = 0.2
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.12, location=(xx, 11.2, 2.2)); s = bpy.context.object; s.data.materials.append(glow)
+    bpy.ops.object.light_add(type='AREA', location=(xx, 12.6, 3.5)); L = bpy.context.object; L.data.energy = 220; L.data.size = 3; L.data.color = (1, 0.6, 0.3)
+    L.rotation_euler = (math.radians(-60), 0, 0)
 # right side wall with a carved door
 rw = box('rwall', (5.6, 3, 3.5), (0.5, 14, 7), wall_m); uv_cube(rw, 1.0)
 door = box('door', (5.3, 1.8, 1.7), (0.12, 2.4, 3.4), wood_m); uv_cube(door, 1.0)
@@ -148,17 +148,24 @@ def lantern(loc, s=1.0, power=60):
 
 lantern((-2.55, -1.2, 0), 1.25, 90)
 lantern((3.3, 0.6, 0), 1.0, 70)
-for xx in (-3.4, 0, 3.4): lantern((xx + 0.5, 8.2, 0), 0.55, 25)
+for xx in (-3.4, 0, 3.4):
+    lantern((xx, 10.6, 2.35), 0.42, 45)
+    lantern((xx + 0.55, 8.0, 0), 0.5, 55)
 
 # our bottles: cut-out photos on planes standing on the stone
 for i, path in enumerate(BOTTLES):
     im = bpy.data.images.load(path); ar = im.size[0] / im.size[1]
-    h = (0.6, 0.74, 0.64)[i % 3]
+    h = (0.84, 1.0, 0.84)[i % 3]
     m, n, l = mat(f'b{i}'); p = n['Principled BSDF']; t = n.new('ShaderNodeTexImage'); t.image = im
     l.new(t.outputs['Color'], p.inputs['Base Color']); l.new(t.outputs['Alpha'], p.inputs['Alpha']); p.inputs['Roughness'].default_value = 0.35
-    p.inputs['Specular IOR Level'].default_value = 0.3
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(-1.05 + i * 0.5, -2.7 + (i % 2) * 0.12, h / 2), rotation=(math.pi / 2, 0, 0))
+    p.inputs['Specular IOR Level'].default_value = 0.5; p.inputs['Coat Weight'].default_value = 0.3; p.inputs['Coat Roughness'].default_value = 0.06
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(-1.15 + i * 0.6, -2.7 + (i % 2) * 0.12, h / 2), rotation=(math.pi / 2, 0, 0))
     o = bpy.context.object; o.scale = (h * ar, h, 1); o.data.materials.append(m)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.subdivide(number_cuts=24); bpy.ops.object.mode_set(mode='OBJECT')
+    half = max(abs(v.co.x) for v in o.data.vertices) or 1
+    for v in o.data.vertices: v.co.z = -((v.co.x / half) ** 2) * half * 0.55   # round like a bottle, centre towards the camera
+    bpy.ops.object.shade_smooth()
 
 # warm key light on the bottles (as if from a lantern beside the camera) and wall sconces that graze the zellige
 bpy.ops.object.light_add(type='AREA', location=(-2.4, -4.6, 1.5)); K = bpy.context.object; K.data.energy = 55; K.data.size = 1.2; K.data.color = (1, 0.7, 0.42)
@@ -166,12 +173,14 @@ K.rotation_euler = (Vector((-0.7, -2.5, 0.5)) - K.location).to_track_quat('-Z', 
 bpy.ops.object.light_add(type='AREA', location=(1.8, -4.4, 2.2)); K2 = bpy.context.object; K2.data.energy = 18; K2.data.size = 2.0; K2.data.color = (1, 0.78, 0.55)
 K2.rotation_euler = (Vector((-0.7, -2.5, 0.5)) - K2.location).to_track_quat('-Z', 'Y').to_euler()
 for xx in (-5.1, -1.7, 1.7, 5.1):
-    lantern((xx, 8.35, 2.6), 0.5, 70)
+    lantern((xx, 8.35, 2.6), 0.5, 90)
+bpy.ops.object.light_add(type='AREA', location=(0, 5.0, 3.2)); Z = bpy.context.object; Z.data.energy = 45; Z.data.shape = 'RECTANGLE'; Z.data.size = 12; Z.data.size_y = 0.5; Z.data.color = (1, 0.72, 0.48)
+Z.rotation_euler = (Vector((0, 8.7, 0.9)) - Z.location).to_track_quat('-Z', 'Y').to_euler()
 # camera, low and close, shallow focus on the bottles
 bpy.ops.object.camera_add(location=(0.35, -6.2, 0.62)); cam = bpy.context.object; sc.camera = cam
 cam.data.lens = 30
 d = Vector((0.0, 6.0, 1.35)) - cam.location; cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 3.7; cam.data.dof.aperture_fstop = 1.5
+cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 3.7; cam.data.dof.aperture_fstop = 2.4
 
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
