@@ -1616,3 +1616,50 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 .dx-save { margin: 2px 0 0; font-size: 13.5px; color: var(--c-muted); }
 .dx-next a { color: inherit; text-decoration: none; } .dx-next a:hover b { text-decoration: underline; text-decoration-color: var(--c-gold); }
 @media (max-width: 600px) { .dx-next { display: grid; gap: 4px; } .dx-next > span[aria-hidden] { display: none; } }
+
+/* ===== «عطر اليوم» luxury finish (ADR-042): gold-foil edge, gold-stamped date, one-day ribbon, clear offer and countdown ===== */
+.dx-sheet-top { background: linear-gradient(160deg, #FFFEFB, #FBF7F0 60%, #F6F0E5); }
+.dx-sheet-top::before { content: ''; position: absolute; inset: 8px; border-radius: 16px; border: 1px solid rgba(195,161,106,.55); pointer-events: none; }
+.dx-sheet-top::after { content: ''; position: absolute; inset: 0; border-radius: 22px; padding: 1.5px; background: linear-gradient(135deg, #f3dfa6, #C3A16A 30%, #8f6a32 55%, #e9d5a6 80%, #C3A16A); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.dx-date b { background: linear-gradient(170deg, #2A2622 0%, #1B1815 45%, #6b5330 70%, #C3A16A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dx-sheet-top.has-offer { padding-top: 92px; }
+.dx-ribbon { position: absolute; top: 34px; left: 0; right: 0; height: 40px; display: grid; place-items: center; background: linear-gradient(90deg, #141210, #2A2622 50%, #141210); box-shadow: inset 0 1px 0 #C3A16A, inset 0 -1px 0 #C3A16A; overflow: hidden; z-index: 1; }
+.dx-ribbon::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(243,223,166,.28) 50%, transparent 70%); transform: translateX(-100%); animation: dx-shine 4.5s ease-in-out infinite; }
+.dx-ribbon-in { color: #E9D5A6; font-size: 14px; letter-spacing: .02em; white-space: nowrap; } .dx-ribbon-in b { color: #fff; }
+@keyframes dx-shine { 60%, 100% { transform: translateX(100%); } }
+.dx-cal-photo { position: relative; box-shadow: 0 0 0 1px var(--c-gold), 0 0 0 6px #FFFDF9, 0 0 0 7px var(--c-line), 0 30px 46px -30px rgba(20,18,16,.55); }
+.dx-sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-120%); animation: dx-shine 6s ease-in-out 1s infinite; pointer-events: none; }
+.dx-gseal { position: absolute; top: 12px; inset-inline-end: 12px; width: 84px; height: 84px; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #1B1815;
+  background: radial-gradient(circle at 35% 30%, #fff3cf, #e9d5a6 35%, #C3A16A 65%, #8f6a32); box-shadow: 0 0 0 3px #FFFDF9, 0 0 0 4px #C3A16A, 0 14px 24px -12px rgba(20,18,16,.6); transform: rotate(-10deg); z-index: 2; }
+.dx-gseal b { font-size: 24px; line-height: 1; font-weight: 800; } .dx-gseal small { font-size: 11px; font-weight: 700; }
+.dx-offer { margin: 14px 0 6px; border: 1px solid rgba(195,161,106,.6); border-radius: 18px; background: #fff; overflow: hidden; box-shadow: 0 20px 36px -30px rgba(20,18,16,.5); }
+.dx-offer-prices { display: grid; grid-template-columns: auto auto 1fr; align-items: end; gap: 18px; padding: 16px 18px 14px; }
+.dx-offer-prices small { display: block; font-size: 12px; color: var(--c-muted); font-weight: 600; margin-bottom: 2px; }
+.dx-was s { font-size: 18px; color: var(--c-muted); text-decoration-color: var(--c-sale); text-decoration-thickness: 2px; }
+.dx-now b { font-size: clamp(30px, 3vw, 40px); line-height: 1; color: var(--c-head); font-weight: 800; }
+.dx-now small { color: var(--c-sale) !important; }
+.dx-saved { justify-self: end; display: grid; justify-items: center; padding: 8px 14px; border-radius: 12px; background: var(--c-sale); color: #fff; font-size: 12px; font-weight: 700; }
+.dx-saved b { font-size: 17px; }
+.dcd { display: grid; gap: 8px; padding: 14px 18px 16px; background: linear-gradient(180deg, #1B1815, #0F0D0B); color: #E9D5A6; }
+.dcd-t { font-size: 13px; font-weight: 700; color: #F3ECDF; }
+.dcd-tiles { display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
+.dcd-tiles span { display: grid; justify-items: center; min-width: 64px; padding: 8px 6px 6px; border-radius: 10px; background: linear-gradient(180deg, #2A2622, #1B1815); box-shadow: inset 0 1px 0 rgba(243,223,166,.25), inset 0 0 0 1px rgba(195,161,106,.35); }
+.dcd-tiles b { font-size: 30px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff3cf, #C3A16A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dcd-tiles b.tick { animation: dcd-tick .45s ease-out; }
+@keyframes dcd-tick { from { opacity: .35; transform: translateY(-3px); } }
+.dcd-tiles small { font-size: 10.5px; color: rgba(243,236,223,.7); margin-top: 3px; }
+.dcd-tiles i { font-style: normal; font-size: 24px; color: #C3A16A; }
+.dcd-track { height: 3px; border-radius: 3px; background: rgba(243,236,223,.15); overflow: hidden; direction: ltr; }
+.dcd-track i { display: block; height: 100%; background: linear-gradient(90deg, #8f6a32, #C3A16A, #f3dfa6); }
+.dcd.urgent .dcd-t { color: #ffb4b4; }
+.dx-cal .dx-actions .btn { min-width: 260px; font-size: 16px; min-height: 52px; }
+.dx-sheet-top.has-offer { padding-bottom: 28px; }
+@media (max-width: 960px) {
+  .dx-sheet-top.has-offer { padding-top: 96px; }
+  .dx-ribbon { height: auto; padding: 8px 12px; } .dx-ribbon-in { white-space: normal; text-align: center; font-size: 12.5px; }
+  .dx-offer-prices { grid-template-columns: 1fr 1fr; } .dx-saved { grid-column: 1 / -1; justify-self: stretch; grid-auto-flow: column; justify-content: center; gap: 8px; align-items: baseline; }
+  .dcd-tiles { justify-content: center; } .dcd-tiles span { min-width: 0; flex: 1; } .dcd-t { text-align: center; }
+  .dx-gseal { width: 66px; height: 66px; } .dx-gseal b { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .dx-ribbon::after, .dx-sheen, .dcd-tiles b.tick { animation: none !important; } }
+.dx-now b { white-space: nowrap; } @media (max-width: 600px) { .dx-now b { font-size: 28px; } .dx-offer-prices { gap: 10px; } }

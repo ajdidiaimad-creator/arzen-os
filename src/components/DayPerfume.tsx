@@ -4,6 +4,7 @@ import { mediaUrl } from './ProductImage';
 import { AddToCart } from './AddToCart';
 import { Countdown } from './Countdown';
 import { DayBar } from './DayBar';
+import { DayCountdown } from './DayCountdown';
 
 /**
  * «عطر اليوم» (ADR-031): one perfume per day at the owner's daily discount, inside a dial that empties until midnight,
@@ -64,23 +65,31 @@ function DaySheet({ p, lang }: { p: any; lang: Lang }) {
       <div className="dx-pad" data-reveal>
         <span className="dx-sheet dx-sheet-back" aria-hidden />
         <span className="dx-sheet dx-sheet-mid" aria-hidden />
-        <div className="dx-sheet dx-sheet-top">
+        <div className={`dx-sheet dx-sheet-top${pct ? ' has-offer' : ''}`}>
           <span className="dx-rings" aria-hidden>{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</span>
+          {pct ? <div className="dx-ribbon"><span className="dx-ribbon-in">{ar ? <>عرض ديال <b>نهار واحد</b> · كيسالي مع نص الليل · الثمن كيرجع عادي غدا</> : <>Offre d’<b>un seul jour</b> · se termine à minuit · prix normal demain</>}</span></div> : null}
           <div className="dx-date">
             <b className="latin" dir="ltr">{new Intl.DateTimeFormat('en-GB', { day: '2-digit', timeZone: 'Africa/Casablanca' }).format(now)}</b>
             <span>{fmt({ month: 'long' })}</span><small>{fmt({ weekday: 'long' })}</small>
           </div>
-          <Link href={`/p/${p.slug}`} className="dx-cal-photo" aria-label={name}>{photo && <img src={mediaUrl(photo)!} alt={name} width={600} height={600} />}</Link>
+          <Link href={`/p/${p.slug}`} className="dx-cal-photo" aria-label={name}>{photo && <img src={mediaUrl(photo)!} alt={name} width={600} height={600} />}<span className="dx-sheen" aria-hidden />
+            {pct ? <span className="dx-gseal"><b dir="ltr">−{pct}%</b><small>{ar ? 'غير اليوم' : 'aujourd’hui'}</small></span> : null}</Link>
           <div className="dx-info">
             {p.brandLogo ? <span className="dx-brand"><img src={p.brandLogo} alt={p.brandLatin ?? ''} /></span> : <span className="dx-brand-t latin">{p.brandLatin}</span>}
             <h3 className="dx-name latin">{name}</h3>
             {ar && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) && <div className="dx-sub">{p.nameAr}{sku?.sizeMl ? ` · ${sku.sizeMl}ml` : ''}</div>}
             {notes.length > 0 && <p className="dx-notes-line">{notes.map((n: any) => ar ? n.ar : n.fr).join(' · ')}</p>}
-            <div className="dx-price">{pct ? <><b>{money(p.dayPriceMinor, lang)}</b><s>{money(sku?.priceMinor, lang)}</s><em dir="ltr">−{pct}%</em></> : <b>{money(sku?.priceMinor, lang)}</b>}</div>
-            {pct ? <p className="dx-save">{ar ? `كتوفّر ${money(sku.priceMinor - p.dayPriceMinor, lang)} · الثمن كيرجع عادي مع نص الليل` : `Vous économisez ${money(sku.priceMinor - p.dayPriceMinor, lang)} · prix normal à minuit`}</p> : null}
+            {pct ? <div className="dx-offer">
+              <div className="dx-offer-prices">
+                <span className="dx-was"><small>{ar ? 'الثمن العادي' : 'Prix habituel'}</small><s>{money(sku?.priceMinor, lang)}</s></span>
+                <span className="dx-now"><small>{ar ? 'ثمن اليوم' : 'Prix du jour'}</small><b>{money(p.dayPriceMinor, lang)}</b></span>
+                <span className="dx-saved">{ar ? 'كتوفّر' : 'Économie'}<b>{money(sku.priceMinor - p.dayPriceMinor, lang)}</b></span>
+              </div>
+              <DayCountdown endsAt={p.changesAt} serverNow={p.serverNow} labels={{ title: ar ? 'باقي على نهاية العرض' : 'Fin de l’offre dans', h: d.hours, m: d.minutes, s: d.seconds }} />
+            </div> : <div className="dx-price"><b>{money(sku?.priceMinor, lang)}</b></div>}
             <div className="dx-actions"><AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={pct ? (ar ? `خوذو بـ ${money(p.dayPriceMinor, lang)}` : `Je le prends à ${money(p.dayPriceMinor, lang)}`) : d.addToCart} /><Link href={`/p/${p.slug}`} className="a-link">{ar ? 'التفاصيل والنوتات' : 'Détails et notes'}</Link></div>
           </div>
-          <div className="dx-tear"><DayBar endsAt={p.changesAt} serverNow={p.serverNow} label={ar ? 'الورقة كتتبدّل مع نص الليل' : 'La page tourne à minuit'} /></div>
+          {!pct && <div className="dx-tear"><DayBar endsAt={p.changesAt} serverNow={p.serverNow} label={ar ? 'الورقة كتتبدّل مع نص الليل' : 'La page tourne à minuit'} /></div>}
         </div>
       </div>
       {(y || tm) && <p className="dx-next">
