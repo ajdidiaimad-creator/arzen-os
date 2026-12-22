@@ -1,10 +1,6 @@
 'use client';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { AIcon, NAV_ICON } from './Icons';
 import type { Pulse } from '@/server/backoffice/pulse';
-
 
 /** Which live counter shows on which menu entry, and whether it is a warning. */
 export const BADGE: Record<string, { k: keyof Pulse; warn?: boolean; t: string }> = {
@@ -27,30 +23,4 @@ export function usePulse(initial: Pulse | null) {
     return () => { stop = true; clearInterval(id); };
   }, []);
   return p;
-}
-
-export function AdminNav({ nav, name, pulse }: { nav: { group: string; items: { href: string; label: string }[] }[]; name: string; pulse: Pulse | null }) {
-  const path = usePathname();
-  const p = usePulse(pulse);
-  const item = (href: string, label: string, extra?: { target?: string }) => {
-    const on = href === '/admin' ? path === '/admin' : href !== '/' && path.startsWith(href);
-    const b = BADGE[href]; const n = b && p ? (p[b.k] as number | null) : null;
-    return (
-      <Link key={href} href={href} target={extra?.target} aria-current={on ? 'page' : undefined} className={`nv${n ? ' live' : ''}`} title={label}>
-        <span className="nv-ic"><AIcon name={NAV_ICON[href] ?? 'home'} /></span>
-        <span className="nv-l">{label}</span>
-        {n ? <span className={`nv-b${b.warn ? ' warn' : ''}`} title={b.t} aria-label={`${n} ${b.t}`}>{n > 99 ? '99+' : n}</span> : null}
-      </Link>
-    );
-  };
-  return (
-    <aside aria-label="القائمة">
-      <Link href="/admin" className="logo"><img src="/brand/arzen-wordmark-white.png" alt="ARZEN" className="logo-img" width={1200} height={212} /><span className="s">OS</span></Link>
-      {nav.map((g) => <div key={g.group} className="nv-g"><div className="grp">{g.group}</div>{g.items.map((i) => item(i.href, i.label))}</div>)}
-      <div className="nv-g nv-me"><div className="grp">{name}</div>
-        {item('/admin/account', 'حسابي والأمان')}
-        {item('/', 'عرض المتجر ↗', { target: '_blank' })}
-      </div>
-    </aside>
-  );
 }

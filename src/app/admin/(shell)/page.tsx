@@ -8,8 +8,7 @@ import { pulse } from '@/server/backoffice/pulse';
 import { AiChat } from '@/components/admin/AiChat';
 import { AIcon } from '@/components/admin/Icons';
 import { Num } from '@/components/admin/DashFx';
-import { Attention } from '@/components/admin/Attention';
-import { TopNav } from '@/components/admin/TopNav';
+import { HomeTiles } from '@/components/admin/HomeTiles';
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Casablanca' }).format(new Date()));
@@ -17,15 +16,10 @@ function greeting() {
 }
 const kv = (d: any, key: string) => d?.kpis.find((k: any) => k.key === key && k.available) ?? null;
 
-/**
- * Back-office home. Two directions under review (the owner picks one):
- *  ?home=glass (default) — their palace photo behind the whole panel, frosted-glass menu and panels, big quiet numbers;
- *  ?home=gallery — the menu across the top, the palace photo as a wide band with today's figures on its empty wall.
- */
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string; denied?: string; home?: string }> }) {
+/** Back-office home («الرواق»): today's sales beside the sections as large animated icons with live counters, then the ledger, priorities and ARZEN AI. */
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string; denied?: string }> }) {
   const { actor, sql } = await requireStaff();
-  const { range = 'today', denied, home: h } = await searchParams;
-  const home = h === 'gallery' ? 'gallery' : 'glass';
+  const { range = 'today', denied } = await searchParams;
   const to = moroccoDay();
   const d30 = moroccoDay(new Date(Date.now() - 29 * 86400000));
   const from = range === '7d' ? moroccoDay(new Date(Date.now() - 6 * 86400000)) : range === '30d' ? d30 : to;
@@ -45,7 +39,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const orders = kv(today, 'orders')?.value ?? null, basket = kv(today, 'aov') ? Number(kv(today, 'aov').valueMinor) : null;
   const dayName = new Intl.DateTimeFormat('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Casablanca' }).format(new Date());
   const ledger = (dash?.kpis ?? []).filter((k: any) => range !== 'today' || !['net_sales', 'orders', 'aov'].includes(k.key));
-  const q = (extra: string) => `/admin?${extra}${home === 'gallery' ? '&home=gallery' : ''}`;
+  const q = (extra: string) => `/admin?${extra}`;
 
   const sales = canSee && (
     <div className="hx-sales">
@@ -59,31 +53,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   );
 
   return (
-    <div className={`hx hx-${home}`}>
-      {home === 'gallery' && <TopNav nav={navFor(actor)} name={actor.name ?? ''} pulse={live} />}
-      <nav className="hx-ideas" aria-label="اتجاهات الصفحة الرئيسية">
-        <Link href="/admin" className={`chip ${home === 'glass' ? 'on' : ''}`}>1 · الزجاج</Link>
-        <Link href="/admin?home=gallery" className={`chip ${home === 'gallery' ? 'on' : ''}`}>2 · الرواق</Link>
-      </nav>
-
-      {home === 'glass' ? (
-        <section className="hx-hero">
+    <div className="hx">
+      <section className="hx-top">
+        <div className="hx-hello">
           <p className="hx-date">{dayName}</p>
           <h1>{greeting()}{actor.name ? `، ${actor.name}` : ''}</h1>
           {sales}
-        </section>
-      ) : (
-        <section className="hx-band">
-          <div className="hx-band-copy">
-            <p className="hx-date">{dayName}</p>
-            <h1>{greeting()}{actor.name ? `، ${actor.name}` : ''}</h1>
-            {sales}
-          </div>
-        </section>
-      )}
+        </div>
+        <HomeTiles allowed={navFor(actor).flatMap((g) => g.items.map((i) => i.href))} pulse={live} />
+      </section>
       {denied && <div className="alert alert-warn">ليست لديك صلاحية: {denied}</div>}
-
-      <Attention pulse={live} />
 
       <div className="hx-two">
         {dash && <section className="hx-card hx-ledger">

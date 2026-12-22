@@ -1,5 +1,5 @@
 'use client';
-/** Direction 2 («الرواق»): the back-office menu across the top in frosted glass, groups open on click, live counters on the entries. */
+/** «الرواق», the owner's pick: the back-office menu across the top in frosted glass, groups open on click, live counters on the entries. */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
@@ -22,7 +22,7 @@ export function TopNav({ nav, name, pulse }: { nav: { group: string; items: { hr
   const count = (href: string) => { const b = BADGE[href]; return b && p ? ((p[b.k] as number | null) ?? 0) : 0; };
   return (
     <nav className="rw-bar" ref={ref} aria-label="القائمة">
-      <Link href="/admin?home=gallery" className="rw-logo"><img src="/brand/arzen-logo.png" alt="ARZEN" width={1200} height={330} /></Link>
+      <Link href="/admin" className="rw-logo"><img src="/brand/arzen-logo.png" alt="ARZEN" width={1200} height={330} /></Link>
       <div className="rw-groups">
         {nav.map((g) => {
           const total = g.items.reduce((s, i) => s + count(i.href), 0);
@@ -34,7 +34,7 @@ export function TopNav({ nav, name, pulse }: { nav: { group: string; items: { hr
                 {g.items.map((i) => {
                   const n = count(i.href); const b = BADGE[i.href];
                   return (
-                    <Link key={i.href} href={i.href === '/admin' ? '/admin?home=gallery' : i.href} className={`nv${n ? ' live' : ''}`}>
+                    <Link key={i.href} href={i.href === '/admin' ? '/admin' : i.href} className={`nv${n ? ' live' : ''}`} aria-current={(i.href === '/admin' ? path === '/admin' : path.startsWith(i.href)) ? 'page' : undefined}>
                       <span className="nv-ic"><AIcon name={NAV_ICON[i.href] ?? 'home'} /></span><span className="nv-l">{i.label}</span>
                       {n ? <span className={`nv-b${b?.warn ? ' warn' : ''}`}>{n}</span> : null}
                     </Link>

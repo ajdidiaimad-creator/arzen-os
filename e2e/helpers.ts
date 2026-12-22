@@ -39,5 +39,5 @@ export async function signIn(page: Page, role: 'owner' | 'cashier') {
     await page.click('button:has-text("تحقق")');
   }
   await page.waitForURL(/\/admin(?!\/login)/, { timeout: 20000 });
-  await expect(page.locator('aside')).toBeVisible();
+  await expect(page.locator('.rw-bar')).toBeVisible();
 }
