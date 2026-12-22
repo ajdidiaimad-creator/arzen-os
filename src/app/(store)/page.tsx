@@ -11,7 +11,9 @@ import { t } from '@/lib/i18n';
 import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
 import { LoyaltyClub } from '@/components/LoyaltyClub';
-import { LoyaltyStage } from '@/components/LoyaltyStage';
+import { LoyaltyPractical, type ClubMe } from '@/components/LoyaltyPractical';
+import { customerContext } from '@/server/http/context';
+import * as loyaltySvc from '@/server/loyalty/service';
 import { getConfig } from '@/server/core/config';
 import Link from 'next/link';
 import { ProductCard } from '@/components/ProductCard';
@@ -27,8 +29,8 @@ import { dayOffer } from '@/server/catalog/day';
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; club?: string }> }) {
   const { preview, club } = await searchParams;
-  // loyalty band concepts under review (owner picks one): ?club=journey | gift | orbit
-  const clubV = club && /^(journey|gift|orbit)$/.test(club) ? (club as 'journey' | 'gift' | 'orbit') : undefined;
+  // loyalty band concepts under review (owner picks one): ?club=join | member | calc
+  const clubV = club && /^(join|member|calc)$/.test(club) ? (club as 'join' | 'member' | 'calc') : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -103,7 +105,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       {await (async () => { const L = await getConfig<any>(sql, 'loyalty'); const R = await getConfig<any>(sql, 'referral');
         const live = !!((L.enabled && (L.points_per_mad || L.stamp_card?.enabled)) || (R.enabled && R.referrer_reward_minor));
-        return clubV ? <LoyaltyStage v={clubV} bottles={allCut} live={live} need={Number(L.stamp_card?.stamps_required ?? 5)} lang={lang} /> : <LoyaltyClub loyalty={L} referral={R} lang={lang} />; })()}
+        if (!clubV) return <LoyaltyClub loyalty={L} referral={R} lang={lang} />;
+        const cfg = { live, pointsPerMad: L.enabled && L.points_per_mad ? Number(L.points_per_mad) : null, pointValueMinor: L.enabled && L.point_value_minor ? Number(L.point_value_minor) : null,
+          stampsOn: !!(L.enabled && L.stamp_card?.enabled), required: Number(L.stamp_card?.stamps_required ?? 5), stampMinMinor: L.stamp_card?.min_order_minor ?? null,
+          refOn: !!R.enabled, refRewardMinor: R.enabled && R.referrer_reward_minor ? Number(R.referrer_reward_minor) : null };
+        const cc = await customerContext(); let me: ClubMe = null;
+        if (cc.signedIn && cc.actor.customerId) { const cid = cc.actor.customerId; const [c] = await sql`SELECT name, referral_code FROM customers WHERE id = ${cid}`;
+          const [pb, sc] = await Promise.all([loyaltySvc.pointsBalance(sql, cid), loyaltySvc.stampCard(sql, cid)]);
+          me = { name: c?.name ?? null, points: cfg.pointsPerMad ? pb.available : null, stamps: sc.stamps.length, required: sc.required, stampsOn: sc.enabled, refLink: `${process.env.APP_URL ?? ''}/r/${c?.referral_code ?? ''}` }; }
+        return <LoyaltyPractical v={clubV} cfg={cfg} me={me} lang={lang} devVisible={(process.env.APP_ENV ?? 'development') !== 'production'} />; })()}
 
       <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
         {[0, 1].map((row) => (
