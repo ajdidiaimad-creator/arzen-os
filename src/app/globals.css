@@ -1770,32 +1770,34 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 }
 @media (prefers-reduced-motion: reduce) { .hp-line b { animation: none; } }
 /* hero backgrounds, Moroccan and dark (owner picks one): zellige, lantern light, carved arch. The background runs from the very top. */
-/* hero gallery: the owner's five cream-palace pictures crossfade behind the gold mist logo and the copy; it runs under the see-through header */
+/* hero gallery: the owner's five cream-palace pictures, still, changing with a plain soft fade; shown at full strength (no wash),
+   the text sits on the empty wall on the right; the announce bar, header and menu are see-through over the picture */
 .hp-gal { background: #F6F0E6; margin-top: calc(-1 * var(--hdr-h, 0px)); padding-top: var(--hdr-h, 0px); }
 .hp-slides { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
-.hp-slide { position: absolute; inset: 0; background-size: cover; background-position: left bottom; opacity: 0; transform: scale(1.06); transition: opacity 1.8s ease, transform 8s linear; }
-.hp-slide.on { opacity: 1; transform: scale(1); }
-.hp-gal::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(270deg, rgba(250, 246, 239, .94) 0%, rgba(250, 246, 239, .86) 32%, rgba(250, 246, 239, .4) 46%, rgba(250, 246, 239, 0) 58%), linear-gradient(180deg, rgba(250, 246, 239, .55) 0%, rgba(250, 246, 239, 0) 24%); }
-.hp-gal .hp-grid { position: relative; z-index: 2; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); min-height: max(calc(100vw / 2.65 - var(--hdr-h, 0px)), 560px); padding-block: 26px 40px; align-items: center; }
-.hp-gal .hp-art-top { width: min(100%, 420px); margin: 0 0 6px; }
-.hp-gal h1 { margin-top: 14px; font-size: clamp(52px, 5.6vw, 92px); }
-.hp-gal .hp-line { margin-top: 18px; font-size: clamp(19px, 1.7vw, 26px); color: #4A443C; }
-.hp-gal .hp-ctas { margin-top: 26px; }
-.hp-gal .hp-twin { margin-top: 26px; color: #4A443C; }
+.hp-slide { position: absolute; inset: 0; background-size: cover; background-position: 30% bottom; opacity: 0; transition: opacity 1.6s ease; }
+.hp-slide.on { opacity: 1; }
+.hp-gal .hp-grid { position: relative; z-index: 2; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); min-height: 530px; padding-block: 22px 34px; align-items: center; }
+.hp-gal .hp-art-top { width: min(100%, 330px); margin: 0 0 4px; }
+.hp-gal h1 { margin-top: 12px; font-size: clamp(48px, 5vw, 76px); }
+.hp-gal .hp-line { margin-top: 14px; font-size: clamp(18px, 1.5vw, 23px); color: #3F3A33; }
+.hp-gal .hp-ctas { margin-top: 22px; }
+.hp-gal .hp-btn { height: 54px; }
+.hp-gal .hp-twin { margin-top: 20px; color: #3F3A33; }
 .hdr-over-gallery .m-header { transition: background .35s, box-shadow .35s; }
-.hdr-over-gallery .m-header:not(.hdr-solid) { background: rgba(255, 253, 249, .38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom-color: rgba(195, 161, 106, .25); }
-.hdr-over-gallery .m-header:not(.hdr-solid) .m-search { background: rgba(255, 255, 255, .6); }
+.hdr-over-gallery .m-header:not(.hdr-solid), .hdr-over-gallery .m-header:not(.hdr-solid) .announce { background: transparent; box-shadow: none; border-bottom-color: transparent; }
+.hdr-over-gallery .m-header:not(.hdr-solid) .announce { color: #2A2622; }
+.hdr-over-gallery .m-header:not(.hdr-solid) .m-nav { border-top-color: transparent; }
+.hdr-over-gallery .m-header:not(.hdr-solid) .m-search { background: rgba(255, 255, 255, .55); }
 .hdr-over-gallery .m-header.hdr-solid { box-shadow: 0 6px 24px rgba(0, 0, 0, .08); }
+@media (max-width: 1100px) { .hp-gal .hp-grid { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); } }
 @media (max-width: 860px) {
-  .hp-gal .hp-grid { grid-template-columns: 1fr; min-height: 0; padding-block: calc(min(68vw, 300px) + 14px) 34px; text-align: start; }
+  .hp-gal .hp-grid { grid-template-columns: 1fr; min-height: 0; padding-block: calc(min(68vw, 300px) + 18px) 34px; text-align: start; }
   .hp-slides { top: var(--hdr-h, 0px); bottom: auto; height: min(68vw, 300px); }
-  .hp-slide { background-position: 0% 60%; transform: scale(1.03); }
-  .hp-gal::after { top: calc(var(--hdr-h, 0px) + min(68vw, 300px) - 60px); background: linear-gradient(180deg, rgba(246, 240, 230, 0) 0, #F6F0E6 60px); }
-  .hp-gal .hp-art-top { width: min(100%, 300px); }
-  .hp-gal h1 { font-size: clamp(46px, 12.5vw, 62px); }
+  .hp-slide { background-position: 0% 60%; }
+  .hp-gal .hp-art-top { width: min(100%, 280px); }
+  .hp-gal h1 { font-size: clamp(44px, 12vw, 60px); }
 }
-@media (prefers-reduced-motion: reduce) { .hp-slide { transition: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hp-slide { transition: none; } }
 
 /* ===================== Back office: luxury shell, animated icons, three looks (atelier · noir · dock) ===================== */
 .admin { --og: #C3A16A; --og2: #E2C893; --ox: #141210; --oi: #FAF8F4; }
