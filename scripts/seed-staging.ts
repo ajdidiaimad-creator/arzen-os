@@ -3,7 +3,7 @@
  * - Refuses to run when APP_ENV=production or when the database name contains "prod".
  * - Every product/SKU/media row is is_test_fixture = true and named "[TEST] …" (hidden from production catalog queries anyway).
  * - Staff passwords are generated randomly and printed once; nothing is hard-coded
- *   (SEED_OWNER_PASSWORD, if set by the host, is used for owner.test only).
+ *   (SEED_OWNER_PASSWORD / SEED_OWNER_EMAIL, if set by the host, give the owner account the login the owner chose).
  * Usage: APP_ENV=staging DATABASE_URL=… npm run seed:staging
  */
 import { randomBytes } from 'node:crypto';
@@ -43,17 +43,18 @@ async function main() {
       await inv.createDefaultLocations(t, Number(b.id));
       await t`INSERT INTO registers (branch_id, name) SELECT ${b.id}, 'Caisse TEST' WHERE NOT EXISTS (SELECT 1 FROM registers WHERE branch_id = ${b.id})`;
     }
-    for (const [email, role] of [['owner.test@arzen.invalid', 'owner'], ['marketing.test@arzen.invalid', 'marketing'], ['cashier.test@arzen.invalid', 'cashier'], ['finance.test@arzen.invalid', 'finance']]) {
+    const ownerEmail = (process.env.SEED_OWNER_EMAIL || '').trim().toLowerCase() || 'owner.test@arzen.invalid';
+    for (const [email, role] of [[ownerEmail, 'owner'], ['marketing.test@arzen.invalid', 'marketing'], ['cashier.test@arzen.invalid', 'cashier'], ['finance.test@arzen.invalid', 'finance']]) {
       // On a hosted demo the owner can read SEED_OWNER_PASSWORD in the host's dashboard instead of the deploy logs.
       const pw = role === 'owner' && process.env.SEED_OWNER_PASSWORD ? process.env.SEED_OWNER_PASSWORD : randomBytes(9).toString('base64url') + '7a';
       const pin = String(100000 + (randomBytes(3).readUIntBE(0, 3) % 900000));
       const [u] = await t`INSERT INTO users (email, name, password_hash, pos_pin_hash) VALUES (${email}, ${'[TEST] ' + role}, ${await hash(pw)}, ${await hash(pin)}) RETURNING id`;
       await t`INSERT INTO user_roles (user_id, role_id, branch_id) SELECT ${u.id}, id, ${role === 'cashier' ? branches.CAS1 : null} FROM roles WHERE code = ${role}`;
-      creds.push(`${role.padEnd(10)} ${email}  password: ${pw}  POS PIN: ${pin}`);
+      creds.push(`${role.padEnd(10)} ${email}  password: ${role === 'owner' && process.env.SEED_OWNER_PASSWORD ? '(set by the host)' : pw}  POS PIN: ${pin}`);
     }
     for (const [city, price] of [['Casablanca', 3000], ['Rabat', 3500], ['Marrakech', 4000], ['Tanger', 4000]] as const)
       await t`INSERT INTO delivery_zones (city, price_minor) VALUES (${city}, ${price}) ON CONFLICT DO NOTHING`;
-    const owner = (await loadStaffActor(t, Number((await t`SELECT id FROM users WHERE email = 'owner.test@arzen.invalid'`)[0].id)))!;
+    const owner = (await loadStaffActor(t, Number((await t`SELECT id FROM users WHERE email = ${ownerEmail}`)[0].id)))!;
     const brands = await t`SELECT id, slug, name_latin FROM brands ORDER BY id`;
     let k = 0;
     for (const b of brands) {

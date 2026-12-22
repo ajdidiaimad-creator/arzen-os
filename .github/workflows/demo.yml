@@ -9,7 +9,10 @@ on:
         description: How long to keep the demo online (hours, max 5.8)
         default: '5.5'
       owner_password:
-        description: Password for the TEST owner account (owner.test@arzen.invalid); empty = random, printed in the seed log
+        description: Password for the owner account; empty = random, printed in the seed log
+        default: ''
+      owner_email:
+        description: Sign-in email for the owner account; empty = owner.test@arzen.invalid
         default: ''
 permissions:
   contents: write
@@ -50,7 +53,10 @@ jobs:
       - name: Seed TEST data (prints test logins once)
         env:
           SEED_OWNER_PASSWORD: ${{ inputs.owner_password }}
-        run: npm run seed:staging
+          SEED_OWNER_EMAIL: ${{ inputs.owner_email }}
+        run: |
+          if [ -n "$SEED_OWNER_PASSWORD" ]; then echo "::add-mask::$SEED_OWNER_PASSWORD"; fi
+          npm run seed:staging
       - name: Import owner products (staging demo, labelled DEMO prices)
         run: for d in imports/*/; do if [ -f "$d/manifest.json" ]; then npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; fi; done
       - name: Decant sizes for every perfume (owner's sizes, no prices until the owner sets them)
