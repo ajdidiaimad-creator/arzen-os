@@ -10,17 +10,19 @@ import { useStaffApi } from './Act';
 import { AIcon } from './Icons';
 import { LuxIcon } from './LuxIcons';
 import type { HomeLayout } from '@/server/cms/storefront';
+import { Upload } from './Upload';
 
 type Sec = { key: string; label: string; hint: string; icon: string; manage: string | null };
 const QUICK: [string, string, string][] = [['/admin/catalog', 'الكتالوج', 'catalog'], ['/admin/promotions', 'Flash والعروض', 'flash'], ['/admin/loyalty', 'الولاء', 'loyalty'], ['/admin/site?tab=theme', 'الألوان والخطوط', 'site'], ['/admin/site', 'الصفحات والمقالات', 'setup'], ['/admin/site?tab=store', 'بيانات المتجر', 'settings']];
 
-export function StoreBuilder({ state, sections, canPublish, published }: { state: { live: HomeLayout; draft: HomeLayout | null; liveAt: string | null; draftVersion: number | null }; sections: Sec[]; canPublish: boolean; published: number }) {
+export function StoreBuilder({ state, sections, canPublish, published, media, csrf }: { state: { live: HomeLayout; draft: HomeLayout | null; liveAt: string | null; draftVersion: number | null }; sections: Sec[]; canPublish: boolean; published: number; media: { url: string; alt: string }[]; csrf: string | null }) {
   const api = useStaffApi();
   const router = useRouter();
   const [L, setL] = useState<HomeLayout>(state.draft ?? state.live);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ t: string; ok?: boolean } | null>(null);
+  const [openEd, setOpenEd] = useState<string | null>(null);
   const meta = (k: string) => sections.find((s) => s.key === k)!;
   const change = (f: (l: HomeLayout) => HomeLayout) => { setL((l) => f(structuredClone(l))); setDirty(true); setMsg(null); };
   const move = (i: number, d: number) => change((l) => { const j = i + d; if (j < 0 || j >= l.sections.length) return l; [l.sections[i], l.sections[j]] = [l.sections[j], l.sections[i]]; return l; });
@@ -80,11 +82,14 @@ export function StoreBuilder({ state, sections, canPublish, published }: { state
                   <span className="sb-ctl">
                     <button type="button" className="sb-arrow" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`طلّع ${m.label}`}>↑</button>
                     <button type="button" className="sb-arrow" onClick={() => move(i, 1)} disabled={i === L.sections.length - 1} aria-label={`هبّط ${m.label}`}>↓</button>
-                    {m.manage && <Link href={m.manage} className="sb-edit" title="بدّل المحتوى"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><span>المحتوى</span></Link>}
+                    {m.manage === 'edit' && <button type="button" className={`sb-edit${openEd === s.key ? ' on' : ''}`} onClick={() => setOpenEd(openEd === s.key ? null : s.key)} aria-expanded={openEd === s.key}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><span>المحتوى</span></button>}
+                    {m.manage && m.manage !== 'edit' && <Link href={m.manage} className="sb-edit" title="بدّل المحتوى"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><span>المحتوى</span></Link>}
                     <button type="button" role="switch" aria-checked={s.on} aria-label={`${m.label}: ${s.on ? 'ظاهر' : 'مخبي'}`} className={`cg-sw${s.on ? ' on' : ''}`} onClick={() => change((l) => { l.sections[i].on = !l.sections[i].on; return l; })}>
                       <span className="cg-knob" /><span className="cg-swl">{s.on ? 'ظاهر' : 'مخبي'}</span>
                     </button>
                   </span>
+                  {openEd === s.key && s.key === 'hero' && <HeroEditor L={L} change={change} media={media} csrf={csrf} />}
+                  {openEd === s.key && s.key === 'moods' && <MoodEditor L={L} change={change} />}
                 </li>
               );
             })}
@@ -111,6 +116,85 @@ export function StoreBuilder({ state, sections, canPublish, published }: { state
           </section>
         </div>
       </div>
+    </div>
+  );
+}
+
+const DEF_HERO = { kickAr: 'دار العطور الخليجية · المغرب', kickFr: 'Maison de parfums du Golfe · Maroc', titleAr: 'عطرك\nبصمتك', titleFr: 'Votre parfum,\nvotre empreinte', ctaAr: 'اكتشف المجموعة', ctaFr: 'Découvrir la collection', linkAr: 'لقى عطرك ف60 ثانية', linkFr: 'Votre parfum en 60 s' };
+type Change = (f: (l: HomeLayout) => HomeLayout) => void;
+
+/** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
+function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change; media: { url: string; alt: string }[]; csrf: string | null }) {
+  const [pick, setPick] = useState(false);
+  const sl = L.hero.slides;
+  const mv = (i: number, d: number) => change((l) => { const j = i + d; if (j < 0 || j >= l.hero.slides.length) return l; [l.hero.slides[i], l.hero.slides[j]] = [l.hero.slides[j], l.hero.slides[i]]; return l; });
+  const f = (k: keyof typeof DEF_HERO, label: string, opts: { ltr?: boolean; area?: boolean } = {}) => (
+    <label className="sb-f"><span>{label}</span>
+      {opts.area ? <textarea className="input" rows={2} dir={opts.ltr ? 'ltr' : undefined} value={(L.hero as any)[k]} placeholder={DEF_HERO[k]} onChange={(e) => change((l) => { (l.hero as any)[k] = e.target.value; return l; })} />
+        : <input className="input" dir={opts.ltr ? 'ltr' : undefined} value={(L.hero as any)[k]} placeholder={DEF_HERO[k]} onChange={(e) => change((l) => { (l.hero as any)[k] = e.target.value; return l; })} />}
+    </label>
+  );
+  return (
+    <div className="sb-ed">
+      <h3>الصور ({sl.length}) <small>كيتبدلو كل 6 ثواني، بهاد الترتيب</small></h3>
+      <div className="sb-slides">
+        {sl.map((u, i) => (
+          <figure key={u + i} className="sb-slide">
+            <img src={u} alt="" />
+            <span className="sb-slide-n">{i + 1}</span>
+            <div className="sb-slide-a">
+              <button type="button" onClick={() => mv(i, -1)} disabled={i === 0} aria-label="قبل">→</button>
+              <button type="button" onClick={() => mv(i, 1)} disabled={i === sl.length - 1} aria-label="من بعد">←</button>
+              <button type="button" className="x" onClick={() => change((l) => { l.hero.slides.splice(i, 1); return l; })} disabled={sl.length <= 1} aria-label="حيد الصورة">×</button>
+            </div>
+          </figure>
+        ))}
+        {sl.length < 8 && <button type="button" className="sb-slide add" onClick={() => setPick(!pick)}>+<span>زيد صورة</span></button>}
+      </div>
+      {pick && (
+        <div className="sb-pick">
+          <p className="muted">اختار من مكتبة الصور، ولا رفع صورة جديدة (عريضة، بحال 2000×770).</p>
+          <div className="sb-pick-grid">
+            {['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s4.jpg', '/brand/hero-s5.jpg', ...media.map((m) => m.url)].filter((u) => !sl.includes(u)).map((u) => (
+              <button type="button" key={u} onClick={() => { change((l) => { l.hero.slides.push(u); return l; }); setPick(false); }}><img src={u} alt="" loading="lazy" /></button>
+            ))}
+          </div>
+          <Upload csrf={csrf} label="رفع صورة للمكتبة" />
+        </div>
+      )}
+      <h3>الكلام <small>خليه خاوي باش يبقى الكلام الحالي</small></h3>
+      <div className="sb-grid2">
+        {f('kickAr', 'السطر الصغير الفوق')}{f('kickFr', 'Petite ligne', { ltr: true })}
+        {f('titleAr', 'العنوان (سطرين: Enter بيناتهم)', { area: true })}{f('titleFr', 'Titre (2 lignes)', { ltr: true, area: true })}
+        {f('ctaAr', 'الزر')}{f('ctaFr', 'Bouton', { ltr: true })}
+        {f('linkAr', 'الرابط حدا الزر')}{f('linkFr', 'Lien', { ltr: true })}
+      </div>
+    </div>
+  );
+}
+
+const DEF_MOODS: Record<string, [string, string, string, string]> = {
+  seduction: ['جاذبية', 'Séduction', 'ورد، فواكه، فانيلا… حضور ما يتنساش', 'Rose, fruits, vanille'],
+  prestige: ['هيبة', 'Prestige', 'عود، جلد، عنبر… توقيع الكبار', 'Oud, cuir, ambre'],
+  fresh: ['انتعاش', 'Fraîcheur', 'حمضيات، بحر، مسك أبيض… خفة كل يوم', 'Agrumes, marine, musc blanc'],
+};
+/** Moods: the three cards' names and lines (the perfumes in each still come from the declared notes). */
+function MoodEditor({ L, change }: { L: HomeLayout; change: Change }) {
+  return (
+    <div className="sb-ed">
+      <h3>الأمزجة <small>العطور اللي فكل مزاج كتجي من النوتات ديالهم</small></h3>
+      {L.moods.map((m, i) => {
+        const d = DEF_MOODS[m.k];
+        const set = (k: 'titleAr' | 'titleFr' | 'subAr' | 'subFr', v: string) => change((l) => { l.moods[i][k] = v; return l; });
+        return (
+          <div key={m.k} className="sb-grid2 sb-mood">
+            <label className="sb-f"><span>الاسم</span><input className="input" value={m.titleAr} placeholder={d[0]} onChange={(e) => set('titleAr', e.target.value)} /></label>
+            <label className="sb-f"><span>Nom</span><input className="input" dir="ltr" value={m.titleFr} placeholder={d[1]} onChange={(e) => set('titleFr', e.target.value)} /></label>
+            <label className="sb-f"><span>الوصف</span><input className="input" value={m.subAr} placeholder={d[2]} onChange={(e) => set('subAr', e.target.value)} /></label>
+            <label className="sb-f"><span>Description</span><input className="input" dir="ltr" value={m.subFr} placeholder={d[3]} onChange={(e) => set('subFr', e.target.value)} /></label>
+          </div>
+        );
+      })}
     </div>
   );
 }

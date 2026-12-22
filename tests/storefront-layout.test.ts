@@ -13,3 +13,14 @@ describe('store home layout', () => {
     expect(normalizeLayout({}).sections.map((s) => s.key)).toEqual(HOME_SECTIONS.map((s) => s.key));
   });
 });
+
+describe('store hero and moods', () => {
+  it('keeps only our own pictures, falls back to the palace slides, caps text', () => {
+    const l = normalizeLayout({ hero: { slides: ['/brand/hero-s2.jpg', 'https://evil.example/x.jpg', '/media/public/a/b.webp', '/media/../etc/passwd.jpg'], titleAr: 'ع'.repeat(200) }, moods: [{ k: 'fresh', titleAr: 'نسيم' }, { k: 'bad', titleAr: 'x' }] });
+    expect(l.hero.slides).toEqual(['/brand/hero-s2.jpg', '/media/public/a/b.webp']);
+    expect(l.hero.titleAr.length).toBe(90);
+    expect(l.moods.map((m) => m.k)).toEqual(['seduction', 'prestige', 'fresh']);
+    expect(l.moods[2].titleAr).toBe('نسيم');
+    expect(normalizeLayout({ hero: { slides: [] } }).hero.slides).toHaveLength(5);
+  });
+});

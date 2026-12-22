@@ -7,17 +7,25 @@ import type { Sql } from '../core/db';
 import { getConfig, CONFIG_DEFAULTS } from '../core/config';
 
 export const HOME_SECTIONS = [
-  { key: 'hero', label: 'الواجهة', hint: 'صور القصر والشعار المتحرك فالأول ديال الصفحة', icon: 'site', manage: null },
+  { key: 'hero', label: 'الواجهة', hint: 'الصور اللي كيتبدلو، العنوان والأزرار', icon: 'site', manage: 'edit' },
   { key: 'loyalty', label: 'نادي الولاء', hint: 'النقاط، المكافآت والإحالة', icon: 'loyalty', manage: '/admin/loyalty' },
   { key: 'brands', label: 'شريط الديور', hint: 'لوغوهات الديور كيدوزو', icon: 'catalog', manage: '/admin/catalog?tab=brands' },
   { key: 'day', label: 'عطر النهار', hint: 'عطر كيتبدل كل نهار', icon: 'flash', manage: '/admin/promotions' },
-  { key: 'moods', label: 'اختار مزاجك', hint: 'جاذبية، هيبة، انتعاش', icon: 'lab', manage: null },
+  { key: 'moods', label: 'اختار مزاجك', hint: 'جاذبية، هيبة، انتعاش', icon: 'lab', manage: 'edit' },
   { key: 'best', label: 'الأكثر مبيعا', hint: 'كيتحسبو من المبيعات الحقيقية', icon: 'trend', manage: '/admin/catalog' },
   { key: 'decants', label: 'التقسيمات', hint: 'تعريف بالأحجام الصغار', icon: 'lab', manage: '/admin/catalog?tab=decants' },
   { key: 'new', label: 'وصل حديثا', hint: 'آخر العطور اللي تزادو', icon: 'box', manage: '/admin/catalog' },
   { key: 'reviews', label: 'آراء الزبناء', hint: 'غير التقييمات المنشورة ديال مشتريات مؤكدة', icon: 'chat', manage: '/admin/catalog?tab=reviews' },
 ] as const;
-export type HomeLayout = { sections: { key: string; on: boolean }[]; announcement: { on: boolean; ar: string; fr: string } };
+/** The owner's five palace pictures, the hero's default slides. */
+export const DEFAULT_SLIDES = ['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s4.jpg', '/brand/hero-s5.jpg'];
+export const MOOD_KEYS = ['seduction', 'prestige', 'fresh'] as const;
+export type HeroCopy = { slides: string[]; kickAr: string; kickFr: string; titleAr: string; titleFr: string; ctaAr: string; ctaFr: string; linkAr: string; linkFr: string };
+export type MoodCopy = { k: string; titleAr: string; titleFr: string; subAr: string; subFr: string };
+export type HomeLayout = { sections: { key: string; on: boolean }[]; announcement: { on: boolean; ar: string; fr: string }; hero: HeroCopy; moods: MoodCopy[] };
+const txt = (v: any, n: number) => String(v ?? '').slice(0, n);
+// only our own pictures: the bundled palace slides or a public file from the media library
+const okSlide = (u: any) => typeof u === 'string' && (/^\/brand\/hero-s\d\.jpg$/.test(u) || /^\/media\/[\w./-]+\.(jpe?g|png|webp|avif)$/i.test(u) && !u.includes('..'));
 
 export function normalizeLayout(raw: any): HomeLayout {
   const known = HOME_SECTIONS.map((s) => s.key as string);
@@ -26,7 +34,13 @@ export function normalizeLayout(raw: any): HomeLayout {
   const sections = saved.filter((s: any) => !seen.has(s.key) && seen.add(s.key)).map((s: any) => ({ key: String(s.key), on: s.on !== false }));
   for (const k of known) if (!seen.has(k)) sections.push({ key: k, on: true });
   const a = raw?.announcement ?? {};
-  return { sections, announcement: { on: a.on !== false, ar: String(a.ar ?? '').slice(0, 160), fr: String(a.fr ?? '').slice(0, 160) } };
+  const h = raw?.hero ?? {};
+  const slides = (Array.isArray(h.slides) ? h.slides.filter(okSlide) : []).slice(0, 8);
+  const hero: HeroCopy = { slides: slides.length ? slides : [...DEFAULT_SLIDES], kickAr: txt(h.kickAr, 80), kickFr: txt(h.kickFr, 80), titleAr: txt(h.titleAr, 90), titleFr: txt(h.titleFr, 90),
+    ctaAr: txt(h.ctaAr, 40), ctaFr: txt(h.ctaFr, 40), linkAr: txt(h.linkAr, 60), linkFr: txt(h.linkFr, 60) };
+  const mm = Array.isArray(raw?.moods) ? raw.moods : [];
+  const moods = MOOD_KEYS.map((k) => { const m = mm.find((x: any) => x?.k === k) ?? {}; return { k, titleAr: txt(m.titleAr, 30), titleFr: txt(m.titleFr, 30), subAr: txt(m.subAr, 80), subFr: txt(m.subFr, 80) }; });
+  return { sections, announcement: { on: a.on !== false, ar: txt(a.ar, 160), fr: txt(a.fr, 160) }, hero, moods };
 }
 
 /** Published layout, or the pending draft (for a signed-in editor's preview). */

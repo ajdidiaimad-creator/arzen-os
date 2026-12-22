@@ -85,9 +85,12 @@ function Mist({ strong = false }: { strong?: boolean }) {
 }
 
 /** The owner's own pictures (cream palace, our bottles), shown one after another behind the logo and copy. */
-const SLIDES = ['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s4.jpg', '/brand/hero-s5.jpg'];
+const SLIDES_DEFAULT = ['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s4.jpg', '/brand/hero-s5.jpg'];
+/** Text the owner set in the back office (empty = the default wording). Title: two lines separated by a line break. */
+export type HeroText = { kick?: string; title?: string; cta?: string; link?: string };
 
-function Slides() {
+function Slides({ list }: { list: string[] }) {
+  const SLIDES = list.length ? list : SLIDES_DEFAULT;
   const [i, setI] = useState(0);
   const [seen, setSeen] = useState(1); // pictures load one step ahead, not all at once
   useEffect(() => {
@@ -103,7 +106,7 @@ function Slides() {
   );
 }
 
-export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'gallery' }) {
+export function HeroLux({ lang, bg, slides = [], text = {} }: { lang: Lang; bg?: 'gallery'; slides?: string[]; text?: HeroText }) {
   const ar = lang === 'ar';
   const notes = ar ? NOTES_AR : NOTES_FR;
   const [w, setW] = useState(0);
@@ -127,16 +130,16 @@ export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'gallery' }) {
 
   return (
     <section className={`hp${bg === 'gallery' ? ' hp-gal' : ''}`}>
-      {bg === 'gallery' && <Slides />}
+      {bg === 'gallery' && <Slides list={slides} />}
       <div className="container hp-grid">
         <div className="hp-copy">
           {bg === 'gallery' && <div className="hp-art hp-art-top" role="img" aria-label="ARZEN Parfums"><Mist strong /></div>}
-          <span className="hp-kick">{ar ? 'دار العطور الخليجية' : 'Maison de parfums du Golfe'}<i aria-hidden>·</i>{ar ? 'المغرب' : 'Maroc'}</span>
-          <h1>{ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
+          <span className="hp-kick">{text.kick ? text.kick : <>{ar ? 'دار العطور الخليجية' : 'Maison de parfums du Golfe'}<i aria-hidden>·</i>{ar ? 'المغرب' : 'Maroc'}</>}</span>
+          <h1>{text.title ? <>{text.title.split('\n').map((l, k, all) => <span key={k}>{l}{k < all.length - 1 && <br />}</span>)}<span className="hp-dot">.</span></> : ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
           <p className="hp-line">{ar ? 'فيه ريحة' : 'Il sent'} <b key={w}>{notes[w % notes.length]}</b></p>
           <div className="hp-ctas">
-            <Link href="/shop" className="hp-btn">{ar ? 'اكتشف المجموعة' : 'Découvrir la collection'}<span aria-hidden>←</span></Link>
-            <Link href="/match" className="hp-link">{ar ? 'لقى عطرك ف60 ثانية' : 'Votre parfum en 60 s'}</Link>
+            <Link href="/shop" className="hp-btn">{text.cta || (ar ? 'اكتشف المجموعة' : 'Découvrir la collection')}<span aria-hidden>←</span></Link>
+            <Link href="/match" className="hp-link">{text.link || (ar ? 'لقى عطرك ف60 ثانية' : 'Votre parfum en 60 s')}</Link>
           </div>
           <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →'}</Link>
         </div>

@@ -2125,3 +2125,25 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 }
 @media (prefers-reduced-motion: reduce) { .sb-hero, .sb-med .lxi .m, .sb-med .lxi .m2 { animation: none !important; } }
 .admin .sb-hero-a .btn { color: #fff; }
+.sb-row { grid-template-areas: none; }
+.sb-ed { grid-column: 1 / -1; padding: 14px 16px; margin-top: 4px; border-radius: 14px; background: #fff; border: 1px solid #EEE2CC; animation: lxUp .3s cubic-bezier(.2, .8, .2, 1) both; }
+.sb-ed h3 { margin: 6px 0 10px; font-size: 14.5px; } .sb-ed h3 small { font-weight: 400; color: #7A6E5C; font-size: 12px; margin-inline-start: 6px; }
+.sb-edit.on, .admin .sb-edit.on { background: #1B1815; color: #F4ECD8; border-color: #1B1815; }
+button.sb-edit { cursor: pointer; font: inherit; font-size: 12.5px; }
+.sb-slides { display: flex; flex-wrap: wrap; gap: 10px; }
+.sb-slide { position: relative; margin: 0; width: 170px; height: 72px; border-radius: 12px; overflow: hidden; border: 1px solid #EEE2CC; background: #F6F0E6; }
+.sb-slide img { width: 100%; height: 100%; object-fit: cover; }
+.sb-slide-n { position: absolute; top: 5px; inset-inline-start: 5px; width: 20px; height: 20px; border-radius: 50%; background: #1B1815; color: #F4ECD8; font-size: 11px; display: grid; place-items: center; }
+.sb-slide-a { position: absolute; bottom: 5px; inset-inline-end: 5px; display: flex; gap: 3px; }
+.sb-slide-a button { width: 24px; height: 24px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .92); cursor: pointer; font-size: 13px; color: #2A2622; }
+.sb-slide-a button.x { color: #8A3040; } .sb-slide-a button:disabled { opacity: .35; cursor: default; }
+button.sb-slide.add { display: grid; place-items: center; align-content: center; gap: 2px; cursor: pointer; border-style: dashed; border-color: #C9A15E; color: #8A6630; font: inherit; font-size: 22px; background: #FBF8F2; }
+button.sb-slide.add span { font-size: 12px; }
+.sb-pick { margin-top: 10px; padding: 10px; border-radius: 12px; background: #FBF8F2; }
+.sb-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 8px 0; max-height: 260px; overflow: auto; }
+.sb-pick-grid button { padding: 0; border: 1px solid #EEE2CC; border-radius: 10px; overflow: hidden; height: 64px; cursor: pointer; background: #fff; }
+.sb-pick-grid button:hover { border-color: #B08A50; box-shadow: 0 0 0 2px rgba(176, 138, 80, .3); }
+.sb-pick-grid img { width: 100%; height: 100%; object-fit: cover; }
+.sb-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+.sb-mood { padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid #F3ECDF; } .sb-mood:last-child { border-bottom: 0; }
+@media (max-width: 600px) { .sb-grid2 { grid-template-columns: 1fr; } .sb-slide { width: calc(50% - 5px); } }
