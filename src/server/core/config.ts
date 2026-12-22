@@ -34,7 +34,8 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   automation: { enabled: true },
   pos: { offline_policy: 'drafts_only', receipt_footer_ar: 'شكرًا لثقتكم — ARZEN PARFUMS' },
   commission: { employee: { enabled: false, bps: null, include_flash: false, min_line_minor: 0 } },
-  security: { mfa_required_roles: ['owner', 'admin', 'finance'], session_hours: 12, login_max_attempts: 5 },
+  // Two-step sign-in is off by owner's decision (2026-12-22, ADR-049); add roles here (Staff › security policy) to require it again.
+  security: { mfa_required_roles: [] as string[], session_hours: 12, login_max_attempts: 5 },
   modules: { flash: true, discovery: true, loyalty: true, referral: true, partners: true, stories: true, social: true, ai: true, wholesale: false },
   pricing: { default_min_margin_bps: null },
   // perfume of the day: discount set by the owner (null = no discount, never a made-up default)

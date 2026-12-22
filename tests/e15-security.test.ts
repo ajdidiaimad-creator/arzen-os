@@ -19,7 +19,7 @@ import * as partners from '@/server/partners/service';
 import * as customers from '@/server/customers/service';
 import { sanitizeRich, safeLink, plainText } from '@/server/core/sanitize';
 import { backup, restore } from '@/server/ops/backup';
-import { resetData, makeBranch, makeUser, makeSku, stock, zone, sql, placeWeb, deliverOrder } from './helpers';
+import { resetData, makeBranch, makeUser, makeSku, stock, zone, sql, placeWeb, deliverOrder, cfg } from './helpers';
 
 const PNG_1x1 = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082', 'hex');
 
@@ -51,7 +51,15 @@ describe('E15 security & reliability', () => {
     clock.reset();
   });
 
-  it('owner must enrol and pass TOTP MFA; until then the session has no permissions; CSRF token is checked', async () => {
+  it('by default the owner signs in with email and password only (two-step off by the owner\'s decision)', async () => {
+    const l = await tx((t) => auth.staffLogin(t, { email: 'owner@t.local', password: 'Test-Password-123!', ip: '2.2.2.1' }));
+    expect(l.status).toBe('ok');
+    expect((await auth.resolveSession(sql(), l.token)).actor.permissions.has('settings.manage')).toBe(true);
+    await tx((t) => auth.logout(t, l.token));
+  });
+
+  it('when the policy requires it, owner must enrol and pass TOTP MFA; until then the session has no permissions; CSRF token is checked', async () => {
+    await cfg('security', { mfa_required_roles: ['owner', 'admin', 'finance'], session_hours: 12, login_max_attempts: 5 });
     const l = await tx((t) => auth.staffLogin(t, { email: 'owner@t.local', password: 'Test-Password-123!', ip: '2.2.2.2' }));
     expect(l.status).toBe('mfa_setup_required');
     const pending = await auth.resolveSession(sql(), l.token);
@@ -70,6 +78,7 @@ describe('E15 security & reliability', () => {
     expect(auth.verifyCsrf(full.csrf, undefined)).toBe(false);
     await tx((t) => auth.logout(t, s2.token));
     expect((await auth.resolveSession(sql(), s2.token)).actor.kind).toBe('guest');
+    await cfg('security', { mfa_required_roles: [], session_hours: 12, login_max_attempts: 5 });
   });
 
   it('weak passwords are refused; only an owner can create an owner', async () => {
