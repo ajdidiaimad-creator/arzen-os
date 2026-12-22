@@ -1770,48 +1770,32 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 }
 @media (prefers-reduced-motion: reduce) { .hp-line b { animation: none; } }
 /* hero backgrounds, Moroccan and dark (owner picks one): zellige, lantern light, carved arch. The background runs from the very top. */
-.hp-bg { background-color: #120d09; background-size: cover; background-position: left top; margin-top: calc(-1 * var(--hdr-h, 0px)); padding-top: var(--hdr-h, 0px); }
-.hp-bg-palace { background-image: url('/brand/hero-riad.jpg'); background-position: center bottom; } /* our own 3D render: riad at night with our bottles */
-.hp-bg::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgba(10, 7, 5, .55) 0%, rgba(10, 7, 5, .2) 40%, transparent 60%), linear-gradient(180deg, rgba(10, 7, 5, .45) 0%, transparent 22%); }
-.hp-bg h1 { color: #F6F0E6; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
-.hp-bg .hp-kick { color: #D9BC84; }
-.hp-bg .hp-line { color: #D8CFC1; }
-.hp-bg .hp-line b, .hp-bg .hp-dot { color: #E2C68E; }
-.hp-bg .hp-btn { background: #E2C68E; color: #15110C; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); }
-.hp-bg .hp-btn span { color: #15110C; }
-.hp-bg .hp-btn:hover { background: #F0DBAE; color: #15110C; }
-.hp-bg .hp-link { color: #F6F0E6; border-color: #F6F0E6; }
-.hp-bg .hp-twin { color: #CFC5B5; border-color: rgba(217, 188, 132, .4); }
-/* see-through bar, header and menu over the hero until the visitor scrolls */
-.hdr-over .m-header { transition: background .35s, border-color .35s, box-shadow .35s; }
-.hdr-over .m-header:not(.hdr-solid) { background: transparent; border-bottom-color: rgba(226, 198, 142, .18); }
-.hdr-over .m-header:not(.hdr-solid) .announce { background: rgba(0, 0, 0, .28); color: #E2C68E; }
-.hdr-over .m-header:not(.hdr-solid) .logo-img { filter: brightness(0) invert(1); }
-.hdr-over .m-header:not(.hdr-solid) .m-search { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.hdr-over .m-header:not(.hdr-solid) .m-search input { color: #fff; }
-.hdr-over .m-header:not(.hdr-solid) .m-search input::placeholder { color: rgba(255, 255, 255, .7); }
-.hdr-over .m-header:not(.hdr-solid) .m-search svg { color: rgba(255, 255, 255, .75); }
-.hdr-over .m-header:not(.hdr-solid) .m-act, .hdr-over .m-header:not(.hdr-solid) .m-nav-row a { color: #F6F0E6; }
-.hdr-over .m-header:not(.hdr-solid) .m-nav-row a.m-nav-hot { color: #E2C68E; }
-.hdr-over .m-header:not(.hdr-solid) .m-nav-row a:hover { border-bottom-color: #E2C68E; }
-.hdr-over .m-header:not(.hdr-solid) .m-act:hover { background: rgba(255, 255, 255, .1); color: #fff; }
-.hdr-over .m-header:not(.hdr-solid) .lang-switch { background: transparent; color: #F6F0E6; border-color: rgba(255, 255, 255, .35); }
-.hdr-over .m-header:not(.hdr-solid) .m-nav { border-top-color: rgba(226, 198, 142, .18); }
-.hdr-over .m-header.hdr-solid { box-shadow: 0 6px 24px rgba(0, 0, 0, .08); }
+/* hero gallery: the owner's five cream-palace pictures crossfade behind the gold mist logo and the copy; it runs under the see-through header */
+.hp-gal { background: #F6F0E6; margin-top: calc(-1 * var(--hdr-h, 0px)); padding-top: var(--hdr-h, 0px); }
+.hp-slides { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.hp-slide { position: absolute; inset: 0; background-size: cover; background-position: left bottom; opacity: 0; transform: scale(1.06); transition: opacity 1.8s ease, transform 8s linear; }
+.hp-slide.on { opacity: 1; transform: scale(1); }
+.hp-gal::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(270deg, rgba(250, 246, 239, .94) 0%, rgba(250, 246, 239, .86) 32%, rgba(250, 246, 239, .4) 46%, rgba(250, 246, 239, 0) 58%), linear-gradient(180deg, rgba(250, 246, 239, .55) 0%, rgba(250, 246, 239, 0) 24%); }
+.hp-gal .hp-grid { position: relative; z-index: 2; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); min-height: max(calc(100vw / 2.65 - var(--hdr-h, 0px)), 560px); padding-block: 26px 40px; align-items: center; }
+.hp-gal .hp-art-top { width: min(100%, 420px); margin: 0 0 6px; }
+.hp-gal h1 { margin-top: 14px; font-size: clamp(52px, 5.6vw, 92px); }
+.hp-gal .hp-line { margin-top: 18px; font-size: clamp(19px, 1.7vw, 26px); color: #4A443C; }
+.hp-gal .hp-ctas { margin-top: 26px; }
+.hp-gal .hp-twin { margin-top: 26px; color: #4A443C; }
+.hdr-over-gallery .m-header { transition: background .35s, box-shadow .35s; }
+.hdr-over-gallery .m-header:not(.hdr-solid) { background: rgba(255, 253, 249, .38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom-color: rgba(195, 161, 106, .25); }
+.hdr-over-gallery .m-header:not(.hdr-solid) .m-search { background: rgba(255, 255, 255, .6); }
+.hdr-over-gallery .m-header.hdr-solid { box-shadow: 0 6px 24px rgba(0, 0, 0, .08); }
 @media (max-width: 860px) {
-  .hp-bg { background-position: 25% top; }
-  .hp-bg::before { background: linear-gradient(0deg, rgba(10, 7, 5, .6), transparent 65%), linear-gradient(180deg, rgba(10, 7, 5, .45) 0%, transparent 25%); }
+  .hp-gal .hp-grid { grid-template-columns: 1fr; min-height: 0; padding-block: calc(min(68vw, 300px) + 14px) 34px; text-align: start; }
+  .hp-slides { top: var(--hdr-h, 0px); bottom: auto; height: min(68vw, 300px); }
+  .hp-slide { background-position: 0% 60%; transform: scale(1.03); }
+  .hp-gal::after { top: calc(var(--hdr-h, 0px) + min(68vw, 300px) - 60px); background: linear-gradient(180deg, rgba(246, 240, 230, 0) 0, #F6F0E6 60px); }
+  .hp-gal .hp-art-top { width: min(100%, 300px); }
+  .hp-gal h1 { font-size: clamp(46px, 12.5vw, 62px); }
 }
-.hp-bg .hp-art::before { content: ''; position: absolute; inset: -45% -8%; background: radial-gradient(closest-side, rgba(10, 7, 5, .62), rgba(10, 7, 5, .3) 60%, transparent); pointer-events: none; }
-.hdr-over .m-header:not(.hdr-solid) .m-nav-row a.m-nav-hot { color: #E2C68E !important; }
-/* riad scene: the bottles are in the picture (lower left), the logo sits above them, the copy on the dark right */
-.hp-bg-palace .hp-grid { min-height: min(92vh, 900px); align-items: start; padding-top: 70px; }
-.hp-bg-palace .hp-art { margin-top: 10px; }
-.hp-bg-palace::before { background: linear-gradient(270deg, rgba(8, 5, 3, .7) 0%, rgba(8, 5, 3, .35) 38%, transparent 60%), linear-gradient(180deg, rgba(8, 5, 3, .55) 0%, transparent 30%); }
-@media (max-width: 860px) {
-  .hp-bg-palace { background-position: 62% bottom; }
-  .hp-bg-palace .hp-grid { min-height: 0; padding-top: 30px; padding-bottom: 300px; }
-}
+@media (prefers-reduced-motion: reduce) { .hp-slide { transition: none; transform: none; } }
 
 /* ===================== Back office: luxury shell, animated icons, three looks (atelier · noir · dock) ===================== */
 .admin { --og: #C3A16A; --og2: #E2C893; --ox: #141210; --oi: #FAF8F4; }

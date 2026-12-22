@@ -24,8 +24,7 @@ import { dayOffer } from '@/server/catalog/day';
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string }> }) {
   const { preview, bg } = await searchParams;
-  // hero backgrounds under review (owner picks one): ?bg=palace (riad at night with our bottles, our own 3D render)
-  const heroBg = bg && /^palace$/.test(bg) ? ('palace' as const) : undefined;
+  const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);

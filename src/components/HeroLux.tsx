@@ -80,7 +80,26 @@ function Mist() {
   return <canvas ref={cv} className="hp-cv" />;
 }
 
-export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'palace' }) {
+/** The owner's own pictures (cream palace, our bottles), shown one after another behind the logo and copy. */
+const SLIDES = ['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s4.jpg', '/brand/hero-s5.jpg'];
+
+function Slides() {
+  const [i, setI] = useState(0);
+  const [seen, setSeen] = useState(1); // pictures load one step ahead, not all at once
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % SLIDES.length); }, 6500);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => { setSeen((n) => Math.max(n, Math.min(SLIDES.length, i + 2))); }, [i]);
+  return (
+    <div className="hp-slides" aria-hidden="true">
+      {SLIDES.map((src, k) => <div key={src} className={`hp-slide${k === i ? ' on' : ''}`} style={k < seen ? { backgroundImage: `url(${src})` } : undefined} />)}
+    </div>
+  );
+}
+
+export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'gallery' }) {
   const ar = lang === 'ar';
   const notes = ar ? NOTES_AR : NOTES_FR;
   const [w, setW] = useState(0);
@@ -91,10 +110,10 @@ export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'palace' }) {
     if (!hdr) return;
     const size = () => html.style.setProperty('--hdr-h', `${hdr.offsetHeight}px`);
     const scroll = () => hdr.classList.toggle('hdr-solid', window.scrollY > 40);
-    html.classList.add('hdr-over'); size(); scroll();
+    html.classList.add(`hdr-over-${bg}`); size(); scroll();
     const ro = new ResizeObserver(size); ro.observe(hdr);
     window.addEventListener('scroll', scroll, { passive: true });
-    return () => { html.classList.remove('hdr-over'); html.style.removeProperty('--hdr-h'); hdr.classList.remove('hdr-solid'); ro.disconnect(); window.removeEventListener('scroll', scroll); };
+    return () => { html.classList.remove(`hdr-over-${bg}`); html.style.removeProperty('--hdr-h'); hdr.classList.remove('hdr-solid'); ro.disconnect(); window.removeEventListener('scroll', scroll); };
   }, [bg]);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -103,9 +122,11 @@ export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'palace' }) {
   }, []);
 
   return (
-    <section className={`hp${bg ? ` hp-bg hp-bg-${bg}` : ''}`}>
+    <section className={`hp${bg === 'gallery' ? ' hp-gal' : ''}`}>
+      {bg === 'gallery' && <Slides />}
       <div className="container hp-grid">
         <div className="hp-copy">
+          {bg === 'gallery' && <div className="hp-art hp-art-top" role="img" aria-label="ARZEN Parfums"><Mist /></div>}
           <span className="hp-kick">{ar ? 'دار العطور الخليجية' : 'Maison de parfums du Golfe'}<i aria-hidden>·</i>{ar ? 'المغرب' : 'Maroc'}</span>
           <h1>{ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
           <p className="hp-line">{ar ? 'فيه ريحة' : 'Il sent'} <b key={w}>{notes[w % notes.length]}</b></p>
@@ -115,9 +136,9 @@ export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'palace' }) {
           </div>
           <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →'}</Link>
         </div>
-        <div className="hp-art" role="img" aria-label="ARZEN Parfums">
+        {bg !== 'gallery' && <div className="hp-art" role="img" aria-label="ARZEN Parfums">
           <Mist />
-        </div>
+        </div>}
       </div>
     </section>
   );
