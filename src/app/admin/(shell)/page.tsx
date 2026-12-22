@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requireStaff } from '@/server/http/admin';
+import { requireStaff, navFor } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
 import { moroccoDay } from '@/server/core/clock';
 import * as reports from '@/server/reports/service';
@@ -9,6 +9,7 @@ import { AiChat } from '@/components/admin/AiChat';
 import { AIcon } from '@/components/admin/Icons';
 import { Num } from '@/components/admin/DashFx';
 import { Salon } from '@/components/admin/Salon';
+import { Palace, Launcher, type Tile } from '@/components/admin/HomeViews';
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Casablanca' }).format(new Date()));
@@ -16,9 +17,10 @@ function greeting() {
 }
 const kv = (d: any, key: string) => d?.kpis.find((k: any) => k.key === key && k.available) ?? null;
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string; denied?: string }> }) {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ range?: string; denied?: string; home?: string }> }) {
   const { actor, sql } = await requireStaff();
-  const { range = 'today', denied } = await searchParams;
+  const { range = 'today', denied, home: h } = await searchParams;
+  const home = h === 'palace' || h === 'launcher' ? h : 'salon'; // ideas under review; the owner picks one
   const to = moroccoDay();
   const d30 = moroccoDay(new Date(Date.now() - 29 * 86400000));
   const from = range === '7d' ? moroccoDay(new Date(Date.now() - 6 * 86400000)) : range === '30d' ? d30 : to;
@@ -44,24 +46,37 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     { href: '/admin/reports', img: 'chart', label: 'التقارير', perm: 'reports.view' },
   ].filter((a) => can(actor, a.perm));
   const ledger = (dash?.kpis ?? []).filter((k: any) => !['net_sales', 'orders', 'aov'].includes(k.key) || range !== 'today');
+  const sales = { todayMinor: netToday ? Number(netToday.valueMinor) : canSee ? 0 : null, avgMinor: avg && avg > 0 ? avg : null, ordersToday: kv(today, 'orders')?.value ?? null };
+  const nav = navFor(actor);
+  const allowed = new Set(nav.flatMap((g) => g.items.map((i) => i.href)));
+  const tiles: Tile[] = ([
+    { href: '/admin/orders', img: 'parcel', label: 'الطلبات', n: 'ordersNew' }, { href: '/admin/shipping', img: 'van', label: 'الشحن', n: 'toShip' },
+    { href: '/admin/support', img: 'bell', label: 'خدمة العملاء', n: 'tickets' }, { href: '/admin/inventory', img: 'lowstock', label: 'المخزون', n: 'lowStock', warn: true },
+    { href: '/pos', img: 'register', label: 'نقطة البيع' }, { href: '/admin/catalog', img: 'bottle', label: 'الكتالوج' },
+    { href: '/admin/promotions', img: 'bolt', label: 'Flash والعروض' }, { href: '/admin/marketing', img: 'megaphone', label: 'الحملات' },
+    { href: '/admin/lab', img: 'flask', label: 'مختبر التقسيمات' }, { href: '/admin/finance', img: 'coins', label: 'المالية' }, { href: '/admin/reports', img: 'chart', label: 'التقارير' },
+  ] as Tile[]).filter((t) => allowed.has(t.href));
   return (
-    <div className="sl">
-      <header className="sl-top">
+    <div className={`sl sl-home-${home}`}>
+      <nav className="sl-ideas" aria-label="أفكار الصفحة الرئيسية">{[['salon', '1 · الصالون'], ['palace', '2 · القصر'], ['launcher', '3 · المنصة']].map(([k, l]) => <Link key={k} href={`/admin?home=${k}`} className={`chip ${home === k ? 'on' : ''}`}>{l}</Link>)}</nav>
+      {home !== 'launcher' && <header className="sl-top">
         <div><p className="sl-date">{dayName}</p><h1>{greeting()}{actor.name ? `، ${actor.name}` : ''}</h1></div>
-      </header>
+      </header>}
       {denied && <div className="alert alert-warn">ليست لديك صلاحية: {denied}</div>}
 
-      <Salon pulse={live} todayMinor={netToday ? Number(netToday.valueMinor) : canSee ? 0 : null} avgMinor={avg && avg > 0 ? avg : null}
-        ordersToday={kv(today, 'orders')?.value ?? null} basketMinor={kv(today, 'aov') ? Number(kv(today, 'aov').valueMinor) : null} />
+      {home === 'salon' && <Salon pulse={live} todayMinor={sales.todayMinor} avgMinor={sales.avgMinor}
+        ordersToday={sales.ordersToday} basketMinor={kv(today, 'aov') ? Number(kv(today, 'aov').valueMinor) : null} />}
+      {home === 'palace' && <Palace pulse={live} sales={sales} />}
+      {home === 'launcher' && <Launcher pulse={live} sales={sales} tiles={tiles} nav={nav} name={actor.name ?? ''} />}
 
-      {shelf.length > 0 && <nav className="sl-shelf" aria-label="اختصارات">
+      {home !== 'launcher' && shelf.length > 0 && <nav className={`sl-shelf${home === 'palace' ? ' sl-shelf-line' : ''}`} aria-label="اختصارات">
         {shelf.map((a) => <Link key={a.href} href={a.href} className="sl-item"><span className="sl-item-img"><img src={`/admin3d/${a.img}.webp`} alt="" width={120} height={120} /></span><span>{a.label}</span></Link>)}
       </nav>}
 
       <div className="sl-two">
         {dash && <section className="sl-card sl-ledger">
           <div className="sl-card-h"><h2>دفتر الأرقام</h2>
-            <nav className="chips" aria-label="الفترة">{[['today', 'اليوم'], ['7d', '7 أيام'], ['30d', '30 يوم']].map(([k, l]) => <Link key={k} href={`/admin?range=${k}`} className={`chip ${range === k ? 'on' : ''}`}>{l}</Link>)}</nav>
+            <nav className="chips" aria-label="الفترة">{[['today', 'اليوم'], ['7d', '7 أيام'], ['30d', '30 يوم']].map(([k, l]) => <Link key={k} href={`/admin?range=${k}${home !== 'salon' ? `&home=${home}` : ''}`} className={`chip ${range === k ? 'on' : ''}`}>{l}</Link>)}</nav>
           </div>
           <dl>
             {ledger.map((k: any) => (
