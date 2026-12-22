@@ -1,6 +1,5 @@
 import { getSql } from '@/server/core/db';
-import { renderPage, heroFallbackPhoto, brandTiles, heroBottles, heroCutouts, heroScenes } from '@/server/cms/service';
-import { HeroStage } from '@/components/HeroStage';
+import { renderPage, heroFallbackPhoto, brandTiles, heroScenes } from '@/server/cms/service';
 import { HeroLux } from '@/components/HeroLux';
 import { HeroRotator } from '@/components/HeroRotator';
 import { publicDeliveryInfo } from '@/server/shipping/service';
@@ -23,12 +22,10 @@ import { dayOffer } from '@/server/catalog/day';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-// [left %, top %, delay s, duration s] — decorative falling petals in the hero
-const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; hero?: string }> }) {
-  const { preview, hero } = await searchParams;
-  // new hero concepts under review (owner picks one): ?hero=crown | houses | deco
-  const heroV = hero && /^(mist|vapour|fill)$/.test(hero) ? (hero as 'mist' | 'vapour' | 'fill') : undefined;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string }> }) {
+  const { preview, bg } = await searchParams;
+  // hero backgrounds under review (owner picks one): ?bg=silk | smoke | petals
+  const heroBg = bg && /^(silk|smoke|petals)$/.test(bg) ? (bg as 'silk' | 'smoke' | 'petals') : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -38,12 +35,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (page && (page.published || preview) && page.blocks.length) return <><Blocks page={page} lang={lang} flashData={flashData} /><LoyaltyStrip lang={lang} /></>;
   const ar = lang === 'ar';
   const liveFlash = flashData?.today?.status === 'live' ? flashData.today : null;
-  const [dayPick, bottles, cutouts, tiles, best, ibraq, newest] = await Promise.all([dayOffer(sql), heroBottles(sql), heroCutouts(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
+  const [dayPick, tiles, best, ibraq, newest] = await Promise.all([dayOffer(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
     catalog.listProducts(sql, { brand: 'ibraq' }), catalog.listProducts(sql, { sort: 'new' })]);
   const total = tiles.reduce((a, b) => a + b.count, 0);
   const [delivery, reviews, scenes] = await Promise.all([publicDeliveryInfo(sql), latestReviews(sql), heroScenes(sql)]);
   const mad = (m: number) => (m / 100).toLocaleString('en-US');
-  const notes = ar ? ['عود', 'مسك', 'عنبر', 'ورد', 'زعفران'] : ['Oud', 'Musc', 'Ambre', 'Rose', 'Safran'];
   const moods: { k: string; t: [string, string]; s: [string, string] }[] = [
     { k: 'seduction', t: ['جاذبية', 'Séduction'], s: ['ورد، فواكه، فانيلا… حضور ما يتنساش', 'Rose, fruits, vanille'] },
     { k: 'prestige', t: ['هيبة', 'Prestige'], s: ['عود، جلد، عنبر… توقيع الكبار', 'Oud, cuir, ambre'] },
@@ -55,51 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   return (
     <div className="atelier">
-      {heroV ? <HeroLux v={heroV} lang={lang} /> : scenes.length ? <section className="a-hero2">
-        <HeroStage scenes={scenes} lang={lang}>
-          <ul className="hs-trust" aria-label={ar ? 'ضماناتنا' : 'Nos garanties'}>
-            <li><svg viewBox="0 0 24 24" aria-hidden><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>{ar ? 'توصيل لكل المغرب' : 'Livraison partout au Maroc'}{delivery?.freeOverMinor ? (ar ? ` · مجاني فوق ${mad(delivery.freeOverMinor)} درهم` : ` · offerte dès ${mad(delivery.freeOverMinor)} MAD`) : ''}</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>{ar ? `أصالة مضمونة · ${total}+ عطر أصلي` : `Authenticité garantie · ${total}+ parfums`}</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></svg>{ar ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</li>
-          </ul>
-        </HeroStage>
-      </section> : (
-      <section className="a-hero">
-        <div className="a-aura a-aura-1" aria-hidden /><div className="a-aura a-aura-2" aria-hidden /><div className="a-aura a-aura-3" aria-hidden /><div className="a-aura a-aura-4" aria-hidden />
-        {PETALS.map((pt, k) => <span key={k} className="a-petal" aria-hidden style={{ insetInlineStart: pt[0] + '%', top: pt[1] + '%', animationDelay: pt[2] + 's', animationDuration: pt[3] + 's' }} />)}
-        <div className="a-word a-word-logo" aria-hidden />
-        <div className="container a-hero-grid">
-          <div className="a-hero-copy" data-reveal>
-            <span className="a-kicker">{ar ? 'دار العطور الخليجية · المغرب' : 'Maison des parfums du Golfe · Maroc'}</span>
-            <h1>{ar ? <>عطرك<br />بصمتك.</> : <>Votre parfum,<br />votre signature.</>}</h1>
-            <div className="a-rotator" aria-label={notes.join(' · ')}>
-              <span className="a-rot-label">{ar ? 'فيه ريحة' : 'Notes de'}</span>
-              <span className="a-rot-words" aria-hidden>{notes.map((w) => <b key={w}>{w}</b>)}</span>
-            </div>
-            <div className="a-ctas">
-              <Link href="/shop" className="a-btn">{ar ? 'اكتشف المجموعة' : 'Découvrir'}<span aria-hidden>←</span></Link>
-              <Link href="/match" className="a-link">{ar ? 'لقى عطرك فـ 60 ثانية' : 'Trouver mon parfum'}</Link>
-            </div>
-            <Link href="/twin" className="a-twin-link">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا' : 'Un parfum culte en tête ? Trouvez son jumeau'}<span aria-hidden> ←</span></Link>
-          </div>
-          {cutouts.length >= 3 ? <HeroRotator items={cutouts} /> : (
-          <div className={`a-trio${bottles.length && bottles.every((b) => b.scene) ? ' a-trio-photos' : ''}`} aria-hidden={!bottles.length}>
-            {bottles.map((b, k) => <Link key={b.slug} href={`/p/${b.slug}`} className={`a-bottle a-b${k}`} aria-label={b.name}><img src={b.url} alt={b.name} /></Link>)}
-            <div className="a-plinth" aria-hidden />
-          </div>)}
-        </div>
-        <ul className="container a-trust" data-reveal aria-label={ar ? 'ضماناتنا' : 'Nos garanties'}>
-          <li className="a-trust-main"><i aria-hidden><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg></i>
-            <span><b>{ar ? 'ضمان الأصالة' : 'Authenticité garantie'}</b>{ar ? `${total}+ عطر أصلي 100% من ${tiles.length} دور خليجية` : `${total}+ parfums 100% originaux de ${tiles.length} maisons du Golfe`}</span></li>
-          {delivery?.freeOverMinor ? <li><i aria-hidden><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg></i>
-            <span><b>{ar ? 'التوصيل مجاني' : 'Livraison offerte'}</b>{ar ? `فوق ${mad(delivery.freeOverMinor)} درهم` : `dès ${mad(delivery.freeOverMinor)} MAD`}</span></li> : null}
-          {delivery?.fromMinor != null ? <li><i aria-hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></i>
-            <span><b>{ar ? `التوصيل من ${mad(delivery.fromMinor)} درهم` : `Livraison dès ${mad(delivery.fromMinor)} MAD`}</b>{delivery.etaMin && delivery.etaMax ? (ar ? `كيوصلك فـ ${delivery.etaMin}–${delivery.etaMax} أيام` : `en ${delivery.etaMin}–${delivery.etaMax} jours`) : (ar ? 'الثمن حسب المدينة، كيبان قبل التأكيد' : 'selon la ville, affiché avant validation')}</span></li> : null}
-          <li><i aria-hidden><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></svg></i>
-            <span><b>{ar ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</b>{ar ? 'خلّص ملي يوصلك العطر' : 'vous payez à réception'}</span></li>
-        </ul>
-      </section>
-      )}
+      <HeroLux lang={lang} bg={heroBg} />
 
       <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
 

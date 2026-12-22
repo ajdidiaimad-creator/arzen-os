@@ -5,10 +5,8 @@ import type { Lang } from '@/lib/i18n';
 
 /**
  * The owner's reference layout (white, big two-line headline, changing scent word, one button and a link),
- * without perfumes, in black and gold. The large ARZEN logo moves in a way that says "perfume" (owner picks one):
- *  mist   — a spray of fine gold mist forms the letters, then evaporates and sprays again
- *  vapour — scent vapour rises and curls from the gold letters
- *  fill   — liquid gold rises inside the letters, with a moving surface and small bubbles
+ * without perfumes, in black and gold. The ARZEN logo is formed by a spray of fine gold mist that condenses into
+ * gold, then evaporates and sprays again (owner's pick, ADR-046).
  */
 const NOTES_AR = ['عود', 'مسك', 'عنبر', 'ورد', 'فانيلا', 'زعفران'];
 const NOTES_FR = ['oud', 'musc', 'ambre', 'rose', 'vanille', 'safran'];
@@ -82,7 +80,7 @@ function Mist() {
   return <canvas ref={cv} className="hp-cv" />;
 }
 
-export function HeroLux({ v, lang }: { v: 'mist' | 'vapour' | 'fill'; lang: Lang }) {
+export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'silk' | 'smoke' | 'petals' }) {
   const ar = lang === 'ar';
   const notes = ar ? NOTES_AR : NOTES_FR;
   const [w, setW] = useState(0);
@@ -93,7 +91,7 @@ export function HeroLux({ v, lang }: { v: 'mist' | 'vapour' | 'fill'; lang: Lang
   }, []);
 
   return (
-    <section className={`hp hp-${v}`}>
+    <section className={`hp${bg ? ` hp-bg hp-bg-${bg}` : ''}`}>
       <div className="container hp-grid">
         <div className="hp-copy">
           <span className="hp-kick">{ar ? 'دار العطور الخليجية' : 'Maison de parfums du Golfe'}<i aria-hidden>·</i>{ar ? 'المغرب' : 'Maroc'}</span>
@@ -106,16 +104,7 @@ export function HeroLux({ v, lang }: { v: 'mist' | 'vapour' | 'fill'; lang: Lang
           <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →'}</Link>
         </div>
         <div className="hp-art" role="img" aria-label="ARZEN Parfums">
-          {v === 'mist' && <Mist />}
-          {v === 'vapour' && <>
-            <span className="hp-logo" />
-            <span className="hp-wisps" aria-hidden>{[0, 1, 2, 3, 4, 5, 6].map((k) => <i key={k} style={{ ['--k' as string]: k }} />)}</span>
-          </>}
-          {v === 'fill' && <>
-            <span className="hp-logo hp-empty" />
-            <span className="hp-liquid"><i className="hp-wave" /><i className="hp-bub" /></span>
-            <span className="hp-logo hp-shine" />
-          </>}
+          <Mist />
         </div>
       </div>
     </section>

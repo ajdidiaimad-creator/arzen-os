@@ -1736,7 +1736,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 .lw-ref { font-size: 15.5px !important; } .lw-ref b { color: #A8854B; }
 @media (max-width: 760px) { .lw-gifts { justify-items: start; } .lw-gifts li { font-size: 14px; justify-self: start; } }
 .hs-gold { padding-bottom: .14em; margin-bottom: -.14em; } /* keeps the descenders of the gold line from being clipped */
-/* ===== hero without perfumes (?hero=mist | vapour | fill): the owner's reference layout, black and gold, the logo moves ===== */
+/* ===== hero without perfumes (spray-mist logo, ADR-046): the owner's reference layout, black and gold, the logo moves ===== */
 .hp { --gold: linear-gradient(115deg, #7E5E32 0%, #B8914F 28%, #EAD7A6 48%, #B8914F 66%, #7A5A2E 100%); position: relative; overflow: hidden; background: radial-gradient(90% 120% at 25% 50%, #FFFFFF 0%, #FBF8F2 60%, #F5EFE4 100%); }
 .hp-grid { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); align-items: center; gap: 40px; min-height: min(78vh, 720px); padding-block: 56px; }
 .hp-copy { position: relative; z-index: 2; }
@@ -1759,36 +1759,34 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 /* the logo stage: always fully inside its half, never behind the text */
 .hp-art { position: relative; width: 100%; aspect-ratio: 1200 / 330; }
 .hp-art > span, .hp-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hp-logo { -webkit-mask: url('/brand/arzen-logo.png') center / contain no-repeat; mask: url('/brand/arzen-logo.png') center / contain no-repeat; background: var(--gold); background-size: 220% 100%; animation: hp-foil 9s ease-in-out infinite; }
-@keyframes hp-foil { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
-/* vapour: wisps rise and curl from the letters */
-.hp-wisps { overflow: visible; pointer-events: none; }
-.hp-wisps i { position: absolute; bottom: 30%; left: calc(8% + var(--k) * 13%); width: 11%; aspect-ratio: 260 / 720; background: url('/brand/hero-wisp.webp') center / contain no-repeat; opacity: 0; transform-origin: 50% 100%;
-  animation: hp-rise 7.5s ease-out infinite; animation-delay: calc(var(--k) * -1.07s); mix-blend-mode: multiply; }
-.hp-wisps i:nth-child(even) { transform: scaleX(-1); animation-name: hp-rise2; width: 9%; }
-@keyframes hp-rise { 0% { opacity: 0; translate: 0 10%; scale: .7 .5; } 20% { opacity: .55; } 70% { opacity: .25; } 100% { opacity: 0; translate: 12% -70%; scale: 1.15 1.3; } }
-@keyframes hp-rise2 { 0% { opacity: 0; translate: 0 10%; scale: -.7 .5; } 20% { opacity: .45; } 70% { opacity: .2; } 100% { opacity: 0; translate: -14% -75%; scale: -1.2 1.35; } }
-.hp-vapour .hp-art { margin-top: 12%; }
-/* fill: liquid gold rises inside the letters */
-.hp-empty { background: #EFE6D4; animation: none; box-shadow: none; }
-.hp-liquid { -webkit-mask: url('/brand/arzen-logo.png') center / contain no-repeat; mask: url('/brand/arzen-logo.png') center / contain no-repeat; overflow: hidden; }
-.hp-wave { position: absolute; left: -50%; width: 200%; height: 140%; top: 100%; background: linear-gradient(180deg, #E9D39F 0%, #C9A468 18%, #9C7840 70%, #7A5A2E 100%);
-  animation: hp-level 10s cubic-bezier(.45, .05, .35, 1) infinite; }
-.hp-wave::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 28px; background: radial-gradient(18px 14px at 50% 100%, #E9D39F 98%, transparent) 0 0 / 36px 28px repeat-x; animation: hp-surf 1.6s linear infinite; }
-@keyframes hp-level { 0% { top: 102%; } 55% { top: -6%; } 80% { top: -6%; opacity: 1; } 92% { top: -6%; opacity: 0; } 100% { top: 102%; opacity: 0; } }
-@keyframes hp-surf { to { background-position: 36px 0; } }
-.hp-bub { position: absolute; inset: 0; background: radial-gradient(circle 2.5px, rgba(255, 246, 222, .9) 90%, transparent) 10% 90% / 12% 40%, radial-gradient(circle 1.8px, rgba(255, 246, 222, .8) 90%, transparent) 60% 80% / 17% 33%; animation: hp-bub 3.2s linear infinite; }
-@keyframes hp-bub { from { background-position: 10% 120%, 60% 130%; } to { background-position: 14% -20%, 56% -30%; } }
-.hp-shine { background: linear-gradient(100deg, transparent 35%, rgba(255, 250, 235, .85) 50%, transparent 65%) 0 0 / 250% 100% no-repeat; animation: hp-shine 10s ease-in-out infinite; }
-@keyframes hp-shine { 0%, 55% { background-position: 150% 0; opacity: 0; } 58% { opacity: 1; } 75%, 100% { background-position: -60% 0; opacity: 0; } }
 @media (max-width: 860px) {
   .hp-grid { grid-template-columns: 1fr; gap: 22px; min-height: 0; padding-block: 34px 44px; }
   .hp-art { order: -1; width: 92%; margin-inline: auto; }
-  .hp-vapour .hp-art { margin-top: 18%; }
   .hp h1 { font-size: clamp(52px, 15vw, 78px); margin-top: 16px; }
   .hp-line { margin-top: 16px; font-size: 22px; }
   .hp-ctas { gap: 20px; margin-top: 24px; }
   .hp-btn { height: 54px; padding: 0 26px; }
   .hp-twin { margin-top: 26px; font-size: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .hp-logo, .hp-wisps i, .hp-wave, .hp-wave::before, .hp-bub, .hp-shine, .hp-line b { animation: none; } .hp-wave { top: -6%; } .hp-wisps i { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .hp-line b { animation: none; } }
+/* hero backgrounds from the perfume world (owner picks one): silk, bakhoor smoke, rose petals */
+.hp-bg { background-size: cover; background-position: left center; }
+.hp-bg::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.hp-bg-silk { background-image: url('/brand/hero-bg-silk.jpg'); }
+.hp-bg-silk::before { background: linear-gradient(270deg, rgba(252, 249, 243, .82) 0%, rgba(252, 249, 243, .55) 38%, transparent 62%); }
+.hp-bg-petals { background-image: url('/brand/hero-bg-petals.jpg'); }
+.hp-bg-petals::before { background: linear-gradient(270deg, rgba(252, 249, 243, .7) 0%, transparent 45%); }
+.hp-bg-smoke { background-image: url('/brand/hero-bg-smoke.jpg'); }
+.hp-bg-smoke h1 { color: #F6F0E6; }
+.hp-bg-smoke .hp-kick { color: #D9BC84; }
+.hp-bg-smoke .hp-line { color: #CFC6B8; }
+.hp-bg-smoke .hp-line b, .hp-bg-smoke .hp-dot { color: #E2C68E; }
+.hp-bg-smoke .hp-btn { background: #E2C68E; color: #15110C; box-shadow: 0 14px 40px rgba(226, 198, 142, .2); }
+.hp-bg-smoke .hp-btn span { color: #15110C; }
+.hp-bg-smoke .hp-link { color: #F6F0E6; border-color: #F6F0E6; }
+.hp-bg-smoke .hp-twin { color: #BDB3A3; border-color: rgba(217, 188, 132, .35); }
+@media (max-width: 860px) {
+  .hp-bg { background-position: 20% center; }
+  .hp-bg-silk::before, .hp-bg-petals::before { background: linear-gradient(0deg, rgba(252, 249, 243, .85) 0%, rgba(252, 249, 243, .5) 55%, transparent 80%); }
+  .hp-bg-smoke::before { background: linear-gradient(0deg, rgba(10, 8, 6, .6), transparent 70%); }
+}
