@@ -7,7 +7,7 @@ import type { Pulse } from '@/server/backoffice/pulse';
 
 
 /** Which live counter shows on which menu entry, and whether it is a warning. */
-const BADGE: Record<string, { k: keyof Pulse; warn?: boolean; t: string }> = {
+export const BADGE: Record<string, { k: keyof Pulse; warn?: boolean; t: string }> = {
   '/admin/orders': { k: 'ordersNew', t: 'طلبات جديدة تنتظر التأكيد' },
   '/admin/shipping': { k: 'toShip', t: 'طلبات مؤكدة تنتظر الشحن' },
   '/admin/support': { k: 'tickets', t: 'تذاكر مفتوحة' },

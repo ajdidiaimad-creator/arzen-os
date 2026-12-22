@@ -1,5 +1,6 @@
 /**
- * ARZEN back-office icon set: hand-drawn line icons (24px grid, 1.6 stroke) whose parts move on hover, tap and live state.
+ * ARZEN back-office icon set: fine hand-drawn line icons (24px grid, 1.3 stroke) in two tones of gold (body in deep bronze,
+ * the moving part in light gold), whose moving part makes one small, precise movement on hover, tap and live state.
  * Every shape is ours. The moving part of each icon carries class "m" and is animated by CSS (.ai-<name> .m) in globals.css,
  * so the motion stays off the main thread and stops under prefers-reduced-motion.
  */
@@ -57,7 +58,7 @@ export const NAV_ICON: Record<string, string> = {
 
 export function AIcon({ name, size = 20, className = '' }: { name: string; size?: number; className?: string }) {
   return (
-    <svg className={`aic aic-${name} ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg className={`aic aic-${name} ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {P[name] ?? P.home}
     </svg>
   );
