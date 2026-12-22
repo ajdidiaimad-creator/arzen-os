@@ -35,11 +35,16 @@ describe('decant sizes for every perfume', () => {
     expect((await sql()`SELECT status FROM skus WHERE id = ${d.id}`)[0].status).toBe('active');
     const list = await catalog.decantList(sql(), owner);
     expect(list.find((x) => x.id === Number(d.id))).toMatchObject({ priceMinor: 9900, parentPriceMinor: 65000, parentMl: 100 });
-    const sale = await discovery.decantsForSale(sql());
-    expect(sale.find((x) => x.productId === a.productId)?.sizes).toEqual([{ skuId: Number(d.id), sizeMl: 5, priceMinor: 9900, available: 0 }]);
-    expect(sale.find((x) => x.productId === b.productId)).toBeUndefined();
+    const cat = await discovery.decantCatalog(sql());
+    expect(cat.sizes).toEqual([5, 10, 15, 20, 30]);
+    const pa = cat.products.find((x) => x.productId === a.productId)!;
+    expect(pa.sizes.map((x) => x.sizeMl)).toEqual([5, 10, 15, 20, 30]);
+    expect(pa.sizes[0]).toEqual({ sizeMl: 5, skuId: Number(d.id), priceMinor: 9900, available: 0 });
+    expect(pa.sizes[1]).toEqual({ sizeMl: 10, skuId: null, priceMinor: null, available: 0 });
+    const pb = cat.products.find((x) => x.productId === b.productId)!;
+    expect(pb.sizes.every((x) => x.priceMinor === null && x.skuId === null)).toBe(true);
     await tx((t) => catalog.changePrice(t, owner, Number(d.id), null, null, 'إخفاء'));
-    expect((await discovery.decantsForSale(sql())).find((x) => x.productId === a.productId)).toBeUndefined();
+    expect((await discovery.decantCatalog(sql())).products.find((x) => x.productId === a.productId)!.sizes[0].priceMinor).toBeNull();
     expect((await sql()`SELECT status FROM skus WHERE id = ${d.id}`)[0].status).toBe('draft');
   });
 

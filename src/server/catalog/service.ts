@@ -183,8 +183,9 @@ export async function addDecantSizes(sql: Sql, actor: Actor, i: { sizesMl: numbe
     for (const ml of sizes) {
       const [have] = await sql`SELECT 1 FROM skus WHERE product_id = ${f.product_id} AND kind = 'decant' AND size_ml = ${ml} AND status <> 'archived'`;
       if (have) { skipped++; continue; }
-      let code = `${String(f.code).toUpperCase()}-D${ml}`.slice(0, 41);
-      for (let k = 2; (await sql`SELECT 1 FROM skus WHERE upper(code) = ${code}`).length; k++) code = `${String(f.code).toUpperCase()}-D${ml}-${k}`.slice(0, 41);
+      const base = String(f.code).toUpperCase().slice(0, 30);
+      let code = `${base}-D${ml}`;
+      for (let k = 2; (await sql`SELECT 1 FROM skus WHERE upper(code) = ${code}`).length; k++) code = `${base}-D${ml}-${k}`;
       const [r] = await sql`INSERT INTO skus (product_id, code, kind, size_ml, price_minor, parent_sku_id, status, channel_web, channel_pos, is_test_fixture)
         VALUES (${f.product_id}, ${code}, 'decant', ${ml}, NULL, ${f.id}, 'draft', true, true, ${f.is_test_fixture}) RETURNING id`;
       await audit(sql, actor, 'sku.create', 'sku', Number(r.id), { after: { code, kind: 'decant', sizeMl: ml, parentSkuId: Number(f.id) } });

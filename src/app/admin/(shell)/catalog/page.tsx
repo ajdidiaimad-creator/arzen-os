@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireStaff } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
 import * as catalog from '@/server/catalog/service';
+import { getConfig } from '@/server/core/config';
 import * as bo from '@/server/backoffice/service';
 import * as scent from '@/server/scent/service';
 import { Act, Btn } from '@/components/admin/Act';
@@ -138,6 +139,7 @@ async function TwinTab({ actor, sql, edit }: { actor: any; sql: any; edit: boole
 
 async function DecantTab({ actor, sql }: { actor: any; sql: any }) {
   const rows = await catalog.decantList(sql, actor);
+  const sizes = ((await getConfig<any>(sql, 'decants')).sizes_ml ?? []).join(', ');
   const waiting = rows.filter((r) => r.priceMinor == null).length;
   const perMl = (r: any) => r.priceMinor != null && r.sizeMl ? `${(r.priceMinor / 100 / r.sizeMl).toFixed(1)} د/مل` : '—';
   const bottlePerMl = (r: any) => r.parentPriceMinor != null && r.parentMl ? `${(r.parentPriceMinor / 100 / r.parentMl).toFixed(1)} د/مل` : '—';
@@ -145,7 +147,7 @@ async function DecantTab({ actor, sql }: { actor: any; sql: any }) {
     <Section title={`التقسيمات: ${rows.length} (${waiting} بلا سعر، مخبية)`}>
       <p className="muted">كل تقسيمة مرتبطة بالقنينة الأصلية ديال العطر. التقسيمة اللي ما عندهاش سعر ما كتبانش فالموقع ولا فنقطة البيع. ملي كتحط السعر كتولي متاحة، وإلا حيدتي السعر كترجع مخبية. المخزون ديالها كيجي من إنتاج المختبر (فتح قنينة ← وصفة تقسيم).</p>
       <div className="row">
-        {can(actor, 'catalog.edit') && <Act route="admin/skus/decants" label="زيد أحجام التقسيمات لكل العطور" kind="gold" fields={[{ name: 'sizesMl', label: 'الأحجام بالمل، مفصولة بفاصلة (مثلا 5, 10)', required: true }]} />}
+        {can(actor, 'catalog.edit') && <Act route="admin/skus/decants" label="زيد أحجام التقسيمات لكل العطور" kind="gold" fields={[{ name: 'sizesMl', label: 'الأحجام بالمل، مفصولة بفاصلة', required: true, def: sizes }]} />}
         {can(actor, 'price.edit') && rows.length > 0 && <Act route="admin/skus/price" label="حط/بدّل سعر تقسيمة" kind="outline" fixed={{ compareAtMinor: null }} fields={[{ name: 'skuId', label: 'التقسيمة', type: 'select', options: rows.map((r) => [r.id, `${r.name} ${r.sizeMl ?? ''}ml${r.priceMinor == null ? ' (بلا سعر)' : ''}`] as [number, string]), required: true }, { name: 'priceMinor', label: 'السعر', type: 'money', required: true }, { name: 'reason', label: 'السبب', required: true, def: 'سعر التقسيمة' }]} />}
       </div>
       <Table rows={rows as any[]} cols={[['العلامة', (r) => r.brand ?? ''], ['العطر', (r) => <Link href={`/admin/catalog?p=${r.productId}`}>{r.name}</Link>], ['الحجم', (r) => r.sizeMl ? `${r.sizeMl} مل` : '—'], 'code',

@@ -23,22 +23,39 @@ export async function builder(sql: Sql) {
   return { enabled: !!(cfg.enabled && box), slots: cfg.slots, box: box ? { skuId: Number(box.id), priceMinor: n(box.price_minor) } : null, credit: cfg.credit, samples: out };
 }
 
-/** Decants for sale, grouped by perfume: only active, priced decants of published perfumes, with real stock. */
-export async function decantsForSale(sql: Sql) {
-  const rows = await sql`SELECT s.id, s.size_ml, s.price_minor, p.id AS product_id, p.slug, p.name_latin, p.name_ar, b.name_latin AS brand,
+/**
+ * The «التقسيمات» page: every published perfume with an active full bottle, each with the owner's decant sizes.
+ * A size is orderable only when its decant SKU is active and priced; otherwise it is shown without a price
+ * ("price coming"), never with an invented one. Stock is real (decants come from lab production).
+ */
+export async function decantCatalog(sql: Sql, o: { brand?: string } = {}) {
+  const cfg = await getConfig<{ sizes_ml: number[] }>(sql, 'decants');
+  const sizes = [...new Set((cfg.sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b);
+  const testOk = process.env.APP_ENV !== 'production';
+  const products = await sql`SELECT p.id, p.slug, p.name_latin, p.name_ar, b.name_latin AS brand, b.slug AS brand_slug,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id AND NOT m.is_private ORDER BY (pm.kind = 'bottle') DESC, pm.sort, pm.id LIMIT 1) AS image
-    FROM skus s JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id
-    WHERE s.kind = 'decant' AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL AND p.status = 'published'
-      ${process.env.APP_ENV === 'production' ? sql`AND NOT s.is_test_fixture` : sql``}
-    ORDER BY b.sort NULLS LAST, p.name_latin, s.size_ml`;
-  const stock = await inv.availableMap(sql, rows.map((r) => Number(r.id)));
-  const by = new Map<number, any>();
-  for (const r of rows) {
-    const k = Number(r.product_id);
-    if (!by.has(k)) by.set(k, { productId: k, slug: r.slug, name: r.name_latin, nameAr: r.name_ar, brand: r.brand, image: r.image, sizes: [] });
-    by.get(k).sizes.push({ skuId: Number(r.id), sizeMl: Number(r.size_ml), priceMinor: n(r.price_minor), available: stock.get(Number(r.id)) ?? 0 });
-  }
-  return [...by.values()];
+    FROM products p LEFT JOIN brands b ON b.id = p.brand_id
+    WHERE p.status = 'published' AND EXISTS (SELECT 1 FROM skus f WHERE f.product_id = p.id AND f.kind = 'full' AND f.status = 'active' ${testOk ? sql`` : sql`AND NOT f.is_test_fixture`})
+      ${o.brand ? sql`AND b.slug = ${o.brand}` : sql``}
+    ORDER BY b.sort NULLS LAST, p.name_latin`;
+  const ids = products.map((p) => p.id);
+  const decs = ids.length ? await sql`SELECT id, product_id, size_ml, price_minor, status, channel_web FROM skus
+    WHERE kind = 'decant' AND status <> 'archived' AND product_id = ANY(${ids})` : [];
+  const sellable = decs.filter((d) => d.status === 'active' && d.channel_web && d.price_minor != null);
+  const stock = await inv.availableMap(sql, sellable.map((d) => Number(d.id)));
+  const brands = await sql`SELECT DISTINCT b.slug, b.name_ar, b.name_latin, b.sort FROM products p JOIN brands b ON b.id = p.brand_id
+    WHERE p.status = 'published' AND EXISTS (SELECT 1 FROM skus f WHERE f.product_id = p.id AND f.kind = 'full' AND f.status = 'active') ORDER BY b.sort`;
+  return {
+    sizes,
+    brands: brands.map((b) => ({ slug: b.slug as string, nameAr: b.name_ar as string, nameLatin: b.name_latin as string })),
+    products: products.map((p) => ({
+      productId: Number(p.id), slug: p.slug as string, name: p.name_latin as string, nameAr: p.name_ar as string | null, brand: p.brand as string | null, image: p.image as string | null,
+      sizes: sizes.map((ml) => {
+        const d = sellable.find((x) => Number(x.product_id) === Number(p.id) && Number(x.size_ml) === ml);
+        return d ? { sizeMl: ml, skuId: Number(d.id), priceMinor: n(d.price_minor), available: stock.get(Number(d.id)) ?? 0 } : { sizeMl: ml, skuId: null, priceMinor: null, available: 0 };
+      }),
+    })),
+  };
 }
 
 /** Validate a custom box selection; out-of-stock components are reported, never silently substituted. */
