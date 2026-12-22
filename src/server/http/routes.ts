@@ -38,6 +38,7 @@ import * as contests from '../social/contests';
 import * as purchasing from '../purchasing/service';
 import * as lab from '../lab/service';
 import * as loyalty from '../loyalty/service';
+import * as pulseSvc from '../backoffice/pulse';
 import * as referral from '../referral/service';
 import * as scent from '../scent/service';
 import * as day from '../catalog/day';
@@ -295,6 +296,7 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/ai/decide': { who: 'staff', schema: z.object({ id, approve: z.boolean() }), run: (c, b) => ai.decideAction(c.sql, c.staff, b.id, b.approve) },
   'POST admin/ai/rate': { who: 'staff', schema: z.object({ conversationId: id, rating: z.union([z.literal(1), z.literal(-1)]) }), run: (c, b) => ai.rate(c.sql, c.staff, b.conversationId, b.rating) },
   'GET admin/ai/briefing': { who: 'staff', run: (c) => ai.briefing(c.sql, c.staff) },
+  'GET admin/pulse': { who: 'staff', run: (c) => pulseSvc.pulse(c.sql, c.staff) },
 
   // ======================= CMS & settings =======================
   'POST admin/theme/draft': { who: 'staff', schema: z.object({ theme: z.any(), reason: z.string().max(200).optional() }), run: (c, b) => cms.saveThemeDraft(c.sql, c.staff, b.theme, b.reason) },
