@@ -24,8 +24,8 @@ import { dayOffer } from '@/server/catalog/day';
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string }> }) {
   const { preview, bg } = await searchParams;
-  // hero backgrounds under review (owner picks one): ?bg=silk | smoke | petals
-  const heroBg = bg && /^(silk|smoke|petals)$/.test(bg) ? (bg as 'silk' | 'smoke' | 'petals') : undefined;
+  // hero backgrounds under review (owner picks one): ?bg=zellige | lantern | arch
+  const heroBg = bg && /^(zellige|lantern|arch)$/.test(bg) ? (bg as 'zellige' | 'lantern' | 'arch') : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);

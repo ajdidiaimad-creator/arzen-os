@@ -80,10 +80,22 @@ function Mist() {
   return <canvas ref={cv} className="hp-cv" />;
 }
 
-export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'silk' | 'smoke' | 'petals' }) {
+export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'zellige' | 'lantern' | 'arch' }) {
   const ar = lang === 'ar';
   const notes = ar ? NOTES_AR : NOTES_FR;
   const [w, setW] = useState(0);
+  // with a background, it runs from the very top: the bar, header and menu go see-through over it until the visitor scrolls
+  useEffect(() => {
+    if (!bg) return;
+    const html = document.documentElement, hdr = document.querySelector<HTMLElement>('.m-header');
+    if (!hdr) return;
+    const size = () => html.style.setProperty('--hdr-h', `${hdr.offsetHeight}px`);
+    const scroll = () => hdr.classList.toggle('hdr-solid', window.scrollY > 40);
+    html.classList.add('hdr-over'); size(); scroll();
+    const ro = new ResizeObserver(size); ro.observe(hdr);
+    window.addEventListener('scroll', scroll, { passive: true });
+    return () => { html.classList.remove('hdr-over'); html.style.removeProperty('--hdr-h'); hdr.classList.remove('hdr-solid'); ro.disconnect(); window.removeEventListener('scroll', scroll); };
+  }, [bg]);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = setInterval(() => setW((x) => x + 1), 2800);
