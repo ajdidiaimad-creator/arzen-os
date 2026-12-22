@@ -1,0 +1,274 @@
+{
+ "brand": "osma",
+ "replace": true,
+ "source": "Owner stock list with Osma photo set (Osma Website Images.zip, 2026-12-22); product pages on kw.osmaperfumes.com",
+ "qty": 0,
+ "branch": "WEB",
+ "note": "Owner stock list 2026-12-22 (ADR-057). qty 0: no stock is invented; prices only where the shop already had one (DEMO on staging).",
+ "products": [
+  {
+   "slug": "osma-noir-set",
+   "nameAr": "مجموعة اوسما نوار",
+   "nameLatin": "OSMA Noir Set",
+   "collection": null,
+   "kind": "discovery_box",
+   "code": "OSM-NOIR-SET",
+   "sizeMl": null,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%A7%D9%88%D8%B3%D9%85%D8%A7-%D9%86%D9%88%D8%A7%D8%B1/p1056823029",
+   "images": [
+    {
+     "file": "noir-set-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "noir-set-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "noir-set-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ]
+  },
+  {
+   "slug": "osma-rouge-set",
+   "nameAr": "مجموعة أوسما روج",
+   "nameLatin": "OSMA Rouge Set",
+   "collection": null,
+   "kind": "discovery_box",
+   "code": "OSM-ROUGE-SET",
+   "sizeMl": null,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%A3%D9%88%D8%B3%D9%85%D8%A7-%D8%B1%D9%88%D8%AC/p1894935635",
+   "images": [
+    {
+     "file": "rouge-set-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "rouge-set-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "rouge-set-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ]
+  },
+  {
+   "slug": "osma-amalfi",
+   "nameAr": "عطر امالفي 75 مل",
+   "nameLatin": "OSMA Amalfi",
+   "collection": null,
+   "kind": "full",
+   "code": "OSM-AMALFI-75",
+   "sizeMl": 75,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/%D8%B9%D8%B7%D8%B1-%D8%A7%D9%85%D8%A7%D9%84%D9%81%D9%8A-75-%D9%85%D9%84/p40074558",
+   "images": [
+    {
+     "file": "amalfi-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "amalfi-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "amalfi-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "osma-paudree-f",
+   "nameAr": "عطر بودري اف 75 مل",
+   "nameLatin": "OSMA Paudree F",
+   "collection": null,
+   "kind": "full",
+   "code": "OSM-PAUDREE-F-75",
+   "sizeMl": 75,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/paudree-f/p958269516",
+   "images": [
+    {
+     "file": "paudree-f-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "paudree-f-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "paudree-f-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "osma-baby-pink",
+   "nameAr": "عطر بيبي بينك 75 مل",
+   "nameLatin": "OSMA Baby Pink",
+   "collection": null,
+   "kind": "full",
+   "code": "OSM-BABY-PINK-75",
+   "sizeMl": 75,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/%D8%B9%D8%B7%D8%B1-%D8%A8%D9%8A%D8%A8%D9%8A-%D8%A8%D9%8A%D9%86%D9%83-75-%D9%85%D9%84/p1697791234",
+   "images": [
+    {
+     "file": "baby-pink-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "baby-pink-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ]
+  },
+  {
+   "slug": "osma-rosa",
+   "nameAr": "عطر روزا 75 مل",
+   "nameLatin": "OSMA Rosa",
+   "collection": null,
+   "kind": "full",
+   "code": "OSM-ROSA-75",
+   "sizeMl": 75,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/%D8%B9%D8%B7%D8%B1-%D8%B1%D9%88%D8%B2%D8%A7-75-%D9%85%D9%84/p1338021362",
+   "images": [
+    {
+     "file": "rosa-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "rosa-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "rosa-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "osma-musk-flower",
+   "nameAr": "عطر مسك فلاور 75 مل",
+   "nameLatin": "OSMA Musk Flower",
+   "collection": null,
+   "kind": "full",
+   "code": "OSM-MUSK-FLOWER-75",
+   "sizeMl": 75,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/%D8%B9%D8%B7%D8%B1-%D9%85%D8%B3%D9%83-%D9%81%D9%84%D8%A7%D9%88%D8%B1-75-%D9%85%D9%84/p1006579678",
+   "images": [
+    {
+     "file": "musk-flower-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "musk-flower-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "musk-flower-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "osma-bloom-mini-set",
+   "nameAr": "بلوم ميني سيت",
+   "nameLatin": "OSMA Bloom Mini Set",
+   "collection": null,
+   "kind": "discovery_box",
+   "code": "OSM-BLOOM-MINI-SET",
+   "sizeMl": null,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/%D8%A8%D9%84%D9%88%D9%85-%D9%85%D9%8A%D9%86%D9%8A-%D8%B3%D9%8A%D8%AA/p1207966719",
+   "images": [
+    {
+     "file": "bloom-mini-set-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "bloom-mini-set-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "bloom-mini-set-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ]
+  },
+  {
+   "slug": "osma-tender-bloom-set",
+   "nameAr": "مجموعة تندر بلوم",
+   "nameLatin": "OSMA Tender Bloom Set",
+   "collection": null,
+   "kind": "discovery_box",
+   "code": "OSM-TENDER-BLOOM-SET",
+   "sizeMl": null,
+   "sourceUrl": "https://kw.osmaperfumes.com/ar/%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9-%D8%AA%D9%86%D8%AF%D8%B1-%D8%A8%D9%84%D9%88%D9%85/p85707397",
+   "images": [
+    {
+     "file": "tender-bloom-set-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "tender-bloom-set-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "tender-bloom-set-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ]
+  }
+ ]
+}

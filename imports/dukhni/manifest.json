@@ -1,10 +1,131 @@
 {
  "brand": "dukhni",
- "source": "Official store https://dkhoonemirates.com (Dkhoon Emirates — دخون الإماراتية), fetched 2026-12-21",
- "qty": 10,
+ "replace": true,
+ "source": "Owner stock list with Dkhoon photo set (Dokhoni Website Images.zip, 2026-12-22); product pages on dkhoonemirates.com",
+ "qty": 0,
  "branch": "WEB",
- "demoPricesNote": "DEMO prices for staging only — official stores sell in SAR/AED; owner sets MAD prices",
+ "note": "Owner stock list 2026-12-22 (ADR-057). qty 0: no stock is invented; prices only where the shop already had one (DEMO on staging).",
  "products": [
+  {
+   "slug": "dukhni-signature-rose-gold",
+   "nameAr": "سجنتشر روز جولد",
+   "nameLatin": "DKHOON Signature Rose Gold",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-SIGNATURE-ROSEGOLD",
+   "sizeMl": 100,
+   "sourceUrl": "https://dkhoonemirates.com/products/Signature-rosegold-Perfume",
+   "images": [
+    {
+     "file": "signature-rose-gold-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "signature-rose-gold-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "signature-rose-gold-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-zomorod",
+   "nameAr": "عطر زمرد",
+   "nameLatin": "DKHOON Zomorod",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-ZOMOROD",
+   "sizeMl": 100,
+   "sourceUrl": "https://dkhoonemirates.com/products/Zomorod-Perfume",
+   "images": [
+    {
+     "file": "zomorod-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "zomorod-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "zomorod-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-oud",
+   "nameAr": "دخون عود",
+   "nameLatin": "DKHOON Oud",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-DKHOON-OUD",
+   "sizeMl": null,
+   "sourceUrl": "https://dkhoonemirates.com/products/Dkhoon-Aloud-perfume",
+   "images": [
+    {
+     "file": "oud-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "oud-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "oud-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "dukhni-queen",
+   "nameAr": "عطر كوين",
+   "nameLatin": "DKHOON Queen",
+   "collection": null,
+   "kind": "full",
+   "code": "DUK-QUEEN",
+   "sizeMl": null,
+   "sourceUrl": "https://dkhoonemirates.com/products/Queen-perfume",
+   "images": [
+    {
+     "file": "queen-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "queen-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "queen-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
   {
    "slug": "dukhni-105049",
    "nameAr": "كوتور 100 مل",
@@ -13,258 +134,148 @@
    "kind": "full",
    "code": "DUK-105049",
    "sizeMl": 100,
-   "description": "نوتات الفواكه والمسك عن كوتور جديد إصدارات دخون .. صُمم ليغير مفهوم عطر الفواكه ولِتستشعر بُعدًا جديدًا مذهلاً ليومك من أول رشة يبقى ثابتًا لمدة 24 وأكثر بفوحان تزهى به .. وقت الاستخدام : يومي جنس العطر : للجنسين حجم العطر : 100 مل التركيبة العطرية القمة: فواكه ، أحماض القلب: أزهار منعشة القاعدة: المسك الناعم و العنبر البارد ابتكار راعي الطيب في سياسة الاسترجاع: إرفاق عينة مجانية مع العطر لتجربته قبل فتحه.",
    "sourceUrl": "https://dkhoonemirates.com/products/Couture-perfume",
    "images": [
     {
      "file": "105049-1.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "105049-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "105049-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
    ],
    "demoPriceMinor": 59000
   },
   {
-   "slug": "dukhni-105117",
-   "nameAr": "عطر دبي 100 مل",
-   "nameLatin": "DKHOON Dubai",
+   "slug": "dukhni-so-sweety",
+   "nameAr": "عطر سو سويتي",
+   "nameLatin": "DKHOON So Sweety",
    "collection": null,
    "kind": "full",
-   "code": "DUK-105117",
+   "code": "DUK-SO-SWEETY",
    "sizeMl": 100,
-   "description": "عطر دبيتألق بروح دبي مع عطر دبي، حيث تنطلق النسمات الأولى من حمضيات باردة منعشة تشبه نسمات الصباح الساحرة. في قلب العطر، ينبض عبير السويت ليأسر الحواس بلمسة رقيقة من الحلاوة الفاخرة. أما القاعدة، فهي مزيج غني من العنبر والتوابل يترك أثرًا ساحرًا يدوم طويلاً، تمامًا كما تدوم ذكريات ليالي دبي المتألقة. وقت الاستخدام: يومي جنس العطر: محايدحجم العطر: 100 مِـلاستعد للانطلاق في رحلة فاخرة تأخذك إلى سماء دبي الساحرة!",
-   "sourceUrl": "https://dkhoonemirates.com/products/Dubai-perfume",
+   "sourceUrl": "https://dkhoonemirates.com/products/So-Sweety-Perfume-100-ml",
    "images": [
     {
-     "file": "105117-1.webp",
+     "file": "so-sweety-1.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "so-sweety-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "so-sweety-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
-   ],
-   "demoPriceMinor": 59000
+   ]
   },
   {
-   "slug": "dukhni-103009",
-   "nameAr": "عبق التراث",
-   "nameLatin": "DKHOON Abaq Al Turath",
+   "slug": "dukhni-belqis",
+   "nameAr": "عطر بلقيس",
+   "nameLatin": "DKHOON Belqis",
    "collection": null,
    "kind": "full",
-   "code": "DUK-103009",
+   "code": "DUK-BELQIS",
    "sizeMl": null,
-   "description": "يا هلا بالعود والبخور وأحبابه! عود التراث الجديد مصنوع بعناية فائقة وجودة عالية من دهن العود والعنبر وخشب الصندل الفاخر، يلخّص الأصالة والعراقة بمكوناته، محُفوظ ومعتَّق ليحاكي شغفك. راح تحبه لأنه: • كسرات صغيرة مشبعة بدهن العود مع العنبر الفخم النقي 100%. • رائحته كثيفة وفواحة ومناسبة للتبخير الشخصي. • محفوظ بعبوة فخمة مناسبة كهدية وتحافظ على تركيبة الزيوت الشرقية المعتّقة. • يا زينه لما تستخدمه في سهرات رمضان والعيد وحفلات الزواج وأي مناسبة خاصة.",
-   "sourceUrl": "https://dkhoonemirates.com/products/Turath-Incense",
+   "sourceUrl": "https://dkhoonemirates.com/products/Belqis-Perfume-",
    "images": [
     {
-     "file": "103009-1.webp",
+     "file": "belqis-1.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 45000
-  },
-  {
-   "slug": "dukhni-105196",
-   "nameAr": "سينس 75 مل",
-   "nameLatin": "DKHOON Sense",
-   "collection": null,
-   "kind": "full",
-   "code": "DUK-105196",
-   "sizeMl": 75,
-   "description": "SENSE DKHONI Perfume 75 ml",
-   "sourceUrl": "https://dkhoonemirates.com/products/SENSE-DKHONI-75-ml",
-   "images": [
+     "height": 1000,
+     "kind": "hero"
+    },
     {
-     "file": "105196-1.webp",
+     "file": "belqis-2.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "belqis-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
-   ],
-   "demoPriceMinor": 49000
+   ]
   },
   {
-   "slug": "dukhni-105021",
-   "nameAr": "سجنتشر بلاك 100 مل",
-   "nameLatin": "DKHOON Signature Black",
+   "slug": "dukhni-private-2-december",
+   "nameAr": "عطر برايفت 2 ديسمبر",
+   "nameLatin": "DKHOON Private 2 December",
    "collection": null,
    "kind": "full",
-   "code": "DUK-105021",
+   "code": "DUK-PRIVATE-2-DECEMBER",
    "sizeMl": 100,
-   "description": "عن سجنتشر بلاكنفحات من البرغموت والفلفل اللاذع صمم ليكمل اناقة وفخامة أجواء الأمسيات بعبيره الجذاب والخلابوقت الاستخدام: مسائيجنس العطر: للجنسينحجم العطر: 100 ملالتركيبة العطريةالقمة: البرغموت - الفلفلالقلب: السوسن - الكراميلالقاعدة: نجيل الهند - اللذر",
-   "sourceUrl": "https://dkhoonemirates.com/products/Signature-black-Perfume",
+   "sourceUrl": "https://dkhoonemirates.com/products/Private-December-2nd-Perfume-Unisex-100-ml",
    "images": [
     {
-     "file": "105021-1.webp",
+     "file": "private-2-december-1.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "private-2-december-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "private-2-december-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
     }
-   ],
-   "demoPriceMinor": 59000
+   ]
   },
   {
-   "slug": "dukhni-105118",
-   "nameAr": "عطر حنيت 100 مل",
-   "nameLatin": "DKHOON Haneet",
+   "slug": "dukhni-kahilan",
+   "nameAr": "عطر كحيلان 100 مل",
+   "nameLatin": "DKHOON Kahilan",
    "collection": null,
    "kind": "full",
-   "code": "DUK-105118",
+   "code": "DUK-KAHILAN",
    "sizeMl": 100,
-   "description": "حنيت .. لحظة من الحنين والجمال دع عبير حنيت يأخذك في رحلة من الأحاسيس الدافئة .يتميز هذا العطر بتوازن رائع بين النكهات الزهرية، الفاكهية، والخشبية. وقت الاستخدام: يومي جنس العطر: نسائيحجم العطر: 100 مِـل التركيبة العطرية:• القمة: إشراقة الليمون المنعش ولمسات البرغموت الحالم.• القلب: أناقة الزهور التي تضيف لمسة من الرقي والجاذبية.• القاعدة: دفء الأخشاب التي تترك أثرًا لا يُنسى.حنيت هو أكثر من مجرد عطر، إنه دعوة لاسترجاع أجمل الذكريات وعيش اللحظة بحواس متجددة.",
-   "sourceUrl": "https://dkhoonemirates.com/products/Hanit-perfume",
+   "sourceUrl": "https://dkhoonemirates.com/products/Kahilan",
    "images": [
     {
-     "file": "105118-1.webp",
+     "file": "kahilan-1.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "dukhni-105120",
-   "nameAr": "عطر الدوحة سكاي لاين 100 مل",
-   "nameLatin": "DKHOON Doha Skyline",
-   "collection": null,
-   "kind": "full",
-   "code": "DUK-105120",
-   "sizeMl": 100,
-   "description": "عطر الدوحة استمتع بجمال الدوحة بعطر فخم يعكس الفخامة الشرقية والأصالة .. افتتاحية العطر: الفواكة ، السويت قلب العطر: الأخشاب ، التوابل الناعمة قاعدة العطر: الليذر ، العود ، العنبر وقت الاستخدام: يومي جنس العطر: محايدحجم العطر: 100 مِـل",
-   "sourceUrl": "https://dkhoonemirates.com/products/Doha-Skyline-perfume",
-   "images": [
+     "height": 1000,
+     "kind": "hero"
+    },
     {
-     "file": "105120-1.webp",
+     "file": "kahilan-2.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "dukhni-103002",
-   "nameAr": "عبق عتيق",
-   "nameLatin": "DKHOON Abaq Ateeq",
-   "collection": null,
-   "kind": "full",
-   "code": "DUK-103002",
-   "sizeMl": null,
-   "description": "احساس متكامل من دفئ الزمن الجميل! كسر عود طبيعي منقوع بدهن العود الطبيعي ونكهات شرقية هادئة تنقلك إلى عالم الأساطير والحكايات العتيقة. راح تحبه لأنه: • كسر عود عالي الثبات والكثافة. • بطيء الاحتراق ليدوم مدة أطول. • مناسب للتبخير الشخصي وللمجالس والمساجد. • مغلف بعبوة أنيقة وبكسرات صغيرة تكفي للاستخدام المتكرر. • الوزن الإجمالي : 390 جم.",
-   "sourceUrl": "https://dkhoonemirates.com/products/Ateeq-Incense",
-   "images": [
+     "height": 1000,
+     "kind": "lifestyle"
+    },
     {
-     "file": "103002-1.webp",
+     "file": "kahilan-3.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "notes"
     }
-   ],
-   "demoPriceMinor": 45000
-  },
-  {
-   "slug": "dukhni-105187",
-   "nameAr": "عطر ريفلكشن 100 مل",
-   "nameLatin": "DKHOON Reflection",
-   "collection": null,
-   "kind": "full",
-   "code": "DUK-105187",
-   "sizeMl": 100,
-   "description": "المكونات :برغموت - فواكة مائية ياسمين ، ورود بيضاء مسك ، كريمة ، باتشولي الخط العطري : كريمي - أروماتك - سويتي الجنس نسائي",
-   "sourceUrl": "https://dkhoonemirates.com/products/Reflection",
-   "images": [
-    {
-     "file": "105187-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "dukhni-105116",
-   "nameAr": "عطر ابو ظبي 100 مل",
-   "nameLatin": "DKHOON Abu Dhabi",
-   "collection": null,
-   "kind": "full",
-   "code": "DUK-105116",
-   "sizeMl": 100,
-   "description": "عطر أبو ظبيمع عطر أبو ظبي، اكتشف سحر أجواءها، حيث تفتتح الرائحة بلمسة ناعمة من الفانيلا التي تضفي إحساسًا دافئًا ومريحًا. في قلب العطر، ينبض عبير اللافندر المهدئ، ليجسد الأناقة والرقي. أما القاعدة، فهي تحفة فنية من الكاكاو الغني والتوابل، تُضفي على العطر لمسة عميقة وجذابة تدوم لساعات طويلة .وقت الاستخدام: يومي جنس العطر: محايدحجم العطر: 100 مِـل",
-   "sourceUrl": "https://dkhoonemirates.com/products/Abu-Dhabi-perfume",
-   "images": [
-    {
-     "file": "105116-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "dukhni-107055",
-   "nameAr": "عود مروكى دبل سوبر 28 جرام",
-   "nameLatin": "DKHOON Oud Moroki Double Super 28 g",
-   "collection": null,
-   "kind": "full",
-   "code": "DUK-107055",
-   "sizeMl": null,
-   "description": "عود مروكى دبل سوبر 28 جرام",
-   "sourceUrl": "https://dkhoonemirates.com/products/oud-maroki-28g",
-   "images": [
-    {
-     "file": "107055-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 129000
-  },
-  {
-   "slug": "dukhni-b101584",
-   "nameAr": "هيبة حضور",
-   "nameLatin": "DKHOON Commanding Presence Set",
-   "collection": null,
-   "kind": "full",
-   "code": "DUK-B101584",
-   "sizeMl": null,
-   "description": "Commanding Presence Bundle",
-   "sourceUrl": "https://dkhoonemirates.com/products/Commanding-Presence-Bundle",
-   "images": [
-    {
-     "file": "b101584-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 89000
-  },
-  {
-   "slug": "dukhni-103015",
-   "nameAr": "Sense بخور",
-   "nameLatin": "DKHOON Sense Bakhoor",
-   "collection": null,
-   "kind": "full",
-   "code": "DUK-103015",
-   "sizeMl": null,
-   "description": "بخور سينس بحجم 30 مل",
-   "sourceUrl": "https://dkhoonemirates.com/products/-Sense-Bakhoor",
-   "images": [
-    {
-     "file": "103015-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 45000
+   ]
   }
- ],
- "replace": true
+ ]
 }

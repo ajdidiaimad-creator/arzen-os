@@ -1,0 +1,100 @@
+{
+ "brand": "alizz",
+ "replace": true,
+ "source": "Owner stock list with Al Ezz Oud photo set (Alizz Website Images.zip, 2026-12-22); product pages on alezz-oud.com",
+ "qty": 0,
+ "branch": "WEB",
+ "note": "Owner stock list 2026-12-22 (ADR-057). qty 0: no stock is invented; prices only where the shop already had one (DEMO on staging).",
+ "products": [
+  {
+   "slug": "alizz-hirsh-lahab",
+   "nameAr": "عطر هيرش لهب 100 مل",
+   "nameLatin": "AL EZZ Hirsh Lahab",
+   "collection": null,
+   "kind": "full",
+   "code": "AEZ-HIRSH-LAHAB-100",
+   "sizeMl": 100,
+   "sourceUrl": "https://alezz-oud.com/ar/%D8%B9%D8%B7%D8%B1-%D9%87%D9%8A%D8%B1%D8%B4-%D9%84%D9%87%D8%A8-100-%D9%85%D9%84/p2082548628",
+   "images": [
+    {
+     "file": "hirsh-lahab-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "hirsh-lahab-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "hirsh-lahab-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "alizz-hirsh-2",
+   "nameAr": "هيرش 2",
+   "nameLatin": "AL EZZ Hirsh 2",
+   "collection": null,
+   "kind": "full",
+   "code": "AEZ-HIRSH-2-100",
+   "sizeMl": 100,
+   "sourceUrl": "https://alezz-oud.com/ar/%D8%B9%D8%B7%D8%B1-%D9%87%D9%8A%D8%B1%D8%B4-2-100-%D9%85%D9%84/p424728217",
+   "images": [
+    {
+     "file": "hirsh-2-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "hirsh-2-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "hirsh-2-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "alizz-hirsh-mehwar",
+   "nameAr": "هيرش محور",
+   "nameLatin": "AL EZZ Hirsh Mehwar",
+   "collection": null,
+   "kind": "full",
+   "code": "AEZ-HIRSH-MEHWAR",
+   "sizeMl": null,
+   "sourceUrl": "https://alezz-oud.com/ar/%D9%87%D9%8A%D8%B1%D8%B4-%D9%85%D8%AD%D9%88%D8%B1/p1004099572",
+   "images": [
+    {
+     "file": "hirsh-mehwar-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "hirsh-mehwar-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "hirsh-mehwar-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  }
+ ]
+}

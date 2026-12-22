@@ -1,0 +1,190 @@
+{
+ "brand": "reef",
+ "replace": true,
+ "source": "Owner stock list with Reef photo set (Reef Website Images.zip, 2026-12-22); product pages on sa.reefperfumes.com",
+ "qty": 0,
+ "branch": "WEB",
+ "note": "Owner stock list 2026-12-22 (ADR-057). qty 0: no stock is invented; prices only where the shop already had one (DEMO on staging).",
+ "products": [
+  {
+   "slug": "reef-33",
+   "nameAr": "ريف 33 100 مل",
+   "nameLatin": "REEF 33",
+   "collection": null,
+   "kind": "full",
+   "code": "REF-REEF33-100",
+   "sizeMl": 100,
+   "sourceUrl": "https://sa.reefperfumes.com/en/reef-33/p1243364177",
+   "images": [
+    {
+     "file": "33-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "33-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "33-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "reef-33-white",
+   "nameAr": "ريف 33 وايت 100 مل",
+   "nameLatin": "REEF 33 White",
+   "collection": null,
+   "kind": "full",
+   "code": "REF-REEF33-WHITE-100",
+   "sizeMl": 100,
+   "sourceUrl": "https://sa.reefperfumes.com/en/reef-perfume-reef33-white-100-ml/p1221332845",
+   "images": [
+    {
+     "file": "33-white-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "33-white-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "33-white-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "reef-pesca",
+   "nameAr": "بيسكا 200 مل",
+   "nameLatin": "REEF Pesca",
+   "collection": null,
+   "kind": "full",
+   "code": "REF-PESCA-200",
+   "sizeMl": 200,
+   "sourceUrl": "https://sa.reefperfumes.com/en/pesca-200ml/p604426948",
+   "images": [
+    {
+     "file": "pesca-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "pesca-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "pesca-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "reef-blanc-ash",
+   "nameAr": "بلانك آش",
+   "nameLatin": "REEF Blanc Ash",
+   "collection": null,
+   "kind": "full",
+   "code": "REF-BLANC-ASH",
+   "sizeMl": null,
+   "sourceUrl": "https://sa.reefperfumes.com/en/blanc-ash-perfume/p943879799",
+   "images": [
+    {
+     "file": "blanc-ash-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "blanc-ash-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "blanc-ash-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "reef-pearl-musk",
+   "nameAr": "بيرل مسك",
+   "nameLatin": "REEF Pearl Musk",
+   "collection": null,
+   "kind": "full",
+   "code": "REF-PEARL-MUSK",
+   "sizeMl": null,
+   "sourceUrl": "https://sa.reefperfumes.com/en/pearl-musk-perfume/p705982482",
+   "images": [
+    {
+     "file": "pearl-musk-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "pearl-musk-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "pearl-musk-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  },
+  {
+   "slug": "reef-sea-or",
+   "nameAr": "سي أور",
+   "nameLatin": "REEF Sea Or",
+   "collection": null,
+   "kind": "full",
+   "code": "REF-SEA-OR",
+   "sizeMl": null,
+   "sourceUrl": "https://sa.reefperfumes.com/en/sea-or-perfume/p2038944572",
+   "images": [
+    {
+     "file": "sea-or-1.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "hero"
+    },
+    {
+     "file": "sea-or-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "sea-or-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "notes"
+    }
+   ]
+  }
+ ]
+}
