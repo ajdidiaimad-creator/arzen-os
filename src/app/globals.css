@@ -1735,30 +1735,49 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 .lw-gifts li { width: fit-content; justify-self: center; font-size: 15px; color: #121110; background: #FBF4E4; border: 1px solid #EADBB8; padding: 5px 14px; border-radius: 99px; white-space: nowrap; }
 .lw-ref { font-size: 15.5px !important; } .lw-ref b { color: #A8854B; }
 @media (max-width: 760px) { .lw-gifts { justify-items: start; } .lw-gifts li { font-size: 14px; justify-self: start; } }
-/* ===== hero without perfumes: ARZEN logo backdrop concepts (?hero=foil | monogram | light) ===== */
 .hs-gold { padding-bottom: .14em; margin-bottom: -.14em; } /* keeps the descenders of the gold line from being clipped */
-.hs-v-logo .hs-stage { position: relative; min-height: 460px; display: grid; place-items: center; }
-.hs-v-logo .hs-glow { opacity: .6; }
-.hl { position: relative; width: 100%; height: 100%; min-height: 420px; display: grid; place-items: center; pointer-events: none; }
-.hl-logo, .hl-emb, .hl-a { -webkit-mask: url(/brand/arzen-logo.png) center / contain no-repeat; mask: url(/brand/arzen-logo.png) center / contain no-repeat; }
-/* foil: the full logo in gold foil, a glint passing over it, a hairline under */
-.hl-foil .hl-logo { position: absolute; width: 96%; aspect-ratio: 1200 / 330; background: linear-gradient(100deg, #8C6A3A 0%, #C3A16A 30%, #F3E4BE 48%, #C3A16A 62%, #8C6A3A 100%); filter: drop-shadow(0 14px 22px rgba(120, 88, 40, .25)); animation: hl-in 1.2s cubic-bezier(.2, .7, .2, 1) both; }
-.hl-foil .hl-glint { background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .95) 50%, transparent 62%); background-size: 300% 100%; filter: none; animation: hl-glint 5.5s ease-in-out infinite 1.2s; mix-blend-mode: screen; }
-.hl-foil .hl-line { position: absolute; bottom: 12%; width: 40%; height: 1px; background: linear-gradient(90deg, transparent, #C3A16A, transparent); }
-@keyframes hl-glint { 0%, 25% { background-position: 120% 0; } 70%, 100% { background-position: -120% 0; } }
-@keyframes hl-in { from { opacity: 0; transform: translateY(14px) scale(.97); letter-spacing: .1em; } to { opacity: 1; transform: none; } }
-/* monogram: the A of the logo, big, in a gold medal with slowly turning rings */
-.hl-mono .hl-ring { position: absolute; width: min(420px, 90%); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(195, 161, 106, .55); }
-.hl-mono .hl-ring2 { width: min(370px, 80%); border: 1px dashed rgba(195, 161, 106, .45); animation: hl-turn 40s linear infinite; }
-.hl-mono .hl-a { position: absolute; width: min(250px, 55%); aspect-ratio: 230 / 212; -webkit-mask-size: 522% auto; mask-size: 522% auto; -webkit-mask-position: 0 0; mask-position: 0 0;
-  background: linear-gradient(135deg, #8C6A3A, #E9D5A6 45%, #C3A16A 60%, #F3E4BE 75%, #8C6A3A); background-size: 200% 200%; animation: hl-pan 7s ease-in-out infinite; filter: drop-shadow(0 18px 24px rgba(120, 88, 40, .3)); translate: 4% -4%; }
-.hl-mono .hl-sub { position: absolute; bottom: calc(50% - min(160px, 36%)); letter-spacing: .6em; font-size: 14px; color: #A8854B; }
-@keyframes hl-turn { to { transform: rotate(360deg); } }
-@keyframes hl-pan { 50% { background-position: 100% 100%; } }
-/* light: the logo embossed into the ivory, a soft light beam sweeping across it */
-.hl-light .hl-emb { position: absolute; width: 100%; aspect-ratio: 1200 / 330; background: #EFE7D8; filter: drop-shadow(1px 1px 0 rgba(255, 255, 255, .95)) drop-shadow(-1px -1px 0 rgba(120, 95, 55, .28)) drop-shadow(0 18px 30px rgba(120, 95, 55, .12)); }
-.hl-light .hl-beam { position: absolute; width: 100%; aspect-ratio: 1200 / 330; -webkit-mask: url(/brand/arzen-logo.png) center / contain no-repeat; mask: url(/brand/arzen-logo.png) center / contain no-repeat;
-  background: radial-gradient(closest-side, rgba(233, 205, 140, .95), rgba(233, 205, 140, 0)) no-repeat; background-size: 35% 180%; background-position: -40% 50%; animation: hl-beam 7s ease-in-out infinite; }
-@keyframes hl-beam { 0% { background-position: -40% 50%; } 55%, 100% { background-position: 140% 50%; } }
-@media (max-width: 960px) { .hs-v-logo .hs-stage { min-height: 220px; height: 220px; } .hl { min-height: 200px; } .hl-mono .hl-ring { width: 210px; } .hl-mono .hl-ring2 { width: 184px; } .hl-mono .hl-a { width: 120px; } .hl-mono .hl-sub { bottom: 6px; font-size: 11px; } }
-@media (prefers-reduced-motion: reduce) { .hl-foil .hl-logo, .hl-glint, .hl-ring2, .hl-a, .hl-beam { animation: none !important; } }
+/* ===== new hero concepts, no perfumes (?hero=crown | houses | deco) ===== */
+.hx { position: relative; overflow: hidden; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #FFFDF8 0%, #F6EFE2 60%, #EFE5D3 100%); padding: 74px 0 60px; }
+.hx .container { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.hx-logo { display: block; aspect-ratio: 1200 / 330; width: min(560px, 80vw); -webkit-mask: url(/brand/arzen-logo.png) center / contain no-repeat; mask: url(/brand/arzen-logo.png) center / contain no-repeat;
+  background: linear-gradient(100deg, #7E5E32 0%, #B08C52 30%, #EBD8A8 48%, #B08C52 64%, #7E5E32 100%); background-size: 170% 100%; animation: hx-foil 8s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(120, 88, 40, .22)); position: relative; }
+.hx-logo-xl { width: min(860px, 88vw); margin: 18px 0 26px; }
+.hx-logo-sm { width: min(300px, 62vw); margin-bottom: 22px; }
+@keyframes hx-foil { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+.hx-glint { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .9) 50%, transparent 60%); background-size: 300% 100%; animation: hx-glint 6s ease-in-out infinite 1s; }
+@keyframes hx-glint { 0%, 30% { background-position: 130% 0; } 75%, 100% { background-position: -130% 0; } }
+.hx-kick { font-size: 13px; letter-spacing: .22em; color: #A8854B; }
+.hx h1 { font-family: var(--font-hero), var(--font-ar-fallback), sans-serif; font-weight: 700; font-size: clamp(32px, 4.4vw, 60px); line-height: 1.2; color: #1B1815; margin: 0 0 14px; }
+.hx h1 em { font-style: normal; background: linear-gradient(100deg, #9a7638, #C3A16A 35%, #ecd9a4 50%, #C3A16A 65%, #9a7638); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .12em; animation: hx-foil 7s ease-in-out infinite; }
+.hx-sub { font-size: 17px; color: #5E554A; margin: 0 0 26px; max-width: 560px; }
+.hx-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 30px; }
+.hx-btn { display: inline-flex; gap: 10px; align-items: center; padding: 15px 34px; border-radius: 99px; background: #121110; color: #F4EFE6; font-weight: 600; box-shadow: 0 14px 28px -16px rgba(18, 17, 16, .7); transition: transform .2s; }
+.hx-btn:hover { color: #F4EFE6; transform: translateY(-2px); }
+.hx-btn2 { display: inline-flex; align-items: center; padding: 15px 30px; border-radius: 99px; border: 1px solid #C3A16A; color: #121110; font-weight: 600; background: rgba(255, 255, 255, .6); }
+.hx-facts { list-style: none; margin: 0; padding: 18px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0; border-top: 1px solid rgba(195, 161, 106, .45); }
+.hx-facts li { display: flex; flex-direction: column; gap: 2px; padding: 0 28px; font-size: 13px; color: #6E655A; }
+.hx-facts li + li { border-inline-start: 1px solid rgba(195, 161, 106, .35); }
+.hx-facts b { font-size: 22px; color: #1B1815; font-weight: 700; }
+.hx-spot { position: absolute; left: 50%; top: -30%; width: 900px; height: 900px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255, 246, 222, .95), rgba(255, 246, 222, 0)); z-index: 1; pointer-events: none; }
+.hx-dust { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hx-dust i { position: absolute; left: calc(var(--k) * 7% + 3%); bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: #D6BA80; opacity: 0; box-shadow: 0 0 8px #E9D5A6; animation: hx-up 9s linear infinite; animation-delay: calc(var(--k) * -.7s); }
+.hx-dust i:nth-child(3n) { width: 3px; height: 3px; animation-duration: 12s; } .hx-dust i:nth-child(4n) { width: 6px; height: 6px; animation-duration: 14s; }
+@keyframes hx-up { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } 100% { transform: translateY(-560px); opacity: 0; } }
+/* houses */
+.hx-house-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; width: 100%; max-width: 1100px; margin: 0 0 30px; }
+.hx-house { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 120px; padding: 14px; background: #fff; border: 1px solid #EADFCB; border-radius: 18px; transition: transform .25s, box-shadow .25s; }
+.hx-house:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -22px rgba(60, 44, 20, .5); border-color: #D6BA80; }
+.hx-house img { max-height: 54px; max-width: 100%; object-fit: contain; } .hx-house small { font-size: 12px; color: #A8854B; }
+/* deco: an art-deco gold frame around the logo */
+.hx-frame { position: relative; width: 100%; max-width: 980px; padding: 56px 40px 26px; margin-bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 16px; border: 1px solid rgba(195, 161, 106, .6); outline: 1px solid rgba(195, 161, 106, .35); outline-offset: 8px; background: rgba(255, 253, 248, .55); }
+.hx-frame .hx-logo { width: min(520px, 76vw); }
+.hx-frame h1 { margin-top: 6px; }
+.hx-corner { position: absolute; width: 64px; height: 64px; fill: none; stroke: #C3A16A; stroke-width: 1.4; }
+.hx-corner circle { fill: #C3A16A; stroke: none; }
+.hx-corner.c0 { top: -10px; left: -10px; } .hx-corner.c1 { top: -10px; right: -10px; transform: scaleX(-1); } .hx-corner.c2 { bottom: -10px; left: -10px; transform: scaleY(-1); } .hx-corner.c3 { bottom: -10px; right: -10px; transform: scale(-1); }
+@media (max-width: 960px) {
+  .hx { padding: 46px 0 40px; } .hx-house-row { grid-template-columns: repeat(3, 1fr); } .hx-house { height: 96px; }
+  .hx-facts li { padding: 8px 14px; } .hx-facts b { font-size: 18px; } .hx-frame { padding: 44px 18px 22px; } .hx-corner { width: 44px; height: 44px; }
+  .hx-ctas { width: 100%; } .hx-btn, .hx-btn2 { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .hx-logo, .hx-glint, .hx h1 em, .hx-dust i { animation: none; } }

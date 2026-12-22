@@ -1,6 +1,7 @@
 import { getSql } from '@/server/core/db';
 import { renderPage, heroFallbackPhoto, brandTiles, heroBottles, heroCutouts, heroScenes } from '@/server/cms/service';
 import { HeroStage } from '@/components/HeroStage';
+import { HeroLux } from '@/components/HeroLux';
 import { HeroRotator } from '@/components/HeroRotator';
 import { publicDeliveryInfo } from '@/server/shipping/service';
 import { latestReviews } from '@/server/storefront/service';
@@ -26,8 +27,8 @@ import { dayOffer } from '@/server/catalog/day';
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; hero?: string }> }) {
   const { preview, hero } = await searchParams;
-  // hero backdrop concepts under review (owner picks one): ?hero=foil | monogram | light
-  const heroArt = hero && /^(foil|monogram|light)$/.test(hero) ? (hero as 'foil' | 'monogram' | 'light') : undefined;
+  // new hero concepts under review (owner picks one): ?hero=crown | houses | deco
+  const heroV = hero && /^(crown|houses|deco)$/.test(hero) ? (hero as 'crown' | 'houses' | 'deco') : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -54,8 +55,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   return (
     <div className="atelier">
-      {scenes.length ? <section className="a-hero2">
-        <HeroStage scenes={scenes} lang={lang} art={heroArt}>
+      {heroV ? <HeroLux v={heroV} houses={tiles.filter((h) => h.count > 0)} total={total} freeOverMad={delivery?.freeOverMinor != null ? Math.round(delivery.freeOverMinor / 100) : null} lang={lang} /> : scenes.length ? <section className="a-hero2">
+        <HeroStage scenes={scenes} lang={lang}>
           <ul className="hs-trust" aria-label={ar ? 'ضماناتنا' : 'Nos garanties'}>
             <li><svg viewBox="0 0 24 24" aria-hidden><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>{ar ? 'توصيل لكل المغرب' : 'Livraison partout au Maroc'}{delivery?.freeOverMinor ? (ar ? ` · مجاني فوق ${mad(delivery.freeOverMinor)} درهم` : ` · offerte dès ${mad(delivery.freeOverMinor)} MAD`) : ''}</li>
             <li><svg viewBox="0 0 24 24" aria-hidden><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>{ar ? `أصالة مضمونة · ${total}+ عطر أصلي` : `Authenticité garantie · ${total}+ parfums`}</li>

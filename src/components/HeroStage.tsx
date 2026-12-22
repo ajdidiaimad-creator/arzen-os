@@ -84,7 +84,7 @@ function Carousel({ items, lang }: { items: Bottle[]; lang: Lang }) {
   );
 }
 
-export function HeroStage({ scenes, lang, every = 7000, children, art }: { scenes: Scene[]; lang: Lang; every?: number; children?: React.ReactNode; art?: 'foil' | 'monogram' | 'light' }) {
+export function HeroStage({ scenes, lang, every = 7000, children}: { scenes: Scene[]; lang: Lang; every?: number; children?: React.ReactNode }) {
   const ar = lang === 'ar';
   const [i, setI] = useState(0);
   const [leaving, setLeaving] = useState(false);
@@ -110,7 +110,7 @@ export function HeroStage({ scenes, lang, every = 7000, children, art }: { scene
     stage.current.style.setProperty('--my', String(((e.clientY - r.top) / r.height - 0.5).toFixed(3)));
   };
   return (
-    <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''} hs-v ${art ? `hs-v-logo hs-art-${art}` : 'hs-v-carousel'}`} ref={stage} onPointerMove={move}>
+    <div className={`hs hs-${sc.key}${leaving ? ' hs-leaving' : ''} hs-v hs-v-carousel`} ref={stage} onPointerMove={move}>
       <div className="hs-dust" aria-hidden>{DUST.map((d, k) => <i key={k} style={{ left: d[0] + '%', top: d[1] + '%', width: d[2], height: d[2], animationDelay: d[3] + 's', animationDuration: d[4] + 's' }} />)}</div>
       <div className="container hs-grid">
         <div className="hs-copy">
@@ -128,7 +128,6 @@ export function HeroStage({ scenes, lang, every = 7000, children, art }: { scene
         </div>
         <div className="hs-stage" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={() => setHover(false)}>
           <div className="hs-glow" aria-hidden />
-          {art ? <HeroLogo v={art} /> : <>
           <Carousel items={all} lang={lang} />
           <div className="hs-trio" key={`s${i}`}>
             <div className="hs-word" aria-hidden />
@@ -149,7 +148,6 @@ export function HeroStage({ scenes, lang, every = 7000, children, art }: { scene
               </Link>
             ))}
           </div>
-          </>}
           {n > 1 && <div className="hs-ctrl">
             <button type="button" onClick={() => go(i - 1)} aria-label={ar ? 'السابق' : 'Précédent'}>›</button>
             <div className="hs-dots" role="tablist">{scenes.map((s, k) => <button key={k} type="button" role="tab" aria-selected={k === i} aria-label={TITLES[s.key].label[ar ? 0 : 1]} className={k === i ? 'on' : ''} onClick={() => go(k)}>{k === i && !paused && !hover && <i style={{ animationDuration: every + 'ms' }} />}</button>)}</div>
@@ -163,12 +161,3 @@ export function HeroStage({ scenes, lang, every = 7000, children, art }: { scene
   );
 }
 
-/** Hero art without perfumes: the ARZEN logo as the backdrop (owner reviews: foil | monogram | light). Decorative only. */
-function HeroLogo({ v }: { v: 'foil' | 'monogram' | 'light' }) {
-  if (v === 'monogram') return <div className="hl hl-mono" aria-hidden>
-    <span className="hl-ring" /><span className="hl-ring hl-ring2" />
-    <span className="hl-a" /><span className="hl-sub latin">PARFUMS</span>
-  </div>;
-  if (v === 'light') return <div className="hl hl-light" aria-hidden><span className="hl-emb" /><span className="hl-beam" /></div>;
-  return <div className="hl hl-foil" aria-hidden><span className="hl-logo" /><span className="hl-logo hl-glint" /><span className="hl-line" /></div>;
-}
