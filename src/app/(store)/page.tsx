@@ -13,6 +13,7 @@ import { LoyaltyStrip } from '@/components/SiteChrome';
 import Link from 'next/link';
 import { ProductCard } from '@/components/ProductCard';
 import { DiscoveryArt } from '@/components/DiscoveryArt';
+import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
@@ -21,8 +22,10 @@ import { dayOffer } from '@/server/catalog/day';
 
 // [left %, top %, delay s, duration s] — decorative falling petals in the hero
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
-  const { preview } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; picks?: string }> }) {
+  const { preview, picks: picksQ } = await searchParams;
+  // «اختيارات الأتولييه» concepts under review (owner picks one): ?picks=gallery | rail | frames
+  const picksV = picksQ && /^(gallery|rail|frames)$/.test(picksQ) ? picksQ : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -134,14 +137,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
       <section className="a-sec a-picks-wrap">
         <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختيارات الأتولييه' : "Choix de l'atelier"}</h2><Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>
-        <div className="a-picks">
+        {picksV ? <AtelierPicks v={picksV} items={mixBrands(best.items).slice(0, 24)} lang={lang} /> : <div className="a-picks">
           {picks.map((p, k) => (
             <div key={p.id} className="a-pick" data-reveal style={{ transitionDelay: `${(k % 4) * 70}ms` }}>
               <span className="a-pick-n latin" aria-hidden>{String(k + 1).padStart(2, '0')}</span>
               <ProductCard p={p} lang={lang} i={k} />
             </div>
           ))}
-        </div>
+        </div>}
       </section>
 
       <section className="container a-sec">

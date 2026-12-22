@@ -1663,3 +1663,51 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 }
 @media (prefers-reduced-motion: reduce) { .dx-ribbon::after, .dx-sheen, .dcd-tiles b.tick { animation: none !important; } }
 .dx-now b { white-space: nowrap; } @media (max-width: 600px) { .dx-now b { font-size: 28px; } .dx-offer-prices { gap: 10px; } }
+
+/* ===== «اختيارات الأتولييه» concepts under review (?picks=gallery | rail | frames) ===== */
+.ap { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ap-media { position: relative; display: block; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: var(--c-media); }
+.ap-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2,.7,.2,1); }
+.ap:hover .ap-media img { transform: scale(1.05); }
+.ap-ph { position: absolute; inset: 20%; border-radius: 12px; background: var(--c-line); }
+.ap-n { position: absolute; top: 12px; inset-inline-start: 14px; font-size: 13px; font-weight: 700; color: #1B1815; background: rgba(255,253,249,.88); padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(195,161,106,.6); }
+.ap-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.ap-txt { display: grid; gap: 2px; min-width: 0; }
+.ap-brand { font-size: 11px; letter-spacing: .18em; color: var(--c-gold); font-weight: 700; }
+.ap-name { font-size: 17px; color: var(--c-head); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-price { font-weight: 800; color: var(--c-price); font-size: 15px; display: flex; gap: 8px; align-items: baseline; } .ap-price s { font-weight: 400; color: var(--c-muted); font-size: 13px; }
+.ap-add .btn, .pal-emerald .ap-add .btn { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: #FFFDF9; color: var(--c-head); border: 1px solid var(--c-head); box-shadow: none; }
+.ap-add .btn:hover, .pal-emerald .ap-add .btn:hover { background: var(--c-head); color: #FFFDF9; }
+.ap-add .btn svg { width: 18px; height: 18px; }
+.ap-out { color: var(--c-muted); font-size: 12px; }
+.ap-big .ap-media { aspect-ratio: 4 / 5; border-radius: 28px; } .ap-big .ap-name { font-size: 26px; } .ap-big .ap-price { font-size: 19px; }
+.ap-big .ap-n { font-size: 15px; padding: 5px 12px; }
+
+/* gallery: one featured perfume beside a 2 × 2 grid */
+.ap-gallery { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 26px; align-items: start; }
+.ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 20px; }
+
+/* rail: a calm slider inside the page width, no scrollbar, round arrows */
+.ap-railwrap { position: relative; }
+.ap-rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 20px) / 4); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+.ap-rail::-webkit-scrollbar { display: none; }
+.ap-rail .ap { scroll-snap-align: start; }
+.ap-arrows { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+.ap-arrows button { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--c-head); background: #FFFDF9; color: var(--c-head); font-size: 18px; cursor: pointer; transition: background .2s, color .2s; }
+.ap-arrows button:hover { background: var(--c-head); color: #FFFDF9; }
+
+/* frames: 4 × 2 ivory frames with a gold hairline, like the day sheet */
+.ap-frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.ap-frames .ap { padding: 12px 12px 16px; border-radius: 24px; background: linear-gradient(160deg, #FFFEFB, #F6F0E5); border: 1px solid var(--c-line); box-shadow: 0 20px 34px -30px rgba(20,18,16,.5); transition: transform .4s, box-shadow .4s; }
+.ap-frames .ap::before { content: ''; position: absolute; inset: 5px; border-radius: 20px; border: 1px solid rgba(195,161,106,.45); pointer-events: none; }
+.ap-frames .ap:hover { transform: translateY(-4px); box-shadow: 0 28px 40px -30px rgba(20,18,16,.55); }
+.ap-frames .ap-media { border-radius: 16px; }
+
+@media (max-width: 960px) {
+  .ap-gallery { grid-template-columns: 1fr; } .ap-big .ap-media { aspect-ratio: 1; }
+  .ap-grid { gap: 18px 12px; }
+  .ap-rail { grid-auto-columns: 62%; gap: 14px; }
+  .ap-frames { grid-template-columns: 1fr 1fr; gap: 12px; } .ap-frames .ap { padding: 8px 8px 12px; border-radius: 18px; }
+  .ap-name { font-size: 14.5px; } .ap-add .btn, .pal-emerald .ap-add .btn { width: 38px; height: 38px; }
+}
+.ap-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
