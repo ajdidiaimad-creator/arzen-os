@@ -3,52 +3,33 @@ import { requireStaff } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
 import * as catalog from '@/server/catalog/service';
 import { getConfig } from '@/server/core/config';
+import * as inv from '@/server/inventory/service';
 import * as bo from '@/server/backoffice/service';
 import * as scent from '@/server/scent/service';
 import { Act, Btn } from '@/components/admin/Act';
 import { Upload } from '@/components/admin/Upload';
+import { CatalogGrid } from '@/components/admin/CatalogGrid';
 import { Table, Section, Tabs, mad, dt } from '@/components/admin/ui';
 
 const KINDS: [string, string][] = [['full', 'قارورة كاملة'], ['decant', 'مقسّم'], ['official_sample', 'عينة رسمية'], ['mini', 'ميني'], ['discovery_box', 'صندوق اكتشاف'], ['bundle', 'باقة'], ['gift_card', 'بطاقة هدية'], ['packaging', 'تغليف'], ['tester', 'تستر']];
-export default async function Catalog({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; p?: string }> }) {
+export default async function Catalog({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; p?: string; pane?: string }> }) {
   const { actor, sql, csrf } = await requireStaff('catalog.view');
   const sp = await searchParams;
-  const tab = sp.tab ?? 'skus';
+  const tab = sp.p ? 'perfumes' : sp.tab ?? 'perfumes';
+  const pane = sp.pane ?? 'info';
   const brands = await sql`SELECT id, name_ar, name_latin, slug, published FROM brands ORDER BY sort, id`;
   const cols = await sql`SELECT c.id, c.name_ar, b.name_latin AS brand FROM collections c JOIN brands b ON b.id = c.brand_id ORDER BY b.sort, c.sort`;
   const brandOpts = brands.map((b) => [Number(b.id), `${b.name_ar} (${b.name_latin})`] as [number, string]);
   const colOpts = cols.map((c) => [Number(c.id), `${c.brand} — ${c.name_ar}`] as [number, string]);
   const edit = can(actor, 'catalog.edit');
   const product = sp.p ? (await sql`SELECT * FROM products WHERE id = ${Number(sp.p)}`)[0] : null;
-  const pSkus = product ? await sql`SELECT id, code, kind, size_ml, price_minor, status FROM skus WHERE product_id = ${product.id} ORDER BY size_ml DESC NULLS LAST` : [];
-  const pMedia = product ? await sql`SELECT m.id, m.storage_key, m.alt_ar FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = ${product.id} ORDER BY pm.sort` : [];
-  const priceHist = product ? await sql`SELECT h.sku_id, h.price_minor, h.compare_at_minor, h.reason, h.at, u.name FROM price_history h LEFT JOIN users u ON u.id = h.changed_by WHERE h.sku_id = ANY(${pSkus.map((s) => s.id)}) ORDER BY h.at DESC LIMIT 20` : [];
   return (
     <>
       <h1>الكتالوج</h1>
-      <Tabs base="/admin/catalog" current={tab} tabs={[['skus', 'المنتجات وSKU'], ['decants', 'التقسيمات'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
-      {product && <Section title={`${product.name_latin} — ${product.status}`} actions={<Link className="btn btn-ghost btn-sm" href="/admin/catalog">إغلاق</Link>}>
-        <div className="row">{['draft', 'review', 'published', 'archived'].map((s) => s !== product.status && <Btn key={s} route="admin/products/status" fixed={{ productId: Number(product.id), status: s }} label={{ draft: 'مسودة', review: 'للمراجعة', published: 'نشر', archived: 'أرشفة' }[s]!} kind={s === 'published' ? 'gold' : 'outline'} />)}
-          <Link className="btn btn-ghost btn-sm" href={`/p/${product.slug}`} target="_blank">عرض ↗</Link></div>
-        <Table rows={pSkus as any[]} cols={['code', ['النوع', (s) => s.kind], ['الحجم', (s) => s.size_ml ?? '—'], ['السعر', (s) => mad(s.price_minor)], 'status']} />
-        {edit && <Act route="admin/products" label="حفظ معلومات المنتج" kind="outline" fixed={{ product: { id: Number(product.id), brandId: Number(product.brand_id) } }} fields={[
-          { name: 'product.nameAr', label: 'الاسم بالعربية', required: true, def: product.name_ar }, { name: 'product.nameFr', label: 'الاسم بالفرنسية', required: true, def: product.name_fr }, { name: 'product.nameLatin', label: 'الاسم اللاتيني', required: true, def: product.name_latin },
-          { name: 'product.collectionId', label: 'المجموعة', type: 'select', options: colOpts, def: product.collection_id ? Number(product.collection_id) : '' },
-          { name: 'product.gender', label: 'الجنس (حسب الوصف الرسمي فقط)', type: 'select', options: [['men', 'رجالي'], ['women', 'نسائي'], ['unisex', 'للجنسين']], def: product.gender ?? '' },
-          { name: 'product.concentration', label: 'التركيز', def: product.concentration ?? '' }, { name: 'product.intensity', label: 'القوة 1-5', type: 'number', def: product.intensity ?? '' },
-          { name: 'product.families', label: 'العائلات (مفصولة بفاصلة)', type: 'list', def: (product.families ?? []).join(', ') }, { name: 'product.moods', label: 'المسارات (fresh, prestige, seduction…)', type: 'list', def: (product.moods ?? []).join(', ') },
-          { name: 'product.occasions', label: 'المناسبات', type: 'list', def: (product.occasions ?? []).join(', ') },
-          { name: 'product.descriptionAr', label: 'الوصف بالعربية', type: 'textarea', def: product.description_ar ?? '' }, { name: 'product.descriptionFr', label: 'الوصف بالفرنسية', type: 'textarea', def: product.description_fr ?? '' },
-          { name: 'product.seo', label: 'SEO (عنوان ووصف)', type: 'json', def: Object.keys(product.seo ?? {}).length ? product.seo : { title_ar: '', desc_ar: '', title_fr: '', desc_fr: '' } },
-        ]} />}
-        {edit && <ScentForm product={product} />}
-        {can(actor, 'price.edit') && <Act route="admin/skus/price" label="تغيير السعر" kind="outline" fields={[{ name: 'skuId', label: 'SKU', type: 'select', options: pSkus.map((s) => [Number(s.id), s.code] as [number, string]), required: true }, { name: 'priceMinor', label: 'السعر الجديد', type: 'money', required: true }, { name: 'compareAtMinor', label: 'السعر قبل التخفيض (اختياري)', type: 'money' }, { name: 'reason', label: 'السبب', required: true }]} />}
-        {edit && <Act route="admin/skus/decants" label="زيد تقسيمات لهاد العطر" kind="outline" fixed={{ productIds: [Number(product.id)] }} fields={[{ name: 'sizesMl', label: 'الأحجام بالمل (مثلا 5, 10)', required: true }]} />}
-        {edit && <Act route="admin/skus" label="إضافة حجم/SKU" kind="outline" fixed={{ productId: Number(product.id), status: 'active' }} fields={[{ name: 'code', label: 'رمز SKU', required: true }, { name: 'barcode', label: 'الباركود' }, { name: 'kind', label: 'النوع', type: 'select', options: KINDS, required: true, def: 'full' }, { name: 'sizeMl', label: 'الحجم مل', type: 'number' }, { name: 'priceMinor', label: 'السعر', type: 'money' }, { name: 'weightG', label: 'الوزن غ', type: 'number' }, { name: 'parentSkuId', label: 'SKU الأصل (للعينات)', type: 'number' }]} />}
-        <div className="row">{pMedia.map((m) => <img key={m.id} src={'/media/' + String(m.storage_key).replace(/^public\//, '')} alt={m.alt_ar ?? ''} style={{ width: 90, height: 90, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border)' }} />)}</div>
-        {edit && <Upload productId={Number(product.id)} csrf={csrf} label="رفع صورة وإرفاقها" />}
-        {priceHist.length > 0 && <Table rows={priceHist as any[]} cols={[['SKU', (h) => h.sku_id], ['السعر', (h) => mad(h.price_minor)], ['قبل التخفيض', (h) => mad(h.compare_at_minor)], 'reason', ['بواسطة', (h) => h.name ?? ''], ['الوقت', (h) => dt(h.at)]]} />}
-      </Section>}
+      <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'العطور'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
+      {tab === 'perfumes' && <CatalogGrid rows={await catalog.adminGrid(sql, actor)} can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish'), edit }}
+        open={product ? { id: Number(product.id), pane } : null}
+        panel={product ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={pane} colOpts={colOpts} /> : null} />}
       {tab === 'skus' && <SkuTab actor={actor} sql={sql} q={sp.q} />}
       {tab === 'decants' && <DecantTab actor={actor} sql={sql} />}
       {tab === 'new' && edit && <Section title="منتج جديد">
@@ -154,4 +135,80 @@ async function DecantTab({ actor, sql }: { actor: any; sql: any }) {
         ['السعر', (r) => r.priceMinor == null ? 'بلا سعر' : mad(r.priceMinor)], ['ثمن المل', perMl], ['ثمن المل فالقنينة', bottlePerMl], ['الحالة', (r) => r.status === 'active' ? 'متاحة' : 'مخبية']]} />
     </Section>
   );
+}
+
+/** Everything about one perfume, opened in its row from the icon bar; each pane uses the same routes, permissions and audit as before. */
+async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { actor: any; sql: any; csrf: string | null; product: any; pane: string; colOpts: [number, string][] }) {
+  const edit = can(actor, 'catalog.edit');
+  const pSkus = await sql`SELECT id, code, kind, size_ml, price_minor, status FROM skus WHERE product_id = ${product.id} AND status <> 'archived' ORDER BY (kind = 'decant'), size_ml DESC NULLS LAST`;
+  const full = pSkus.filter((s: any) => s.kind !== 'decant');
+  const decants = pSkus.filter((s: any) => s.kind === 'decant');
+  const skuOpt = (list: any[]) => list.map((s) => [Number(s.id), `${s.size_ml ? Number(s.size_ml) + ' مل' : s.code}${s.kind === 'decant' ? ' (تقسيمة)' : ''} — ${s.price_minor == null ? 'بلا ثمن' : mad(s.price_minor)}`] as [number, string]);
+  const branches = await sql`SELECT id, name_ar FROM branches WHERE active ORDER BY id`;
+  const brOpt = branches.map((b: any) => [Number(b.id), b.name_ar] as [number, string]);
+  const none = <p className="muted">ما عندكش الصلاحية تبدّل هاد الجزء.</p>;
+  if (pane === 'info') return edit ? <Act route="admin/products" label="حفظ المعلومات" kind="gold" fixed={{ product: { id: Number(product.id), brandId: Number(product.brand_id) } }} fields={[
+    { name: 'product.nameAr', label: 'الاسم بالعربية', required: true, def: product.name_ar }, { name: 'product.nameFr', label: 'الاسم بالفرنسية', required: true, def: product.name_fr }, { name: 'product.nameLatin', label: 'الاسم اللاتيني', required: true, def: product.name_latin },
+    { name: 'product.collectionId', label: 'المجموعة', type: 'select', options: colOpts, def: product.collection_id ? Number(product.collection_id) : '' },
+    { name: 'product.gender', label: 'الجنس (حسب الوصف الرسمي فقط)', type: 'select', options: [['men', 'رجالي'], ['women', 'نسائي'], ['unisex', 'للجنسين']], def: product.gender ?? '' },
+    { name: 'product.concentration', label: 'التركيز', def: product.concentration ?? '' }, { name: 'product.intensity', label: 'القوة 1-5', type: 'number', def: product.intensity ?? '' },
+    { name: 'product.families', label: 'العائلات (مفصولة بفاصلة)', type: 'list', def: (product.families ?? []).join(', ') }, { name: 'product.moods', label: 'المسارات (fresh, prestige, seduction…)', type: 'list', def: (product.moods ?? []).join(', ') },
+    { name: 'product.occasions', label: 'المناسبات', type: 'list', def: (product.occasions ?? []).join(', ') },
+    { name: 'product.descriptionAr', label: 'الوصف بالعربية', type: 'textarea', def: product.description_ar ?? '' }, { name: 'product.descriptionFr', label: 'الوصف بالفرنسية', type: 'textarea', def: product.description_fr ?? '' },
+    { name: 'product.seo', label: 'SEO (عنوان ووصف)', type: 'json', def: Object.keys(product.seo ?? {}).length ? product.seo : { title_ar: '', desc_ar: '', title_fr: '', desc_fr: '' } },
+  ]} /> : none;
+  if (pane === 'notes') return edit ? <ScentForm product={product} /> : none;
+  if (pane === 'photo') {
+    const pMedia = await sql`SELECT m.id, m.storage_key, m.alt_ar FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = ${product.id} ORDER BY pm.sort`;
+    return <div className="stack">
+      <div className="cg-photos">{pMedia.length === 0 && <p className="muted">مازال ما عندو حتى صورة. بلا صورة ما يمكنش يبان فالمتجر.</p>}
+        {pMedia.map((m: any, i: number) => <figure key={m.id}><img src={'/media/' + String(m.storage_key).replace(/^public\//, '')} alt={m.alt_ar ?? ''} />{i === 0 && <figcaption>الرئيسية</figcaption>}</figure>)}</div>
+      {edit ? <Upload productId={Number(product.id)} csrf={csrf} label="زيد صورة" /> : none}
+    </div>;
+  }
+  if (pane === 'price') {
+    const hist = await sql`SELECT h.sku_id, h.price_minor, h.compare_at_minor, h.reason, h.at, u.name FROM price_history h LEFT JOIN users u ON u.id = h.changed_by WHERE h.sku_id = ANY(${pSkus.map((s: any) => s.id)}) ORDER BY h.at DESC LIMIT 12`;
+    const code = new Map(pSkus.map((s: any) => [Number(s.id), s.size_ml ? `${Number(s.size_ml)} مل` : s.code]));
+    return <div className="stack">
+      {can(actor, 'price.edit') ? <Act route="admin/skus/price" label="سجّل الثمن" kind="gold" fields={[{ name: 'skuId', label: 'الحجم', type: 'select', options: skuOpt(pSkus as any[]), required: true }, { name: 'priceMinor', label: 'الثمن الجديد (درهم)', type: 'money', required: true }, { name: 'compareAtMinor', label: 'الثمن قبل التخفيض (اختياري)', type: 'money' }, { name: 'reason', label: 'السبب', required: true, def: 'تحديث الثمن' }]} /> : none}
+      {hist.length > 0 && <Table rows={hist as any[]} cols={[['الحجم', (h) => code.get(Number(h.sku_id)) ?? h.sku_id], ['الثمن', (h) => mad(h.price_minor)], ['قبل التخفيض', (h) => mad(h.compare_at_minor)], ['السبب', (h) => h.reason], ['شكون', (h) => h.name ?? ''], ['إمتى', (h) => dt(h.at)]]} />}
+    </div>;
+  }
+  if (pane === 'stock') {
+    const rows = [];
+    for (const s of full as any[]) rows.push({ size: s.size_ml ? `${Number(s.size_ml)} مل` : s.code, code: s.code, n: await inv.available(sql, Number(s.id)) });
+    return <div className="stack">
+      <Table rows={rows} cols={[['الحجم', (r) => r.size], ['الرمز', (r) => r.code], ['المتوفر للبيع', (r) => r.n]]} />
+      {can(actor, 'inventory.receive') || can(actor, 'inventory.adjust') ? <Act route="admin/inventory/receive" label="دخّل سلعة" kind="gold" fields={[{ name: 'skuId', label: 'الحجم', type: 'select', options: skuOpt(full as any[]), required: true }, { name: 'branchId', label: 'الفرع', type: 'select', options: brOpt, required: true, def: brOpt[0]?.[0] }, { name: 'qty', label: 'الكمية', type: 'number', required: true, min: 1 }, { name: 'unitCostMinor', label: 'ثمن الشرا ديال الوحدة (درهم)', type: 'money', required: true }, { name: 'reason', label: 'المرجع (فاتورة، مورد…)', required: true }]} /> : none}
+      <p className="muted" style={{ fontSize: 13 }}>لتصحيح المخزون أو الجرد أو النقل بين الفروع: <Link href={`/admin/inventory?q=${encodeURIComponent(full[0]?.code ?? product.name_latin)}`}>صفحة المخزون ←</Link> (كل حركة كتبقى مسجلة بسببها).</p>
+    </div>;
+  }
+  if (pane === 'decants') {
+    const sizes = ((await getConfig<any>(sql, 'decants')).sizes_ml ?? []).join(', ');
+    return <div className="stack">
+      <Table rows={decants as any[]} empty="مازال ما عندو حتى تقسيمة." cols={[['الحجم', (s) => `${Number(s.size_ml)} مل`], ['الثمن', (s) => s.price_minor == null ? 'بلا ثمن (مخبية)' : mad(s.price_minor)], ['الحالة', (s) => s.price_minor == null ? 'مخبية' : 'متاحة']]} />
+      <div className="row">
+        {can(actor, 'price.edit') && decants.length > 0 && <Act route="admin/skus/price" label="حط ثمن تقسيمة" kind="gold" fixed={{ compareAtMinor: null }} fields={[{ name: 'skuId', label: 'التقسيمة', type: 'select', options: skuOpt(decants as any[]), required: true }, { name: 'priceMinor', label: 'الثمن (درهم)', type: 'money', required: true }, { name: 'reason', label: 'السبب', required: true, def: 'سعر التقسيمة' }]} />}
+        {edit && <Act route="admin/skus/decants" label="زيد أحجام" kind="outline" fixed={{ productIds: [Number(product.id)] }} fields={[{ name: 'sizesMl', label: 'الأحجام بالمل (مثلا 5, 10)', required: true, def: sizes }]} />}
+      </div>
+    </div>;
+  }
+  if (pane === 'offer') {
+    const mk = can(actor, 'flash.manage');
+    return <div className="stack">
+      <h3 className="cg-h3">عرض Flash لهاد العطر</h3>
+      <Act route="admin/flash/create" label="حفظ العرض كمسودة (كيتعتمد من بعد)" kind="gold" fields={[{ name: 'skuId', label: 'الحجم', type: 'select', options: skuOpt(full as any[]), required: true }, { name: 'branchId', label: 'مصدر المخزون', type: 'select', options: brOpt, required: true, def: brOpt[0]?.[0] },
+        { name: 'titleAr', label: 'العنوان بالعربية', required: true, def: product.name_ar }, { name: 'titleFr', label: 'العنوان بالفرنسية', required: true, def: product.name_fr }, { name: 'referencePriceMinor', label: 'الثمن المرجعي', type: 'money', required: true }, { name: 'referencePriceSource', label: 'مصدر الثمن المرجعي', required: true, placeholder: 'ثمن الموقع هاد 30 يوم' },
+        { name: 'flashPriceMinor', label: 'ثمن Flash', type: 'money', required: true }, { name: 'quota', label: 'الكمية', type: 'number', required: true }, { name: 'startsAt', label: 'البداية', type: 'datetime', required: true }, { name: 'endsAt', label: 'النهاية', type: 'datetime', required: true }]} />
+      <h3 className="cg-h3">عطر النهار</h3>
+      <Act route="admin/day/choose" label="ديرو عطر النهار" kind="outline" fixed={{ productId: Number(product.id) }} fields={[{ name: 'day', label: 'النهار (YYYY-MM-DD)', required: true, placeholder: 'من غدا فما فوق' }]} />
+      {!mk && <p className="muted" style={{ fontSize: 13 }}>عروض Flash كتحتاج صلاحية Flash؛ بلاها النظام غادي يرفض الطلب.</p>}
+      <p className="muted" style={{ fontSize: 13 }}>الباقات والتخفيضات العامة فـ <Link href="/admin/promotions">Flash والعروض ←</Link></p>
+    </div>;
+  }
+  if (pane === 'delete') return <div className="stack">
+    <p>الحذف كيخبي العطر من المتجر ومن هاد اللائحة، ولكن الطلبات والفواتير القديمة كتبقى كيفما هي. تقدر ترجعو من «جدول SKU».</p>
+    {edit ? <Btn route="admin/products/status" fixed={{ productId: Number(product.id), status: 'archived' }} label={`حذف ${product.name_latin}`} kind="danger" confirm={`متأكد بغيتي تحذف ${product.name_latin} من الكتالوج؟`} /> : none}
+  </div>;
+  return null;
 }

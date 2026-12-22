@@ -457,3 +457,30 @@ async function withDayDetails(sql: Sql, pick: Awaited<ReturnType<typeof cardsFor
   const [p] = await sql`SELECT description_ar, description_fr, notes FROM products WHERE id = ${pick.id}`;
   return { ...pick, descriptionAr: p.description_ar as string | null, descriptionFr: p.description_fr as string | null, notes: p.notes, day, changesAt: nextMoroccoMidnight().toISOString(), serverNow: clock.now().toISOString() };
 }
+
+/**
+ * Back-office catalogue grid: one row per perfume with its first picture, house, status and its sizes (price, sellable
+ * stock). Decants are counted, not listed. Cost is never included here.
+ */
+export async function adminGrid(sql: Sql, actor: Actor) {
+  requirePerm(actor, 'catalog.view');
+  const prods = await sql`SELECT p.id, p.name_latin, p.name_ar, p.status, p.is_test_fixture, p.slug, b.id AS brand_id, b.name_ar AS brand, b.name_latin AS brand_latin,
+      (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id ORDER BY pm.sort LIMIT 1) AS thumb
+    FROM products p JOIN brands b ON b.id = p.brand_id
+    WHERE p.status <> 'archived'
+    ORDER BY b.sort NULLS LAST, b.id, p.name_latin`;
+  const skus = await sql`SELECT id, product_id, code, kind, size_ml, price_minor, status, low_stock_threshold FROM skus
+    WHERE product_id = ANY(${prods.map((p) => p.id)}) AND status <> 'archived' ORDER BY size_ml DESC NULLS LAST`;
+  const stock = await inv.availableMap(sql, skus.filter((s) => s.kind !== 'decant').map((s) => Number(s.id)));
+  return prods.map((p) => {
+    const mine = skus.filter((s) => Number(s.product_id) === Number(p.id));
+    return {
+      id: Number(p.id), name: p.name_latin as string, nameAr: p.name_ar as string, status: p.status as string, test: !!p.is_test_fixture, slug: p.slug as string,
+      brandId: Number(p.brand_id), brand: p.brand as string, brandLatin: p.brand_latin as string,
+      thumb: p.thumb ? '/media/' + String(p.thumb).replace(/^public\//, '') : null,
+      decants: mine.filter((s) => s.kind === 'decant').length,
+      sizes: mine.filter((s) => s.kind !== 'decant').map((s) => ({ id: Number(s.id), code: s.code as string, kind: s.kind as string, ml: s.size_ml != null ? Number(s.size_ml) : null,
+        price: s.price_minor != null ? n(s.price_minor) : null, stock: stock.get(Number(s.id)) ?? 0, low: Number(s.low_stock_threshold ?? 0), active: s.status === 'active' })),
+    };
+  });
+}
