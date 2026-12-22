@@ -105,12 +105,19 @@ export async function stampCard(sql: Sql, customerId: number) {
 export async function sixthGiftEligibility(sql: Sql, customerId: number, qualifyingMinor: number) {
   const cfg = await getConfig(sql, 'loyalty');
   const sc = cfg.stamp_card;
-  if (!cfg.enabled || !sc?.enabled || sc.sixth_threshold_minor == null) return { eligible: false, reason: 'بطاقة 5+1 غير مفعّلة' };
+  if (!cfg.enabled || !sc?.enabled) return { eligible: false, reason: 'بطاقة الأختام غير مفعّلة' };
   const [ent] = await sql`SELECT * FROM reward_entitlements WHERE customer_id = ${customerId} AND type = 'sixth_order_gift' AND status = 'available' AND (expires_at IS NULL OR expires_at > ${clock.now()}) ORDER BY id LIMIT 1`;
   if (!ent) return { eligible: false, reason: 'لا توجد هدية مستحقة بعد' };
-  const ok = sc.threshold_strict ? qualifyingMinor > sc.sixth_threshold_minor : qualifyingMinor >= sc.sixth_threshold_minor;
+  const ok = sc.sixth_threshold_minor == null || (sc.threshold_strict ? qualifyingMinor > sc.sixth_threshold_minor : qualifyingMinor >= sc.sixth_threshold_minor);
   if (!ok) return { eligible: false, entitlementId: Number(ent.id), reason: `الهدية تُمنح لطلب ${sc.threshold_strict ? 'أكثر من' : 'من'} ${sc.sixth_threshold_minor / 100} درهم (بعد الخصومات وقبل التوصيل)` };
-  return { eligible: true, entitlementId: Number(ent.id), giftSkuIds: (sc.gift_sku_ids ?? []) as number[] };
+  return { eligible: true, entitlementId: Number(ent.id), giftSkuIds: await giftSkuIds(sql, sc) };
+}
+
+/** The gifts a full stamp card can pick: the owner's listed SKUs, or every decant of the set size (e.g. 10 ml). */
+export async function giftSkuIds(sql: Sql, sc: any): Promise<number[]> {
+  if (sc?.gift_sku_ids?.length) return (sc.gift_sku_ids as number[]).map(Number);
+  if (!sc?.gift_decant_ml) return [];
+  return (await sql`SELECT s.id FROM skus s JOIN products p ON p.id = s.product_id WHERE s.kind = 'decant' AND s.size_ml = ${Number(sc.gift_decant_ml)} AND s.status <> 'archived' AND NOT s.is_test_fixture AND p.status = 'published' ORDER BY s.id`).map((r) => Number(r.id));
 }
 
 /** Reserve the gift for an order: entitlement → reserved, gift stock reserved once. */
@@ -238,4 +245,58 @@ export async function revokeGrant(sql: Sql, grantId: number, reason: string) {
   await sql`INSERT INTO credit_ledger (customer_id, type, source, amount_minor, ref_type, ref_id, grant_id, idempotency_key, at)
     VALUES (${g.customer_id}, 'reverse', ${g.source}, ${-Number(g.remaining)}, 'revoke', ${reason}, ${grantId}, ${`revoke:${grantId}`}, ${clock.now()}) ON CONFLICT DO NOTHING`;
   return Number(g.remaining);
+}
+
+/** What a signed-in customer can use at web checkout: points (in whole redemption steps) and the stamp-card gift (ADR-045). */
+export async function checkoutRewards(sql: Sql, customerId: number, branchId?: number) {
+  const cfg = await getConfig(sql, 'loyalty');
+  const bal = await pointsBalance(sql, customerId);
+  const step = Number(cfg.min_redeem_points ?? 0);
+  const value = cfg.enabled && cfg.point_value_minor ? Number(cfg.point_value_minor) : null;
+  const usable = value && step > 0 ? Math.floor(bal.available / step) * step : value ? bal.available : 0;
+  const points = { available: bal.available, pending: bal.pending, step: step || null, usable, valueMinor: value ? usable * value : 0, enabled: !!value };
+  const sc = cfg.stamp_card;
+  let gift: { options: { skuId: number; name: string; sizeMl: number; available: number }[] } | null = null;
+  if (cfg.enabled && sc?.enabled) {
+    const [ent] = await sql`SELECT id FROM reward_entitlements WHERE customer_id = ${customerId} AND type = 'sixth_order_gift' AND status = 'available' AND (expires_at IS NULL OR expires_at > ${clock.now()}) LIMIT 1`;
+    if (ent) {
+      const ids = await giftSkuIds(sql, sc);
+      const rows = ids.length ? await sql`SELECT s.id, s.size_ml, p.name_latin FROM skus s LEFT JOIN products p ON p.id = s.product_id WHERE s.id = ANY(${ids}) ORDER BY p.name_latin` : [];
+      const stock = await inv.availableMap(sql, ids, branchId);
+      gift = { options: rows.map((r) => ({ skuId: Number(r.id), name: r.name_latin, sizeMl: Number(r.size_ml), available: stock.get(Number(r.id)) ?? 0 })).filter((o) => o.available > 0) };
+    }
+  }
+  return { points, gift };
+}
+
+export type RewardsForm = { stampsRequired: number | null; giftDecantMl: number | null; pointsPerMad: number | null; redeemPoints: number | null; redeemValueMad: number | null;
+  nthOrder: number | null; nthOrderPct: number | null; referralMad: number | null; friendMad: number | null };
+
+/** The owner's four rewards in plain fields (ADR-045). An empty field turns that reward off. Published as a new settings version (rollback in history). */
+export function rewardsFromConfig(L: any, R: any): RewardsForm {
+  const sc = L?.stamp_card ?? {};
+  const val = L?.point_value_minor && L?.min_redeem_points ? (Number(L.point_value_minor) * Number(L.min_redeem_points)) / 100 : null;
+  return { stampsRequired: L?.enabled && sc.enabled ? Number(sc.stamps_required) : null, giftDecantMl: sc.gift_decant_ml ?? null,
+    pointsPerMad: L?.enabled && L.points_per_mad ? Number(L.points_per_mad) : null, redeemPoints: L?.min_redeem_points ?? null, redeemValueMad: val,
+    nthOrder: L?.nth_order?.enabled ? Number(L.nth_order.order_number) : null, nthOrderPct: L?.nth_order?.enabled && L.nth_order.bps ? Number(L.nth_order.bps) / 100 : null,
+    referralMad: R?.enabled && R.referrer_reward_minor ? Number(R.referrer_reward_minor) / 100 : null, friendMad: R?.enabled && R.friend_discount?.amount_minor ? Number(R.friend_discount.amount_minor) / 100 : null };
+}
+export async function setRewards(sql: Sql, actor: Actor, f: RewardsForm, reason: string) {
+  requirePerm(actor, 'loyalty.manage');
+  const { setConfig } = await import('../core/config');
+  const pos = (x: number | null) => (x != null && x > 0 ? x : null);
+  if ((pos(f.redeemPoints) == null) !== (pos(f.redeemValueMad) == null)) throw invalid('rewards_redeem', 'حدد عدد النقاط وقيمتها بالدرهم معًا');
+  if ((pos(f.nthOrder) == null) !== (pos(f.nthOrderPct) == null)) throw invalid('rewards_nth', 'حدد رقم الطلب ونسبة الخصم معًا');
+  if (f.nthOrderPct != null && f.nthOrderPct > 90) throw invalid('rewards_nth', 'نسبة الخصم كبيرة بزاف');
+  const stamps = pos(f.stampsRequired), ppm = pos(f.pointsPerMad), rp = pos(f.redeemPoints), rv = pos(f.redeemValueMad);
+  const loyaltyOn = !!(stamps || ppm);
+  await setConfig(sql, actor, 'loyalty', {
+    enabled: loyaltyOn, points_per_mad: ppm, min_redeem_points: rp, point_value_minor: rp && rv ? Math.round((rv * 100) / rp * 1000) / 1000 : null,
+    stamp_card: { enabled: !!stamps, stamps_required: stamps ?? 5, gift_decant_ml: pos(f.giftDecantMl) },
+    nth_order: { enabled: !!pos(f.nthOrder), order_number: pos(f.nthOrder) ?? 2, bps: pos(f.nthOrderPct) ? Math.round(f.nthOrderPct! * 100) : null },
+  }, reason);
+  const ref = pos(f.referralMad), fr = pos(f.friendMad);
+  await setConfig(sql, actor, 'referral', { enabled: !!(ref || fr), referrer_reward_minor: ref ? Math.round(ref * 100) : null, friend_discount: fr ? { amount_minor: Math.round(fr * 100) } : null }, reason);
+  await audit(sql, actor, 'loyalty.rewards_set', 'config', 'loyalty', { after: f, reason });
+  return rewardsFromConfig(await getConfig(sql, 'loyalty'), await getConfig(sql, 'referral'));
 }

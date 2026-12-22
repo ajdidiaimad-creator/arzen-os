@@ -65,8 +65,8 @@ export async function priceCart(sql: Sql, req: PriceRequest): Promise<PricingRes
   if (customerId) {
     const [c] = await sql`SELECT tier, city FROM customers WHERE id = ${customerId}`;
     const [{ k }] = await sql`SELECT COUNT(*) AS k FROM orders WHERE customer_id = ${customerId} AND status <> 'cancelled'`;
-    customer = { id: Number(customerId), tier: c?.tier, city: req.city ?? c?.city, isFirstOrder: Number(k) === 0 };
-  } else customer = { city: req.city ?? undefined, isFirstOrder: true };
+    customer = { id: Number(customerId), tier: c?.tier, city: req.city ?? c?.city, isFirstOrder: Number(k) === 0, orderCount: Number(k) };
+  } else customer = { city: req.city ?? undefined, isFirstOrder: true, orderCount: 0 };
 
   // coupon
   let coupon: PricingInput['coupon'] = null;
@@ -101,6 +101,11 @@ export async function priceCart(sql: Sql, req: PriceRequest): Promise<PricingRes
   const day = await dayPromotion(sql, req.channel);
   if (day && day.skuIds.some((id) => req.lines.some((l) => l.skuId === id))) promotions.push({ id: -2, name: `عطر اليوم −${day.pct}%`, type: 'percent', priority: 0, stackable: true, requiresCoupon: false,
     channels: [req.channel], conditions: { sku_ids: day.skuIds, exclude_flash: true }, rule: { bps: Math.round(day.pct * 100) }, minMarginBps: null, budgetRemainingMinor: null, usageRemaining: null, customerUsesLeft: null });
+  // loyalty "Nth order" discount (e.g. 10% off the 2nd order), set in the loyalty settings; competes with the other
+  // exclusive offers (the best one wins) and stacks with points and the stamp gift (ADR-045)
+  const nth = (await getConfig(sql, 'loyalty')).nth_order;
+  if (nth?.enabled && nth.bps && (customer?.orderCount ?? 0) + 1 === Number(nth.order_number)) promotions.push({ id: -3, name: `خصم الطلب رقم ${nth.order_number} −${nth.bps / 100}%`, type: 'percent', priority: 50,
+    stackable: false, requiresCoupon: false, channels: ['web', 'pos'], conditions: { exclude_flash: true }, rule: { bps: Number(nth.bps) }, minMarginBps: null, budgetRemainingMinor: null, usageRemaining: null, customerUsesLeft: null });
   const giftAvailability = new Map<number, number>();
   for (const p of promotions) if (p.type === 'gift_threshold' && p.rule?.gift_sku_id) {
     giftAvailability.set(p.rule.gift_sku_id, await inv.available(sql, p.rule.gift_sku_id, req.branchId));

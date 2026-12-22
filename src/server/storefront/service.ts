@@ -80,14 +80,14 @@ export async function setDiscovery(sql: Sql, token: string, componentSkuIds: num
 }
 
 /** Cart view priced by the SAME engine as checkout (promotions, Flash, shipping progress). */
-export async function viewCart(sql: Sql, token: string, opts: { city?: string; deliveryMethod?: 'delivery' | 'pickup' } = {}) {
+export async function viewCart(sql: Sql, token: string, opts: { city?: string; deliveryMethod?: 'delivery' | 'pickup'; customerId?: number | null; pointsToRedeem?: number } = {}) {
   const c = await cartByToken(sql, token);
   const lines = await sql`SELECT cl.sku_id, cl.qty, cl.flash_campaign_id, s.code, s.size_ml, s.kind, p.id AS product_id, p.slug, p.name_latin, p.name_ar, b.name_ar AS brand_ar, b.name_latin AS brand_latin,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id ORDER BY pm.sort LIMIT 1) AS image
     FROM cart_lines cl JOIN skus s ON s.id = cl.sku_id LEFT JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id WHERE cl.cart_id = ${c.id} ORDER BY cl.id`;
   const req = lines.map((l) => ({ skuId: Number(l.sku_id), qty: l.qty, flashCampaignId: l.flash_campaign_id ? Number(l.flash_campaign_id) : null }));
-  const pricing = req.length ? await priceCart(sql, { channel: 'web', lines: req, customerId: c.customer_id ? Number(c.customer_id) : null, couponCode: c.coupon_code, referralCode: c.referral_code,
-    city: opts.city, deliveryMethod: opts.deliveryMethod ?? 'delivery' }) : null;
+  const pricing = req.length ? await priceCart(sql, { channel: 'web', lines: req, customerId: opts.customerId ?? (c.customer_id ? Number(c.customer_id) : null), couponCode: c.coupon_code, referralCode: c.referral_code,
+    city: opts.city, deliveryMethod: opts.deliveryMethod ?? 'delivery', pointsToRedeem: opts.customerId ? opts.pointsToRedeem : undefined }) : null;
   const items = [];
   for (const l of lines) items.push({ skuId: Number(l.sku_id), qty: l.qty, flashCampaignId: l.flash_campaign_id ? Number(l.flash_campaign_id) : null, code: l.code, sizeMl: l.size_ml ? Number(l.size_ml) : null,
     kind: l.kind, productId: l.product_id ? Number(l.product_id) : null, slug: l.slug, name: l.name_latin, nameAr: l.name_ar, brandAr: l.brand_ar, brandLatin: l.brand_latin, image: l.image ? '/media/' + String(l.image).replace(/^public\//, '') : null,

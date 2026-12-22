@@ -1,3 +1,4 @@
+import { normalizeMoroccanPhone } from '../core/phone';
 /**
  * Single typed API (R30.02): every route = method + path + who may call it + zod schema + one call into a business service.
  * The storefront, POS, admin and partner portal all call the same services — no duplicated price/stock logic in the UI.
@@ -91,14 +92,23 @@ export const ROUTES: Record<string, Route> = {
     await store.setCodes(c.sql, cart.token, b);
     return store.viewCart(c.sql, cart.token, {});
   } },
-  'GET cart': { who: 'public', schema: z.object({ city: z.string().max(60).optional(), deliveryMethod: z.enum(['delivery', 'pickup']).optional() }), run: async (c, b) => (c.cart ? store.viewCart(c.sql, c.cart, b).catch(() => null) : null) },
+  'GET cart': { who: 'public', schema: z.object({ city: z.string().max(60).optional(), deliveryMethod: z.enum(['delivery', 'pickup']).optional(), pointsToRedeem: z.coerce.number().int().min(0).optional() }),
+    run: async (c, b) => (c.cart ? store.viewCart(c.sql, c.cart, { ...b, customerId: c.customer.kind === 'customer' ? c.customer.customerId : null }).catch(() => null) : null) },
+  // the signed-in customer's rewards at checkout: points they can use and the stamp-card gift they can pick (ADR-045)
+  'GET me/rewards': { who: 'public', run: async (c) => (c.customer.kind === 'customer' && c.customer.customerId ? loyalty.checkoutRewards(c.sql, c.customer.customerId, Number((await c.sql`SELECT id FROM branches WHERE kind = 'online' ORDER BY id LIMIT 1`)[0]?.id) || undefined) : null) },
   'POST checkout': { who: 'public', schema: z.object({
     branchId: id, contact: z.object({ name: z.string().min(2).max(80), phone, email: z.string().email().optional().or(z.literal('')) }),
     address: z.object({ city: z.string().min(2).max(60), district: z.string().max(80).optional(), line1: z.string().min(3).max(200), instructions: z.string().max(300).optional() }).nullish(),
     deliveryMethod: z.enum(['delivery', 'pickup']), paymentMethod: z.enum(['cod', 'store_pickup']), consent: z.object({ whatsapp: z.boolean().optional(), sms: z.boolean().optional(), email: z.boolean().optional() }).optional(),
-    pointsToRedeem: z.coerce.number().int().min(0).optional(), idempotencyKey: z.string().min(8).max(80) }),
+    pointsToRedeem: z.coerce.number().int().min(0).optional(), sixthGiftSkuId: id.nullish(), idempotencyKey: z.string().min(8).max(80) }),
     run: async (c, b) => {
       if (!c.cart) throw invalid('empty_cart', 'السلة فارغة');
+      // points and the stamp gift are spent only by the signed-in owner of the phone on the order, never by typing someone's number
+      if ((b.pointsToRedeem ?? 0) > 0 || b.sixthGiftSkuId) {
+        if (c.customer.kind !== 'customer' || !c.customer.customerId) throw forbidden('دخل لحسابك باش تستعمل نقاطك ولا هديتك');
+        const [me] = await c.sql`SELECT phone_e164 FROM customers WHERE id = ${c.customer.customerId}`;
+        if (!me || normalizeMoroccanPhone(b.contact.phone) !== me.phone_e164) throw forbidden('النقاط والهدية كيتستعملو غير برقم الحساب ديالك');
+      }
       const { consent, ...rest } = b;
       // marketing consent is optional, unticked by default, separate from the order, recorded per channel (R15.03)
       const res = await store.checkout(c.sql, shopper(c), c.cart, { ...rest, marketingConsent: consent, contact: { ...b.contact, email: b.contact.email || undefined } } as any);
@@ -358,6 +368,13 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/targets': { who: 'staff', schema: z.object({ userId: id.nullish(), branchId: id.nullish(), month: z.string(), targetMinor: minor }), run: (c, b) => bo.setTarget(c.sql, c.staff, b) },
   'POST admin/tasks': { who: 'staff', schema: z.object({ title: z.string().min(2).max(200), assignee: id.nullish(), dueAt: z.coerce.date().nullish(), link: z.string().max(300).nullish() }), run: (c, b) => bo.createTask(c.sql, c.staff, b) },
   'POST admin/tasks/done': { who: 'staff', schema: z.object({ id }), run: (c, b) => bo.completeTask(c.sql, c.staff, b.id) },
+  'POST admin/loyalty/rewards': { who: 'staff', schema: z.object({ stampsRequired: z.coerce.number().int().min(0).max(20).nullish(), giftDecantMl: z.coerce.number().int().min(0).max(50).nullish(),
+    pointsPerMad: z.coerce.number().min(0).max(100).nullish(), redeemPoints: z.coerce.number().int().min(0).max(1000000).nullish(), redeemValueMad: z.coerce.number().min(0).max(100000).nullish(),
+    nthOrder: z.coerce.number().int().min(0).max(20).nullish(), nthOrderPct: z.coerce.number().min(0).max(90).nullish(), referralMad: z.coerce.number().min(0).max(10000).nullish(), friendMad: z.coerce.number().min(0).max(10000).nullish(),
+    reason: z.string().min(2).max(200) }),
+    run: (c, b) => { const { reason, ...f } = b; const g = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? null : x);
+      return loyalty.setRewards(c.sql, c.staff, { stampsRequired: g(f.stampsRequired), giftDecantMl: g(f.giftDecantMl), pointsPerMad: g(f.pointsPerMad), redeemPoints: g(f.redeemPoints), redeemValueMad: g(f.redeemValueMad),
+        nthOrder: g(f.nthOrder), nthOrderPct: g(f.nthOrderPct), referralMad: g(f.referralMad), friendMad: g(f.friendMad) }, reason); } },
   'POST admin/loyalty/adjust': { who: 'staff', schema: z.object({ customerId: id, points: z.coerce.number().int(), reason: z.string().min(3).max(300) }), run: (c, b) => loyalty.manualAdjust(c.sql, c.staff, b.customerId, b.points, b.reason) },
   'POST data-request': { who: 'customer', schema: z.object({ type: z.enum(['access', 'correction', 'deletion', 'export']), details: z.string().max(1000).optional() }), run: (c, b) => customers.requestData(c.sql, c.customer, b.type, b.details) },
   'POST admin/customers/export': { who: 'staff', schema: z.object({ customerId: id }), run: (c, b) => customers.exportData(c.sql, c.staff, b.customerId) },

@@ -2,49 +2,49 @@ import Link from 'next/link';
 import { money, type Lang } from '@/lib/i18n';
 
 /**
- * «نادي ARZEN» band right after the hero (ADR-044). Every benefit shown comes from the loyalty and referral
- * settings in the system; while the owner has not set a value, the step says how it works without a number and
- * the band says the rewards are announced soon. Nothing here invents points, gifts or discounts.
+ * «كيفاش تربح هديتك» (ADR-044): three big steps right after the hero — sign up with your number, order,
+ * get your gift — so a visitor sees at once how to earn the reward. The reward line comes from the loyalty and
+ * referral settings; until the owner sets the rule it says the gift is announced soon. No invented reward.
  */
 export function LoyaltyClub({ loyalty: L, referral: R, lang }: { loyalty: any; referral: any; lang: Lang }) {
   const ar = lang === 'ar';
-  const pts = L?.enabled && L.points_per_mad ? Number(L.points_per_mad) : null;
-  const ptVal = L?.enabled && L.point_value_minor ? Number(L.point_value_minor) : null;
   const stamps = L?.enabled && L.stamp_card?.enabled ? Number(L.stamp_card.stamps_required ?? 5) : null;
-  const refReward = R?.enabled && R.referrer_reward_minor ? Number(R.referrer_reward_minor) : null;
-  const live = !!(pts || stamps || refReward);
+  const giftMl = stamps && L.stamp_card?.gift_decant_ml ? Number(L.stamp_card.gift_decant_ml) : null;
+  const pts = L?.enabled && L.points_per_mad ? Number(L.points_per_mad) : null;
+  const redeem = pts && L.min_redeem_points && L.point_value_minor ? { p: Number(L.min_redeem_points), v: Math.round(Number(L.min_redeem_points) * Number(L.point_value_minor)) } : null;
+  const nth = L?.nth_order?.enabled && L.nth_order.bps ? { n: Number(L.nth_order.order_number), pct: Number(L.nth_order.bps) / 100 } : null;
+  const ref = R?.enabled && R.referrer_reward_minor ? Number(R.referrer_reward_minor) : null;
+  const friend = R?.enabled && R.friend_discount?.amount_minor ? Number(R.friend_discount.amount_minor) : null;
+  const ord = (k: number) => (ar ? ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'][k] ?? `رقم ${k}` : `n°${k}`);
+  // each line comes from the rewards set in the admin panel; nothing shows until it is set
+  const order = [stamps && (ar ? 'ختم' : '1 tampon'), pts && (ar ? `${pts === 1 ? 'نقطة' : `${pts} نقاط`} على كل درهم` : `${pts} pt / MAD`)].filter(Boolean).join(ar ? ' + ' : ' + ');
+  const gifts = [
+    stamps && (ar ? `${stamps} أختام = ${giftMl ? `تقسيمة ${giftMl} ملي` : 'هدية'} مجانا` : `${stamps} tampons = ${giftMl ? `${giftMl} ml offerts` : 'un cadeau'}`),
+    redeem && (ar ? `${redeem.p} نقطة = ${money(redeem.v, lang)}` : `${redeem.p} pts = ${money(redeem.v, lang)}`),
+    nth && (ar ? `طلبك ${ord(nth.n)} −${nth.pct}%` : `−${nth.pct}% sur la commande ${ord(nth.n)}`),
+  ].filter(Boolean) as string[];
   const steps = [
-    { n: '01', icon: <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v9M9.2 9.8c0-1.3 1.2-2 2.8-2s2.8.7 2.8 1.9c0 2.8-5.6 1.4-5.6 4.4 0 1.2 1.2 2 2.8 2s2.8-.7 2.8-2" /></svg>,
-      t: ar ? 'نقاط مع كل طلب' : 'Des points à chaque commande',
-      s: pts ? (ar ? `${pts} ${pts === 1 ? 'نقطة' : 'نقاط'} على كل درهم${ptVal ? ` · النقطة كتسوى ${money(ptVal, lang)}` : ''}` : `${pts} pt / MAD${ptVal ? ` · 1 pt = ${money(ptVal, lang)}` : ''}`)
-        : (ar ? 'كل درهم كتشري بيه كيتحسب ليك نقاط فحسابك' : 'Chaque dirham dépensé crédite votre compte') },
-    { n: '02', icon: <svg viewBox="0 0 24 24" aria-hidden><rect x="3" y="8" width="18" height="13" rx="1.5" /><path d="M12 8v13M3 12.5h18M12 8c-2-4-6.5-4-6.5-1.2S12 8 12 8Zm0 0c2-4 6.5-4 6.5-1.2S12 8 12 8Z" /></svg>,
-      t: ar ? 'بطاقة الأختام' : 'La carte à tampons',
-      s: stamps ? (ar ? `${stamps} طلبات = هدية فالطلب اللي من بعد` : `${stamps} commandes = un cadeau à la suivante`)
-        : (ar ? 'كل طلب كيزيد ختم، وكتكمل البطاقة كتاخذ هدية' : 'Chaque commande ajoute un tampon, la carte pleine offre un cadeau') },
-    { n: '03', icon: <svg viewBox="0 0 24 24" aria-hidden><circle cx="8" cy="8" r="3.2" /><circle cx="17" cy="9.5" r="2.6" /><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5M13.5 15.2c1-.8 2.1-1.2 3.5-1.2 2.4 0 4 1.6 4.5 4.6" /></svg>,
-      t: ar ? 'شارك صاحبك' : 'Parrainez un proche',
-      s: refReward ? (ar ? `كتربح ${money(refReward, lang)} على كل صاحب كيطلب برابطك` : `${money(refReward, lang)} pour chaque proche qui commande`)
-        : (ar ? 'رابط خاص بيك، وكتربحو بجوج ملي صاحبك كيطلب' : 'Votre lien personnel, et vous gagnez tous les deux') },
+    { t: ar ? 'سجّل برقمك' : 'Inscrivez-vous', s: ar ? 'رقم التيليفون كافي' : 'Votre numéro suffit',
+      i: <svg viewBox="0 0 48 48" aria-hidden><rect x="14" y="4" width="20" height="40" rx="4" /><path d="M21 9h6M22 38h4" /><path d="m19 24 4 4 7-8" /></svg> },
+    { t: ar ? 'طلب عطورك' : 'Commandez', s: order ? (ar ? `كل طلب = ${order}` : `Chaque commande = ${order}`) : null,
+      i: <svg viewBox="0 0 48 48" aria-hidden><path d="M9 15h30l-2.5 27h-25Z" /><path d="M17 19v-6a7 7 0 0 1 14 0v6" /></svg> },
+    { t: ar ? 'خوذ هديتك' : 'Recevez votre cadeau', s: null, lines: gifts, gift: true,
+      i: <svg viewBox="0 0 48 48" aria-hidden><rect x="7" y="18" width="34" height="9" rx="2" /><path d="M10 27v15h28V27M24 18v24M24 18c-3-8-12-9-12-3 0 4 12 3 12 3Zm0 0c3-8 12-9 12-3 0 4-12 3-12 3Z" /></svg> },
   ];
   return (
-    <section className="lc" aria-label={ar ? 'نادي ARZEN للولاء' : 'Club fidélité ARZEN'}>
-      <div className="container lc-in" data-reveal>
-        <div className="lc-card" aria-hidden>
-          <span className="lc-card-shine" />
-          <span className="lc-card-chip" />
-          <span className="lc-card-word">ARZEN</span>
-          <span className="lc-card-sub">{ar ? 'نادي الولاء' : 'Club fidélité'}</span>
-          <span className="lc-card-no latin">•••• •••• ARZN</span>
-        </div>
-        <div className="lc-copy">
-          <span className="lc-kicker">{ar ? 'برنامج الولاء والإحالة' : 'Fidélité & parrainage'}{!live && <em className="lc-soon">{ar ? 'المكافآت كتتعلن قريبا' : 'Récompenses annoncées bientôt'}</em>}</span>
-          <h2>{ar ? <>كل عطر كتشريه <b>كيرجع ليك</b></> : <>Chaque parfum vous <b>rapporte</b></>}</h2>
-          <ol className="lc-steps">
-            {steps.map((s) => <li key={s.n}><span className="lc-ic">{s.icon}</span><span><strong>{s.t}</strong><small>{s.s}</small></span></li>)}
-          </ol>
-          <Link href="/account" className="lc-cta">{ar ? 'دخل للنادي' : 'Rejoindre le club'}<span aria-hidden>←</span></Link>
-        </div>
+    <section className="lw" aria-label={ar ? 'كيفاش تربح هديتك' : 'Comment gagner votre cadeau'}>
+      <div className="container">
+        <h2 className="lw-h">{ar ? <>كيفاش تربح <b>هديتك</b></> : <>Comment gagner votre <b>cadeau</b></>}</h2>
+        <ol className="lw-steps">
+          {steps.map((s, k) => <li key={k} className={s.gift ? 'lw-gift' : ''}>
+            <span className="lw-n latin">{k + 1}</span>
+            <span className="lw-ic">{s.i}</span>
+            <strong>{s.t}</strong>
+            {s.lines ? (s.lines.length ? <ul className="lw-gifts">{s.lines.map((g) => <li key={g}>{g}</li>)}</ul> : <small className="lw-soon">{ar ? 'الهدية كتتعلن قريبا' : 'Cadeau annoncé bientôt'}</small>) : s.s ? <small>{s.s}</small> : null}
+          </li>)}
+        </ol>
+        {(ref || friend) && <p className="lw-ref"><b>{ar ? 'شارك رابطك:' : 'Parrainez :'}</b> {ar ? [ref && `${money(ref, lang)} ليك`, friend && `${money(friend, lang)} لصاحبك`].filter(Boolean).join(' و') : [ref && `${money(ref, lang)} pour vous`, friend && `${money(friend, lang)} pour votre proche`].filter(Boolean).join(' et ')}</p>}
+        <div className="lw-go"><Link href="/account" className="lw-cta">{ar ? 'بدا دابا' : 'Commencer'}<span aria-hidden>←</span></Link></div>
       </div>
     </section>
   );

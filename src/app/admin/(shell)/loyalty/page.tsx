@@ -2,15 +2,19 @@ import Link from 'next/link';
 import { requireStaff } from '@/server/http/admin';
 import { ConfigBlock } from '@/components/admin/ConfigBlock';
 import { Table, Section, Tabs, mad, dt } from '@/components/admin/ui';
+import { Act } from '@/components/admin/Act';
+import { getConfig } from '@/server/core/config';
+import * as loyalty from '@/server/loyalty/service';
 
 /** Loyalty (points, 5+1 stamp card, tiers, store credit) and referrals — rules are owner settings, balances are ledgers. R13.* R14.* */
 export default async function Loyalty({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { sql } = await requireStaff('loyalty.manage');
-  const tab = (await searchParams).tab ?? 'overview';
+  const tab = (await searchParams).tab ?? 'rewards';
   return (
     <>
       <h1>الولاء والإحالات</h1>
-      <Tabs base="/admin/loyalty" current={tab} tabs={[['overview', 'نظرة عامة'], ['referrals', 'الإحالات'], ['rules', 'القواعد']]} />
+      <Tabs base="/admin/loyalty" current={tab} tabs={[['rewards', 'المكافآت'], ['overview', 'نظرة عامة'], ['referrals', 'الإحالات'], ['rules', 'القواعد']]} />
+      {tab === 'rewards' && <Rewards sql={sql} />}
       {tab === 'overview' && <Overview sql={sql} />}
       {tab === 'referrals' && <Referrals sql={sql} />}
       {tab === 'rules' && (
@@ -61,5 +65,30 @@ async function Referrals({ sql }: any) {
       </div>
       <Section title="سجل الإحالات"><Table rows={rows} cols={['code', ['الطلب', (r) => (r.order_id ? <Link href={`/admin/orders?id=${r.order_id}`}>{r.number}</Link> : '')], ['المُحيل', (r) => r.referrer ?? ''], ['الصديق', (r) => r.referee ?? ''], 'status', ['سبب الرفض', (r) => r.reject_reason ?? ''], ['المكافأة', (r) => mad(r.reward_minor)], ['', (r) => dt(r.created_at)]]} /></Section>
     </>
+  );
+}
+
+/** The four rewards in plain fields; the home page section and checkout follow what is saved here (ADR-045). */
+async function Rewards({ sql }: any) {
+  const f = loyalty.rewardsFromConfig(await getConfig(sql, 'loyalty'), await getConfig(sql, 'referral'));
+  const v = (x: number | null) => (x == null ? '' : String(x));
+  return (
+    <div className="panel">
+      <h3 style={{ marginTop: 0 }}>المكافآت اللي كيشوفها الزبون</h3>
+      <p className="muted">خلي الخانة خاوية باش توقف داك المكافأة. الصفحة الرئيسية والسلة والطلبات كيتبعو هاد القيم مباشرة بعد الحفظ، وكل تعديل كيتسجل فسجل النسخ (تقدر ترجع لأي نسخة من تبويب «القواعد»).</p>
+      <Act route="admin/loyalty/rewards" label="حفظ ونشر المكافآت" confirm="غادي يتطبق دابا على المتجر ونقطة البيع. متأكد؟" fields={[
+        { name: 'stampsRequired', label: '1 · بطاقة الأختام: شحال من طلب (ختم) قبل الهدية', type: 'number', def: v(f.stampsRequired) },
+        { name: 'giftDecantMl', label: '   الهدية: تقسيمة بحجم (ملي)', type: 'number', def: v(f.giftDecantMl) },
+        { name: 'pointsPerMad', label: '2 · النقاط: شحال من نقطة على كل درهم', type: 'number', def: v(f.pointsPerMad) },
+        { name: 'redeemPoints', label: '   الاستبدال: عدد النقاط…', type: 'number', def: v(f.redeemPoints) },
+        { name: 'redeemValueMad', label: '   …كيسواو شحال من درهم', type: 'number', def: v(f.redeemValueMad) },
+        { name: 'nthOrder', label: '3 · خصم على الطلب رقم', type: 'number', def: v(f.nthOrder) },
+        { name: 'nthOrderPct', label: '   نسبة الخصم (%)', type: 'number', def: v(f.nthOrderPct) },
+        { name: 'referralMad', label: '4 · الإحالة: مكافأة الزبون اللي شارك الرابط (درهم)', type: 'number', def: v(f.referralMad) },
+        { name: 'friendMad', label: '   خصم الصاحب على أول طلب (درهم)', type: 'number', def: v(f.friendMad) },
+        { name: 'reason', label: 'سبب التعديل', def: 'تحديث المكافآت' },
+      ]} />
+      <p className="muted" style={{ marginTop: 12 }}>كيفاش كيتجمعو: خصم الطلب رقم N كينافس العروض الأخرى (كيتطبق الأحسن للزبون)، والنقاط وهدية البطاقة كيتزادو فوق أي عرض. مكافأة الإحالة كتعطى للزبون ملي يدوز أجل الإرجاع على طلب صاحبو.</p>
+    </div>
   );
 }

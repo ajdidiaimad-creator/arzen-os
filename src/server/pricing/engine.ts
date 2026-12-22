@@ -28,7 +28,7 @@ export interface PricingInput {
   flash: Map<number, PricingFlash>;
   promotions: PricingPromotion[];
   coupon?: { code: string; valid: boolean; reason?: string; promotionId?: number } | null;
-  customer?: { id?: number; tier?: string; city?: string; isFirstOrder: boolean } | null;
+  customer?: { id?: number; tier?: string; city?: string; isFirstOrder: boolean; orderCount?: number } | null;
   defaultMinMarginBps: number | null;
   shipping?: { method: 'delivery' | 'pickup' | 'in_store'; zonePriceMinor?: number | null; perKgMinor?: number; freeThresholdMinor?: number | null; boxWeightG?: number; known: boolean } | null;
   referral?: { valid: boolean; reason?: string; discount?: { bps?: number; amount_minor?: number } | null } | null;

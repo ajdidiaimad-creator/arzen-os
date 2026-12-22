@@ -55,6 +55,8 @@ jobs:
         run: for d in imports/*/; do if [ -f "$d/manifest.json" ]; then npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; fi; done
       - name: Decant sizes for every perfume (owner's sizes, no prices until the owner sets them)
         run: npx tsx scripts/decant-sizes.ts
+      - name: The owner's loyalty rewards (changeable in the admin «المكافآت» form)
+        run: npx tsx scripts/loyalty-rules.ts
       - name: Put demo stock in the boutique too (transfer from the online branch)
         run: npx tsx scripts/demo-store-stock.ts 3
       - name: Read bottle colours for floral backdrops

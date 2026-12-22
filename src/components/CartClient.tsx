@@ -22,7 +22,12 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
   const [sugg, setSugg] = useState<any[]>([]);
   const itemKey = (cart?.items ?? []).map((i: any) => i.productId).join(',');
   useEffect(() => { if (itemKey) api<any[]>('GET', 'cart/suggest').then(setSugg).catch(() => setSugg([])); }, [itemKey]);
-  async function refresh(c = city, m = method) { setCart(await api('GET', 'cart', { city: c || undefined, deliveryMethod: m })); }
+  // rewards (signed-in customers): use points in whole steps, pick the stamp-card gift (ADR-045)
+  const [rw, setRw] = useState<any>(null);
+  const [usePts, setUsePts] = useState(false);
+  const [giftSku, setGiftSku] = useState<number | null>(null);
+  useEffect(() => { if (profile) api<any>('GET', 'me/rewards').then(setRw).catch(() => setRw(null)); }, [profile]);
+  async function refresh(c = city, m = method, p = usePts) { setCart(await api('GET', 'cart', { city: c || undefined, deliveryMethod: m, pointsToRedeem: p && rw?.points?.usable ? rw.points.usable : undefined })); }
   async function setQty(skuId: number, qty: number, flashCampaignId: number | null) {
     setErr(null);
     try { await api('POST', 'cart/line', { skuId, qty, flashCampaignId }); await refresh(); router.refresh(); } catch (e: any) { setErr(e.message); }
@@ -41,6 +46,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
         contact: { name: f.get('name'), phone: f.get('phone'), email: f.get('email') || '' },
         address: method === 'delivery' ? { city, district: f.get('district') || undefined, line1: f.get('line1'), instructions: f.get('instructions') || undefined } : null,
         consent: { whatsapp: f.get('c_wa') === 'on', sms: f.get('c_sms') === 'on', email: f.get('c_email') === 'on' },
+        pointsToRedeem: usePts && rw?.points?.usable ? rw.points.usable : undefined, sixthGiftSkuId: giftSku ?? undefined,
       });
       router.push(`/order/${r.trackingToken}`); router.refresh();
     } catch (e: any) { setErr(e.details?.map?.((x: any) => `${x.path}: ${x.message}`).join(' · ') || e.message); setBusy(false); }
@@ -118,9 +124,19 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
             <label className="check"><input type="checkbox" name="c_email" /> {d.consentEmail}</label>
             <small className="muted">{d.consentNote}</small>
           </fieldset>
+          {rw && (rw.points?.enabled && rw.points.usable > 0 || rw.gift) && <fieldset className="stack rw-box">
+            <legend>{lang === 'ar' ? 'مكافآتك' : 'Vos récompenses'}</legend>
+            {rw.points?.enabled && rw.points.usable > 0 && <label className="check"><input type="checkbox" checked={usePts} onChange={(e) => { setUsePts(e.target.checked); refresh(city, method, e.target.checked); }} />
+              {lang === 'ar' ? `استعمل ${rw.points.usable} نقطة (− ${money(rw.points.valueMinor, lang)})` : `Utiliser ${rw.points.usable} pts (− ${money(rw.points.valueMinor, lang)})`}</label>}
+            {rw.gift && (rw.gift.options.length ? <label className="field">{lang === 'ar' ? 'بطاقتك كملات: ختار هديتك' : 'Carte complète : choisissez votre cadeau'}
+              <select className="input" value={giftSku ?? ''} onChange={(e) => setGiftSku(e.target.value ? Number(e.target.value) : null)}>
+                <option value="">{lang === 'ar' ? 'من بعد' : 'Plus tard'}</option>{rw.gift.options.map((o: any) => <option key={o.skuId} value={o.skuId}>{o.name} · {o.sizeMl} ml</option>)}</select></label>
+              : <small className="muted">{lang === 'ar' ? 'بطاقتك كملات، ولكن ما كاينش دابا تقسيمة هدية فالمخزون. الهدية كتبقى ليك.' : 'Carte complète : aucun cadeau en stock pour l’instant, il reste à vous.'}</small>)}
+          </fieldset>}
           <dl className="stack" style={{ gap: 6, margin: 0 }}>
             <div className="row between"><dt>{d.subtotal}</dt><dd style={{ margin: 0 }}>{money(pr?.subtotalMinor, lang)}</dd></div>
             {pr?.discountMinor > 0 && <div className="row between"><dt>{d.discount}</dt><dd style={{ margin: 0 }}>− {money(pr.discountMinor, lang)}</dd></div>}
+            {giftSku && <div className="row between"><dt>{lang === 'ar' ? 'هدية بطاقة الأختام' : 'Cadeau carte'}</dt><dd style={{ margin: 0 }}>{lang === 'ar' ? 'مجانا' : 'Offert'}</dd></div>}
             <div className="row between"><dt>{d.shipping}</dt><dd style={{ margin: 0 }}>{pr?.shippingKnown ? money(pr.shippingMinor, lang) : d.shippingUnknown}</dd></div>
             <div className="row between" style={{ fontSize: 20, fontWeight: 800 }}><dt>{d.total}</dt><dd style={{ margin: 0 }}>{money(pr?.totalMinor, lang)}</dd></div>
           </dl>
