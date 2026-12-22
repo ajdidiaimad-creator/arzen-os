@@ -80,7 +80,8 @@ function Mist() {
   return <canvas ref={cv} className="hp-cv" />;
 }
 
-export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'zellige' | 'lantern' | 'arch' }) {
+type TableBottle = { slug: string; name: string; url: string };
+export function HeroLux({ lang, bg, table = [] }: { lang: Lang; bg?: 'palace'; table?: TableBottle[] }) {
   const ar = lang === 'ar';
   const notes = ar ? NOTES_AR : NOTES_FR;
   const [w, setW] = useState(0);
@@ -118,6 +119,14 @@ export function HeroLux({ lang, bg }: { lang: Lang; bg?: 'zellige' | 'lantern' |
         <div className="hp-art" role="img" aria-label="ARZEN Parfums">
           <Mist />
         </div>
+        {table.length > 0 && <div className="hp-table">
+          <div className="hp-table-row">{table.map((b, k) => (
+            <Link key={b.slug} href={`/p/${b.slug}`} className={`hp-tb hp-tb${k}`} aria-label={b.name}>
+              <img src={b.url} alt={b.name} draggable={false} />
+              <img className="hp-tb-ref" src={b.url} alt="" aria-hidden draggable={false} />
+            </Link>))}</div>
+          <span className="hp-table-top" aria-hidden />
+        </div>}
       </div>
     </section>
   );

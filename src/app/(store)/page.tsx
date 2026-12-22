@@ -1,5 +1,8 @@
 import { getSql } from '@/server/core/db';
-import { renderPage, heroFallbackPhoto, brandTiles, heroScenes } from '@/server/cms/service';
+import { renderPage, heroFallbackPhoto, brandTiles, heroScenes, heroCutouts } from '@/server/cms/service';
+
+/** Five real cut-out bottles for the hero table, one per house first (heroCutouts already interleaves houses). */
+const pickTable = <T,>(xs: T[]) => xs.slice(0, 5);
 import { HeroLux } from '@/components/HeroLux';
 import { HeroRotator } from '@/components/HeroRotator';
 import { publicDeliveryInfo } from '@/server/shipping/service';
@@ -24,8 +27,8 @@ import { dayOffer } from '@/server/catalog/day';
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string }> }) {
   const { preview, bg } = await searchParams;
-  // hero backgrounds under review (owner picks one): ?bg=zellige | lantern | arch
-  const heroBg = bg && /^(zellige|lantern|arch)$/.test(bg) ? (bg as 'zellige' | 'lantern' | 'arch') : undefined;
+  // hero backgrounds under review (owner picks one): ?bg=palace (palace photo with a table of our perfumes)
+  const heroBg = bg && /^palace$/.test(bg) ? ('palace' as const) : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -51,7 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   return (
     <div className="atelier">
-      <HeroLux lang={lang} bg={heroBg} />
+      <HeroLux lang={lang} bg={heroBg} table={heroBg ? pickTable(await heroCutouts(sql)) : []} />
 
       <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
 
