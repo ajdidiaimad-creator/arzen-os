@@ -24,8 +24,10 @@ import { dayOffer } from '@/server/catalog/day';
 
 // [left %, top %, delay s, duration s] — decorative falling petals in the hero
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
-  const { preview } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; hero?: string }> }) {
+  const { preview, hero } = await searchParams;
+  // hero backdrop concepts under review (owner picks one): ?hero=foil | monogram | light
+  const heroArt = hero && /^(foil|monogram|light)$/.test(hero) ? (hero as 'foil' | 'monogram' | 'light') : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -53,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   return (
     <div className="atelier">
       {scenes.length ? <section className="a-hero2">
-        <HeroStage scenes={scenes} lang={lang}>
+        <HeroStage scenes={scenes} lang={lang} art={heroArt}>
           <ul className="hs-trust" aria-label={ar ? 'ضماناتنا' : 'Nos garanties'}>
             <li><svg viewBox="0 0 24 24" aria-hidden><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>{ar ? 'توصيل لكل المغرب' : 'Livraison partout au Maroc'}{delivery?.freeOverMinor ? (ar ? ` · مجاني فوق ${mad(delivery.freeOverMinor)} درهم` : ` · offerte dès ${mad(delivery.freeOverMinor)} MAD`) : ''}</li>
             <li><svg viewBox="0 0 24 24" aria-hidden><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>{ar ? `أصالة مضمونة · ${total}+ عطر أصلي` : `Authenticité garantie · ${total}+ parfums`}</li>

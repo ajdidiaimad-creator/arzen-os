@@ -1735,3 +1735,30 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 .lw-gifts li { width: fit-content; justify-self: center; font-size: 15px; color: #121110; background: #FBF4E4; border: 1px solid #EADBB8; padding: 5px 14px; border-radius: 99px; white-space: nowrap; }
 .lw-ref { font-size: 15.5px !important; } .lw-ref b { color: #A8854B; }
 @media (max-width: 760px) { .lw-gifts { justify-items: start; } .lw-gifts li { font-size: 14px; justify-self: start; } }
+/* ===== hero without perfumes: ARZEN logo backdrop concepts (?hero=foil | monogram | light) ===== */
+.hs-gold { padding-bottom: .14em; margin-bottom: -.14em; } /* keeps the descenders of the gold line from being clipped */
+.hs-v-logo .hs-stage { position: relative; min-height: 460px; display: grid; place-items: center; }
+.hs-v-logo .hs-glow { opacity: .6; }
+.hl { position: relative; width: 100%; height: 100%; min-height: 420px; display: grid; place-items: center; pointer-events: none; }
+.hl-logo, .hl-emb, .hl-a { -webkit-mask: url(/brand/arzen-logo.png) center / contain no-repeat; mask: url(/brand/arzen-logo.png) center / contain no-repeat; }
+/* foil: the full logo in gold foil, a glint passing over it, a hairline under */
+.hl-foil .hl-logo { position: absolute; width: 96%; aspect-ratio: 1200 / 330; background: linear-gradient(100deg, #8C6A3A 0%, #C3A16A 30%, #F3E4BE 48%, #C3A16A 62%, #8C6A3A 100%); filter: drop-shadow(0 14px 22px rgba(120, 88, 40, .25)); animation: hl-in 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+.hl-foil .hl-glint { background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .95) 50%, transparent 62%); background-size: 300% 100%; filter: none; animation: hl-glint 5.5s ease-in-out infinite 1.2s; mix-blend-mode: screen; }
+.hl-foil .hl-line { position: absolute; bottom: 12%; width: 40%; height: 1px; background: linear-gradient(90deg, transparent, #C3A16A, transparent); }
+@keyframes hl-glint { 0%, 25% { background-position: 120% 0; } 70%, 100% { background-position: -120% 0; } }
+@keyframes hl-in { from { opacity: 0; transform: translateY(14px) scale(.97); letter-spacing: .1em; } to { opacity: 1; transform: none; } }
+/* monogram: the A of the logo, big, in a gold medal with slowly turning rings */
+.hl-mono .hl-ring { position: absolute; width: min(420px, 90%); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(195, 161, 106, .55); }
+.hl-mono .hl-ring2 { width: min(370px, 80%); border: 1px dashed rgba(195, 161, 106, .45); animation: hl-turn 40s linear infinite; }
+.hl-mono .hl-a { position: absolute; width: min(250px, 55%); aspect-ratio: 230 / 212; -webkit-mask-size: 522% auto; mask-size: 522% auto; -webkit-mask-position: 0 0; mask-position: 0 0;
+  background: linear-gradient(135deg, #8C6A3A, #E9D5A6 45%, #C3A16A 60%, #F3E4BE 75%, #8C6A3A); background-size: 200% 200%; animation: hl-pan 7s ease-in-out infinite; filter: drop-shadow(0 18px 24px rgba(120, 88, 40, .3)); translate: 4% -4%; }
+.hl-mono .hl-sub { position: absolute; bottom: calc(50% - min(160px, 36%)); letter-spacing: .6em; font-size: 14px; color: #A8854B; }
+@keyframes hl-turn { to { transform: rotate(360deg); } }
+@keyframes hl-pan { 50% { background-position: 100% 100%; } }
+/* light: the logo embossed into the ivory, a soft light beam sweeping across it */
+.hl-light .hl-emb { position: absolute; width: 100%; aspect-ratio: 1200 / 330; background: #EFE7D8; filter: drop-shadow(1px 1px 0 rgba(255, 255, 255, .95)) drop-shadow(-1px -1px 0 rgba(120, 95, 55, .28)) drop-shadow(0 18px 30px rgba(120, 95, 55, .12)); }
+.hl-light .hl-beam { position: absolute; width: 100%; aspect-ratio: 1200 / 330; -webkit-mask: url(/brand/arzen-logo.png) center / contain no-repeat; mask: url(/brand/arzen-logo.png) center / contain no-repeat;
+  background: radial-gradient(closest-side, rgba(233, 205, 140, .95), rgba(233, 205, 140, 0)) no-repeat; background-size: 35% 180%; background-position: -40% 50%; animation: hl-beam 7s ease-in-out infinite; }
+@keyframes hl-beam { 0% { background-position: -40% 50%; } 55%, 100% { background-position: 140% 50%; } }
+@media (max-width: 960px) { .hs-v-logo .hs-stage { min-height: 220px; height: 220px; } .hl { min-height: 200px; } .hl-mono .hl-ring { width: 210px; } .hl-mono .hl-ring2 { width: 184px; } .hl-mono .hl-a { width: 120px; } .hl-mono .hl-sub { bottom: 6px; font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .hl-foil .hl-logo, .hl-glint, .hl-ring2, .hl-a, .hl-beam { animation: none !important; } }
