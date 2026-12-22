@@ -3,14 +3,14 @@ import { t, type Lang } from '@/lib/i18n';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
 import { LangSwitch } from './HeaderClient';
 
-export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: number; store: { socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null } }) {
+export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: number; store: { socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string } } }) {
   const d = t(lang);
   const ar = lang === 'ar';
   const free = store.delivery?.freeOverMinor ? (store.delivery.freeOverMinor / 100).toLocaleString('en-US') : null;
   return (
     <header className="site-header m-header">
       <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : 'Aller au contenu'}</a>
-      <div className="announce">{ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`}</div>
+      {store.announce?.on !== false && <div className="announce">{(ar ? store.announce?.ar : store.announce?.fr) || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`)}</div>}
       <div className="container m-hdr">
         <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
           <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />

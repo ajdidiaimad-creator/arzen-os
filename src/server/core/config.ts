@@ -13,6 +13,8 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   theme: { colors: { background: '#FAF8F4', surface: '#F3EFE8', text: '#222522', accent: '#C3A16A', border: '#E8E2D9', accentText: '#FFFFFF', success: '#2F6B3F', warning: '#8A5A00', danger: '#8A3040' },
     fonts: { arabic: 'Tajawal', latin: 'Cormorant Garamond', headingArabic: 'Tajawal' }, radius: 14, spacing: 1, card: 'soft', grid: 'editorial',
     announcement: null, logo_media_id: null },
+  // the store's home page: which sections show and in what order, and the announcement bar (empty text = the automatic one)
+  storefront_home: { sections: [] as { key: string; on: boolean }[], announcement: { on: true, ar: '', fr: '' } },
   tax: { enabled: false, rate_bps: null, prices_include_tax: true },
   checkout: { guest_allowed: true, confirmation_policy: 'call', cod_enabled: true, online_payment_enabled: false, pickup_enabled: true },
   checkout_reservation_minutes: 30,
@@ -61,8 +63,11 @@ export async function getConfig<T = any>(sql: Sql, key: string): Promise<T> {
 }
 export function invalidateConfig(key?: string) { if (key) cache.delete(key); else cache.clear(); }
 
+/** Settings the site editors own (cms permissions) rather than the shop settings. */
+const CMS_KEYS = ['theme', 'storefront_home'];
+
 export async function saveConfigDraft(sql: Sql, actor: Actor, key: string, data: unknown, reason?: string) {
-  requirePerm(actor, key === 'theme' ? 'cms.edit' : 'settings.manage');
+  requirePerm(actor, CMS_KEYS.includes(key) ? 'cms.edit' : 'settings.manage');
   if (!(key in CONFIG_DEFAULTS)) throw invalid('unknown_config', `إعداد غير معروف: ${key}`);
   const [{ v }] = await sql`SELECT COALESCE(MAX(version),0)+1 AS v FROM config_versions WHERE key = ${key}`;
   await sql`DELETE FROM config_versions WHERE key = ${key} AND status = 'draft'`;
@@ -72,7 +77,7 @@ export async function saveConfigDraft(sql: Sql, actor: Actor, key: string, data:
 }
 
 export async function publishConfig(sql: Sql, actor: Actor, key: string, reason: string) {
-  requirePerm(actor, key === 'theme' ? 'cms.publish' : 'settings.manage');
+  requirePerm(actor, CMS_KEYS.includes(key) ? 'cms.publish' : 'settings.manage');
   const [draft] = await sql`SELECT * FROM config_versions WHERE key = ${key} AND status = 'draft'`;
   if (!draft) throw invalid('no_draft', 'لا توجد مسودة للنشر');
   const [prev] = await sql`UPDATE config_versions SET status = 'archived' WHERE key = ${key} AND status = 'published' RETURNING data, version`;

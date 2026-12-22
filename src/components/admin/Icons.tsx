@@ -52,7 +52,7 @@ export const NAV_ICON: Record<string, string> = {
   '/admin': 'home', '/admin/ai': 'ai', '/admin/setup': 'setup', '/admin/orders': 'orders', '/admin/shipping': 'shipping', '/admin/support': 'support',
   '/admin/customers': 'customers', '/pos': 'pos', '/admin/catalog': 'catalog', '/admin/inventory': 'inventory', '/admin/lab': 'lab', '/admin/purchasing': 'purchasing',
   '/admin/promotions': 'flash', '/admin/marketing': 'marketing', '/admin/social': 'social', '/admin/loyalty': 'loyalty', '/admin/partners': 'partners',
-  '/admin/finance': 'finance', '/admin/reports': 'reports', '/admin/site': 'site', '/admin/staff': 'staff', '/admin/settings': 'settings', '/admin/audit': 'audit',
+  '/admin/finance': 'finance', '/admin/reports': 'reports', '/admin/site': 'site', '/admin/store': 'store', '/admin/staff': 'staff', '/admin/settings': 'settings', '/admin/audit': 'audit',
   '/admin/account': 'account', '/': 'store',
 };
 

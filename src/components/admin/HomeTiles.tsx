@@ -16,6 +16,7 @@ const TILES: Tile[] = [
   { href: '/admin/shipping', icon: 'shipping', label: 'الشحن', k: 'toShip', hint: 'جاهزة للشحن' },
   { href: '/admin/support', icon: 'support', label: 'خدمة العملاء', k: 'tickets', hint: 'رسائل تنتظر' },
   { href: '/admin/inventory', go: '/admin/inventory?low=1', icon: 'inventory', label: 'المخزون', k: 'lowStock', hint: 'قرب تسالي', warn: true },
+  { href: '/admin/store', icon: 'store', label: 'المتجر الإلكتروني' },
   { href: '/admin/catalog', icon: 'catalog', label: 'الكتالوج' },
   { href: '/pos', icon: 'pos', label: 'نقطة البيع' },
   { href: '/admin/promotions', icon: 'flash', label: 'Flash والعروض' },

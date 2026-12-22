@@ -95,6 +95,18 @@ function body(name: string, g: string): React.ReactNode {
       <path className="m" d="M52 8l1.6 3.9 3.9 1.6-3.9 1.6L52 19l-1.6-3.9-3.9-1.6 3.9-1.6z" fill="#C39A55" />
       <path className="m b2" d="M14 9l1 2.5 2.5 1-2.5 1L14 16l-1-2.5-2.5-1 2.5-1z" fill="#C39A55" />
     </>;
+    case 'store': return <>
+      <rect x="11" y="27" width="42" height="27" rx="2" fill={CREAM} {...s} />
+      <path d="M27 54V39h10v15" fill={INK} />
+      <rect x="15" y="34" width="9" height="9" rx="1.5" fill={g} stroke={INK} strokeWidth="1.6" />
+      <rect x="40" y="34" width="9" height="9" rx="1.5" fill={g} stroke={INK} strokeWidth="1.6" />
+      <g className="m" style={{ transformOrigin: '32px 14px' }}>
+        <path d="M9 18l4-7h38l4 7z" fill={INK} />
+        <path d="M9 18h46v4a5.75 5.75 0 0 1-11.5 0 5.75 5.75 0 0 1-11.5 0 5.75 5.75 0 0 1-11.5 0A5.75 5.75 0 0 1 9 22z" fill={g} {...s} />
+        <path d="M20.5 18v4M32 18v4M43.5 18v4" stroke={INK} strokeWidth="1.4" />
+      </g>
+      <path className="m2" d="M50 6l1.3 3.2 3.2 1.3-3.2 1.3L50 15l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#C39A55" />
+    </>;
     default: return <circle cx="32" cy="32" r="18" fill={g} stroke={INK} strokeWidth="2" />;
   }
 }

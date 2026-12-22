@@ -13,6 +13,8 @@ import { LoyaltyStrip } from '@/components/SiteChrome';
 import { LoyaltyClub } from '@/components/LoyaltyClub';
 import { getConfig } from '@/server/core/config';
 import Link from 'next/link';
+import { Fragment } from 'react';
+import { homeLayout } from '@/server/cms/storefront';
 import { ProductCard } from '@/components/ProductCard';
 import { DiscoveryArt } from '@/components/DiscoveryArt';
 import { AtelierPicks } from '@/components/AtelierPicks';
@@ -22,8 +24,8 @@ import { dayOffer } from '@/server/catalog/day';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string }> }) {
-  const { preview, bg } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string }> }) {
+  const { preview, bg, draft } = await searchParams;
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
   const lang = await getLang();
@@ -32,6 +34,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const staff = preview ? await staffContext() : null;
   const page = await renderPage(sql, 'home', { lang, ...(staff?.signedIn && preview ? { actor: staff.actor, version: Number(preview) } : {}) });
   if (page && (page.published || preview) && page.blocks.length) return <><Blocks page={page} lang={lang} flashData={flashData} /><LoyaltyStrip lang={lang} /></>;
+  // the owner's section order and show/hide (back office › المتجر الإلكتروني); ?draft=1 previews the unpublished layout for signed-in editors
+  const editor = draft ? await staffContext() : null;
+  const layout = await homeLayout(sql, { draft: !!(editor?.signedIn && editor.actor.permissions.has('cms.edit')) });
   const ar = lang === 'ar';
   const liveFlash = flashData?.today?.status === 'live' ? flashData.today : null;
   const [dayPick, tiles, best, ibraq, newest] = await Promise.all([dayOffer(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
@@ -48,13 +53,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const allCut = scenes.flatMap((x) => x.items);
   const moodBottles = (keys: string[]) => { const out: typeof allCut = []; for (const b of [...scenes.filter((x) => keys.includes(x.key)).flatMap((x) => x.items), ...allCut]) { if (out.length >= 3) break; if (!out.some((o) => o.slug === b.slug)) out.push(b); } return out; };
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
-  return (
-    <div className="atelier">
-      <HeroLux lang={lang} bg={heroBg} />
-
-      <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
-
-      <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
+  const parts: Record<string, React.ReactNode> = {
+    hero: (<>
+<HeroLux lang={lang} bg={heroBg} />
+    </>),
+    loyalty: (<>
+<LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
+    </>),
+    brands: (<>
+<section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
         {[0, 1].map((row) => (
           <div key={row} className={`a-marq-row${row ? ' rev' : ''}`}>
             <div className="a-marq-track">
@@ -67,10 +74,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           </div>
         ))}
       </section>
-
-      <DayPerfume p={dayPick} lang={lang} />
-
-      <section className="container a-sec">
+    </>),
+    day: (<>
+<DayPerfume p={dayPick} lang={lang} />
+    </>),
+    moods: (<>
+<section className="container a-sec">
         <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اختار مزاجك' : 'Votre humeur'}</h2><p>{d.tasteQ}</p></div>
         <div className="a-moods" data-v="notes">
           {moods.map((m, k) => (
@@ -88,14 +97,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           ))}
         </div>
       </section>
-
-
-      <section className="a-sec a-picks-wrap">
+    </>),
+    best: (<>
+<section className="a-sec a-picks-wrap">
         <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختياراتنا الأكثر مبيعا' : 'Nos meilleures ventes'}</h2>{!best.items.some((p: any) => p.sold > 0) && <p className="a-note">{ar ? 'حتى تبدا المبيعات، هادو مختارات الأتولييه' : 'En attendant les premières ventes : la sélection de l’atelier'}</p>}<Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>
         <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
       </section>
-
-      <section className="container a-sec">
+    </>),
+    decants: (<>
+<section className="container a-sec">
         <div className="a-story a-decants" data-reveal>
           <div className="a-story-copy">
             <span className="a-kicker">{ar ? 'تقسيمات لكل العطور' : 'Décants de chaque parfum'}</span>
@@ -106,12 +116,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <DiscoveryArt items={allCut} />
         </div>
       </section>
-
-      <section className="container a-sec">
+    </>),
+    new: (<>
+<section className="container a-sec">
         <div className="a-head" data-reveal><span className="a-idx">03</span><h2>{ar ? 'وصل حديثاً' : 'Nouveautés'}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div>
         <div className="grid m-grid">{newest.items.slice(0, 10).map((p, i) => <div key={p.id} data-reveal style={{ transitionDelay: `${(i % 5) * 50}ms` }}><ProductCard p={p} lang={lang} i={i} /></div>)}</div>
       </section>
-      {reviews.items.length > 0 && (
+    </>),
+    reviews: (reviews.items.length > 0 && (
         <section className="container a-sec a-reviews" aria-label={ar ? 'آراء الزبناء' : 'Avis clients'}>
           <div className="a-head" data-reveal><h2>{ar ? 'آراء الزبناء' : 'Avis clients'}</h2>{reviews.average != null && <p>★ {reviews.average}/5 · {reviews.count} {ar ? 'تقييم من مشتريات مؤكدة' : 'avis d’achats vérifiés'}</p>}</div>
           <div className="a-reviews-row">
@@ -124,7 +136,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             ))}
           </div>
         </section>
-      )}
+      )),
+  };
+  return (
+    <div className="atelier">
+      {layout.sections.filter((x) => x.on).map((x) => <Fragment key={x.key}>{parts[x.key]}</Fragment>)}
     </div>
   );
 }

@@ -1,7 +1,9 @@
 import { getSql } from '@/server/core/db';
 import { getConfig } from '@/server/core/config';
 import { publicDeliveryInfo } from '@/server/shipping/service';
-import { lang as getLang, cartToken } from '@/server/http/context';
+import { homeLayout } from '@/server/cms/storefront';
+import { lang as getLang, cartToken, staffContext } from '@/server/http/context';
+import { cookies } from 'next/headers';
 import { t } from '@/lib/i18n';
 import { Header, Footer } from '@/components/SiteChrome';
 import { TabBar } from '@/components/TabBar';
@@ -17,6 +19,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const [logo] = store.logo_media_id ? await sql`SELECT storage_key FROM media WHERE id = ${store.logo_media_id}` : [];
   store.logoUrl = logo ? '/media/' + String(logo.storage_key).replace(/^public\//, '') : '/brand/arzen-logo.png';
   store.delivery = await publicDeliveryInfo(sql);
+  // back office › المتجر الإلكتروني; an editor previewing a draft (short-lived cookie set by «معاينة») sees the draft bar
+  const previewing = (await cookies()).get('arzen_home_draft')?.value === '1' ? await staffContext() : null;
+  store.announce = (await homeLayout(sql, { draft: !!(previewing?.signedIn && previewing.actor.permissions.has('cms.edit')) })).announcement;
   const token = await cartToken();
   let count = 0;
   if (token && /^[0-9a-f-]{36}$/i.test(token)) {
