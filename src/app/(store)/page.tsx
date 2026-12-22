@@ -24,8 +24,10 @@ import { dayOffer } from '@/server/catalog/day';
 
 // [left %, top %, delay s, duration s] — decorative falling petals in the hero
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
-  const { preview } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; club?: string }> }) {
+  const { preview, club } = await searchParams;
+  // loyalty band looks under review (owner picks one): ?club=invite | stamps | ribbon
+  const clubV = club && /^(invite|stamps|ribbon)$/.test(club) ? (club as 'invite' | 'stamps' | 'ribbon') : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -98,7 +100,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
       )}
 
-      <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
+      <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} v={clubV} />
 
       <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
         {[0, 1].map((row) => (

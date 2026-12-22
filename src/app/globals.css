@@ -1731,3 +1731,57 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
   .lc-cta { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .lc-in::after, .lc-card, .lc-card-shine { animation: none; } }
+
+/* ===== loyalty band looks under review (?club=invite | stamps | ribbon) ===== */
+.lc-x { padding: 56px 0 8px; }
+.lc-x .lc-cta { background: #121110; color: #F4EFE6; box-shadow: 0 12px 24px -14px rgba(18, 17, 16, .6); }
+.lc-x .lc-cta:hover { color: #F4EFE6; }
+.lc-x h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.15; margin: 10px 0 22px; color: #121110; }
+.lc-x h2 b { color: #A8854B; font-weight: inherit; }
+.lc-x .lc-kicker { color: #A8854B; }
+/* invite: ivory invitation with a gold wax seal, like the day sheet */
+.lci-sheet { position: relative; text-align: center; background: #FBF7EF; border-radius: 26px; padding: 64px 48px 46px; box-shadow: 0 26px 50px -36px rgba(60, 44, 20, .5); border: 1px solid #EADFCB; }
+.lci-sheet::before { content: ''; position: absolute; inset: 12px; border: 1px solid #D6BA80; border-radius: 18px; pointer-events: none; }
+.lci-seal { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #F3E4BE, #C3A16A 55%, #8C6A3A); box-shadow: 0 10px 20px -8px rgba(90, 66, 30, .6), inset 0 0 0 4px rgba(255, 255, 255, .25); }
+.lci-seal span { font-family: var(--font-display, serif); font-size: 28px; color: #4A3818; }
+.lci-sheet .lc-kicker { justify-content: center; }
+.lci-steps { list-style: none; padding: 0; margin: 0 auto 30px; max-width: 980px; display: grid; grid-template-columns: repeat(3, 1fr); }
+.lci-steps li { padding: 6px 26px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.lci-steps li + li { border-inline-start: 1px solid #E3D6BE; }
+.lci-n { font-family: var(--font-display, serif); font-size: 34px; color: #C3A16A; line-height: 1; }
+.lci-steps strong { font-size: 17px; color: #121110; }
+.lci-steps small { font-size: 13.5px; line-height: 1.6; color: #6E655A; }
+/* stamps: the stamp card itself, drawn big */
+.lcs-in { display: grid; grid-template-columns: 1fr 460px; gap: 56px; align-items: center; background: #F6F0E4; border-radius: 26px; padding: 46px 52px; }
+.lcs-mini { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 12px; }
+.lcs-mini li { display: flex; gap: 12px; align-items: center; }
+.lcs-mini .lc-ic { background: #fff; border-color: #D6BA80; } .lcs-mini .lc-ic svg { stroke: #A8854B; }
+.lcs-mini strong { display: block; font-size: 15.5px; color: #121110; } .lcs-mini small { display: block; font-size: 13px; color: #6E655A; }
+.lcs-card { background: #FFFDF8; border-radius: 22px; padding: 26px 26px 20px; border: 1px solid #E6D8BD; box-shadow: 0 30px 50px -30px rgba(60, 44, 20, .55); transform: rotate(2deg); }
+.lcs-top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed #D6BA80; padding-bottom: 14px; margin-bottom: 20px; }
+.lcs-top span { font-family: var(--font-display, serif); font-size: 24px; letter-spacing: .28em; color: #121110; } .lcs-top small { color: #A8854B; }
+.lcs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.lcs-grid span { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #D6BA80; display: grid; place-items: center; color: #CDBB98; font-size: 18px; }
+.lcs-grid span.on { border: 0; background: radial-gradient(circle at 35% 30%, #F3E4BE, #C3A16A 60%, #8C6A3A); color: #4A3818; font-family: var(--font-display, serif); font-size: 26px; transform: rotate(-12deg); box-shadow: 0 6px 12px -6px rgba(90, 66, 30, .6); }
+.lcs-grid span.gift { border: 0; background: #121110; } .lcs-grid span.gift svg { width: 44%; fill: none; stroke: #E2C68C; stroke-width: 1.5; }
+.lcs-foot { display: block; text-align: center; margin-top: 16px; color: #8A7F70; }
+/* ribbon: a full-width gold band */
+.lcr-band { background: linear-gradient(135deg, #E9D5A6 0%, #C3A16A 40%, #F3E4BE 62%, #B8955A 100%); position: relative; overflow: hidden; }
+.lcr-band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .45) 48%, transparent 60%); background-size: 260% 100%; animation: lc-sweep 6s ease-in-out infinite; pointer-events: none; }
+.lcr-in { position: relative; z-index: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 40px; align-items: center; padding-block: 34px; }
+.lcr-k { font-size: 13px; color: #4A3818; letter-spacing: .06em; }
+.lcr .lcr-title h2 { font-size: clamp(24px, 2.4vw, 32px); margin: 4px 0 8px; }
+.lcr .lc-soon { background: #121110; color: #E9D5A6; }
+.lcr-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.lcr-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.lcr-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #121110; }
+.lcr-ic svg { width: 20px; height: 20px; fill: none; stroke: #E2C68C; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lcr-steps strong { display: block; font-size: 15px; color: #121110; } .lcr-steps small { display: block; font-size: 12.5px; line-height: 1.55; color: #3B2E1A; }
+@media (max-width: 960px) {
+  .lc-x { padding: 36px 0 4px; }
+  .lci-sheet { padding: 52px 20px 30px; } .lci-steps { grid-template-columns: 1fr; gap: 18px; } .lci-steps li + li { border-inline-start: 0; border-top: 1px solid #E3D6BE; padding-top: 18px; }
+  .lcs-in { grid-template-columns: 1fr; gap: 28px; padding: 28px 20px; } .lcs-card { order: -1; transform: none; padding: 20px; } .lcs-grid { gap: 12px; }
+  .lcr-in { grid-template-columns: 1fr; gap: 20px; padding-block: 28px; } .lcr-steps { grid-template-columns: 1fr; gap: 12px; }
+  .lc-x .lc-cta { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .lcr-band::after { animation: none; } }
