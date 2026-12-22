@@ -10,6 +10,8 @@ import { lang as getLang, staffContext } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
+import { LoyaltyClub } from '@/components/LoyaltyClub';
+import { getConfig } from '@/server/core/config';
 import Link from 'next/link';
 import { ProductCard } from '@/components/ProductCard';
 import { DiscoveryArt } from '@/components/DiscoveryArt';
@@ -96,6 +98,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
       )}
 
+      <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
+
       <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
         {[0, 1].map((row) => (
           <div key={row} className={`a-marq-row${row ? ' rev' : ''}`}>
@@ -167,7 +171,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           </div>
         </section>
       )}
-      <LoyaltyStrip lang={lang} />
     </div>
   );
 }
