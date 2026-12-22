@@ -28,7 +28,7 @@ const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; hero?: string }> }) {
   const { preview, hero } = await searchParams;
   // new hero concepts under review (owner picks one): ?hero=crown | houses | deco
-  const heroV = hero === 'onyx';
+  const heroV = hero && /^(mist|vapour|fill)$/.test(hero) ? (hero as 'mist' | 'vapour' | 'fill') : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   return (
     <div className="atelier">
-      {heroV ? <HeroLux lang={lang} /> : scenes.length ? <section className="a-hero2">
+      {heroV ? <HeroLux v={heroV} lang={lang} /> : scenes.length ? <section className="a-hero2">
         <HeroStage scenes={scenes} lang={lang}>
           <ul className="hs-trust" aria-label={ar ? 'ضماناتنا' : 'Nos garanties'}>
             <li><svg viewBox="0 0 24 24" aria-hidden><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>{ar ? 'توصيل لكل المغرب' : 'Livraison partout au Maroc'}{delivery?.freeOverMinor ? (ar ? ` · مجاني فوق ${mad(delivery.freeOverMinor)} درهم` : ` · offerte dès ${mad(delivery.freeOverMinor)} MAD`) : ''}</li>

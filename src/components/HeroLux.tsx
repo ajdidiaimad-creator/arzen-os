@@ -1,57 +1,123 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 
 /**
- * Hero "Onyx": a dark stone scene lit by a warm light that follows the visitor's pointer
- * (on touch screens it drifts on its own). The ARZEN mark is engraved in the stone and the
- * light reveals its gold edge. Smoke layers move with slight depth. No perfumes, no figures.
+ * The owner's reference layout (white, big two-line headline, changing scent word, one button and a link),
+ * without perfumes, in black and gold. The large ARZEN logo moves in a way that says "perfume" (owner picks one):
+ *  mist   — a spray of fine gold mist forms the letters, then evaporates and sprays again
+ *  vapour — scent vapour rises and curls from the gold letters
+ *  fill   — liquid gold rises inside the letters, with a moving surface and small bubbles
  */
-export function HeroLux({ lang }: { lang: Lang }) {
-  const ar = lang === 'ar';
-  const ref = useRef<HTMLElement>(null);
+const NOTES_AR = ['عود', 'مسك', 'عنبر', 'ورد', 'فانيلا', 'زعفران'];
+const NOTES_FR = ['oud', 'musc', 'ambre', 'rose', 'vanille', 'safran'];
+const LOGO = '/brand/arzen-logo.png';
 
+/** Spray mist: particles leave a nozzle on the side, fly in a cone and settle into the logo's pixels. */
+function Mist() {
+  const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0, tx = 50, ty = 42, x = 50, y = 42, live = false, idle: ReturnType<typeof setTimeout> | undefined;
-    const tick = () => {
-      x += (tx - x) * 0.08; y += (ty - y) * 0.08;
-      el.style.setProperty('--lx', `${x.toFixed(2)}%`);
-      el.style.setProperty('--ly', `${y.toFixed(2)}%`);
-      el.style.setProperty('--px', ((x - 50) / 50).toFixed(3));
-      el.style.setProperty('--py', ((y - 42) / 50).toFixed(3));
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.05 ? requestAnimationFrame(tick) : 0;
+    const c = cv.current; if (!c) return;
+    const ctx = c.getContext('2d'); if (!ctx) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0, alive = true, visible = true;
+    type P = { tx: number; ty: number; sx: number; sy: number; cx: number; cy: number; d: number; s: number; g: number; vx: number; vy: number };
+    let ps: P[] = [], W = 0, H = 0, t0 = 0, solid: HTMLCanvasElement | null = null;
+    const img = new Image(); img.src = LOGO;
+    const build = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = c.clientWidth; H = c.clientHeight; if (!W || !H) return;
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const o = document.createElement('canvas'); o.width = Math.round(W); o.height = Math.round(H);
+      const ox = o.getContext('2d')!; const r = Math.min(W / img.width, H / img.height);
+      const lw = img.width * r, lh = img.height * r; ox.drawImage(img, (W - lw) / 2, (H - lh) / 2, lw, lh);
+      const data = ox.getImageData(0, 0, o.width, o.height).data;
+      // the condensed logo: gold gradient clipped to the logo, faded in once the mist has settled
+      solid = document.createElement('canvas'); solid.width = c.width; solid.height = c.height;
+      const sx = solid.getContext('2d')!; sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const gr = sx.createLinearGradient(0, 0, W, H * .6);
+      [['0', '#7E5E32'], ['.3', '#B8914F'], ['.5', '#EAD7A6'], ['.68', '#B8914F'], ['1', '#7A5A2E']].forEach(([o2, col]) => gr.addColorStop(+o2, col));
+      sx.fillStyle = gr; sx.fillRect(0, 0, W, H); sx.globalCompositeOperation = 'destination-in'; sx.drawImage(img, (W - lw) / 2, (H - lh) / 2, lw, lh);
+      const step = W < 500 ? 1.7 : 2; ps = [];
+      const nx = -W * 0.04, ny = H * 0.62; // nozzle, just outside the left edge
+      for (let y = 0; y < o.height; y += step) for (let x = 0; x < o.width; x += step) {
+        const a = data[(Math.round(y) * o.width + Math.round(x)) * 4 + 3];
+        if (a > 140) {
+          const u = Math.random();
+          const jx = x + (Math.random() - .5) * step * 1.4, jy = y + (Math.random() - .5) * step * 1.4;
+          ps.push({ tx: jx, ty: jy, sx: nx, sy: ny, cx: nx + (x - nx) * 0.45 + (Math.random() - .5) * W * .12, cy: ny + (y - ny) * 0.45 - H * (0.15 + Math.random() * .35),
+            d: (x / W) * 0.9 + Math.random() * 0.35, s: 0.6 + u * u * 1.4, g: Math.floor(Math.random() * 4), vx: (Math.random() - .3) * .5, vy: -(0.2 + Math.random() * .6) });
+        }
+      }
+      t0 = performance.now();
     };
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      const r = el.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width) * 100; ty = ((e.clientY - r.top) / r.height) * 100;
-      if (!live) { live = true; el.classList.add('hz-live'); }
-      clearTimeout(idle);
-      idle = setTimeout(() => { live = false; el.classList.remove('hz-live'); }, 4000);
-      if (!raf) raf = requestAnimationFrame(tick);
+    const golds = ['#8A6A3C', '#B8914F', '#D9BC84', '#EAD7A6'];
+    const ease = (x: number) => 1 - Math.pow(1 - x, 3);
+    const draw = (now: number) => {
+      if (!alive) return;
+      const T = reduce ? 99 : (now - t0) / 1000, cyc = 11, t = T % cyc;
+      ctx.clearRect(0, 0, W, H);
+      const sa = reduce ? 1 : t < 3.2 ? 0 : t < 4.6 ? (t - 3.2) / 1.4 : t < 8.4 ? 1 : Math.max(0, 1 - (t - 8.4) / .9);
+      if (solid && sa > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = sa * .92; ctx.drawImage(solid, 0, 0); ctx.restore(); }
+      for (const p of ps) {
+        let x: number, y: number, a: number;
+        const k = (t - p.d) / 1.5; // flight
+        if (reduce) { x = p.tx; y = p.ty; a = 1; }
+        else if (k <= 0) continue;
+        else if (k < 1) { const e = ease(k), m = 1 - e; x = m * m * p.sx + 2 * m * e * p.cx + e * e * p.tx; y = m * m * p.sy + 2 * m * e * p.cy + e * e * p.ty; a = Math.min(1, k * 2.2); }
+        else if (t < 8.4) { x = p.tx + Math.sin(T * 1.3 + p.tx * .05) * .25; y = p.ty; a = 0.88 + 0.12 * Math.sin(T * 3 + p.tx); }
+        else { const e = (t - 8.4) / 2.6; x = p.tx + p.vx * e * 60; y = p.ty + p.vy * e * 70 - e * e * 20; a = Math.max(0, 1 - e * 1.15); }
+        ctx.globalAlpha = a; ctx.fillStyle = golds[p.g]; ctx.beginPath(); ctx.arc(x, y, p.s * .75, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (!reduce && visible) raf = requestAnimationFrame(draw);
     };
-    el.addEventListener('pointermove', move);
-    return () => { el.removeEventListener('pointermove', move); cancelAnimationFrame(raf); clearTimeout(idle); };
+    img.onload = () => { build(); raf = requestAnimationFrame(draw); };
+    const ro = new ResizeObserver(() => { if (img.complete) build(); }); ro.observe(c);
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduce) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); } });
+    io.observe(c);
+    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+  }, []);
+  return <canvas ref={cv} className="hp-cv" />;
+}
+
+export function HeroLux({ v, lang }: { v: 'mist' | 'vapour' | 'fill'; lang: Lang }) {
+  const ar = lang === 'ar';
+  const notes = ar ? NOTES_AR : NOTES_FR;
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setW((x) => x + 1), 2800);
+    return () => clearInterval(t);
   }, []);
 
   return (
-    <section ref={ref} className="hz" aria-label={ar ? 'ARZEN، عطور خليجية أصلية' : 'ARZEN, parfums originaux du Golfe'}>
-      <span className="hz-stone" aria-hidden />
-      <span className="hz-smoke s1" aria-hidden /><span className="hz-smoke s2" aria-hidden />
-      <span className="hz-light" aria-hidden />
-      <div className="hz-stage">
-        <span className="hz-kick">{ar ? 'عطور الخليج الأصلية · المغرب' : 'Parfums originaux du Golfe · Maroc'}</span>
-        <div className="hz-mark" role="img" aria-label="ARZEN Parfums">
-          <span className="hz-engrave" /><span className="hz-gold" /><span className="hz-edge" />
+    <section className={`hp hp-${v}`}>
+      <div className="container hp-grid">
+        <div className="hp-copy">
+          <span className="hp-kick">{ar ? 'دار العطور الخليجية' : 'Maison de parfums du Golfe'}<i aria-hidden>·</i>{ar ? 'المغرب' : 'Maroc'}</span>
+          <h1>{ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
+          <p className="hp-line">{ar ? 'فيه ريحة' : 'Il sent'} <b key={w}>{notes[w % notes.length]}</b></p>
+          <div className="hp-ctas">
+            <Link href="/shop" className="hp-btn">{ar ? 'اكتشف المجموعة' : 'Découvrir la collection'}<span aria-hidden>←</span></Link>
+            <Link href="/match" className="hp-link">{ar ? 'لقى عطرك ف60 ثانية' : 'Votre parfum en 60 s'}</Link>
+          </div>
+          <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →'}</Link>
         </div>
-        <h1>{ar ? 'الأثر اللي كيبقى من بعدك.' : 'Le sillage qui reste après vous.'}</h1>
-        <Link href="/shop" className="hz-btn">{ar ? 'اكتشف المجموعة' : 'Découvrir la collection'}</Link>
+        <div className="hp-art" role="img" aria-label="ARZEN Parfums">
+          {v === 'mist' && <Mist />}
+          {v === 'vapour' && <>
+            <span className="hp-logo" />
+            <span className="hp-wisps" aria-hidden>{[0, 1, 2, 3, 4, 5, 6].map((k) => <i key={k} style={{ ['--k' as string]: k }} />)}</span>
+          </>}
+          {v === 'fill' && <>
+            <span className="hp-logo hp-empty" />
+            <span className="hp-liquid"><i className="hp-wave" /><i className="hp-bub" /></span>
+            <span className="hp-logo hp-shine" />
+          </>}
+        </div>
       </div>
-      <span className="hz-grain" aria-hidden />
-      <span className="hz-cue" aria-hidden />
     </section>
   );
 }

@@ -1736,53 +1736,59 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 .lw-ref { font-size: 15.5px !important; } .lw-ref b { color: #A8854B; }
 @media (max-width: 760px) { .lw-gifts { justify-items: start; } .lw-gifts li { font-size: 14px; justify-self: start; } }
 .hs-gold { padding-bottom: .14em; margin-bottom: -.14em; } /* keeps the descenders of the gold line from being clipped */
-/* ===== hero "Onyx" (?hero=onyx): stone, smoke and a light that follows the pointer ===== */
-@property --lx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-@property --ly { syntax: '<percentage>'; inherits: true; initial-value: 42%; }
-.hz { --lx: 50%; --ly: 42%; --px: 0; --py: 0; --gold: linear-gradient(115deg, #8A6A3C 0%, #D9BC84 30%, #FFF1CE 48%, #C9A468 64%, #7A5A2E 100%);
-  position: relative; isolation: isolate; overflow: hidden; min-height: min(86vh, 860px); display: grid; place-items: center; background: #090807; color: #F4EEE4; text-align: center;
-  animation: hz-orbit 16s ease-in-out infinite; }
-.hz.hz-live { animation: none; }
-@keyframes hz-orbit { 0%, 100% { --lx: 30%; --ly: 36%; } 25% { --lx: 58%; --ly: 30%; } 50% { --lx: 72%; --ly: 44%; } 75% { --lx: 44%; --ly: 50%; } }
-.hz > span { position: absolute; pointer-events: none; }
-.hz-stone { inset: -4%; background: url('/brand/hero-onyx.jpg') center / cover; opacity: 1;
-  -webkit-mask: radial-gradient(46vmax 38vmax at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,.14) 100%); mask: radial-gradient(46vmax 38vmax at var(--lx) var(--ly), #000 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,.14) 100%); transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -8px), 0) scale(1.04); z-index: -3; }
-.hz-light { inset: 0; z-index: -1; background:
-    radial-gradient(38vmax 30vmax at var(--lx) var(--ly), rgba(255, 214, 150, .32), rgba(255, 190, 110, .1) 45%, transparent 70%),
-    radial-gradient(120% 80% at 50% 115%, rgba(0, 0, 0, .9), transparent 60%),
-    radial-gradient(140% 100% at 50% 50%, transparent 45%, rgba(0, 0, 0, .75) 100%);
-  mix-blend-mode: normal; }
-.hz-smoke { width: 120%; height: 80%; left: -10%; top: 12%; background: url('/brand/hero-smoke.webp') center / 100% 100% no-repeat; opacity: .32; z-index: -2; mix-blend-mode: screen; will-change: transform; }
-.hz-smoke.s1 { animation: hz-drift 38s ease-in-out infinite alternate; translate: calc(var(--px) * 18px) calc(var(--py) * 10px); }
-.hz-smoke.s2 { top: 30%; opacity: .22; transform: scaleX(-1); animation: hz-drift2 52s ease-in-out infinite alternate; translate: calc(var(--px) * 34px) calc(var(--py) * 18px); }
-@keyframes hz-drift { from { transform: translate3d(-4%, 2%, 0) scale(1); } to { transform: translate3d(5%, -3%, 0) scale(1.12); } }
-@keyframes hz-drift2 { from { transform: scaleX(-1) translate3d(4%, 0, 0); } to { transform: scaleX(-1) translate3d(-6%, -4%, 0) scale(1.1); } }
-.hz-grain { inset: 0; background: url('/brand/grain.png'); opacity: .07; mix-blend-mode: overlay; z-index: 3; }
-.hz-stage { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 72px 20px 96px; width: 100%; }
-.hz-kick { font-size: 13px; letter-spacing: .32em; color: rgba(236, 214, 170, .85); margin-bottom: 34px; font-weight: 500; }
-html[dir='ltr'] .hz-kick { text-transform: uppercase; letter-spacing: .4em; font-size: 11px; }
-/* the mark: engraved base, gold lit by the light, a bright edge right under it */
-.hz-mark { position: relative; width: min(760px, 84vw); aspect-ratio: 1200 / 330; transform: perspective(900px) rotateY(calc(var(--px) * 4deg)) rotateX(calc(var(--py) * -3deg)); }
-.hz-mark > span { position: absolute; inset: 0; -webkit-mask: url('/brand/arzen-logo.png') center / contain no-repeat; mask: url('/brand/arzen-logo.png') center / contain no-repeat; }
-.hz-engrave { background: linear-gradient(180deg, #2A251F, #14110E); filter: drop-shadow(0 1px 0 rgba(255, 236, 200, .07)) drop-shadow(0 -1px 0 #000); }
-.hz-gold { background: var(--gold); background-size: 200% 100%; background-position: calc(100% - var(--lx)) 0; opacity: .2; }
-.hz-edge { background: radial-gradient(26vmax 22vmax at var(--lx) calc(var(--ly) * 2.4 - 50%), rgba(255, 240, 205, 1), rgba(226, 188, 120, .75) 30%, transparent 62%), var(--gold); background-blend-mode: normal; background-size: 100% 100%, 200% 100%;
-  -webkit-mask: url('/brand/arzen-logo.png') center / contain no-repeat, radial-gradient(20vmax 18vmax at var(--lx) calc(var(--ly) * 2.4 - 50%), #000 0%, rgba(0,0,0,.35) 55%, transparent 85%);
-  -webkit-mask-composite: source-in; mask: url('/brand/arzen-logo.png') center / contain no-repeat intersect, radial-gradient(20vmax 18vmax at var(--lx) calc(var(--ly) * 2.4 - 50%), #000 0%, rgba(0,0,0,.35) 55%, transparent 85%); }
-.hz h1 { margin: 64px 0 0; font-weight: 300; font-size: clamp(26px, 3.2vw, 46px); line-height: 1.35; letter-spacing: .01em; color: #F6F0E6; text-shadow: 0 2px 30px rgba(0, 0, 0, .6); }
-html[dir='ltr'] .hz h1 { font-family: var(--font-lat); font-weight: 400; font-style: italic; }
-.hz-btn { margin-top: 34px; display: inline-flex; align-items: center; gap: 10px; padding: 15px 34px; border-radius: 999px; color: #F6F0E6; font-weight: 600; font-size: 15px; letter-spacing: .04em;
-  border: 1px solid rgba(233, 207, 156, .45); background: rgba(255, 245, 225, .05); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .35s, color .35s, border-color .35s, box-shadow .35s; text-decoration: none; }
-.hz-btn:hover, .hz-btn:focus-visible { background: #E7CF9E; color: #15110C; border-color: #E7CF9E; box-shadow: 0 10px 40px rgba(231, 207, 158, .28); }
-.hz-cue { bottom: 26px; left: 50%; width: 1px; height: 44px; background: linear-gradient(rgba(233, 207, 156, 0), rgba(233, 207, 156, .7)); overflow: hidden; z-index: 2; }
-.hz-cue::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #FFF1CE; animation: hz-cue 2.4s ease-in-out infinite; }
-@keyframes hz-cue { to { top: 100%; } }
-@media (max-width: 760px) {
-  .hz { min-height: 78svh; animation-duration: 12s; }
-  .hz-stage { padding: 56px 18px 84px; }
-  .hz-kick { font-size: 11.5px; letter-spacing: .22em; margin-bottom: 26px; }
-  .hz-mark { width: 88vw; }
-  .hz h1 { margin-top: 52px; font-size: 25px; }
-  .hz-smoke { width: 220%; left: -60%; }
+/* ===== hero without perfumes (?hero=mist | vapour | fill): the owner's reference layout, black and gold, the logo moves ===== */
+.hp { --gold: linear-gradient(115deg, #7E5E32 0%, #B8914F 28%, #EAD7A6 48%, #B8914F 66%, #7A5A2E 100%); position: relative; overflow: hidden; background: radial-gradient(90% 120% at 25% 50%, #FFFFFF 0%, #FBF8F2 60%, #F5EFE4 100%); }
+.hp-grid { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); align-items: center; gap: 40px; min-height: min(78vh, 720px); padding-block: 56px; }
+.hp-copy { position: relative; z-index: 2; }
+.hp-kick { display: inline-flex; gap: 10px; font-size: 14px; font-weight: 700; color: #9A7A45; letter-spacing: .02em; }
+.hp-kick i { font-style: normal; color: #C9A468; }
+.hp h1 { margin: 26px 0 0; font-size: clamp(64px, 8.4vw, 132px); line-height: .98; font-weight: 800; letter-spacing: -.02em; color: #121110; }
+html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-size: clamp(52px, 6.4vw, 100px); letter-spacing: -.01em; }
+.hp-dot { color: #B8914F; }
+.hp-line { margin: 26px 0 0; font-size: clamp(22px, 2.2vw, 32px); color: #5E5952; font-weight: 400; }
+.hp-line b { color: #A07C42; font-weight: 800; display: inline-block; animation: hp-in .6s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes hp-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+.hp-ctas { display: flex; align-items: center; gap: 30px; margin-top: 34px; flex-wrap: wrap; }
+.hp-btn { display: inline-flex; align-items: center; gap: 16px; height: 60px; padding: 0 34px; border-radius: 999px; background: #121110; color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 14px 34px rgba(18, 17, 16, .18); transition: background .3s, box-shadow .3s; }
+.hp-btn:hover { background: #2A2621; box-shadow: 0 16px 40px rgba(160, 124, 66, .28); color: #fff; }
+.hp-btn span { color: #E2C68E; }
+.hp-link { color: #121110; font-weight: 700; font-size: 16px; border-bottom: 1.5px solid #121110; padding-bottom: 3px; }
+.hp-link:hover { color: #A07C42; border-color: #A07C42; }
+.hp-twin { display: inline-block; margin-top: 40px; color: #6B655C; font-size: 15px; border-bottom: 1px solid #D9CDB6; padding-bottom: 4px; }
+.hp-twin:hover { color: #A07C42; }
+/* the logo stage: always fully inside its half, never behind the text */
+.hp-art { position: relative; width: 100%; aspect-ratio: 1200 / 330; }
+.hp-art > span, .hp-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hp-logo { -webkit-mask: url('/brand/arzen-logo.png') center / contain no-repeat; mask: url('/brand/arzen-logo.png') center / contain no-repeat; background: var(--gold); background-size: 220% 100%; animation: hp-foil 9s ease-in-out infinite; }
+@keyframes hp-foil { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+/* vapour: wisps rise and curl from the letters */
+.hp-wisps { overflow: visible; pointer-events: none; }
+.hp-wisps i { position: absolute; bottom: 30%; left: calc(8% + var(--k) * 13%); width: 11%; aspect-ratio: 260 / 720; background: url('/brand/hero-wisp.webp') center / contain no-repeat; opacity: 0; transform-origin: 50% 100%;
+  animation: hp-rise 7.5s ease-out infinite; animation-delay: calc(var(--k) * -1.07s); mix-blend-mode: multiply; }
+.hp-wisps i:nth-child(even) { transform: scaleX(-1); animation-name: hp-rise2; width: 9%; }
+@keyframes hp-rise { 0% { opacity: 0; translate: 0 10%; scale: .7 .5; } 20% { opacity: .55; } 70% { opacity: .25; } 100% { opacity: 0; translate: 12% -70%; scale: 1.15 1.3; } }
+@keyframes hp-rise2 { 0% { opacity: 0; translate: 0 10%; scale: -.7 .5; } 20% { opacity: .45; } 70% { opacity: .2; } 100% { opacity: 0; translate: -14% -75%; scale: -1.2 1.35; } }
+.hp-vapour .hp-art { margin-top: 12%; }
+/* fill: liquid gold rises inside the letters */
+.hp-empty { background: #EFE6D4; animation: none; box-shadow: none; }
+.hp-liquid { -webkit-mask: url('/brand/arzen-logo.png') center / contain no-repeat; mask: url('/brand/arzen-logo.png') center / contain no-repeat; overflow: hidden; }
+.hp-wave { position: absolute; left: -50%; width: 200%; height: 140%; top: 100%; background: linear-gradient(180deg, #E9D39F 0%, #C9A468 18%, #9C7840 70%, #7A5A2E 100%);
+  animation: hp-level 10s cubic-bezier(.45, .05, .35, 1) infinite; }
+.hp-wave::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 28px; background: radial-gradient(18px 14px at 50% 100%, #E9D39F 98%, transparent) 0 0 / 36px 28px repeat-x; animation: hp-surf 1.6s linear infinite; }
+@keyframes hp-level { 0% { top: 102%; } 55% { top: -6%; } 80% { top: -6%; opacity: 1; } 92% { top: -6%; opacity: 0; } 100% { top: 102%; opacity: 0; } }
+@keyframes hp-surf { to { background-position: 36px 0; } }
+.hp-bub { position: absolute; inset: 0; background: radial-gradient(circle 2.5px, rgba(255, 246, 222, .9) 90%, transparent) 10% 90% / 12% 40%, radial-gradient(circle 1.8px, rgba(255, 246, 222, .8) 90%, transparent) 60% 80% / 17% 33%; animation: hp-bub 3.2s linear infinite; }
+@keyframes hp-bub { from { background-position: 10% 120%, 60% 130%; } to { background-position: 14% -20%, 56% -30%; } }
+.hp-shine { background: linear-gradient(100deg, transparent 35%, rgba(255, 250, 235, .85) 50%, transparent 65%) 0 0 / 250% 100% no-repeat; animation: hp-shine 10s ease-in-out infinite; }
+@keyframes hp-shine { 0%, 55% { background-position: 150% 0; opacity: 0; } 58% { opacity: 1; } 75%, 100% { background-position: -60% 0; opacity: 0; } }
+@media (max-width: 860px) {
+  .hp-grid { grid-template-columns: 1fr; gap: 22px; min-height: 0; padding-block: 34px 44px; }
+  .hp-art { order: -1; width: 92%; margin-inline: auto; }
+  .hp-vapour .hp-art { margin-top: 18%; }
+  .hp h1 { font-size: clamp(52px, 15vw, 78px); margin-top: 16px; }
+  .hp-line { margin-top: 16px; font-size: 22px; }
+  .hp-ctas { gap: 20px; margin-top: 24px; }
+  .hp-btn { height: 54px; padding: 0 26px; }
+  .hp-twin { margin-top: 26px; font-size: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .hz, .hz-smoke, .hz-cue::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hp-logo, .hp-wisps i, .hp-wave, .hp-wave::before, .hp-bub, .hp-shine, .hp-line b { animation: none; } .hp-wave { top: -6%; } .hp-wisps i { opacity: .3; } }
