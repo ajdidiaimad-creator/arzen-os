@@ -1,3 +1,4 @@
+import { BrandStrips } from '@/components/BrandStrips';
 import { getSql } from '@/server/core/db';
 import { renderPage, heroFallbackPhoto, brandTiles, heroScenes } from '@/server/cms/service';
 import { HeroLux } from '@/components/HeroLux';
@@ -24,8 +25,8 @@ import { dayOffer } from '@/server/catalog/day';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string }> }) {
-  const { preview, bg, draft } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string }> }) {
+  const { preview, bg, draft, brands: brandsV } = await searchParams;
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
   const lang = await getLang();
@@ -62,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     loyalty: (<>
 <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
     </>),
-    brands: (<>
+    brands: brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
 <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
         {[0, 1].map((row) => (
           <div key={row} className={`a-marq-row${row ? ' rev' : ''}`}>
