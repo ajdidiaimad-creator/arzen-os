@@ -218,36 +218,70 @@ export async function decideAction(sql: Sql, actor: Actor, id: number, approve: 
 
 // ===================== No-AI fallbacks (always available) =====================
 /** "شنو ندير اليوم؟" — deterministic morning brief from live data. Works with AI off or without a provider. */
+/** One thing to do today, from live data only. `level`: now (customers waiting), today, soon. */
+export type Task = { key: string; priority: number; level: 'now' | 'today' | 'soon'; icon: string; title: string; reason: string; metric: string; count: number | null; link: string; action: string };
+
+const ago = (d: any) => { const h = Math.floor((clock.now().getTime() - new Date(d).getTime()) / 3600000); return h < 1 ? 'أقل من ساعة' : h < 24 ? `${h} ساعة` : `${Math.floor(h / 24)} يوم`; };
+
+/**
+ * «أولويات اليوم»: what needs a person, sorted by urgency, each with its count, why, and the page that does it.
+ * Every item is permission-filtered and built from real rows (test fixtures excluded).
+ */
 export async function briefing(sql: Sql, actor: Actor) {
   requirePerm(actor, 'reports.view');
-  const tasks: { priority: number; title: string; reason: string; metric: string; link: string }[] = [];
-  const [w] = await sql`SELECT COUNT(*) AS c, MIN(created_at) AS oldest FROM orders WHERE status = 'awaiting_confirmation'`;
-  if (Number(w.c)) tasks.push({ priority: 1, title: 'أكّد الطلبات المعلقة', reason: 'طلبات تنتظر التأكيد الهاتفي', metric: `${Number(w.c)} طلب`, link: '/admin/orders?status=awaiting_confirmation' });
-  const [late] = await sql`SELECT COUNT(*) AS c FROM orders WHERE status IN ('confirmed','reserved','picking','packed') AND created_at < ${new Date(clock.now().getTime() - 48 * 3600000)}`;
-  if (Number(late.c)) tasks.push({ priority: 1, title: 'جهّز الطلبات المتأخرة', reason: 'مؤكدة منذ أكثر من 48 ساعة ولم تُشحن', metric: `${Number(late.c)} طلب`, link: '/admin/orders?late=1' });
+  const tasks: Task[] = [];
+  const add = (t: Task) => tasks.push(t);
+  if (can(actor, 'orders.view')) {
+    const [w] = await sql`SELECT COUNT(*)::int AS c, MIN(created_at) AS oldest FROM orders WHERE status IN ('created', 'awaiting_confirmation') AND NOT is_test_fixture`;
+    if (w.c) add({ key: 'confirm', priority: 1, level: 'now', icon: 'orders', title: 'أكّد الطلبات الجديدة', reason: `زبناء كيتسناو مكالمة التأكيد · أقدم واحد من ${ago(w.oldest)}`, metric: `${w.c} طلب`, count: w.c, link: '/admin/orders?status=awaiting_confirmation', action: 'أكّد دابا' });
+    const [late] = await sql`SELECT COUNT(*)::int AS c FROM orders WHERE status IN ('confirmed','reserved','picking','packed') AND created_at < ${new Date(clock.now().getTime() - 48 * 3600000)} AND NOT is_test_fixture`;
+    if (late.c) add({ key: 'late', priority: 1, level: 'now', icon: 'shipping', title: 'طلبات متأخرة ما تشحناتش', reason: 'مؤكدة من أكثر من 48 ساعة', metric: `${late.c} طلب`, count: late.c, link: '/admin/orders?late=1', action: 'شوفهم' });
+  }
+  if (can(actor, 'shipping.manage')) {
+    const [sh] = await sql`SELECT COUNT(*)::int AS c FROM orders WHERE status IN ('confirmed','reserved','picking','packed') AND created_at >= ${new Date(clock.now().getTime() - 48 * 3600000)} AND NOT is_test_fixture`;
+    if (sh.c) add({ key: 'ship', priority: 2, level: 'today', icon: 'shipping', title: 'جهّز وصيفط الطلبات المؤكدة', reason: 'باش يوصلو للزبناء فالوقت', metric: `${sh.c} طلب`, count: sh.c, link: '/admin/shipping', action: 'جهّز الشحن' });
+  }
+  if (can(actor, 'tickets.manage')) {
+    const [t] = await sql`SELECT COUNT(*)::int AS c, MIN(created_at) AS oldest FROM tickets WHERE status = 'open'`;
+    if (t.c) add({ key: 'tickets', priority: 1, level: 'now', icon: 'support', title: 'جاوب رسائل الزبناء', reason: `أقدم رسالة من ${ago(t.oldest)}`, metric: `${t.c} رسالة`, count: t.c, link: '/admin/support', action: 'جاوب' });
+  }
   if (can(actor, 'finance.view')) {
-    const cod = await sql`SELECT COALESCE(SUM(s.cod_amount_minor),0) AS s, COUNT(*) AS c FROM shipments s WHERE s.status = 'delivered' AND s.cod_amount_minor > 0
+    const [cod] = await sql`SELECT COALESCE(SUM(s.cod_amount_minor),0) AS s, COUNT(*)::int AS c FROM shipments s WHERE s.status = 'delivered' AND s.cod_amount_minor > 0
       AND NOT EXISTS (SELECT 1 FROM cod_settlement_lines l WHERE l.shipment_id = s.id) AND s.delivered_at < ${new Date(clock.now().getTime() - 7 * 86400000)}`;
-    if (Number(cod[0].c)) tasks.push({ priority: 2, title: 'طالب شركة التوصيل بأموال COD', reason: 'شحنات مسلّمة منذ أكثر من 7 أيام دون تسوية', metric: `${mad(Number(cod[0].s))} درهم (${Number(cod[0].c)} شحنة)`, link: '/admin/shipping' });
+    if (cod.c) add({ key: 'cod', priority: 2, level: 'today', icon: 'finance', title: 'طالب شركة التوصيل بفلوس COD', reason: `${cod.c} شحنة مسلّمة من أكثر من 7 أيام بلا تسوية`, metric: `${mad(Number(cod.s))} درهم`, count: cod.c, link: '/admin/shipping', action: 'تابع التسوية' });
   }
   if (can(actor, 'inventory.view')) {
     const p = await reports.productPerformance(sql, actor, { from: daysAgo(29), to: today() });
-    const low = p.all.filter((x) => x.coverDays != null && x.coverDays <= 7);
-    if (low.length) tasks.push({ priority: 2, title: 'راجع المخزون المنخفض واقترح شراء', reason: 'تغطية 7 أيام أو أقل حسب مبيعات 30 يومًا', metric: low.slice(0, 3).map((x) => `${x.code}: ${x.available}`).join('، '), link: '/admin/inventory?low=1' });
-    if (p.slow.length) tasks.push({ priority: 3, title: 'حرّك العطور الراكدة (Flash أو محتوى)', reason: 'لا مبيعات خلال 30 يومًا مع وجود مخزون', metric: `${p.slow.length} SKU`, link: '/admin/reports?slow=1' });
+    const out = p.all.filter((x: any) => x.available <= 0 && x.sold > 0);
+    const low = p.all.filter((x: any) => x.available > 0 && x.coverDays != null && x.coverDays <= 7);
+    if (out.length) add({ key: 'out', priority: 1, level: 'today', icon: 'inventory', title: 'عطور كتبيع وسالاو', reason: out.slice(0, 3).map((x: any) => x.code).join('، '), metric: `${out.length} SKU`, count: out.length, link: '/admin/inventory?low=1', action: 'عاود الطلب' });
+    if (low.length) add({ key: 'low', priority: 2, level: 'today', icon: 'inventory', title: 'مخزون غادي يسالي هاد السيمانة', reason: low.slice(0, 3).map((x: any) => `${x.code}: ${x.available}`).join('، '), metric: `${low.length} SKU`, count: low.length, link: '/admin/inventory?low=1', action: 'اقترح شراء' });
+    if (p.slow.length) add({ key: 'slow', priority: 3, level: 'soon', icon: 'flash', title: 'حرّك العطور الراكدة', reason: 'ما تباعوش هاد 30 يوم وكاين مخزون · Flash ولا محتوى', metric: `${p.slow.length} SKU`, count: p.slow.length, link: '/admin/reports?slow=1', action: 'شوف الاقتراحات' });
   }
-  const [np] = await sql`SELECT COUNT(*) AS c FROM messages WHERE status = 'needs_provider'`;
-  if (Number(np.c)) tasks.push({ priority: 3, title: 'أرسل الرسائل يدويًا أو اربط المزود', reason: 'مزود الرسائل غير مربوط', metric: `${Number(np.c)} رسالة`, link: '/admin/marketing#manual' });
+  if (can(actor, 'catalog.view')) {
+    const [np] = await sql`SELECT COUNT(DISTINCT p.id)::int AS c FROM products p JOIN skus s ON s.product_id = p.id WHERE p.status = 'published' AND s.status = 'active' AND s.kind <> 'decant' AND s.price_minor IS NULL AND NOT p.is_test_fixture`;
+    if (np.c) add({ key: 'noprice', priority: 2, level: 'today', icon: 'catalog', title: 'عطور ظاهرين بلا ثمن', reason: 'الزبون ما يقدرش يشريهم حتى تحط الثمن', metric: `${np.c} عطر`, count: np.c, link: '/admin/catalog', action: 'حط الأثمنة' });
+    const [dn] = await sql`SELECT COUNT(*)::int AS c FROM skus s JOIN products p ON p.id = s.product_id WHERE s.kind = 'decant' AND s.status = 'active' AND s.price_minor IS NULL AND p.status = 'published' AND NOT p.is_test_fixture`;
+    if (dn.c) add({ key: 'decants', priority: 3, level: 'soon', icon: 'catalog', title: 'تقسيمات مخبية حيت ما عندهاش ثمن', reason: 'حط الثمن وكتبان فالمتجر وفنقطة البيع', metric: `${dn.c} تقسيمة`, count: dn.c, link: '/admin/catalog?tab=decants', action: 'حط الأثمنة' });
+  }
+  if (can(actor, 'cms.edit')) {
+    const [rv] = await sql`SELECT COUNT(*)::int AS c FROM reviews WHERE status = 'pending'`;
+    if (rv.c) add({ key: 'reviews', priority: 2, level: 'today', icon: 'chat', title: 'تقييمات كتسنى الموافقة', reason: 'التقييمات المنشورة كتزيد الثقة فالمتجر', metric: `${rv.c} تقييم`, count: rv.c, link: '/admin/catalog?tab=reviews', action: 'راجع' });
+  }
+  const [nm] = await sql`SELECT COUNT(*)::int AS c FROM messages WHERE status = 'needs_provider'`;
+  if (nm.c) add({ key: 'messages', priority: 3, level: 'soon', icon: 'marketing', title: 'صيفط الرسائل يدويًا ولا اربط المزود', reason: 'مزود الرسائل مازال ما مربوطش', metric: `${nm.c} رسالة`, count: nm.c, link: '/admin/marketing#manual', action: 'صيفط' });
   const errs = await sql`SELECT provider FROM integration_connections WHERE status = 'error'`;
-  if (errs.length) tasks.push({ priority: 2, title: 'أصلح ربط المزودين', reason: 'آخر محاولة فشلت', metric: errs.map((e) => e.provider).join('، '), link: '/admin/settings#integrations' });
+  if (errs.length) add({ key: 'integrations', priority: 2, level: 'today', icon: 'settings', title: 'صلّح ربط المزودين', reason: 'آخر محاولة فشلات: ' + errs.map((e) => e.provider).join('، '), metric: `${errs.length}`, count: errs.length, link: '/admin/settings#integrations', action: 'صلّح' });
   const [fl] = await sql`SELECT COUNT(*) AS c FROM flash_campaigns WHERE status IN ('scheduled','live') AND (starts_at AT TIME ZONE ${TZ})::date = ${today()}::date`;
   const health: any = { date: today(), flash_today: Number(fl.c) > 0 };
   if (can(actor, 'finance.view')) {
     const y = await finance.profitAndLoss(sql, actor, { from: daysAgo(1), to: daysAgo(1) });
     health.yesterday = { net_sales_mad: mad(y.netSalesMinor), gross_profit_mad: mad(y.grossProfitMinor) };
   }
-  if (!health.flash_today) tasks.push({ priority: 3, title: 'جهّز عرض Flash القادم', reason: 'لا يوجد عرض مجدول اليوم', metric: '—', link: '/admin/promotions#flash' });
-  return { source: 'orders, shipments, ledger, stock, messages, integrations', health, tasks: tasks.sort((a, b) => a.priority - b.priority).slice(0, 5) };
+  if (!health.flash_today && can(actor, 'flash.manage')) add({ key: 'flash', priority: 3, level: 'soon', icon: 'flash', title: 'جهّز عرض Flash الجاي', reason: 'ما كاين حتى عرض مبرمج اليوم', metric: '—', count: null, link: '/admin/promotions#flash', action: 'برمج عرض' });
+  const order = { now: 0, today: 1, soon: 2 };
+  tasks.sort((a, b) => order[a.level] - order[b.level] || a.priority - b.priority || (b.count ?? 0) - (a.count ?? 0));
+  return { source: 'orders, shipments, tickets, ledger, stock, catalogue, reviews, messages, integrations', health, tasks: tasks.slice(0, 8), total: tasks.length };
 }
 
 /** Flash suggestions (R07.06): stock, margin after discount vs minimum, no recent repeat, demand. Cost visible only with cost permission. */

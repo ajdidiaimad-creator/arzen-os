@@ -9,6 +9,7 @@ import { AiChat } from '@/components/admin/AiChat';
 import { AIcon } from '@/components/admin/Icons';
 import { Num } from '@/components/admin/DashFx';
 import { HomeTiles } from '@/components/admin/HomeTiles';
+import { Priorities } from '@/components/admin/Priorities';
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Africa/Casablanca' }).format(new Date()));
@@ -65,6 +66,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {denied && <div className="alert alert-warn">ليست لديك صلاحية: {denied}</div>}
 
       <div className="hx-two">
+        {brief && <Priorities tasks={brief.tasks} total={brief.total} />}
         {dash && <section className="hx-card hx-ledger">
           <div className="hx-card-h"><h2>الأرقام</h2>
             <nav className="chips" aria-label="الفترة">{[['today', 'اليوم'], ['7d', '7 أيام'], ['30d', '30 يوم']].map(([k, l]) => <Link key={k} href={q(`range=${k}`)} className={`chip ${range === k ? 'on' : ''}`}>{l}</Link>)}</nav>
@@ -80,14 +82,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               );
             })}
           </dl>
-        </section>}
-        {brief && <section className="hx-card stack">
-          <div className="hx-card-h"><h2><AIcon name="ai" size={20} /> أولويات اليوم</h2></div>
-          {brief.tasks.length === 0 && <p className="muted">لا توجد مهام عاجلة.</p>}
-          {brief.tasks.map((t: any, i: number) => (
-            <Link key={i} href={t.link} className="dpr"><span className="dpr-n">{i + 1}</span><span><b>{t.title}</b><small>{t.reason} · {t.metric}</small></span></Link>
-          ))}
-          <small className="muted">المصدر: {brief.source}</small>
         </section>}
       </div>
       {can(actor, 'ai.use') && <div className="hx-card hx-ai"><AiChat suggestions={['شحال ربحنا اليوم بعد المصاريف؟', 'شنو أحسن عطر نحطو فـ Flash غدا؟', 'شنو المخزون اللي قرب يسالي؟', 'عطيني ملخص الأسبوع']} /></div>}
