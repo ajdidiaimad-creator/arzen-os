@@ -1771,7 +1771,7 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 @media (prefers-reduced-motion: reduce) { .hp-line b { animation: none; } }
 /* hero backgrounds, Moroccan and dark (owner picks one): zellige, lantern light, carved arch. The background runs from the very top. */
 .hp-bg { background-color: #120d09; background-size: cover; background-position: left top; margin-top: calc(-1 * var(--hdr-h, 0px)); padding-top: var(--hdr-h, 0px); }
-.hp-bg-palace { background-image: url('/brand/hero-palace.jpg'); } /* placeholder until the owner's palace photo arrives */
+.hp-bg-palace { background-image: url('/brand/hero-riad.jpg'); background-position: center bottom; } /* our own 3D render: riad at night with our bottles */
 .hp-bg::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgba(10, 7, 5, .55) 0%, rgba(10, 7, 5, .2) 40%, transparent 60%), linear-gradient(180deg, rgba(10, 7, 5, .45) 0%, transparent 22%); }
 .hp-bg h1 { color: #F6F0E6; text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
 .hp-bg .hp-kick { color: #D9BC84; }
@@ -1804,23 +1804,11 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 }
 .hp-bg .hp-art::before { content: ''; position: absolute; inset: -45% -8%; background: radial-gradient(closest-side, rgba(10, 7, 5, .62), rgba(10, 7, 5, .3) 60%, transparent); pointer-events: none; }
 .hdr-over .m-header:not(.hdr-solid) .m-nav-row a.m-nav-hot { color: #E2C68E !important; }
-/* the table of real perfumes under the logo (palace scene) */
-.hp-bg .hp-grid { grid-template-areas: 'copy art' 'copy table'; grid-template-rows: auto auto; align-content: center; row-gap: 0; }
-.hp-bg .hp-copy { grid-area: copy; } .hp-bg .hp-art { grid-area: art; } .hp-table { grid-area: table; position: relative; margin-top: 18px; }
-.hp-table-row { position: relative; z-index: 2; display: flex; justify-content: center; align-items: flex-end; gap: 2%; height: clamp(150px, 15vw, 230px); padding-inline: 4%; }
-.hp-tb { position: relative; height: 100%; display: flex; align-items: flex-end; transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
-.hp-tb:hover { transform: translateY(-6px); }
-.hp-tb img { height: 100%; width: auto; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45)); }
-.hp-tb1, .hp-tb3 { height: 84%; } .hp-tb0, .hp-tb4 { height: 70%; }
-.hp-tb-ref { position: absolute; top: 100%; left: 0; transform: scaleY(-1); opacity: .22; filter: blur(1px) !important;
-  -webkit-mask: linear-gradient(to top, #000, transparent 45%); mask: linear-gradient(to top, #000, transparent 45%); pointer-events: none; }
-.hp-table-top { position: absolute; left: -6%; right: -6%; bottom: -46px; height: 52px; z-index: 1; border-top: 1px solid rgba(226, 198, 142, .55);
-  background: linear-gradient(180deg, rgba(40, 28, 18, .92), rgba(16, 11, 7, .96)), radial-gradient(60% 100% at 50% 0%, rgba(226, 198, 142, .25), transparent);
-  box-shadow: 0 -1px 0 rgba(255, 240, 210, .12), 0 20px 40px rgba(0, 0, 0, .5); border-radius: 2px; }
-.hp-bg .hp-grid { padding-bottom: 90px; }
+/* riad scene: the bottles are in the picture (lower left), the logo sits above them, the copy on the dark right */
+.hp-bg-palace .hp-grid { min-height: min(92vh, 900px); align-items: start; padding-top: 70px; }
+.hp-bg-palace .hp-art { margin-top: 10px; }
+.hp-bg-palace::before { background: linear-gradient(270deg, rgba(8, 5, 3, .7) 0%, rgba(8, 5, 3, .35) 38%, transparent 60%), linear-gradient(180deg, rgba(8, 5, 3, .55) 0%, transparent 30%); }
 @media (max-width: 860px) {
-  .hp-bg .hp-grid { grid-template-areas: 'art' 'table' 'copy'; grid-template-columns: 1fr; padding-bottom: 40px; }
-  .hp-table { margin-top: 8px; margin-bottom: 40px; }
-  .hp-table-row { height: 130px; }
-  .hp-table-top { bottom: -34px; height: 38px; }
+  .hp-bg-palace { background-position: 62% bottom; }
+  .hp-bg-palace .hp-grid { min-height: 0; padding-top: 30px; padding-bottom: 300px; }
 }
