@@ -21,11 +21,8 @@ import { dayOffer } from '@/server/catalog/day';
 
 // [left %, top %, delay s, duration s] — decorative falling petals in the hero
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; day?: string; marq?: string }> }) {
-  const { preview, day, marq } = await searchParams;
-  // concepts under review (owner picks one each): ?day=edit | cal | trio and ?marq=ink | tiles | foil
-  const dayV = day && /^(edit|cal|trio)$/.test(day) ? day : undefined;
-  const marqV = marq && /^(ink|tiles|foil)$/.test(marq) ? marq : undefined;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
+  const { preview } = await searchParams;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -99,7 +96,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
       )}
 
-      <section className="a-marq" data-v={marqV} aria-label={ar ? 'الدور' : 'Les maisons'}>
+      <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
         {[0, 1].map((row) => (
           <div key={row} className={`a-marq-row${row ? ' rev' : ''}`}>
             <div className="a-marq-track">
@@ -113,7 +110,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         ))}
       </section>
 
-      <DayPerfume p={dayPick} lang={lang} v={dayV} />
+      <DayPerfume p={dayPick} lang={lang} />
 
       <section className="container a-sec">
         <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اختار مزاجك' : 'Votre humeur'}</h2><p>{d.tasteQ}</p></div>
