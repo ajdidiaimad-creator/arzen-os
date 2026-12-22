@@ -1732,56 +1732,63 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 }
 @media (prefers-reduced-motion: reduce) { .lc-in::after, .lc-card, .lc-card-shine { animation: none; } }
 
-/* ===== loyalty band looks under review (?club=invite | stamps | ribbon) ===== */
-.lc-x { padding: 56px 0 8px; }
-.lc-x .lc-cta { background: #121110; color: #F4EFE6; box-shadow: 0 12px 24px -14px rgba(18, 17, 16, .6); }
-.lc-x .lc-cta:hover { color: #F4EFE6; }
-.lc-x h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.15; margin: 10px 0 22px; color: #121110; }
-.lc-x h2 b { color: #A8854B; font-weight: inherit; }
-.lc-x .lc-kicker { color: #A8854B; }
-/* invite: ivory invitation with a gold wax seal, like the day sheet */
-.lci-sheet { position: relative; text-align: center; background: #FBF7EF; border-radius: 26px; padding: 64px 48px 46px; box-shadow: 0 26px 50px -36px rgba(60, 44, 20, .5); border: 1px solid #EADFCB; }
-.lci-sheet::before { content: ''; position: absolute; inset: 12px; border: 1px solid #D6BA80; border-radius: 18px; pointer-events: none; }
-.lci-seal { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #F3E4BE, #C3A16A 55%, #8C6A3A); box-shadow: 0 10px 20px -8px rgba(90, 66, 30, .6), inset 0 0 0 4px rgba(255, 255, 255, .25); }
-.lci-seal span { font-family: var(--font-display, serif); font-size: 28px; color: #4A3818; }
-.lci-sheet .lc-kicker { justify-content: center; }
-.lci-steps { list-style: none; padding: 0; margin: 0 auto 30px; max-width: 980px; display: grid; grid-template-columns: repeat(3, 1fr); }
-.lci-steps li { padding: 6px 26px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
-.lci-steps li + li { border-inline-start: 1px solid #E3D6BE; }
-.lci-n { font-family: var(--font-display, serif); font-size: 34px; color: #C3A16A; line-height: 1; }
-.lci-steps strong { font-size: 17px; color: #121110; }
-.lci-steps small { font-size: 13.5px; line-height: 1.6; color: #6E655A; }
-/* stamps: the stamp card itself, drawn big */
-.lcs-in { display: grid; grid-template-columns: 1fr 460px; gap: 56px; align-items: center; background: #F6F0E4; border-radius: 26px; padding: 46px 52px; }
-.lcs-mini { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 12px; }
-.lcs-mini li { display: flex; gap: 12px; align-items: center; }
-.lcs-mini .lc-ic { background: #fff; border-color: #D6BA80; } .lcs-mini .lc-ic svg { stroke: #A8854B; }
-.lcs-mini strong { display: block; font-size: 15.5px; color: #121110; } .lcs-mini small { display: block; font-size: 13px; color: #6E655A; }
-.lcs-card { background: #FFFDF8; border-radius: 22px; padding: 26px 26px 20px; border: 1px solid #E6D8BD; box-shadow: 0 30px 50px -30px rgba(60, 44, 20, .55); transform: rotate(2deg); }
-.lcs-top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed #D6BA80; padding-bottom: 14px; margin-bottom: 20px; }
-.lcs-top span { font-family: var(--font-display, serif); font-size: 24px; letter-spacing: .28em; color: #121110; } .lcs-top small { color: #A8854B; }
-.lcs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.lcs-grid span { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #D6BA80; display: grid; place-items: center; color: #CDBB98; font-size: 18px; }
-.lcs-grid span.on { border: 0; background: radial-gradient(circle at 35% 30%, #F3E4BE, #C3A16A 60%, #8C6A3A); color: #4A3818; font-family: var(--font-display, serif); font-size: 26px; transform: rotate(-12deg); box-shadow: 0 6px 12px -6px rgba(90, 66, 30, .6); }
-.lcs-grid span.gift { border: 0; background: #121110; } .lcs-grid span.gift svg { width: 44%; fill: none; stroke: #E2C68C; stroke-width: 1.5; }
-.lcs-foot { display: block; text-align: center; margin-top: 16px; color: #8A7F70; }
-/* ribbon: a full-width gold band */
-.lcr-band { background: linear-gradient(135deg, #E9D5A6 0%, #C3A16A 40%, #F3E4BE 62%, #B8955A 100%); position: relative; overflow: hidden; }
-.lcr-band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .45) 48%, transparent 60%); background-size: 260% 100%; animation: lc-sweep 6s ease-in-out infinite; pointer-events: none; }
-.lcr-in { position: relative; z-index: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 40px; align-items: center; padding-block: 34px; }
-.lcr-k { font-size: 13px; color: #4A3818; letter-spacing: .06em; }
-.lcr .lcr-title h2 { font-size: clamp(24px, 2.4vw, 32px); margin: 4px 0 8px; }
-.lcr .lc-soon { background: #121110; color: #E9D5A6; }
-.lcr-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.lcr-steps li { display: flex; gap: 10px; align-items: flex-start; }
-.lcr-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #121110; }
-.lcr-ic svg { width: 20px; height: 20px; fill: none; stroke: #E2C68C; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.lcr-steps strong { display: block; font-size: 15px; color: #121110; } .lcr-steps small { display: block; font-size: 12.5px; line-height: 1.55; color: #3B2E1A; }
+/* ===== loyalty concepts on real perfumes (?club=journey | gift | orbit) ===== */
+.ls { padding: 60px 0 10px; overflow: hidden; }
+.ls-copy { position: relative; z-index: 2; }
+.ls-k { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: #A8854B; font-size: 13px; letter-spacing: .05em; }
+.ls-soon { font-style: normal; font-size: 12px; color: #121110; background: linear-gradient(135deg, #F3E4BE, #C3A16A); padding: 3px 10px; border-radius: 99px; }
+.ls h2 { font-size: clamp(30px, 3.8vw, 50px); line-height: 1.12; margin: 10px 0 14px; color: #121110; }
+.ls h2 b { font-weight: inherit; background: linear-gradient(135deg, #B8955A, #E2C68C 50%, #A8854B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ls-ways { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #4A4238; font-size: 15px; margin: 0 0 22px; }
+.ls-ways i { font-style: normal; color: #C3A16A; margin-inline-end: 12px; font-size: 11px; }
+.ls-cta { display: inline-flex; gap: 10px; align-items: center; padding: 13px 28px; border-radius: 99px; background: #121110; color: #F4EFE6; font-weight: 600; box-shadow: 0 12px 24px -14px rgba(18, 17, 16, .6); transition: transform .2s; }
+.ls-cta:hover { color: #F4EFE6; transform: translateY(-2px); }
+.ls-giftsvg { width: 100%; height: auto; display: block; }
+/* journey: real bottles on a gold path, lighting up one by one to the gift */
+.ls-journey .ls-copy { text-align: center; } .ls-journey .ls-k, .ls-journey .ls-ways { justify-content: center; }
+.lsj-track { --cyc: 7s; position: relative; list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; }
+.lsj-line { position: absolute; inset-inline: calc(50% / var(--n)); bottom: 52px; height: 2px; background: #E6DAC4; }
+.lsj-fill { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; background: linear-gradient(90deg, #C3A16A, #E9D5A6); animation: lsj-fill var(--cyc) ease-in-out infinite; }
+@keyframes lsj-fill { 0% { width: 0; } 70%, 92% { width: 100%; } 100% { width: 100%; opacity: 0; } }
+.lsj-track li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lsj-track img { height: 170px; width: auto; max-width: 92%; object-fit: contain; filter: grayscale(.85) opacity(.45) drop-shadow(0 14px 14px rgba(40, 30, 15, .18)); animation: lsj-on var(--cyc) ease-in-out infinite; animation-delay: calc(var(--i) * var(--cyc) * .7 / var(--n)); }
+@keyframes lsj-on { 0% { filter: grayscale(.85) opacity(.45) drop-shadow(0 14px 14px rgba(40, 30, 15, .18)); transform: none; } 8%, 60% { filter: grayscale(0) opacity(1) drop-shadow(0 18px 18px rgba(40, 30, 15, .28)); transform: translateY(-10px); } 90%, 100% { filter: grayscale(0) opacity(1); transform: none; } }
+.lsj-dot { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: #fff; border: 1.5px solid #D6BA80; color: #A8854B; }
+.lsj-track small { font-size: 12.5px; color: #8A7F70; }
+.lsj-gift .ls-giftsvg { width: 120px; animation: lsj-pop var(--cyc) ease-in-out infinite; }
+.lsj-gift .lsj-dot { background: #121110; border-color: #121110; color: #E2C68C; }
+@keyframes lsj-pop { 0%, 68% { transform: scale(.9); filter: saturate(.3); } 76% { transform: scale(1.12) rotate(-4deg); filter: none; } 84%, 100% { transform: scale(1); filter: none; } }
+/* gift: a real perfume rising out of a black and gold gift box, sparks floating up */
+.lsg-in { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.lsg-stage { position: relative; height: 420px; }
+.lsg-glow { position: absolute; left: 50%; bottom: 60px; width: 380px; height: 380px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(233, 213, 166, .75), rgba(233, 213, 166, 0) 65%); animation: lsg-breathe 4s ease-in-out infinite; }
+@keyframes lsg-breathe { 50% { transform: translateX(-50%) scale(1.08); opacity: .8; } }
+.lsg-box { position: absolute; left: 50%; bottom: 0; width: 230px; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 20px 22px rgba(20, 15, 8, .35)); }
+.lsg-hero { position: absolute; left: 50%; bottom: 110px; height: 270px; transform: translateX(-50%); z-index: 2; animation: lsg-rise 5s ease-in-out infinite; filter: drop-shadow(0 18px 20px rgba(40, 30, 15, .3)); }
+@keyframes lsg-rise { 0%, 100% { transform: translate(-50%, 40px); } 45%, 70% { transform: translate(-50%, -14px); } }
+.lsg-side { position: absolute; bottom: 70px; height: 170px; opacity: .9; z-index: 1; filter: drop-shadow(0 14px 14px rgba(40, 30, 15, .22)); animation: lsg-float 6s ease-in-out infinite; }
+.lsg-side.l { left: 6%; transform: rotate(-10deg); } .lsg-side.r { right: 6%; transform: rotate(10deg); animation-delay: -3s; }
+@keyframes lsg-float { 50% { translate: 0 -12px; } }
+.lsg-spark { position: absolute; left: calc(28% + var(--i) * 5.5%); bottom: 120px; width: 7px; height: 7px; border-radius: 50%; background: #E2C68C; box-shadow: 0 0 10px #E9D5A6; opacity: 0; z-index: 2; animation: lsg-up 3.6s ease-out infinite; animation-delay: calc(var(--i) * -.41s); }
+@keyframes lsg-up { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-260px) scale(1.1); opacity: 0; } }
+/* orbit: the house's perfumes circling an ARZEN club medal */
+.lso-in { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+.lso-stage { position: relative; height: 440px; perspective: 900px; }
+.lso-ell { position: absolute; left: 50%; top: 58%; width: 470px; height: 120px; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid #D6BA80; opacity: .7; }
+.lso-medal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 150px; height: 150px; border-radius: 50%; display: grid; place-content: center; text-align: center; z-index: 5; background: radial-gradient(circle at 35% 30%, #F7EBC9, #C3A16A 55%, #8C6A3A); box-shadow: 0 20px 34px -14px rgba(90, 66, 30, .6), inset 0 0 0 6px rgba(255, 255, 255, .22); color: #3B2C12; }
+.lso-medal b { font-family: var(--font-display, serif); font-size: 24px; letter-spacing: .22em; } .lso-medal small { font-size: 12px; letter-spacing: .2em; }
+.lso-spin { position: absolute; inset: 0; }
+.lso-sat { position: absolute; left: 0; top: 0; offset-path: path('M 300 260 A 250 70 0 1 1 299.9 260 Z'); offset-rotate: 0deg; offset-anchor: 50% 88%; animation: lso-go 24s linear infinite; animation-delay: calc(var(--k) * -24s / var(--m)); }
+.lso-sat img { display: block; height: 160px; width: auto; filter: drop-shadow(0 14px 12px rgba(40, 30, 15, .25)); }
+@keyframes lso-go { 0% { offset-distance: 0%; transform: scale(1.05); z-index: 6; } 25% { transform: scale(.8); } 50% { offset-distance: 50%; transform: scale(.6); z-index: 1; opacity: .75; } 75% { transform: scale(.8); } 100% { offset-distance: 100%; transform: scale(1.05); z-index: 6; } }
+.lso-stage { width: 600px; max-width: 100%; margin-inline: auto; }
+.lso-ell { top: 260px; width: 500px; height: 140px; }
+.lso-medal { top: 230px; }
 @media (max-width: 960px) {
-  .lc-x { padding: 36px 0 4px; }
-  .lci-sheet { padding: 52px 20px 30px; } .lci-steps { grid-template-columns: 1fr; gap: 18px; } .lci-steps li + li { border-inline-start: 0; border-top: 1px solid #E3D6BE; padding-top: 18px; }
-  .lcs-in { grid-template-columns: 1fr; gap: 28px; padding: 28px 20px; } .lcs-card { order: -1; transform: none; padding: 20px; } .lcs-grid { gap: 12px; }
-  .lcr-in { grid-template-columns: 1fr; gap: 20px; padding-block: 28px; } .lcr-steps { grid-template-columns: 1fr; gap: 12px; }
-  .lc-x .lc-cta { width: 100%; justify-content: center; }
+  .ls { padding: 40px 0 6px; }
+  .lsj-track { grid-template-columns: repeat(3, 1fr); row-gap: 20px; } .lsj-line { display: none; } .lsj-track img { height: 120px; }
+  .lsg-in, .lso-in { grid-template-columns: 1fr; gap: 12px; } .lsg-stage { height: 330px; order: -1; } .lsg-hero { height: 210px; bottom: 90px; } .lsg-box { width: 180px; } .lsg-side { height: 120px; } .lsg-glow { width: 280px; height: 280px; }
+  .lso-stage { height: 330px; order: -1; width: 360px; } .lso-sat { offset-path: path('M 180 200 A 150 46 0 1 1 179.9 200 Z'); } .lso-sat img { height: 105px; } .lso-ell { top: 200px; width: 300px; height: 92px; } .lso-medal { top: 175px; } .lso-medal { width: 112px; height: 112px; } .lso-medal b { font-size: 18px; }
+  .ls-copy { text-align: center; } .ls-k, .ls-ways { justify-content: center; } .ls-cta { width: 100%; justify-content: center; }
 }
-@media (prefers-reduced-motion: reduce) { .lcr-band::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lsj-fill, .lsj-track img, .lsj-gift .ls-giftsvg, .lsg-glow, .lsg-hero, .lsg-side, .lsg-spark, .lso-sat { animation: none; offset-distance: calc(var(--k) * 100% / var(--m)); } .lsj-fill { width: 100%; } .lsj-track img { filter: none; } }

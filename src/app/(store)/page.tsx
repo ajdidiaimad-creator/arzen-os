@@ -11,6 +11,7 @@ import { t } from '@/lib/i18n';
 import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
 import { LoyaltyClub } from '@/components/LoyaltyClub';
+import { LoyaltyStage } from '@/components/LoyaltyStage';
 import { getConfig } from '@/server/core/config';
 import Link from 'next/link';
 import { ProductCard } from '@/components/ProductCard';
@@ -26,8 +27,8 @@ import { dayOffer } from '@/server/catalog/day';
 const PETALS: [number, number, number, number][] = [[8, -4, 0, 15], [22, -8, 4, 18], [41, -6, 9, 16], [58, -10, 2, 19], [73, -5, 6, 14], [88, -7, 11, 17], [33, -9, 13, 20], [65, -3, 15, 15]];
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; club?: string }> }) {
   const { preview, club } = await searchParams;
-  // loyalty band looks under review (owner picks one): ?club=invite | stamps | ribbon
-  const clubV = club && /^(invite|stamps|ribbon)$/.test(club) ? (club as 'invite' | 'stamps' | 'ribbon') : undefined;
+  // loyalty band concepts under review (owner picks one): ?club=journey | gift | orbit
+  const clubV = club && /^(journey|gift|orbit)$/.test(club) ? (club as 'journey' | 'gift' | 'orbit') : undefined;
   const sql = getSql();
   const lang = await getLang();
   const d = t(lang);
@@ -100,7 +101,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
       )}
 
-      <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} v={clubV} />
+      {await (async () => { const L = await getConfig<any>(sql, 'loyalty'); const R = await getConfig<any>(sql, 'referral');
+        const live = !!((L.enabled && (L.points_per_mad || L.stamp_card?.enabled)) || (R.enabled && R.referrer_reward_minor));
+        return clubV ? <LoyaltyStage v={clubV} bottles={allCut} live={live} need={Number(L.stamp_card?.stamps_required ?? 5)} lang={lang} /> : <LoyaltyClub loyalty={L} referral={R} lang={lang} />; })()}
 
       <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
         {[0, 1].map((row) => (
