@@ -7,6 +7,7 @@ import { getConfig } from '@/server/core/config';
 import { lang as getLang } from '@/server/http/context';
 import { dir } from '@/lib/i18n';
 import { themeCss } from '@/lib/theme';
+import { LangProvider } from '@/components/LLink';
 
 const tajawal = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700', '800'], variable: '--font-ar-fallback', display: 'swap' });
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-hero', display: 'swap' });
@@ -22,7 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(base),
     title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : lang === 'en' ? (store.tagline_en ?? 'Your perfume… your signature') : store.tagline_fr}`, template: `%s | ARZEN` },
     description: lang === 'ar' ? 'عطور خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون الإماراتية. توصيل لكل المدن والدفع عند الاستلام.' : (lang === 'en' ? 'Authentic Gulf perfumes in Morocco: Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Delivery everywhere, cash on delivery.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Livraison partout, paiement à la livraison.'),
-    alternates: { languages: { ar: '/', fr: '/?lang=fr', en: '/?lang=en' } },
+    openGraph: { siteName: store.name, type: 'website', locale: lang === 'ar' ? 'ar_MA' : lang === 'fr' ? 'fr_MA' : 'en_US', images: [{ url: '/brand/hero-s1.jpg', width: 1600, height: 900, alt: store.name }] },
+    twitter: { card: 'summary_large_image' },
+    formatDetection: { telephone: false },
   };
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFDF9' };
@@ -37,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Palette preview for the owner: ?pal=sable|noir-or|nuit|rose (remembered on this device), ?pal=off to reset. Allow-listed values only. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var ok=[];var q=new URLSearchParams(location.search).get('pal');if(q==='off'){localStorage.removeItem('arzen-pal')}else if(q&&ok.indexOf(q)>-1){localStorage.setItem('arzen-pal',q)}var v=localStorage.getItem('arzen-pal');if(v&&ok.indexOf(v)>-1&&location.pathname.indexOf('/admin')!==0)document.documentElement.classList.add('pal-'+v)}catch(e){}})();` }} />
       </head>
-      <body>{children}</body>
+      <body><LangProvider lang={lang}>{children}</LangProvider></body>
     </html>
   );
 }

@@ -1,5 +1,5 @@
 import { metaFor } from '@/lib/titles';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import QRCode from 'qrcode';
 import { PrintButton } from '@/components/admin/PrintButton';
 import { getSql } from '@/server/core/db';

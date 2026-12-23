@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const lang = await getLang();
   const a = await publicArticle(getSql(), slug);
   if (!a) return { robots: { index: false } };
-  return { title: L(a.seo?.title, lang) || L(a.title, lang), description: L(a.seo?.description, lang) || L(a.excerpt, lang) || undefined, alternates: { canonical: `/blog/${slug}` }, openGraph: { type: 'article' } };
+  return { title: L(a.seo?.title, lang) || L(a.title, lang), description: L(a.seo?.description, lang) || L(a.excerpt, lang) || undefined, alternates: alternatesFor(`/blog/${slug}`, lang), openGraph: { type: 'article' } };
 }
 export default async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

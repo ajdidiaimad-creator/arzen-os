@@ -1,5 +1,6 @@
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { t, type Lang } from '@/lib/i18n';
+import { withLang } from '@/lib/seo';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
 import { LangSwitch, HeaderAutoHide } from './HeaderClient';
 
@@ -18,7 +19,7 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
         <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
           <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />
         </Link>
-        <form action="/shop" role="search" className="m-search">
+        <form action={withLang('/shop', lang)} role="search" className="m-search">
           <label className="sr" htmlFor="hq">{d.search}</label>
           <ISearch />
           <input id="hq" name="q" type="search" placeholder={d.searchPh} autoComplete="off" />

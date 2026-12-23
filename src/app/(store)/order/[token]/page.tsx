@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { getSql } from '@/server/core/db';
 import { trackOrder } from '@/server/orders/service';
 import { lang as getLang } from '@/server/http/context';

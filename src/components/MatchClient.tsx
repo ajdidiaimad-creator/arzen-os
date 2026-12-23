@@ -1,7 +1,7 @@
 'use client';
 /** ARZEN MATCH quiz (R06.01–R06.04): optional steps, skip/back, results from the real catalog with plain reasons, compare up to 4, save taste with consent. */
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { api } from './api';
 import { t, money, type Lang } from '@/lib/i18n';
 import { ProductCard } from './ProductCard';

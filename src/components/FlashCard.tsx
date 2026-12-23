@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { money, t, type Lang } from '@/lib/i18n';
 import { Countdown } from './Countdown';
 import { AddToCart } from './AddToCart';

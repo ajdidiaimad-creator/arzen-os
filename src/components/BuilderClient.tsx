@@ -2,7 +2,7 @@
 /** «صمّم مجموعتك» (R03.04, R08.05): format + occasion → in-stock choices → 2–4 picks → live server price → add all to cart. */
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { api } from './api';
 import { money, type Lang } from '@/lib/i18n';
 import { ProductImage } from './ProductImage';

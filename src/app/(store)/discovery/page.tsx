@@ -1,6 +1,6 @@
 import { metaFor } from '@/lib/titles';
 import { getSql } from '@/server/core/db';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { builder, decantCatalog } from '@/server/discovery/service';
 import { lang as getLang, cartToken } from '@/server/http/context';
 import { t } from '@/lib/i18n';
@@ -43,7 +43,7 @@ export default async function DiscoveryPage({ searchParams }: { searchParams: Pr
       </section>}
       {cat.products.length === 0 && <div className="panel soft pg-empty"><p>{ar ? 'ما كاين حتى عطر هنا دابا.' : (lang === 'en' ? 'No perfumes here yet.' : 'Aucun parfum ici pour le moment.')}</p><Link className="btn btn-outline" href="/shop">{ar ? 'شوف جميع العطور' : (lang === 'en' ? 'See all perfumes' : 'Voir tous les parfums')}</Link></div>}
       {data.enabled && web && <><h2 className="pg-sub">{d.discoveryTitle}</h2><DiscoveryClient lang={lang} data={data} branchId={Number(web.id)} current={(cur?.componentSkuIds ?? []).map(Number)} /></>}
-      <a className="panel soft row between" href="/build" style={{ textDecoration: 'none' }}><b>{lang === 'ar' ? 'صمّم مجموعتك: 2 إلى 4 عطور بالحجم الذي تختاره' : (lang === 'en' ? 'Build your set: 2 to 4 perfumes' : 'Composez votre coffret : 2 à 4 parfums')}</b><span className="btn btn-outline btn-sm">{lang === 'ar' ? 'ابدأ' : (lang === 'en' ? 'Start' : 'Commencer')}</span></a>
+      <Link className="panel soft row between" href="/build" style={{ textDecoration: 'none' }}><b>{lang === 'ar' ? 'صمّم مجموعتك: 2 إلى 4 عطور بالحجم الذي تختاره' : (lang === 'en' ? 'Build your set: 2 to 4 perfumes' : 'Composez votre coffret : 2 à 4 parfums')}</b><span className="btn btn-outline btn-sm">{lang === 'ar' ? 'ابدأ' : (lang === 'en' ? 'Start' : 'Commencer')}</span></Link>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { AddToCart } from './AddToCart';
 
 type Size = { sizeMl: number; skuId: number | null; priceMinor: number | null; available: number };

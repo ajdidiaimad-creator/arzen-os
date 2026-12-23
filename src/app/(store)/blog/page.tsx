@@ -1,5 +1,5 @@
 import { metaFor } from '@/lib/titles';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { getSql } from '@/server/core/db';
 import { listArticles } from '@/server/cms/service';
 import { lang as getLang } from '@/server/http/context';

@@ -1,5 +1,6 @@
+import { alternatesFor } from '@/lib/seo';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
 import { listProducts } from '@/server/catalog/service';
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const lang = await getLang();
   const r = await load(slug);
   if (!r) return { robots: { index: false } };
-  return { title: lang === 'ar' ? `${r.b.name_ar} — ${r.b.name_latin}` : r.b.name_latin, description: (lang === 'ar' ? r.b.description_ar : r.b.description_fr) ?? undefined, alternates: { canonical: `/brand/${slug}` } };
+  return { title: lang === 'ar' ? `عطور ${r.b.name_ar} الأصلية — ${r.b.name_latin}` : lang === 'fr' ? `Parfums ${r.b.name_latin} originaux` : `${r.b.name_latin} original perfumes`, description: (lang === 'ar' ? r.b.description_ar : r.b.description_fr) ?? (lang === 'ar' ? `عطور ${r.b.name_ar} الأصلية بالمغرب فـ ARZEN: الأثمنة، النوتات والتقسيمات. توصيل لكل المدن والدفع عند الاستلام.` : lang === 'fr' ? `Parfums ${r.b.name_latin} authentiques au Maroc chez ARZEN : prix, notes et décants. Livraison partout, paiement à la livraison.` : `Authentic ${r.b.name_latin} perfumes in Morocco at ARZEN: prices, notes and decants. Delivery everywhere, cash on delivery.`), alternates: alternatesFor(`/brand/${slug}`, lang) };
 }
 export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string }> }) {
   const { slug } = await params;

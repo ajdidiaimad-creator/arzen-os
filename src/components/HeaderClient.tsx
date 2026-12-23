@@ -1,12 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+import { splitLang, withLang } from '@/lib/seo';
 import { api } from './api';
 import { ISearch } from './Icons';
 
 export function LangSwitch({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
   const router = useRouter();
-  const set = async (l: 'ar' | 'fr' | 'en') => { if (l === lang) return; await api('POST', 'lang', { lang: l }); router.refresh(); };
+  const pathname = usePathname();
+  // switching language moves to that language's own address (/fr/…, /en/…, Arabic at the root)
+  const set = async (l: 'ar' | 'fr' | 'en') => { if (l === lang) return; await api('POST', 'lang', { lang: l }); router.push(withLang(splitLang(pathname).path, l) + window.location.search); router.refresh(); };
   // three languages side by side: العربية · Français · English
   return (
     <div className="lang-seg" role="group" aria-label={lang === 'ar' ? 'اللغة' : lang === 'en' ? 'Language' : 'Langue'}>

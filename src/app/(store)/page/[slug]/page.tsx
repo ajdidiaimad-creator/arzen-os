@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const lang = await getLang();
   const p = await renderPage(getSql(), slug, { lang });
   if (!p?.published) return { robots: { index: false } };
-  return { title: L(p.seo?.title, lang) || L(p.title, lang) || slug, description: L(p.seo?.description, lang) || undefined, alternates: { canonical: `/page/${slug}` } };
+  return { title: L(p.seo?.title, lang) || L(p.title, lang) || slug, description: L(p.seo?.description, lang) || undefined, alternates: alternatesFor(`/page/${slug}`, lang) };
 }
 export default async function CmsPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string }> }) {
   const { slug } = await params;

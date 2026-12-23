@@ -13,7 +13,7 @@ import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
 import { LoyaltyClub } from '@/components/LoyaltyClub';
 import { getConfig } from '@/server/core/config';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { Fragment } from 'react';
 import { homeLayout } from '@/server/cms/storefront';
 import { ProductCard } from '@/components/ProductCard';
@@ -23,6 +23,22 @@ import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
 import { tr } from '@/lib/en';
+import { alternatesFor, withLang } from '@/lib/seo';
+
+export async function generateMetadata() { return { alternates: alternatesFor('/', await getLang()) }; }
+
+/** Who the shop is and how to search it, for Google (only values the shop really has: no invented phone or address). */
+async function homeLd(lang: 'ar' | 'fr' | 'en') {
+  const store = await getConfig(getSql(), 'store');
+  const base = process.env.APP_URL ?? (store.domain ? `https://${store.domain}` : '');
+  const sameAs = Object.values(store.socials ?? {}).filter((v) => typeof v === 'string' && /^https?:/.test(v as string));
+  return [
+    { '@context': 'https://schema.org', '@type': 'OnlineStore', name: store.name, url: base + withLang('/', lang), logo: `${base}/brand/arzen-logo.png`, ...(sameAs.length ? { sameAs } : {}),
+      areaServed: { '@type': 'Country', name: 'Morocco' }, currenciesAccepted: 'MAD', paymentAccepted: lang === 'ar' ? 'الدفع عند الاستلام' : lang === 'fr' ? 'Paiement à la livraison' : 'Cash on delivery' },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: base + withLang('/', lang), inLanguage: lang,
+      potentialAction: { '@type': 'SearchAction', target: `${base}${withLang('/shop', lang)}?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
+  ];
+}
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
@@ -144,6 +160,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   };
   return (
     <div className="atelier">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(await homeLd(lang)).replace(/</g, '\\u003c') }} />
       {layout.sections.filter((x) => x.on).map((x) => <Fragment key={x.key}>{parts[x.key]}</Fragment>)}
     </div>
   );

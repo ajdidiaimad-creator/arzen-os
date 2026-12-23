@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { track } from './Tracker';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { useRouter } from 'next/navigation';
 import { api, newKey } from './api';
 import { t, money, type Lang } from '@/lib/i18n';

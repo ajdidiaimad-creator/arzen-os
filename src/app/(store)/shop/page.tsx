@@ -1,5 +1,5 @@
 import { metaFor } from '@/lib/titles';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
 import * as catalog from '@/server/catalog/service';

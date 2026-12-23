@@ -18,6 +18,9 @@ export async function clientIp() {
 }
 
 export async function lang(): Promise<Lang> {
+  // /fr/… and /en/… addresses (set by the proxy) win over the remembered choice
+  const h = (await headers()).get('x-arzen-lang');
+  if (h === 'fr' || h === 'en' || h === 'ar') return h;
   const c = await cookies();
   const v = c.get(LANG_COOKIE)?.value;
   return v === 'fr' || v === 'en' ? v : 'ar';

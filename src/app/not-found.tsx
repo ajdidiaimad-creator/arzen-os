@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { lang as getLang } from '@/server/http/context';
 
 export default async function NotFound() {

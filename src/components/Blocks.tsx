@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { t, type Lang } from '@/lib/i18n';
 import { FlashCard } from './FlashCard';
 import { ProductCard } from './ProductCard';

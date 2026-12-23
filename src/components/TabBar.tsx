@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { usePathname } from 'next/navigation';
 import { IHome, IGrid, IBolt, ICompass, IUser } from './Icons';
 export function TabBar({ labels }: { labels: { home: string; shop: string; flash: string; discover: string; account: string } }) {

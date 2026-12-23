@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { useEffect, useState } from 'react';
 
 type Item = { slug: string; name: string; url: string };

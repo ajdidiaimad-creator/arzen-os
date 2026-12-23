@@ -7,7 +7,7 @@
  *  index     — an editorial index: number, logo, name and count per line, a gold rule draws in on hover
  *  spotlight — one house at a time, its logo large under a gold arch, the others as a row of logos to switch
  */
-import Link from 'next/link';
+import Link from '@/components/LLink';
 import { useEffect, useState } from 'react';
 
 export type BrandTile = { slug: string; nameAr: string; nameLatin: string; count: number; img: string | null; logo: string | null };
