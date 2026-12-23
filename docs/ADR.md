@@ -428,3 +428,10 @@ Owner asked for imaginative ideas for the home decants section. Three previews, 
 - `/?dec=drop` — a golden drop falls from the bottle and lights rings of light one after another, one ring per size.
 - `/?dec=genie` — a golden mist rises from the bottle like a genie's lamp and the vials appear in it («شبيك لبيك»).
 Classes use the `dz-` prefix (an older `.dd` class exists). Reduced motion stops every animation. The live section (Balas Rose pouring) stays until the owner chooses.
+
+## ADR-084 — Three more decants worlds (preview)
+The owner turned down orbit / drop / genie and asked for other ideas. The new ones are separate worlds, not the same black scene again. Each still uses the Balas Rose bottle and the configured sizes:
+- `/?dec=garden` — a palace garden at dusk (green). There are three horseshoe arches and a fountain under the bottle. The vials grow up on stems like flowers on both sides, and petals fall.
+- `/?dec=atelier` — an old perfumer's shop in the medina (warm wood). A brass lamp flickers. Two wooden shelves hold the vials, and they light up one after another. The bottle stands on the counter.
+- `/?dec=desert` — a desert night with an indigo sky, a moon and dunes. The vials hang on threads like lanterns, swaying and flickering above the bottle on the sand.
+Variants are listed in `DREAMS` in DecantDreams.tsx, and page.tsx accepts any of them. The live section stays unchanged until the owner chooses.

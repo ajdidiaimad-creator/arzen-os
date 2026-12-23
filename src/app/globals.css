@@ -2889,3 +2889,63 @@ body:has(.consent) .chat-fab { display: none; }
 @media (max-width:860px){.dz{grid-template-columns:1fr;min-height:0;border-radius:22px}.dz-art{height:330px}.dz-text{justify-items:center;text-align:center}.dz-text p{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.dz *, .dz-stars{animation:none!important}.dz-cloud .dz-vial{opacity:1}}
 @media (max-width:860px){.dz-ripple{width:calc(60px + var(--k) * 46px)}.dz-ripple b{font-size:10.5px}.dz-art{overflow:hidden}}
+
+/* ADR-084 · three more decants worlds (preview ?dec=garden|atelier|desert) */
+/* garden — palace garden at dusk */
+.dz.dz-garden,[dir="rtl"] .dz.dz-garden{background:radial-gradient(80% 90% at 50% 10%,#2f4a3c 0%,#13261e 55%,#0a140f 100%)}
+.dz-garden .dz-stars{opacity:.45}
+.dz-arches{position:absolute;inset:0 0 18% 0;display:flex;justify-content:center;gap:4%;align-items:flex-end}
+.dz-arches i{width:28%;height:88%;border-radius:50% 50% 0 0/38% 38% 0 0;border:2px solid rgba(214,180,110,.38);border-bottom:none;background:linear-gradient(180deg,rgba(255,220,150,.08),rgba(255,220,150,0) 70%);box-shadow:inset 0 0 40px rgba(214,180,110,.08)}
+.dz-arches i:nth-child(2){height:100%;border-color:rgba(214,180,110,.55)}
+.dz-garden .dz-bottle{bottom:15%;height:40%;z-index:3}
+.dz-fountain{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:58%;height:15%;border-radius:50%;background:radial-gradient(60% 50% at 50% 40%,rgba(150,210,200,.35),rgba(60,110,100,.25) 60%,rgba(20,40,34,.9));border:2px solid rgba(214,180,110,.6);z-index:2}
+.dz-fountain i{position:absolute;inset:18% 20%;border-radius:50%;border:1px solid rgba(220,240,230,.5);animation:dz-wave 3.2s ease-out infinite}
+.dz-fountain i+i{animation-delay:-1.6s}
+@keyframes dz-wave{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.dz-beds{position:absolute;left:0;right:0;bottom:12%;display:grid;grid-template-columns:repeat(calc(var(--n,5) + 2),1fr);padding:0 1%;align-items:end;z-index:2}.dz-gap{grid-column:span 2}
+.dz-flower{display:flex;flex-direction:column;align-items:center;transform-origin:bottom;animation:dz-grow 7s ease-in-out infinite;animation-delay:calc(var(--k) * .5s)}
+.dz-flower:nth-child(n+3){margin-bottom:0}
+.dz-flower .dz-vial{filter:drop-shadow(0 0 10px rgba(255,214,150,.45))}
+.dz-stem{position:relative;width:3px;height:calc(40px + var(--k) * 14px);background:linear-gradient(#6f9a5a,#2f5a2e);border-radius:2px}
+.dz-stem i{position:absolute;top:40%;width:16px;height:8px;border-radius:0 100% 0 100%;background:#4f8a46;right:2px;transform:rotate(-20deg)}
+.dz-stem i+i{top:62%;left:2px;right:auto;transform:scaleX(-1) rotate(-20deg)}
+@keyframes dz-grow{0%{transform:scaleY(.15);opacity:0}20%,85%{transform:scaleY(1) rotate(0);opacity:1}50%{transform:scaleY(1) rotate(2deg)}100%{transform:scaleY(1);opacity:0}}
+.dz-petals{position:absolute;inset:0;pointer-events:none;z-index:4}
+.dz-petals i{position:absolute;top:-6%;width:9px;height:6px;border-radius:0 100% 0 100%;background:#c9405a;opacity:.85;animation:dz-petal 9s linear infinite}
+.dz-petals i:nth-child(1){left:12%}.dz-petals i:nth-child(2){left:30%;animation-delay:-2s;background:#e7b9a4}.dz-petals i:nth-child(3){left:52%;animation-delay:-4s}.dz-petals i:nth-child(4){left:68%;animation-delay:-6s;background:#e7b9a4}.dz-petals i:nth-child(5){left:84%;animation-delay:-1s}.dz-petals i:nth-child(6){left:44%;animation-delay:-7.5s;background:#d9a441}
+@keyframes dz-petal{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(40px,460px) rotate(540deg)}}
+
+/* atelier — old perfumer's shop */
+.dz.dz-atelier,[dir="rtl"] .dz.dz-atelier{background:radial-gradient(70% 70% at 50% 8%,#5a3a1e 0%,#2c1a0d 50%,#140b05 100%)}
+.dz-atelier .dz-stars{display:none}
+.dz-atelier .dz-art{background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 58px,rgba(0,0,0,.14) 58px 60px);border-radius:18px}
+.dz-lamp{position:absolute;left:15%;top:0;width:2px;height:16%;background:#8c6a3a;z-index:3}
+.dz-lamp i{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);width:34px;height:28px;border-radius:50% 50% 6px 6px;background:linear-gradient(90deg,#7a5a2e,#e9d5a6,#7a5a2e);box-shadow:0 18px 70px 30px rgba(255,190,100,.28)}
+.dz-lamp i::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;background:#fff1c9;box-shadow:0 0 22px 8px rgba(255,200,120,.7);animation:dz-flicker 3.4s ease-in-out infinite}
+@keyframes dz-flicker{0%,100%{opacity:1}45%{opacity:.82}50%{opacity:.95}70%{opacity:.86}}
+.dz-shelves{position:absolute;left:30%;right:3%;top:22%;display:grid;gap:38px}
+.dz-shelf{position:relative;display:flex;justify-content:space-around;align-items:flex-end;padding-bottom:6px}
+.dz-shelf::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-8px;height:10px;border-radius:2px;background:linear-gradient(180deg,#a0703c,#5a3a1a);box-shadow:0 8px 14px rgba(0,0,0,.5)}
+.dz-shelf .dz-vial{animation:dz-glow 6s ease-in-out infinite;animation-delay:calc(var(--k) * .55s)}
+.dz-shelf .dz-vial b{font-size:11px}
+@keyframes dz-glow{0%,100%{filter:brightness(.6)}12%,28%{filter:brightness(1.25) drop-shadow(0 0 12px rgba(255,200,120,.9))}40%{filter:brightness(.75)}}
+.dz-atelier .dz-bottle{bottom:7%;height:40%;z-index:3;left:15%}
+.dz-counter{position:absolute;left:0;right:0;bottom:0;height:9%;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#8a5a2c,#4a2c12);border-top:2px solid #c9a15a;z-index:2}
+
+/* desert — night, moon, dunes, lanterns */
+.dz.dz-desert,[dir="rtl"] .dz.dz-desert{background:linear-gradient(180deg,#0d1430 0%,#1b2350 45%,#4a3350 75%,#7a4a3a 100%)}
+.dz-moon{position:absolute;left:8%;top:5%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff8e6,#f1ddb0 60%,#d9bd85);box-shadow:0 0 60px 18px rgba(255,236,190,.25)}
+.dz-dunes{position:absolute;left:-10%;right:-10%;bottom:0;height:30%;z-index:2}
+.dz-dunes i{position:absolute;bottom:0;width:80%;height:100%;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(180deg,#c48a52,#7a4a26)}
+.dz-dunes i:first-child{left:0;height:72%;background:linear-gradient(180deg,#a86e3e,#5e3618)}
+.dz-dunes i+i{right:0}
+.dz-desert .dz-bottle{bottom:16%;height:38%;z-index:3}
+.dz-lanterns{position:absolute;left:22%;right:3%;top:0;display:flex;justify-content:space-around;align-items:flex-start;z-index:2}
+.dz-lantern{position:relative;padding-top:calc(30px + var(--k) * 12px);transform-origin:top center;animation:dz-sway 4.6s ease-in-out infinite;animation-delay:calc(var(--k) * -.7s)}
+.dz-lantern:nth-child(even){padding-top:calc(70px + var(--k) * 6px)}
+.dz-lantern::before{content:"";position:absolute;left:50%;top:0;width:1px;height:calc(100% - var(--h) - 34px);background:linear-gradient(rgba(233,213,166,0),rgba(233,213,166,.8))}
+.dz-lantern .dz-glass{box-shadow:0 0 18px 6px rgba(255,190,100,.45),0 0 50px 14px rgba(255,170,80,.18)}
+.dz-lantern .dz-juice{animation:dz-flicker 2.8s ease-in-out infinite;animation-delay:calc(var(--k) * -.5s)}
+@keyframes dz-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@media (max-width:860px){.dz-shelves{gap:30px}.dz-shelf .dz-vial b{font-size:9.5px}.dz-moon{width:46px;height:46px}.dz-stem{height:calc(26px + var(--k) * 10px)}}
+@media (max-width:860px){.dz-atelier .dz-shelves{top:17%;gap:22px}.dz-atelier .dz-glass{height:calc(var(--h) * .8)}.dz-counter{height:7%}.dz-desert .dz-art{border-radius:18px}}
