@@ -2611,3 +2611,9 @@ body:has(.consent) .chat-fab { display: none; }
 .cart-empty-ways a:hover { border-color: #C3A16A; }
 .cart-empty-ways span { font-size: 13.5px; opacity: .7; }
 @media (max-width: 760px) { .cart-empty-ways { grid-template-columns: 1fr; } }
+/* ADR-064 · brand questions */
+.brand-faq { margin-top: 30px; border-top: 1px solid var(--border); padding-top: 22px; display: grid; gap: 8px; max-width: 860px; }
+.brand-faq h2 { margin: 0 0 6px; font-size: 22px; }
+.brand-faq details { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 14px 16px; }
+.brand-faq summary { font-weight: 700; cursor: pointer; }
+.brand-faq p { margin: 10px 0 0; opacity: .8; line-height: 1.8; }
