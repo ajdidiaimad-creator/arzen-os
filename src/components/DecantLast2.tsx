@@ -74,11 +74,11 @@ export function DecantLast2({ look, sizes, tint, lang }: { look: LastLook; sizes
           <div className="lv-row" role="radiogroup" aria-label={L('الحجم', 'Taille', 'Size')}>
             {list.map((s) => (
               <button key={s} type="button" role="radio" aria-checked={s === ml} className={`lv-pick${s === ml ? ' on' : ''}`} onClick={() => setMl(s)}>
-                <Vial id={`iv${s}`} h={vh(s)} tint={tint} dim={s !== ml} /><b className="latin" dir="ltr">{s} ml</b>
+                <Vial id={`iv${s}`} h={vh(s)} tint={tint} dim={s !== ml} /><b className="latin" dir="ltr">{s} ml</b><span className="lv-sp">≈ <bdi className="latin">{Math.round(s / ML_PER_SPRAY)}</bdi> {L('رشة', 'pulv.', 'sprays')}</span>
               </button>
             ))}
           </div>
-          <div className="lv-side">{big}{stepper}{approx}{cta}</div>
+          <div className="lv-side lv-noSp">{big}{stepper}{approx}{cta}</div>
         </>}
         {look === 'dial' && <>
           <div className="lv-head"><span className="lv-kick">{L('التقسيمات', 'Décants', 'Decants')}</span><h2>{title}</h2>{chips}{stepper}{cta}</div>

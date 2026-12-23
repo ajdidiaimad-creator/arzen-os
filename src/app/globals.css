@@ -3068,3 +3068,11 @@ body:has(.consent) .chat-fab { display: none; }
 .lv-ivory .lv-kick{display:inline-flex;align-items:center;gap:10px;font-size:clamp(22px,2.4vw,30px);letter-spacing:0;font-weight:800;color:#9a7440}
 .lv-ivory .lv-kick::before{content:"";width:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,#c9a15a,#9a7440)}
 @media (max-width:860px){.lv-ivory .lv-kick{font-size:22px}}
+/* ADR-088 · ivory: sprays shown at each vial; «التقسيمات» is the big title, «شحال تكفيك؟» below it */
+.lv-sp{font-size:12px;color:#9a8670;white-space:nowrap;margin-top:-4px}
+.lv-pick.on .lv-sp{color:#7d1626;font-weight:800;font-size:13.5px}
+.lv-noSp .lv-hero small{display:none}
+.lv-ivory .lv-kick{font-size:clamp(40px,5.2vw,68px);line-height:1.05;color:#7a5a2e;font-weight:800}
+.lv-ivory .lv-kick::before{width:34px;height:3px}
+.lv-ivory h2{font-size:clamp(22px,2.4vw,30px);max-width:none;color:#5a4632;font-weight:700}
+@media (max-width:860px){.lv-ivory .lv-kick{font-size:42px}.lv-ivory h2{font-size:22px}.lv-sp{font-size:10.5px}.lv-pick.on .lv-sp{font-size:11.5px}}

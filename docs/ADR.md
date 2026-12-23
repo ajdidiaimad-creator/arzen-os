@@ -451,3 +451,8 @@ The ?dec values are listed in page.tsx, because a client module's constants can'
 
 ## ADR-087 — Ivory «شحال تكفيك؟» is the home decants section
 The owner chose the ivory look (ADR-086) on the decision card. It is now the default home «التقسيمات» section. The Balas Rose pouring section is still at `/?dec=pour`, the old one at `/?dec=old`, and the other previews still work. As the owner asked, the section name «التقسيمات» is bigger (22–30px, bold, with a gold dash) so it reads as the section's title.
+
+## ADR-088 — Ivory decants: sprays at each vial, «التقسيمات» as the big title
+The owner asked for two changes:
+- Each size now shows its own spray count under its vial (≈ ml ÷ 0.1), and the chosen size is highlighted in burgundy. The "≈ N رشة" line under the days number is gone from this look.
+- «التقسيمات» is now the biggest title in the section (40–68px on desktop, 42px on phone), and «شحال تكفيك؟» sits smaller below it.
