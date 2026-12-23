@@ -385,3 +385,6 @@ Problem (reproduced on the demo): after switching language, the in-app router ke
 
 ## ADR-070 — Decants section idea: the bottle pours into the vials (preview)
 Owner asked for a nice idea for «التقسيمات». Preview at `/?dec=pour`: a real cut-out bottle with a gold pour line into five vials sized by the configured decant sizes (5–30 ml), the title «جرب العطر قبل ما تشري القنينة», three numbered steps (pick the perfume, pick the size, try it at home) and one button to the decants page. No prices shown because decant prices are not set yet. The live section is unchanged until the owner approves.
+
+## ADR-071 — Decants section: the new idea goes live
+Owner approved ADR-070 on the decision card. The bottle-and-vials section is now the home decants section for everyone. The previous section stays reachable at `/?dec=old` so it can be restored in one line.
