@@ -45,7 +45,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Reveal />
       <Tracker lang={lang} />
       <ShopChat lang={lang} />
-      <TabBar labels={{ home: d.home, shop: d.allPerfumes, flash: lang === 'en' ? 'Today' : d.flash, discover: lang === 'ar' ? 'اكتشف' : (lang === 'en' ? 'Discover' : 'Découvrir'), account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
+      <TabBar labels={{ home: d.home, shop: d.allPerfumes, flash: lang === 'en' ? 'Today' : d.flash, account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
     </div>
   );
 }

@@ -2,12 +2,12 @@
 import Link from './LLink';
 import { usePathname } from 'next/navigation';
 import { splitLang } from '@/lib/seo';
-import { IHome, IGrid, IBolt, ICompass, IUser } from './Icons';
+import { IHome, IGrid, IBolt, IUser } from './Icons';
 
 /** Phone bottom bar; the shop assistant sits in its middle as a raised, softly animated button (never over the products). */
-export function TabBar({ labels }: { labels: { home: string; shop: string; flash: string; discover: string; account: string; chat: string } }) {
+export function TabBar({ labels }: { labels: { home: string; shop: string; flash: string; account: string; chat: string } }) {
   const path = splitLang(usePathname()).path;
-  const items = [['/', labels.home, <IHome key="h" />], ['/shop', labels.shop, <IGrid key="g" />], ['/flash', labels.flash, <IBolt key="b" />], ['/match', labels.discover, <ICompass key="c" />], ['/account', labels.account, <IUser key="u" />]] as const;
+  const items = [['/', labels.home, <IHome key="h" />], ['/shop', labels.shop, <IGrid key="g" />], ['/flash', labels.flash, <IBolt key="b" />], ['/account', labels.account, <IUser key="u" />]] as const;
   const link = ([href, label, icon]: (typeof items)[number]) => <Link key={href} href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>{icon}<span>{label}</span></Link>;
   return (
     <nav className="tabbar" aria-label="tabs">

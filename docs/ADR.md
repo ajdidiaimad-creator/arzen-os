@@ -376,3 +376,6 @@ Owner: «خليه ايقونة في الاسفل متحركة مع تغيير ا
 
 ## ADR-067 — Chat button is a perfume bottle; one cart icon everywhere
 The owner picked option 1 of four: the chat button is a small black perfume bottle that tilts and sprays three gold drops every few seconds (phone: middle of the bottom bar; desktop: the floating «اسألنا» button). The new cart icon (rounded bag with a smile fold) replaces every cart/bag icon: store header, add-to-cart buttons, product page, POS web-cart button and the admin icon set.
+
+## ADR-068 — «اكتشف» leaves the phone bottom bar
+Owner: «شيل ايقونة اكتشف». The bottom bar is now: الرئيسية · جميع العطور · (bottle chat) · عطر اليوم · الحساب. The «اكتشف ذوقك» page stays reachable from the header menu.

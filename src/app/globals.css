@@ -2622,7 +2622,7 @@ body:has(.consent) .chat-fab { display: none; }
 
 /* ADR-067 · chat button = a small perfume bottle spraying gold drops (phone bottom bar; desktop floating button) */
 @media (max-width: 720px) {
-  .tabbar { grid-template-columns: repeat(6, 1fr); }
+  .tabbar { grid-template-columns: repeat(5, 1fr); }
   .tab-chat { position: relative; display: grid; justify-items: center; gap: 2px; font: inherit; font-size: 11px; font-weight: 700; color: #1B1815; background: none; border: 0; padding: 0; cursor: pointer; }
   .tab-chat-orb { position: relative; width: 48px; height: 48px; margin-top: -14px; border-radius: 50%; display: grid; place-items: center; color: #E9D3A6; background: #1B1815; box-shadow: 0 8px 18px -8px rgba(0,0,0,.85); }
   .tab-chat-orb svg { animation: tc-tilt 3.6s ease-in-out infinite; transform-origin: 50% 80%; }
