@@ -418,3 +418,6 @@ The owner meant light, not travelling logos. The band is back to the still slim 
 
 ## ADR-081 — Brands band: the passing light made clearly visible
 Owner asked for the light to show more. Logos rest a little dimmer (62 %), and when the light reaches one it turns bright white-gold with a stronger glow; a soft round light also travels across each cell, so the passage is easy to see. Same still logos, same size; off for reduced motion.
+
+## ADR-082 — Decants section uses an Ibraq bottle
+Owner asked for an Ibraq perfume in the home decants section. The bottle is now IBRAQ Balas Rose, cut out of the house's own white-studio photo (`balas-rose-01.webp`, rembg ISNet, checked on dark and light) into `public/decants/ibraq-balas-rose.webp`, kept out of `public/hero` so the hero scenes do not change. The pour line and the vials' liquid follow the bottle's ruby colour (`tint` on the bottle, `--dp-tint` in CSS).

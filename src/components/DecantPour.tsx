@@ -5,7 +5,7 @@ import { Vial } from './DiscoveryArt';
  * «التقسيمات» home section, preview (?dec=pour): one picture a visitor gets at a glance —
  * a real bottle pours into the small vials, sizes from the decants settings, three short steps.
  */
-type Item = { slug: string; name: string; url: string };
+type Item = { slug: string; name: string; url: string; tint?: string };
 const TINT = '#C9A46A';
 
 export function DecantPour({ bottle, sizes, lang }: { bottle: Item | null; sizes: number[]; lang: 'ar' | 'fr' | 'en' }) {
@@ -27,11 +27,11 @@ export function DecantPour({ bottle, sizes, lang }: { bottle: Item | null; sizes
           <Link href="/discovery" className="a-btn">{L('اختار عطر وجربو', 'Choisir un parfum à essayer', 'Choose a perfume to try')}<span aria-hidden>←</span></Link>
         </div>
         <div className="dp-art" aria-hidden>
-          <div className="dp-bottle">{bottle && <img src={bottle.url} alt="" />}<span className="dp-pour" /></div>
+          <div className="dp-bottle" style={{ ['--dp-tint' as any]: bottle?.tint ?? TINT }}>{bottle && <img src={bottle.url} alt="" />}<span className="dp-pour" /></div>
           <div className="dp-vials">
             {sizes.map((ml) => (
               <span key={ml} className="dp-vial">
-                <Vial tint={TINT} h={Math.round(70 + (ml / max) * 110)} />
+                <Vial tint={bottle?.tint ?? TINT} h={Math.round(70 + (ml / max) * 110)} />
                 <b className="latin">{ml}<small>ml</small></b>
               </span>
             ))}
