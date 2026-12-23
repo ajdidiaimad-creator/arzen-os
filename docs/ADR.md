@@ -435,3 +435,9 @@ The owner turned down orbit / drop / genie and asked for other ideas. The new on
 - `/?dec=atelier` — an old perfumer's shop in the medina (warm wood). A brass lamp flickers. Two wooden shelves hold the vials, and they light up one after another. The bottle stands on the counter.
 - `/?dec=desert` — a desert night with an indigo sky, a moon and dunes. The vials hang on threads like lanterns, swaying and flickering above the bottle on the sand.
 Variants are listed in `DREAMS` in DecantDreams.tsx, and page.tsx accepts any of them. The live section stays unchanged until the owner chooses.
+
+## ADR-085 — «شحال تكفيك؟» decants calculator (preview)
+The owner turned down the decorative scenes and asked for ideas about decants and trying perfumes. `/?dec=last` is a client component, `DecantLast.tsx`, that works in two steps:
+1. Tap a size. The sizes come from the decants settings and are drawn as vials to scale.
+2. Tap how many sprays a day (1–5).
+It then shows ≈ sprays and ≈ days, with icons: one drop per 10 sprays. A plain line says what the size suits (trying it out, a trip or month, or everyday). Numbers are estimates and are labelled as such: one spray ≈ 0.1 ml, a common atomiser figure, and real sprayers vary. Nothing is said about a specific product. The live section is unchanged until the owner chooses.

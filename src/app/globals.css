@@ -2949,3 +2949,34 @@ body:has(.consent) .chat-fab { display: none; }
 @keyframes dz-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @media (max-width:860px){.dz-shelves{gap:30px}.dz-shelf .dz-vial b{font-size:9.5px}.dz-moon{width:46px;height:46px}.dz-stem{height:calc(26px + var(--k) * 10px)}}
 @media (max-width:860px){.dz-atelier .dz-shelves{top:17%;gap:22px}.dz-atelier .dz-glass{height:calc(var(--h) * .8)}.dz-counter{height:7%}.dz-desert .dz-art{border-radius:18px}}
+
+/* ADR-085 · «شحال تكفيك؟» decants calculator (preview ?dec=last) */
+.dz.dz-last,[dir="rtl"] .dz.dz-last{background:radial-gradient(90% 120% at 50% 0%,#2a2016 0%,#120e0a 70%)}
+.dl-panel{position:relative;z-index:2;display:grid;gap:12px;background:rgba(255,245,225,.04);border:1px solid rgba(201,168,106,.25);border-radius:22px;padding:clamp(16px,2.4vw,26px)}
+.dl-step{display:flex;align-items:center;gap:10px;font-weight:700;color:#f3e6c6;font-size:15px}
+.dl-n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#b48b4c,#f1dca8);color:#14110d;font-size:13px;font-weight:800}
+.dl-sizes{display:flex;flex-wrap:wrap;gap:8px}
+.dl-size{flex:1 1 0;min-width:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:10px 6px 8px;border-radius:14px;border:1px solid rgba(201,168,106,.3);background:transparent;color:#f3e6c6;cursor:pointer;transition:.2s;min-height:96px}
+.dl-size b{font-size:14px}.dl-size small{font-size:10px;color:#c3a16a;margin-inline-start:1px}
+.dl-size.on{background:rgba(233,200,130,.14);border-color:#e9c882;box-shadow:0 0 0 2px rgba(233,200,130,.25),0 0 24px rgba(233,200,130,.2)}
+.dl-vial{position:relative;width:14px;height:var(--h);border-radius:7px;border:1px solid rgba(233,213,166,.6);background:rgba(255,250,240,.1);overflow:hidden}
+.dl-vial::before{content:"";position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:10px;height:6px;border-radius:2px;background:#d9bd85}
+.dl-vial i{position:absolute;left:2px;right:2px;bottom:2px;height:70%;border-radius:5px;background:var(--tint)}
+.dl-size.on .dl-vial{box-shadow:0 0 14px rgba(233,200,130,.6)}
+.dl-per{display:flex;gap:8px}
+.dl-pd{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid rgba(201,168,106,.3);background:transparent;color:#e9d5a6;cursor:pointer;transition:.2s}
+.dl-pd-ic{display:flex;gap:1px;height:14px;align-items:center}
+.dl-pd b{font-size:14px;color:#f3e6c6}
+.dl-pd.on{background:rgba(233,200,130,.14);border-color:#e9c882}
+.dl-result{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.dl-big{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(233,200,130,.16),rgba(233,200,130,.04));color:#e9c882}
+.dl-big span{color:#f3e6c6;font-size:15px}.dl-big b{font-size:clamp(22px,2.6vw,30px);color:#fff4da;direction:ltr;display:inline-block}
+.dl-dots{display:flex;flex-wrap:wrap;gap:4px;color:#e9c882;min-height:14px}
+.dl-dots i{display:inline-flex;animation:dl-pop .35s ease-out both;animation-delay:calc(var(--i) * 18ms)}
+@keyframes dl-pop{from{opacity:0;transform:translateY(-6px) scale(.5)}to{opacity:1;transform:none}}
+.dl-use{margin:0;color:#fff4da;font-weight:700}
+.dl-note{margin:0;font-size:12.5px;color:#a8977a;line-height:1.6}
+.dz-last .dz-text{order:2}
+@media (max-width:860px){.dz-last .dz-text{order:-1}.dl-size{min-height:84px;min-width:0}}
+@media (prefers-reduced-motion:reduce){.dl-dots i{animation:none}}
+@media (max-width:860px){.dl-big{padding:10px;gap:6px}.dl-big span{font-size:13px;white-space:nowrap}.dl-big b{font-size:20px}.dl-big svg{width:18px;flex:none}}
