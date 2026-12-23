@@ -1,10 +1,11 @@
+import { metaFor } from '@/lib/titles';
 import { getSql } from '@/server/core/db';
 import { trackOrder } from '@/server/orders/service';
 import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { OrderView } from '@/components/OrderView';
 
-export const metadata = { title: 'تتبع الطلب · Suivi', robots: { index: false } };
+export async function generateMetadata() { return metaFor('track', { robots: { index: false } }); }
 export default async function Track({ searchParams }: { searchParams: Promise<{ number?: string; phone?: string }> }) {
   const sp = await searchParams;
   const lang = await getLang();

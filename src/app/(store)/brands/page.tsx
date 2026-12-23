@@ -1,7 +1,10 @@
+import { metaFor } from '@/lib/titles';
 import Link from 'next/link';
 import { getSql } from '@/server/core/db';
 import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
+
+export async function generateMetadata() { return metaFor('brands', { alternates: { canonical: '/brands' } }); }
 
 export default async function Brands() {
   const lang = await getLang();

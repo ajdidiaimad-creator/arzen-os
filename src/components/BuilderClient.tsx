@@ -21,10 +21,11 @@ export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: stri
   const [quote, setQuote] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [brand, setBrand] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    setItems(null); setPicked([]); setQuote(null); setDone(false);
+    setItems(null); setBrand(null); setPicked([]); setQuote(null); setDone(false);
     api('GET', 'builder/options', { format, occasion }).then(setItems).catch((e) => { setErr(e.message); setItems([]); });
   }, [format, occasion]);
   useEffect(() => {
@@ -49,12 +50,17 @@ export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: stri
           <div className="chips"><button type="button" className="chip" aria-pressed={!occasion} onClick={() => setOccasion(null)}>{ar ? 'الكل' : (lang === 'en' ? 'All' : 'Toutes')}</button>
             {occasions.map((o) => <button key={o} type="button" className="chip" aria-pressed={occasion === o} onClick={() => setOccasion(o)}>{o}</button>)}</div>
         </div>}
+        {/* one house at a time: the full list was ~180 bottles long on a phone */}
+        {items && new Set(items.map((x) => x.brandLatin)).size > 1 && <div className="field">{ar ? 'الدار' : (lang === 'en' ? 'House' : 'Maison')}
+          <div className="chips"><button type="button" className="chip" aria-pressed={!brand} onClick={() => setBrand(null)}>{ar ? 'الكل' : (lang === 'en' ? 'All' : 'Toutes')}</button>
+            {[...new Set(items.map((x) => x.brandLatin as string))].filter(Boolean).map((b) => <button key={b} type="button" className="chip" aria-pressed={brand === b} onClick={() => setBrand(brand === b ? null : b)}>{b}</button>)}</div>
+        </div>}
       </div>
       {items === null ? <p className="muted">…</p> : !items.length ? (
         <div className="panel soft" style={{ textAlign: 'center' }}><p>{ar ? 'لا توجد عطور متوفرة بهذا الحجم الآن.' : (lang === 'en' ? 'No perfume available in this size.' : 'Aucun parfum disponible dans ce format.')}</p></div>
       ) : (
         <div className="grid builder-grid">
-          {items.map((it, i) => {
+          {items.filter((it) => !brand || it.brandLatin === brand || picked.includes(it.skuId)).map((it, i) => {
             const on = picked.includes(it.skuId);
             return (
               <button key={it.skuId} type="button" className={`card vertical builder-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(it.skuId)} disabled={!on && picked.length >= 4}>

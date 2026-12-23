@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from './api';
 import { ISearch } from './Icons';
@@ -34,4 +34,21 @@ export function SearchToggle({ label, placeholder }: { label: string; placeholde
       )}
     </>
   );
+}
+
+/** Phones: the tall header slides away while the visitor scrolls down and comes back as soon as they scroll up. */
+export function HeaderAutoHide() {
+  useEffect(() => {
+    let last = window.scrollY;
+    const root = document.documentElement;
+    const on = () => {
+      const y = window.scrollY;
+      if (window.innerWidth > 860 || y < 140 || y < last - 4) root.classList.remove('hdr-hide');
+      else if (y > last + 4) root.classList.add('hdr-hide');
+      last = y;
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); root.classList.remove('hdr-hide'); };
+  }, []);
+  return null;
 }

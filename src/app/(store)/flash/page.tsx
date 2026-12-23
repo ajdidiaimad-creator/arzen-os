@@ -1,3 +1,4 @@
+import { metaFor } from '@/lib/titles';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
 import * as flash from '@/server/flash/service';
@@ -9,7 +10,7 @@ import { DayPerfume } from '@/components/DayPerfume';
 import { perfumeOfTheDay } from '@/server/catalog/service';
 import { dayOffer } from '@/server/catalog/day';
 
-export const metadata: Metadata = { title: 'ARZEN FLASH — عرض اليوم' };
+export async function generateMetadata() { return metaFor('flash'); }
 export default async function FlashPage() {
   const lang = await getLang();
   const d = t(lang);

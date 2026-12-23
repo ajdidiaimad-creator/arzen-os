@@ -1,9 +1,10 @@
+import { metaFor } from '@/lib/titles';
 import Link from 'next/link';
 import { getSql } from '@/server/core/db';
 import { listArticles } from '@/server/cms/service';
 import { lang as getLang } from '@/server/http/context';
 
-export const metadata = { title: 'مجلة ARZEN — دليل العطور', alternates: { canonical: '/blog' } };
+export async function generateMetadata() { return metaFor('blog', { alternates: { canonical: '/blog' } }); }
 export default async function Blog() {
   const lang = await getLang();
   const items = await listArticles(getSql());

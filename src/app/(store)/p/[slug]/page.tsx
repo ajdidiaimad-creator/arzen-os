@@ -32,7 +32,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const p = await catalog.productBySlug(getSql(), slug);
   if (!p) notFound();
   const cust = await customerContext();
-  const desc = lang === 'ar' ? p.descriptionAr : p.descriptionFr;
+  // import placeholders («غادي يتزاد قريبا» / «à remplacer») are owner reminders, not text for visitors
+  const rawDesc = lang === 'ar' ? p.descriptionAr : p.descriptionFr;
+  const desc = rawDesc && !/غادي يتزاد قريبا|à remplacer avant la vente/.test(rawDesc) ? rawDesc : null;
   const notes: any = p.notes ?? {};
   const perf: any = p.performance ?? {};
   const showNotes = hasNotes(notes);
@@ -87,7 +89,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 {perf.wear?.length > 0 && <div><small>{ar ? 'الوقت' : (lang === 'en' ? 'When' : 'Moment')}</small><span className="tag-row">{perf.wear.map((w: string) => <span key={w}>{tr(lang, WEAR[w]?.[ar ? 0 : 1]) ?? w}</span>)}</span></div>}
                 {p.seasons?.length > 0 && <div><small>{ar ? 'الموسم' : (lang === 'en' ? 'Season' : 'Saison')}</small><span className="tag-row">{p.seasons.map((x: string) => <span key={x}>{tr(lang, SEASONS[x]?.[ar ? 0 : 1]) ?? x}</span>)}</span></div>}
               </div></div>}
-            {perf.text_ar && <p className="perf-quote">«{perf.text_ar}» — {perfLabel}</p>}
+            {perf.text_ar && /[\u0600-\u06FF]/.test(perf.text_ar) === ar && <p className="perf-quote">«{perf.text_ar}» — {perfLabel}</p>}
             <Link className="pdp-twinlink" href="/twin"><span>{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا' : (lang === 'en' ? 'A cult perfume in mind? Find its twin' : 'Un parfum culte en tête ? Trouvez son jumeau')}</span><b>←</b></Link>
           </section>}
           <section><h2 style={{ fontSize: 18 }}>{d.reviews} {p.reviews ? `(${p.rating}/5 · ${p.reviews})` : ''}</h2>

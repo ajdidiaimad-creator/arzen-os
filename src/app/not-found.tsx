@@ -1,11 +1,16 @@
 import Link from 'next/link';
-export default function NotFound() {
+import { lang as getLang } from '@/server/http/context';
+
+export default async function NotFound() {
+  const lang = await getLang();
+  const L = (a: string, f: string, e: string) => (lang === 'ar' ? a : lang === 'fr' ? f : e);
   return (
-    <main className="container page" style={{ textAlign: 'center', minHeight: '60vh', display: 'grid', placeContent: 'center', gap: 12 }}>
-      <div className="latin" style={{ fontSize: 42, letterSpacing: '.3em' }}>ARZEN</div>
-      <h1 style={{ margin: 0 }}>الصفحة غير موجودة · Page introuvable</h1>
-      <p className="muted">ربما تغيّر الرابط أو لم يعد المنتج منشورًا.</p>
-      <div className="row" style={{ justifyContent: 'center' }}><Link href="/" className="btn btn-gold">الرئيسية</Link><Link href="/shop" className="btn btn-outline">جميع العطور</Link></div>
+    <main className="container page nf" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <Link href="/" aria-label="ARZEN PARFUMS"><img src="/brand/arzen-logo.png" alt="ARZEN PARFUMS" className="nf-logo" width={1200} height={330} /></Link>
+      <h1>{L('هاد الصفحة ما كايناش', 'Cette page n’existe pas', 'This page doesn’t exist')}</h1>
+      <p className="muted">{L('يمكن الرابط تبدل ولا العطر ما بقاش معروض.', 'Le lien a peut-être changé ou le parfum n’est plus en ligne.', 'The link may have changed, or the perfume is no longer listed.')}</p>
+      <form action="/shop" role="search" className="nf-search"><input name="q" type="search" placeholder={L('قلب على عطر...', 'Chercher un parfum…', 'Search a perfume…')} aria-label={L('بحث', 'Recherche', 'Search')} /></form>
+      <div className="row nf-actions"><Link href="/" className="btn btn-gold">{L('الرئيسية', 'Accueil', 'Home')}</Link><Link href="/shop" className="btn btn-outline">{L('جميع العطور', 'Tous les parfums', 'All perfumes')}</Link></div>
     </main>
   );
 }

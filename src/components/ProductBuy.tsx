@@ -30,11 +30,11 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: 
         <span className="price-now">{fmt(sel.priceMinor)}</span>
         <span className={`status ${sel.available > 0 ? 'ok' : 'bad'}`}>{sel.available > 0 ? labels.inStock : labels.out}</span>
       </div>
-      <div className="row">
+      <div className="row buy-row">
         {sel.available > 0
           ? <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { const c = await api('GET', 'cart'); const q = c?.items?.find((i: any) => i.skuId === sel.id)?.qty ?? 0; await api('POST', 'cart/line', { skuId: sel.id, qty: q + 1 }); track('add_to_cart', { skuId: sel.id }); }, labels.added)}><CartIcon /> {labels.add}</button>
           : <button className="btn btn-outline" disabled={busy} onClick={() => run(() => api('POST', 'stock-alert', { skuId: sel.id, channel: 'whatsapp' }), '✓')}>{labels.notify}</button>}
-        <button className="btn btn-ghost" disabled={busy} onClick={() => run(() => api('POST', 'favorites/toggle', { productId }), '✓')} aria-label={labels.fav}>♡ {labels.fav}</button>
+        <button className="btn btn-ghost" disabled={busy} onClick={() => run(() => api('POST', 'favorites/toggle', { productId }), '✓')} aria-label={labels.fav}><span aria-hidden className="fav-i">♡</span> <span className="fav-t">{labels.fav}</span></button>
       </div>
       <div aria-live="polite">{msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-error'}`}>{msg.text}{!msg.ok && msg.text === labels.login && <> — <a href="/account" style={{ textDecoration: 'underline' }}>/account</a></>}</div>}</div>
     </div>

@@ -2559,3 +2559,55 @@ button.ps-w:hover { border-color: var(--g); }
 [dir=ltr] .a-btn > span[aria-hidden] { display: inline-block; transform: scaleX(-1); }
 .lang-seg button{display:inline-flex;align-items:center;justify-content:center;line-height:normal!important}
 .lang-seg button[lang=ar]{font-size:12.5px;padding-bottom:2px!important}
+/* ADR-062 · 404 */
+.nf{text-align:center;min-height:70vh;display:grid;place-content:center;justify-items:center;gap:14px}
+.nf-logo{height:44px;width:auto;margin-bottom:10px}
+.nf h1{margin:0;font-size:clamp(24px,4vw,34px)}
+.nf-search input{width:min(360px,80vw);min-height:48px;border:1px solid var(--border);border-radius:999px;padding:0 18px;font:inherit;background:#fff}
+.nf-actions{justify-content:center;gap:10px}
+/* the chat bubble waits until the cookie choice is made (it covered the banner buttons on phones) */
+body:has(.consent) .chat-fab { display: none; }
+/* buy row: the main button takes the width and never breaks its label; the heart stays a compact square on phones */
+.buy-row { flex-wrap: nowrap; gap: 10px; }
+.buy-row > .btn:first-child { flex: 1; white-space: nowrap; }
+@media (max-width: 760px) { .buy-row > .btn-ghost { min-width: 56px; padding: 0 14px; justify-content: center; } .buy-row .fav-t { display: none; } .buy-row .fav-i { font-size: 22px; } }
+/* shop on a phone: title and count first, then filters, then one swipeable row of sort chips */
+@media (max-width: 860px) {
+  .m-shop-grid { display: flex; flex-direction: column; }
+  .m-shop-grid > div:not(.m-side) { display: contents; }
+  .m-shop-head { order: -2; }
+  .m-side { order: -1; }
+  .m-shop-head h1 { margin-bottom: 4px; }
+  .m-shop-bar { display: grid; gap: 8px; }
+  .m-sort { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
+  .m-sort::-webkit-scrollbar { display: none; }
+  .m-sort a { white-space: nowrap; border: 1px solid var(--m-line); border-radius: 999px; padding: 8px 14px; min-height: 36px; display: inline-flex; align-items: center; }
+  .m-side-mobile { padding: 12px 14px; }
+  .m-shop-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .m-shop-bar { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .m-side { width: 100%; margin-bottom: 6px; }
+}
+/* phones: header hides on scroll down, returns on scroll up (it took a quarter of the screen) */
+@media (max-width: 860px) {
+  .site-header { transition: transform .28s ease; will-change: transform; }
+  html.hdr-hide .site-header { transform: translateY(-100%); }
+  .m-nav-row a { padding: 10px 12px; }
+}
+/* phones: three short side-by-side rows (bottle on one side, words on the other) instead of three full-screen cards */
+@media (max-width: 760px) {
+  .a-moods, .a-moods[data-v] { grid-template-columns: 1fr; gap: 10px; }
+  .a-moods[data-v] .a-mood { min-height: 170px; padding: 18px 18px 18px 45%; border-radius: 16px; gap: 4px; justify-content: center; }
+  [dir="ltr"] .a-moods[data-v] .a-mood, html[lang="fr"] .a-moods[data-v] .a-mood, html[lang="en"] .a-moods[data-v] .a-mood { padding: 18px 45% 18px 18px; }
+  .a-moods[data-v] .mv-art { inset: 0 auto 0 0; width: 45%; }
+  [dir="ltr"] .a-moods[data-v] .mv-art, html[lang="fr"] .a-moods[data-v] .mv-art, html[lang="en"] .a-moods[data-v] .mv-art { inset: 0 0 0 auto; }
+  .a-moods[data-v="notes"] .mv-w { width: 34px; }
+  .a-moods[data-v="notes"] .mv-ring { width: 80%; }
+  .a-moods[data-v] .a-mood-t { font-size: 28px; }
+  .a-moods[data-v] .a-mood-s { font-size: 13px; line-height: 1.5; }
+}
+.cart-empty { text-align: center; display: grid; justify-items: center; gap: 10px; }
+.cart-empty-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(820px, 100%); margin-top: 26px; }
+.cart-empty-ways a { display: grid; gap: 4px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: #fff; text-align: start; }
+.cart-empty-ways a:hover { border-color: #C3A16A; }
+.cart-empty-ways span { font-size: 13.5px; opacity: .7; }
+@media (max-width: 760px) { .cart-empty-ways { grid-template-columns: 1fr; } }

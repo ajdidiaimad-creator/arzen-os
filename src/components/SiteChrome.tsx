@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { t, type Lang } from '@/lib/i18n';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
-import { LangSwitch } from './HeaderClient';
+import { LangSwitch, HeaderAutoHide } from './HeaderClient';
 
 export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; cartCount: number; demo?: boolean; store: { socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
@@ -9,6 +9,7 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
   const free = store.delivery?.freeOverMinor ? (store.delivery.freeOverMinor / 100).toLocaleString('en-US') : null;
   return (
     <header className="site-header m-header">
+      <HeaderAutoHide />
       <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : (lang === 'en' ? 'Skip to content' : 'Aller au contenu')}</a>
       {/* staging/demo only: one discreet label instead of «تجريبي» notes sprinkled through the pages */}
       {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : (lang === 'en' ? 'Demo version · prices and offers for display only' : 'Version de démonstration · prix et offres à titre indicatif')}</div>}

@@ -1,10 +1,11 @@
+import { metaFor } from '@/lib/titles';
 import { getSql } from '@/server/core/db';
 import { lang as getLang } from '@/server/http/context';
 import { pickableNotes } from '@/server/scent/service';
 import { showTestFixtures } from '@/server/catalog/service';
 import { TwinClient } from '@/components/TwinClient';
 
-export const metadata = { title: 'التوأم العطري — ARZEN', description: 'اكتب اسم عطر عالمي كيعجبك ولقا العطور الخليجية اللي نوتاتها قريبة منو.', alternates: { canonical: '/twin' } };
+export async function generateMetadata() { return metaFor('twin', { description: 'اكتب اسم عطر عالمي كيعجبك ولقا العطور الخليجية اللي نوتاتها قريبة منو.', alternates: { canonical: '/twin' } }); }
 export default async function TwinPage() {
   const sql = getSql();
   const lang = await getLang();

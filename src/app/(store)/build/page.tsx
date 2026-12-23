@@ -1,10 +1,11 @@
+import { metaFor } from '@/lib/titles';
 import { getSql } from '@/server/core/db';
 import { quizOptions } from '@/server/match/service';
 import { lang as getLang } from '@/server/http/context';
 import { BuilderClient } from '@/components/BuilderClient';
 import { bundleOffers } from '@/server/pricing/service';
 
-export const metadata = { title: 'صمّم مجموعتك — ARZEN', alternates: { canonical: '/build' } };
+export async function generateMetadata() { return metaFor('build', { alternates: { canonical: '/build' } }); }
 export default async function BuildPage() {
   const lang = await getLang();
   const o = await quizOptions(getSql());

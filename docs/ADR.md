@@ -358,3 +358,6 @@ The same draft also carries the hero (its changing pictures: order, add from the
 
 ## ADR-061 — «عطر اليوم» يبقى كما كان
 The owner turned down the four concepts (ADR-060) and the simple version. Both previews and the `?day=` switch were removed; the live section is the original DayPerfume, unchanged.
+
+## ADR-062 — Store review: errors fixed, phone layout calmer
+Owner: «فيه اخطاء صلحها ومو منظم نظمه». Fixed: page titles follow the visitor's language (no «ar · fr» mix, no doubled «| ARZEN»); import placeholder descriptions are hidden from visitors; a house quote shows only in its own script; the add-to-cart label no longer breaks on phones; the chat bubble waits for the cookie choice; the 404 page speaks the visitor's language and offers search. Organized: the phone header hides on scroll down and returns on scroll up; the shop shows title, count, sort chips, then filters; the three moods are short rows on phones; the set builder filters by house; the empty cart offers three next steps. «عطر اليوم» and the brands strip are untouched.

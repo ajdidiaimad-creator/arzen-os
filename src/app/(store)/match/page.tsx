@@ -1,9 +1,10 @@
+import { metaFor } from '@/lib/titles';
 import { getSql } from '@/server/core/db';
 import { quizOptions } from '@/server/match/service';
 import { lang as getLang, customerContext } from '@/server/http/context';
 import { MatchClient } from '@/components/MatchClient';
 
-export const metadata = { title: 'ARZEN MATCH — اكتشف ذوقك', alternates: { canonical: '/match' } };
+export async function generateMetadata() { return metaFor('match', { alternates: { canonical: '/match' } }); }
 export default async function MatchPage() {
   const sql = getSql();
   const lang = await getLang();

@@ -1,3 +1,4 @@
+import { metaFor } from '@/lib/titles';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
@@ -7,7 +8,7 @@ import { t } from '@/lib/i18n';
 import { ProductCard } from '@/components/ProductCard';
 import { tr } from '@/lib/en';
 
-export const metadata: Metadata = { title: 'جميع العطور · Tous les parfums' };
+export async function generateMetadata() { return metaFor('shop'); }
 const MOODS = ['fresh', 'prestige', 'seduction', 'oud', 'musk', 'sweet'] as const;
 const MOOD_LABEL: Record<string, [string, string]> = { fresh: ['انتعاش', 'Fraîcheur'], prestige: ['هيبة', 'Prestige'], seduction: ['جاذبية', 'Séduction'], oud: ['عود', 'Oud'], musk: ['مسك', 'Musc'], sweet: ['حلو', 'Gourmand'] };
 

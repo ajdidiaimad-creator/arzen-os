@@ -53,8 +53,14 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
   }
 
   if (!cart?.items?.length) return (
-    <div className="container page" style={{ textAlign: 'center' }}>
+    <div className="container page cart-empty">
       <h1>{d.cart}</h1><p className="muted">{d.emptyCart}</p><Link href="/shop" className="btn btn-gold">{d.continueShopping}</Link>
+      {/* three clear next steps instead of an empty page */}
+      <div className="cart-empty-ways">
+        <Link href="/shop?sort=best"><b>{lang === 'ar' ? 'الأكثر مبيعا' : (lang === 'en' ? 'Best sellers' : 'Meilleures ventes')}</b><span>{lang === 'ar' ? 'العطور اللي كيختارو الزبناء' : (lang === 'en' ? 'What customers pick most' : 'Les préférés de nos clients')}</span></Link>
+        <Link href="/discovery"><b>{lang === 'ar' ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</b><span>{lang === 'ar' ? 'جرب العطر بحجم صغير' : (lang === 'en' ? 'Try a perfume in a small size' : 'Essayez en petit format')}</span></Link>
+        <Link href="/match"><b>{lang === 'ar' ? 'اكتشف ذوقك' : (lang === 'en' ? 'Find your scent' : 'Trouvez votre parfum')}</b><span>{lang === 'ar' ? 'جاوب على أسئلة قصيرة' : (lang === 'en' ? 'Answer a few short questions' : 'Quelques questions rapides')}</span></Link>
+      </div>
     </div>
   );
   const pr = cart.pricing;

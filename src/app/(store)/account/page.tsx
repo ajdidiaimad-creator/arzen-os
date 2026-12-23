@@ -1,3 +1,4 @@
+import { metaFor } from '@/lib/titles';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { PrintButton } from '@/components/admin/PrintButton';
@@ -13,7 +14,7 @@ import { OtpLogin, ConsentToggles, LogoutButton, DataRequests } from '@/componen
 import { statusLabel } from '@/components/OrderView';
 
 const loyaltyTiers = { silver: 'Silver', gold: 'Gold', vip: 'VIP' };
-export const metadata = { title: 'حسابي · Mon compte', robots: { index: false } };
+export async function generateMetadata() { return metaFor('account', { robots: { index: false } }); }
 export default async function Account() {
   const lang = await getLang();
   const d = t(lang);

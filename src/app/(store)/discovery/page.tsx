@@ -1,3 +1,4 @@
+import { metaFor } from '@/lib/titles';
 import { getSql } from '@/server/core/db';
 import Link from 'next/link';
 import { builder, decantCatalog } from '@/server/discovery/service';
@@ -6,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { DiscoveryClient } from '@/components/DiscoveryClient';
 import { DecantCard } from '@/components/DecantCard';
 
-export const metadata = { title: 'ARZEN — التقسيمات · Décants', alternates: { canonical: '/discovery' } };
+export async function generateMetadata() { return metaFor('discovery', { alternates: { canonical: '/discovery' } }); }
 export default async function DiscoveryPage({ searchParams }: { searchParams: Promise<{ brand?: string }> }) {
   const sp = await searchParams;
   const brand = sp.brand && /^[a-z0-9-]{2,40}$/.test(sp.brand) ? sp.brand : undefined;

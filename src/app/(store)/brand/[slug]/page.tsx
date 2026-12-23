@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const lang = await getLang();
   const r = await load(slug);
   if (!r) return { robots: { index: false } };
-  return { title: `${lang === 'ar' ? r.b.name_ar : r.b.name_fr} — ${r.b.name_latin} | ARZEN`, description: (lang === 'ar' ? r.b.description_ar : r.b.description_fr) ?? undefined, alternates: { canonical: `/brand/${slug}` } };
+  return { title: lang === 'ar' ? `${r.b.name_ar} — ${r.b.name_latin}` : r.b.name_latin, description: (lang === 'ar' ? r.b.description_ar : r.b.description_fr) ?? undefined, alternates: { canonical: `/brand/${slug}` } };
 }
 export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string }> }) {
   const { slug } = await params;

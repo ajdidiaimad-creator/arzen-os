@@ -1,9 +1,10 @@
+import { metaFor } from '@/lib/titles';
 import { getSql } from '@/server/core/db';
 import { quizOptions } from '@/server/match/service';
 import { lang as getLang } from '@/server/http/context';
 import { GiftClient } from '@/components/GiftClient';
 
-export const metadata = { title: 'هدايا ARZEN — Gift Finder', alternates: { canonical: '/gift' } };
+export async function generateMetadata() { return metaFor('gift', { alternates: { canonical: '/gift' } }); }
 export default async function GiftPage() {
   const lang = await getLang();
   const o = await quizOptions(getSql());

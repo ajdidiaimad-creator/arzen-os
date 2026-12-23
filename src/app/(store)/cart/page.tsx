@@ -1,3 +1,4 @@
+import { metaFor } from '@/lib/titles';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
 import { lang as getLang, cartToken, customerContext } from '@/server/http/context';
@@ -5,7 +6,7 @@ import * as store from '@/server/storefront/service';
 import { CartClient } from '@/components/CartClient';
 import { publicDeliveryInfo } from '@/server/shipping/service';
 
-export const metadata: Metadata = { title: 'السلة · Panier', robots: { index: false } };
+export async function generateMetadata() { return metaFor('cart', { robots: { index: false } }); }
 export default async function CartPage() {
   const sql = getSql();
   const lang = await getLang();
