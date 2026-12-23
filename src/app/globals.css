@@ -2620,26 +2620,31 @@ body:has(.consent) .chat-fab { display: none; }
 /* chat on phones lives in the header; the floating bubble shows only as the close button of an open chat */
 .m-act-chat { display: none; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
 
-/* ADR-066 · animated chat in the middle of the phone bottom bar */
+/* ADR-067 · chat button = a small perfume bottle spraying gold drops (phone bottom bar; desktop floating button) */
 @media (max-width: 720px) {
   .tabbar { grid-template-columns: repeat(6, 1fr); }
   .tab-chat { position: relative; display: grid; justify-items: center; gap: 2px; font: inherit; font-size: 11px; font-weight: 700; color: #1B1815; background: none; border: 0; padding: 0; cursor: pointer; }
-  .tab-chat-orb { position: relative; width: 46px; height: 46px; margin-top: -12px; border-radius: 50%; display: grid; place-items: center; color: #fff;
-    background: radial-gradient(circle at 30% 25%, #3a332c, #1B1815 70%); border: 2px solid #C3A16A; box-shadow: 0 10px 22px -10px rgba(27,24,21,.8); animation: tc-bob 3.2s ease-in-out infinite; }
-  .tab-chat-orb::before, .tab-chat-orb::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgba(195,161,106,.65); animation: tc-ring 2.6s ease-out infinite; }
-  .tab-chat-orb::after { animation-delay: 1.3s; }
-  .tab-chat .tc-d1, .tab-chat .tc-d2, .tab-chat .tc-d3 { animation: tc-dot 1.4s ease-in-out infinite; }
-  .tab-chat .tc-d2 { animation-delay: .18s; } .tab-chat .tc-d3 { animation-delay: .36s; }
+  .tab-chat-orb { position: relative; width: 48px; height: 48px; margin-top: -14px; border-radius: 50%; display: grid; place-items: center; color: #E9D3A6; background: #1B1815; box-shadow: 0 8px 18px -8px rgba(0,0,0,.85); }
+  .tab-chat-orb svg { animation: tc-tilt 3.6s ease-in-out infinite; transform-origin: 50% 80%; }
   .chat-fab { display: none !important; }
   .chat-fab[aria-expanded='true'] { display: grid !important; bottom: 92px; }
   .m-act-chat { display: none !important; }
 }
-@keyframes tc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes tc-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.55); opacity: 0; } }
-@keyframes tc-dot { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-1.2px); } }
-/* desktop: the floating chat button gets the same soft pulse */
+.tc-mist { position: absolute; top: 6px; inset-inline-end: 8px; width: 14px; height: 14px; pointer-events: none; }
+.tc-mist i { position: absolute; top: 6px; right: 2px; width: 4px; height: 4px; border-radius: 50%; background: #E9D3A6; opacity: 0; animation: tc-spray 3.6s ease-out infinite; }
+.tc-mist i:nth-child(2) { width: 3px; height: 3px; animation-delay: .12s; --dx: 7px; --dy: -9px; }
+.tc-mist i:nth-child(3) { width: 3px; height: 3px; animation-delay: .24s; --dx: -1px; --dy: -13px; }
+@keyframes tc-tilt { 0%, 62%, 100% { transform: rotate(0); } 68% { transform: rotate(-12deg); } 76% { transform: rotate(4deg); } 82% { transform: rotate(0); } }
+@keyframes tc-spray { 0%, 64% { opacity: 0; transform: translate(0, 0) scale(.6); } 70% { opacity: 1; } 92%, 100% { opacity: 0; transform: translate(var(--dx, 9px), var(--dy, -4px)) scale(1.1); } }
 @media (min-width: 721px) {
-  .chat-fab { animation: tc-bob 3.2s ease-in-out infinite; }
-  .chat-fab::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid rgba(195,161,106,.6); animation: tc-ring 2.6s ease-out infinite; pointer-events: none; }
+  .chat-fab { animation: none; }
 }
-@media (prefers-reduced-motion: reduce) { .tab-chat-orb, .tab-chat-orb::before, .tab-chat-orb::after, .tab-chat circle, .chat-fab, .chat-fab::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tab-chat-orb svg, .tc-mist i { animation: none !important; } .tc-mist i { opacity: .7; } }
+@media (min-width: 721px) {
+  .chat-fab { display: inline-flex; align-items: center; gap: 8px; background: #1B1815; color: #E9D3A6; border-color: #C3A16A; }
+  .fab-bottle { position: relative; display: inline-grid; }
+  .chat-fab::before { display: none !important; }
+  .fab-bottle svg { animation: tc-tilt 3.6s ease-in-out infinite; transform-origin: 50% 80%; }
+  .fab-bottle .tc-mist { top: -2px; inset-inline-end: -2px; }
+}
+@media (prefers-reduced-motion: reduce) { .fab-bottle svg { animation: none !important; } }

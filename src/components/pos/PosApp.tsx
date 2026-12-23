@@ -473,7 +473,7 @@ function PsIcon({ name }: { name: string }) {
     star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
     wallet: <><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7l13-3v3" /><circle cx="16.5" cy="13.5" r="1.4" /></>,
     stamp: <><circle cx="12" cy="9" r="5" /><path d="M8 13.5 7 21l5-2.5 5 2.5-1-7.5" /></>,
-    cartweb: <><path d="M3 4h2l2.2 10.5h10.6L20 7H6.2" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></>,
+    cartweb: <><path d="M5.5 8.5h13l-.9 10.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5.5 8.5Z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /><path d="M9.5 14.5a2.5 2.5 0 0 0 5 0" /></>,
   };
   return <svg className="psi" viewBox="0 0 24 24" aria-hidden>{p[name]}</svg>;
 }

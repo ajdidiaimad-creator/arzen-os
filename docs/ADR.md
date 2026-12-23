@@ -373,3 +373,6 @@ The floating chat bubble covered «أضف إلى السلة» on product cards. 
 
 ## ADR-066 — Animated chat in the phone bottom bar, new cart icon
 Owner: «خليه ايقونة في الاسفل متحركة مع تغيير ايكون السلة». On phones the assistant is a raised round button in the middle of the bottom bar (gold rings that pulse, typing dots, a slow bob); it sits in the bar so it never covers product buttons. The header chat icon from ADR-065 is gone. Desktop keeps the floating button with the same pulse. New cart icon (rounded bag with a smile fold). Animations stop for visitors who prefer reduced motion.
+
+## ADR-067 — Chat button is a perfume bottle; one cart icon everywhere
+The owner picked option 1 of four: the chat button is a small black perfume bottle that tilts and sprays three gold drops every few seconds (phone: middle of the bottom bar; desktop: the floating «اسألنا» button). The new cart icon (rounded bag with a smile fold) replaces every cart/bag icon: store header, add-to-cart buttons, product page, POS web-cart button and the admin icon set.

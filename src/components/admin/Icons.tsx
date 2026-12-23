@@ -41,7 +41,7 @@ const P: Record<string, ReactNode> = {
   // home screen
   cash: <><rect x="2.5" y="6.5" width="19" height="11" rx="2" /><circle className="m" cx="12" cy="12" r="2.6" /><path d="M5.5 9.5v5M18.5 9.5v5" /></>,
   trend: <><path d="M3.5 20.5h17" /><path className="m" d="m4 16 5-5 3.5 3L20 6.5" /><path d="M15.5 6.5H20V11" /></>,
-  bag: <><path d="M6 7.5h12l1.2 13H4.8L6 7.5Z" /><path d="M9 9.5V7a3 3 0 0 1 6 0v2.5" /><path className="m" d="M12 12.5v5M9.5 15h5" /></>,
+  bag: <><path d="M5.5 8.5h13l-.9 10.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5.5 8.5Z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /><path className="m" d="M9.5 14.5a2.5 2.5 0 0 0 5 0" /></>,
   box: <><path d="M4 8 12 4l8 4v8.5L12 20.5 4 16.5V8Z" /><path d="M4 8l8 4 8-4M12 12v8.5" /><path className="m" d="M8 6l8 4" /></>,
   chat: <><path className="m" d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5Z" /><path d="M8 10.5h8M8 13.5h5" /></>,
   plus: <><circle cx="12" cy="12" r="8.5" /><path className="m" d="M12 8v8M8 12h8" /></>,
