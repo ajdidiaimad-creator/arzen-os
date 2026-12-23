@@ -370,3 +370,6 @@ Owner: «اريد اي واحد يبحت في شات جيبيتي على عطو�
 
 ## ADR-065 — Phone chat button moves to the header
 The floating chat bubble covered «أضف إلى السلة» on product cards. On phones the assistant now opens from a chat icon in the header (next to account and cart); the floating button only appears as the close button of an open chat. English chat starters added.
+
+## ADR-066 — Animated chat in the phone bottom bar, new cart icon
+Owner: «خليه ايقونة في الاسفل متحركة مع تغيير ايكون السلة». On phones the assistant is a raised round button in the middle of the bottom bar (gold rings that pulse, typing dots, a slow bob); it sits in the bar so it never covers product buttons. The header chat icon from ADR-065 is gone. Desktop keeps the floating button with the same pulse. New cart icon (rounded bag with a smile fold). Animations stop for visitors who prefer reduced motion.

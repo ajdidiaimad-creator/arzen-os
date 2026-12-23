@@ -2619,8 +2619,27 @@ body:has(.consent) .chat-fab { display: none; }
 .brand-faq p { margin: 10px 0 0; opacity: .8; line-height: 1.8; }
 /* chat on phones lives in the header; the floating bubble shows only as the close button of an open chat */
 .m-act-chat { display: none; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
-@media (max-width: 760px) {
-  .m-act-chat { display: grid; place-items: center; }
+
+/* ADR-066 · animated chat in the middle of the phone bottom bar */
+@media (max-width: 720px) {
+  .tabbar { grid-template-columns: repeat(6, 1fr); }
+  .tab-chat { position: relative; display: grid; justify-items: center; gap: 2px; font: inherit; font-size: 11px; font-weight: 700; color: #1B1815; background: none; border: 0; padding: 0; cursor: pointer; }
+  .tab-chat-orb { position: relative; width: 46px; height: 46px; margin-top: -12px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: radial-gradient(circle at 30% 25%, #3a332c, #1B1815 70%); border: 2px solid #C3A16A; box-shadow: 0 10px 22px -10px rgba(27,24,21,.8); animation: tc-bob 3.2s ease-in-out infinite; }
+  .tab-chat-orb::before, .tab-chat-orb::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgba(195,161,106,.65); animation: tc-ring 2.6s ease-out infinite; }
+  .tab-chat-orb::after { animation-delay: 1.3s; }
+  .tab-chat .tc-d1, .tab-chat .tc-d2, .tab-chat .tc-d3 { animation: tc-dot 1.4s ease-in-out infinite; }
+  .tab-chat .tc-d2 { animation-delay: .18s; } .tab-chat .tc-d3 { animation-delay: .36s; }
   .chat-fab { display: none !important; }
-  .chat-fab[aria-expanded='true'] { display: grid !important; }
+  .chat-fab[aria-expanded='true'] { display: grid !important; bottom: 92px; }
+  .m-act-chat { display: none !important; }
 }
+@keyframes tc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes tc-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes tc-dot { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-1.2px); } }
+/* desktop: the floating chat button gets the same soft pulse */
+@media (min-width: 721px) {
+  .chat-fab { animation: tc-bob 3.2s ease-in-out infinite; }
+  .chat-fab::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid rgba(195,161,106,.6); animation: tc-ring 2.6s ease-out infinite; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tab-chat-orb, .tab-chat-orb::before, .tab-chat-orb::after, .tab-chat circle, .chat-fab, .chat-fab::after { animation: none !important; } }
