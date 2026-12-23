@@ -21,14 +21,13 @@ import { DiscoveryArt } from '@/components/DiscoveryArt';
 import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
-import { DayConcepts } from '@/components/DayConcepts';
 import { dayOffer } from '@/server/catalog/day';
 import { tr } from '@/lib/en';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; day?: string }> }) {
-  const { preview, bg, draft, brands: brandsV, day: dayV } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string }> }) {
+  const { preview, bg, draft, brands: brandsV } = await searchParams;
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
   const lang = await getLang();
@@ -81,7 +80,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
     </>),
     day: (<>
-{dayPick && dayV && ['simple', 'vitrine', 'board', 'seal', 'story'].includes(dayV) ? <DayConcepts v={dayV} p={dayPick} lang={lang} /> : <DayPerfume p={dayPick} lang={lang} />}
+<DayPerfume p={dayPick} lang={lang} />
     </>),
     moods: (<>
 <section className="container a-sec">
