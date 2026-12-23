@@ -73,13 +73,13 @@ const uuidFromOrder = (orderId: number) => '00000000-0000-4000-8000-' + String(o
 
 export const ROUTES: Record<string, Route> = {
   // ======================= storefront (public / customer) =======================
-  'POST lang': { who: 'public', schema: z.object({ lang: z.enum(['ar', 'fr']) }), run: async (c, b) => { c.setCookie('arzen_lang', b.lang, { maxAge: COOKIE_DAYS(365), httpOnly: false }); return { lang: b.lang }; } },
+  'POST lang': { who: 'public', schema: z.object({ lang: z.enum(['ar', 'fr', 'en']) }), run: async (c, b) => { c.setCookie('arzen_lang', b.lang, { maxAge: COOKIE_DAYS(365), httpOnly: false }); return { lang: b.lang }; } },
   'GET catalog/search': { who: 'public', schema: z.object({ q: z.string().max(80) }), run: (c, b) => catalog.search(c.sql, b.q, { limit: 12 }) },
   'GET catalog/products': { who: 'public', schema: z.object({ brand: z.string().optional(), mood: z.string().optional(), q: z.string().max(80).optional(), sort: z.enum(['price_asc', 'price_desc', 'new', 'best']).optional(), page: z.coerce.number().optional(), inStock: z.coerce.boolean().optional() }),
     run: (c, b) => catalog.listProducts(c.sql, b) },
   'GET builder/options': { who: 'public', schema: z.object({ format: z.enum(builder.BUILDER_FORMATS).default('decant'), occasion: z.string().max(40).optional() }), run: (c, b) => builder.options(c.sql, b) },
   'POST builder/quote': { who: 'public', schema: z.object({ skuIds: z.array(id).min(2).max(4) }), run: (c, b) => builder.quote(c.sql, b.skuIds) },
-  'GET flash/today': { who: 'public', schema: z.object({ lang: z.enum(['ar', 'fr']).default('ar') }), run: (c, b) => flash.publicToday(c.sql, b.lang) },
+  'GET flash/today': { who: 'public', schema: z.object({ lang: z.enum(['ar', 'fr', 'en']).default('ar') }), run: (c, b) => flash.publicToday(c.sql, b.lang) },
   'POST flash/vote': { who: 'public', schema: z.object({ campaignId: id, choice: z.string().min(1).max(40) }), run: (c, b) => flash.vote(c.sql, b.campaignId, `ip:${c.ip}:${c.customer.customerId ?? ''}`, b.choice) },
   'POST cart/line': { who: 'public', schema: z.object({ skuId: id, qty: z.coerce.number().int().min(0).max(50), flashCampaignId: id.nullish() }), run: async (c, b) => {
     const cart = await store.getOrCreateCart(c.sql, c.cart, shopper(c));
@@ -169,7 +169,7 @@ export const ROUTES: Record<string, Route> = {
     run: (c, b) => analytics.record(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
   'POST vitals': { who: 'public', schema: z.object({ path: z.string().max(200), metric: z.enum(['LCP', 'INP', 'CLS', 'TTFB', 'FCP']), value: z.number(), device: z.string().max(20).optional() }),
     run: (c, b) => analytics.vital(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
-  'POST assistant/chat': { who: 'public', schema: z.object({ message: z.string().min(1).max(600), history: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(2000) })).max(20).default([]), lang: z.enum(['ar', 'fr']).default('ar') }),
+  'POST assistant/chat': { who: 'public', schema: z.object({ message: z.string().min(1).max(600), history: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(2000) })).max(20).default([]), lang: z.enum(['ar', 'fr', 'en']).default('ar') }),
     run: (c, b) => shop.chat(c.sql, { ...b, sessionKey: c.cookie('arzen_sid') ?? c.ip }) },
   'POST assistant/handover': { who: 'public', schema: z.object({ phone: z.string().min(9).max(20), name: z.string().max(80).optional(), reason: z.string().max(200).optional(), transcript: z.array(z.object({ role: z.string().max(12), text: z.string().max(2000) })).max(30) }),
     run: (c, b) => shop.handover(c.sql, { ...b, sessionKey: c.cookie('arzen_sid') ?? c.ip }) },

@@ -5,7 +5,7 @@ import { publicArticle } from '@/server/cms/service';
 import { lang as getLang } from '@/server/http/context';
 import { ProductCard } from '@/components/ProductCard';
 
-const L = (v: any, lang: 'ar' | 'fr') => (v ? v[lang] || v.ar : '');
+const L = (v: any, lang: 'ar' | 'fr' | 'en') => (v ? v[lang] || v.ar : '');
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const lang = await getLang();
@@ -25,7 +25,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
       <h1>{L(a.title, lang)}</h1>
       {/* body is sanitized on save by the CMS service */}
       <div className="prose" dangerouslySetInnerHTML={{ __html: L(a.body, lang) }} />
-      {a.related?.length > 0 && <section className="section"><h2>{lang === 'ar' ? 'عطور مذكورة' : 'Parfums cités'}</h2><div className="grid">{a.related.map((p: any, i: number) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div></section>}
+      {a.related?.length > 0 && <section className="section"><h2>{lang === 'ar' ? 'عطور مذكورة' : (lang === 'en' ? 'Perfumes mentioned' : 'Parfums cités')}</h2><div className="grid">{a.related.map((p: any, i: number) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div></section>}
     </article>
   );
 }

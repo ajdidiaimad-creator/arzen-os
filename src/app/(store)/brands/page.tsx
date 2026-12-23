@@ -15,9 +15,9 @@ export default async function Brands() {
           <Link key={b.slug} href={`/brand/${b.slug}`} className="panel brand-panel" style={{ display: 'grid', gap: 6 }}>
             {b.logo_key ? <span className="brand-logo-box"><img src={'/media/' + String(b.logo_key).replace(/^public\//, '')} alt={b.name_latin} /></span>
               : <span className="latin" style={{ fontSize: 26, fontWeight: 700, letterSpacing: '.15em' }}>{String(b.name_latin).toUpperCase()}</span>}
-            <span>{b.name_ar}</span>
+            <span>{lang === 'ar' ? b.name_ar : b.name_latin}</span>
             <span className="muted" style={{ fontSize: 14 }}>{(lang === 'ar' ? b.description_ar : b.description_fr) ?? ''}</span>
-            <span className="pill pill-gold" style={{ justifySelf: 'start' }}>{Number(b.n)} {lang === 'ar' ? 'عطر' : 'parfums'}</span>
+            <span className="pill pill-gold" style={{ justifySelf: 'start' }}>{Number(b.n)} {lang === 'ar' ? 'عطر' : (lang === 'en' ? 'perfumes' : 'parfums')}</span>
           </Link>
         ))}
       </div>

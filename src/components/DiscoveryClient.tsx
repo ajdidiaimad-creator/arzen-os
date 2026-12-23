@@ -30,9 +30,9 @@ export function DiscoveryClient({ lang, data, branchId, current }: { lang: Lang;
   return (
     <div className="stack">
       <div className="panel soft row between">
-        <div><b>{money(data.box.priceMinor, lang)}</b> · {data.slots} {ar ? 'عينات' : 'échantillons'}</div>
-        {data.credit?.amount_minor ? <div className="pill pill-gold">{ar ? `رصيد ${money(data.credit.amount_minor, lang)} عند شراء قارورة كاملة بعد الاستلام` : `Crédit ${money(data.credit.amount_minor, lang)} sur un flacon après réception`}</div> : null}
-        <div aria-live="polite">{left > 0 ? `${left} ${d.slotsLeft}` : (ar ? 'الصندوق مكتمل' : 'Coffret complet')}</div>
+        <div><b>{money(data.box.priceMinor, lang)}</b> · {data.slots} {ar ? 'عينات' : (lang === 'en' ? 'samples' : 'échantillons')}</div>
+        {data.credit?.amount_minor ? <div className="pill pill-gold">{ar ? `رصيد ${money(data.credit.amount_minor, lang)} عند شراء قارورة كاملة بعد الاستلام` : (lang === 'en' ? `${money(data.credit.amount_minor, lang)} credit on a full bottle after delivery` : `Crédit ${money(data.credit.amount_minor, lang)} sur un flacon après réception`)}</div> : null}
+        <div aria-live="polite">{left > 0 ? `${left} ${d.slotsLeft}` : (ar ? 'الصندوق مكتمل' : (lang === 'en' ? 'Box complete' : 'Coffret complet'))}</div>
       </div>
       <div className="sample-grid">
         {data.samples.map((s: any) => {
@@ -41,17 +41,17 @@ export function DiscoveryClient({ lang, data, branchId, current }: { lang: Lang;
           return (
             <button key={s.skuId} type="button" className="sample" aria-pressed={on} disabled={out || (!on && left <= 0)} onClick={() => { setOk(false); setSel(on ? sel.filter((x) => x !== s.skuId) : [...sel, s.skuId]); }}>
               <span className="latin" style={{ fontWeight: 700 }}>{s.name}</span>
-              <span className="muted" style={{ fontSize: 13 }}>{s.brand} · {s.sizeMl}ml {s.official ? (ar ? '· عينة رسمية' : '· échantillon officiel') : (ar ? '· مقسّمة' : '· décant')}</span>
+              <span className="muted" style={{ fontSize: 13 }}>{s.brand} · {s.sizeMl}ml {s.official ? (ar ? '· عينة رسمية' : (lang === 'en' ? '· official sample' : '· échantillon officiel')) : (ar ? '· مقسّمة' : (lang === 'en' ? '· decant' : '· décant'))}</span>
               <span className={out ? 'pill' : 'pill pill-gold'}>{out ? d.outOfStock : d.inStock}</span>
             </button>
           );
         })}
       </div>
       {err && <div className="alert alert-error" role="alert">{err}</div>}
-      {ok && <div className="alert alert-ok" role="status">{ar ? 'تمت إضافة الصندوق إلى السلة' : 'Coffret ajouté au panier'} · <a href="/cart">{d.cart}</a></div>}
+      {ok && <div className="alert alert-ok" role="status">{ar ? 'تمت إضافة الصندوق إلى السلة' : (lang === 'en' ? 'Box added to cart' : 'Coffret ajouté au panier')} · <a href="/cart">{d.cart}</a></div>}
       <div className="row">
         <button type="button" className="btn btn-gold" disabled={left !== 0 || busy} onClick={add}>{busy ? d.loading : d.addBox}</button>
-        {sel.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSel([])}>{ar ? 'إفراغ الاختيار' : 'Vider'}</button>}
+        {sel.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSel([])}>{ar ? 'إفراغ الاختيار' : (lang === 'en' ? 'Clear' : 'Vider')}</button>}
       </div>
     </div>
   );

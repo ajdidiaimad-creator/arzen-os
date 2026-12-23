@@ -188,7 +188,7 @@ export async function tick(sql: Sql) {
 }
 
 /** Public payload for today's flash. Tomorrow's campaign only exposes teaser (no SKU/name/price) until start time. */
-export async function publicToday(sql: Sql, lang: 'ar' | 'fr' = 'ar') {
+export async function publicToday(sql: Sql, lang: 'ar' | 'fr' | 'en' = 'ar') {
   const now = clock.now();
   const [c] = await sql`SELECT f.*, s.code, s.size_ml, p.slug, p.name_latin, p.name_ar, p.name_fr, b.name_ar AS brand_ar, b.name_latin AS brand_latin,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id ORDER BY pm.sort LIMIT 1) AS image

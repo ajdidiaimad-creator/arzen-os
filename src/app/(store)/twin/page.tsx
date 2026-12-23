@@ -15,9 +15,9 @@ export default async function TwinPage() {
   return (
     <div className="container page stack twin-page">
       <header className="twin-hero">
-        <span className="eyebrow">{ar ? 'جديد' : 'Nouveau'}</span>
-        <h1>{ar ? 'التوأم العطري' : 'Jumeau olfactif'}</h1>
-        <p className="muted">{ar ? 'كتب اسم عطر عالمي كيعجبك، ونقترحو عليك عطور خليجية أصلية نوتاتها قريبة منو. المقارنة مبنية غير على النوتات اللي معلنة رسميًا.' : 'Tapez un parfum que vous aimez : nous proposons des parfums du Golfe aux notes proches, d’après les notes officiellement déclarées.'}</p>
+        <span className="eyebrow">{ar ? 'جديد' : (lang === 'en' ? 'New' : 'Nouveau')}</span>
+        <h1>{ar ? 'التوأم العطري' : (lang === 'en' ? 'Scent twin' : 'Jumeau olfactif')}</h1>
+        <p className="muted">{ar ? 'كتب اسم عطر عالمي كيعجبك، ونقترحو عليك عطور خليجية أصلية نوتاتها قريبة منو. المقارنة مبنية غير على النوتات اللي معلنة رسميًا.' : (lang === 'en' ? 'Type a perfume you love: we suggest Gulf perfumes with similar notes, based on officially declared notes.' : 'Tapez un parfum que vous aimez : nous proposons des parfums du Golfe aux notes proches, d’après les notes officiellement déclarées.')}</p>
       </header>
       <TwinClient lang={lang} notes={notes} examples={ex.map((r) => ({ id: Number(r.id), name: r.name, house: r.house, demo: !!r.is_test_fixture }))} />
     </div>

@@ -17,7 +17,7 @@ export function OtpLogin({ lang, devVisible }: { lang: Lang; devVisible: boolean
     try {
       const r = await api('POST', 'auth/otp/start', { phone });
       setStep('code');
-      setInfo(r.sent ? (lang === 'ar' ? 'أرسلنا لك رمزًا' : 'Code envoyé') : `${r.provider}${devVisible && r.devCode ? ` — ${lang === 'ar' ? 'رمز بيئة الاختبار' : 'code (test)'}: ${r.devCode}` : ''}`);
+      setInfo(r.sent ? (lang === 'ar' ? 'أرسلنا لك رمزًا' : (lang === 'en' ? 'Code sent' : 'Code envoyé')) : `${r.provider}${devVisible && r.devCode ? ` — ${lang === 'ar' ? 'رمز بيئة الاختبار' : (lang === 'en' ? 'code (test)' : 'code (test)')}: ${r.devCode}` : ''}`);
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
   async function verify(e: React.FormEvent<HTMLFormElement>) {
@@ -72,18 +72,18 @@ export function DataRequests({ lang, csrf }: { lang: Lang; csrf: string | null }
   async function send(type: 'export' | 'deletion') {
     try {
       const r = await api('POST', 'data-request', { type }, csrf);
-      setMsg(r.duplicate ? (ar ? 'لديك طلب مفتوح من نفس النوع، سنتواصل معك.' : 'Une demande identique est déjà ouverte.') : (ar ? 'تم تسجيل طلبك، سنتواصل معك قريبًا.' : 'Demande enregistrée, nous vous contacterons.'));
+      setMsg(r.duplicate ? (ar ? 'لديك طلب مفتوح من نفس النوع، سنتواصل معك.' : (lang === 'en' ? 'An identical request is already open.' : 'Une demande identique est déjà ouverte.')) : (ar ? 'تم تسجيل طلبك، سنتواصل معك قريبًا.' : (lang === 'en' ? 'Request saved, we will contact you.' : 'Demande enregistrée, nous vous contacterons.')));
     } catch (e: any) { setMsg(e.message); }
     setConfirmDel(false);
   }
   return (
     <div className="stack" style={{ gap: 8 }}>
-      <small className="muted">{ar ? 'يمكنك طلب نسخة من بياناتك أو حذفها. الفواتير تبقى محفوظة دون هويتك حسب القانون.' : 'Vous pouvez demander une copie ou la suppression de vos données.'}</small>
+      <small className="muted">{ar ? 'يمكنك طلب نسخة من بياناتك أو حذفها. الفواتير تبقى محفوظة دون هويتك حسب القانون.' : (lang === 'en' ? 'You can request a copy or the deletion of your data.' : 'Vous pouvez demander une copie ou la suppression de vos données.')}</small>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn-outline btn-sm" onClick={() => send('export')}>{ar ? 'طلب نسخة من بياناتي' : 'Copie de mes données'}</button>
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => send('export')}>{ar ? 'طلب نسخة من بياناتي' : (lang === 'en' ? 'Copy of my data' : 'Copie de mes données')}</button>
         {confirmDel
-          ? <><button type="button" className="btn btn-danger btn-sm" onClick={() => send('deletion')}>{ar ? 'تأكيد طلب الحذف' : 'Confirmer la suppression'}</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDel(false)}>{ar ? 'إلغاء' : 'Annuler'}</button></>
-          : <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDel(true)}>{ar ? 'طلب حذف حسابي' : 'Supprimer mon compte'}</button>}
+          ? <><button type="button" className="btn btn-danger btn-sm" onClick={() => send('deletion')}>{ar ? 'تأكيد طلب الحذف' : (lang === 'en' ? 'Confirm deletion' : 'Confirmer la suppression')}</button><button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDel(false)}>{ar ? 'إلغاء' : (lang === 'en' ? 'Cancel' : 'Annuler')}</button></>
+          : <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmDel(true)}>{ar ? 'طلب حذف حسابي' : (lang === 'en' ? 'Delete my account' : 'Supprimer mon compte')}</button>}
       </div>
       {msg && <div className="alert alert-ok" role="status">{msg}</div>}
     </div>

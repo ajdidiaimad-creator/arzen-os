@@ -54,11 +54,11 @@ export function Tracker({ lang }: { lang: Lang }) {
   const ar = lang === 'ar';
   return (
     <div className="consent" role="dialog" aria-live="polite" aria-label={ar ? 'ملفات تعريف الارتباط' : 'Cookies'}>
-      <p>{ar ? 'نستعمل ملفات ضرورية لتشغيل المتجر. هل تسمح بقياس الزيارات (مجمّع ومجهول) لتحسين الموقع؟' : 'Nous utilisons des cookies nécessaires. Acceptez-vous la mesure d’audience (agrégée) pour améliorer le site ?'}</p>
-      {more && <label className="check"><input type="checkbox" checked={mk} onChange={(e) => setMk(e.target.checked)} /> {ar ? 'تتبع تسويقي (إعلانات) — اختياري' : 'Suivi marketing (publicité) — facultatif'}</label>}
+      <p>{ar ? 'نستعمل ملفات ضرورية لتشغيل المتجر. هل تسمح بقياس الزيارات (مجمّع ومجهول) لتحسين الموقع؟' : (lang === 'en' ? 'We use necessary cookies. Do you accept (aggregated) audience measurement to improve the site?' : 'Nous utilisons des cookies nécessaires. Acceptez-vous la mesure d’audience (agrégée) pour améliorer le site ?')}</p>
+      {more && <label className="check"><input type="checkbox" checked={mk} onChange={(e) => setMk(e.target.checked)} /> {ar ? 'تتبع تسويقي (إعلانات) — اختياري' : (lang === 'en' ? 'Marketing tracking (ads) — optional' : 'Suivi marketing (publicité) — facultatif')}</label>}
       <div className="row">
-        <button type="button" className="btn btn-gold btn-sm" onClick={() => decide(true, more ? mk : false)}>{ar ? 'أوافق' : 'Accepter'}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => decide(false, false)}>{ar ? 'الضروري فقط' : 'Nécessaires uniquement'}</button>
+        <button type="button" className="btn btn-gold btn-sm" onClick={() => decide(true, more ? mk : false)}>{ar ? 'أوافق' : (lang === 'en' ? 'Accept' : 'Accepter')}</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => decide(false, false)}>{ar ? 'الضروري فقط' : (lang === 'en' ? 'Necessary only' : 'Nécessaires uniquement')}</button>
         {!more && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMore(true)}>{ar ? 'خيارات' : 'Options'}</button>}
       </div>
     </div>

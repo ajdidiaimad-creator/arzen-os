@@ -241,7 +241,7 @@ export async function setBundle(sql: Sql, actor: Actor, bundleSkuId: number, com
  * Public search: Arabic/French/Latin, synonyms, typos (trigram), SKU & barcode exact. Only published products/active SKUs;
  * never returns cost or internal fields (R04.03).
  */
-export async function search(sql: Sql, q: string, opts: { limit?: number; lang?: 'ar' | 'fr' } = {}) {
+export async function search(sql: Sql, q: string, opts: { limit?: number; lang?: 'ar' | 'fr' | 'en' } = {}) {
   const term = normalizeText(q).slice(0, 80);
   if (term.length < 2) return { products: [], suggestions: [], exact: null as null | { slug: string; skuId: number } };
   const [exact] = await sql`SELECT s.id, p.slug FROM skus s JOIN products p ON p.id = s.product_id WHERE p.status = 'published' AND s.status = 'active' AND (NOT p.is_test_fixture OR ${showTestFixtures()}) AND (s.barcode = ${q.trim()} OR upper(s.code) = upper(${q.trim()}))`;

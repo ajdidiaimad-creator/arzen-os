@@ -260,7 +260,7 @@ export async function heroFallbackPhoto(sql: Sql): Promise<{ url: string; slug: 
     WHERE p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'lifestyle' AND NOT m.is_private ORDER BY p.published_at DESC NULLS LAST, pm.id LIMIT 1`;
   return f ? { url: '/media/' + String(f.storage_key).replace(/^public\//, ''), slug: f.slug, name: f.name_latin } : null;
 }
-export async function renderPage(sql: Sql, slug: string, opts: { actor?: Actor; version?: number; lang?: 'ar' | 'fr' } = {}) {
+export async function renderPage(sql: Sql, slug: string, opts: { actor?: Actor; version?: number; lang?: 'ar' | 'fr' | 'en' } = {}) {
   const [pg] = await sql`SELECT id FROM pages WHERE slug = ${slug}`;
   if (!pg) return null;
   const preview = opts.version != null && opts.actor && can(opts.actor, 'cms.edit');

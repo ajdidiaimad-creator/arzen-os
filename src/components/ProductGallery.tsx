@@ -6,7 +6,7 @@ import { ProductImage, mediaUrl } from './ProductImage';
 
 type M = { key?: string; alt_ar?: string | null; alt_fr?: string | null; mime?: string | null; w?: number | null; h?: number | null };
 
-export function ProductGallery({ media, name, moods, lang }: { media: M[] | null; name: string; moods?: string[]; lang: 'ar' | 'fr' }) {
+export function ProductGallery({ media, name, moods, lang }: { media: M[] | null; name: string; moods?: string[]; lang: 'ar' | 'fr' | 'en' }) {
   const real = (media ?? []).filter((m) => m.key && !String(m.key).startsWith('public/test/'));
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
@@ -20,7 +20,7 @@ export function ProductGallery({ media, name, moods, lang }: { media: M[] | null
   return (
     <div className="gallery">
       {isVideo ? <video className="prod-img" src={mediaUrl(cur)!} controls playsInline preload="metadata" aria-label={alt} />
-        : <button type="button" className="gallery-main" onClick={open} aria-label={lang === 'ar' ? 'تكبير الصورة' : "Agrandir l'image"}>
+        : <button type="button" className="gallery-main" onClick={open} aria-label={lang === 'ar' ? 'تكبير الصورة' : (lang === 'en' ? 'Enlarge image' : "Agrandir l'image")}>
             <img className="prod-img" src={mediaUrl(cur)!} alt={alt} width={cur.w ?? 600} height={cur.h ?? 800} />
             <span className="gallery-zoom" aria-hidden>⤢</span>
           </button>}
@@ -32,7 +32,7 @@ export function ProductGallery({ media, name, moods, lang }: { media: M[] | null
         ))}
       </div>}
       <dialog ref={dlg} className="gallery-dlg" onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
-        <button type="button" className="btn btn-ghost btn-sm gallery-close" onClick={() => dlg.current?.close()}>{lang === 'ar' ? 'إغلاق' : 'Fermer'}</button>
+        <button type="button" className="btn btn-ghost btn-sm gallery-close" onClick={() => dlg.current?.close()}>{lang === 'ar' ? 'إغلاق' : (lang === 'en' ? 'Close' : 'Fermer')}</button>
         <div className="gallery-stage" onClick={() => setZoom((z) => !z)}
           onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}>
           <img src={mediaUrl(cur)!} alt={alt} style={{ transform: zoom ? 'scale(2.2)' : 'none', transformOrigin: origin, cursor: zoom ? 'zoom-out' : 'zoom-in' }} />

@@ -9,10 +9,10 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
   const free = store.delivery?.freeOverMinor ? (store.delivery.freeOverMinor / 100).toLocaleString('en-US') : null;
   return (
     <header className="site-header m-header">
-      <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : 'Aller au contenu'}</a>
+      <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : (lang === 'en' ? 'Skip to content' : 'Aller au contenu')}</a>
       {/* staging/demo only: one discreet label instead of «تجريبي» notes sprinkled through the pages */}
-      {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : 'Version de démonstration · prix et offres à titre indicatif'}</div>}
-      {store.announce?.on !== false && <div className="announce">{(ar ? store.announce?.ar : store.announce?.fr) || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`)}</div>}
+      {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : (lang === 'en' ? 'Demo version · prices and offers for display only' : 'Version de démonstration · prix et offres à titre indicatif')}</div>}
+      {store.announce?.on !== false && <div className="announce">{(ar ? store.announce?.ar : store.announce?.fr) || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery  ·  100% authentic perfumes` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`))}</div>}
       <div className="container m-hdr">
         <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
           <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />
@@ -28,21 +28,21 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
           <Link href="/cart" className="m-act" aria-label={`${d.cart} (${cartCount})`}><IBag />{cartCount > 0 && <span className="badge">{cartCount}</span>}<span>{d.cart}</span></Link>
         </div>
       </div>
-      <nav className="m-nav" aria-label={ar ? 'القائمة الرئيسية' : 'Menu principal'}>
+      <nav className="m-nav" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
         <div className="container m-nav-row">
           <Link href="/shop">{d.allPerfumes}</Link>
           {/* 12 flat links became 7: brands and «discover» tools sit in small menus (hover/focus on desktop; on a phone the label opens its page) */}
           <div className="m-dd">
-            <Link href="/brands" className="m-dd-t" aria-haspopup="true">{ar ? 'العلامات' : 'Marques'}</Link>
-            <div className="m-dd-p" role="menu">{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل العلامات' : 'Toutes les marques'}</Link></div>
+            <Link href="/brands" className="m-dd-t" aria-haspopup="true">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>
+            <div className="m-dd-p" role="menu">{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل العلامات' : (lang === 'en' ? 'All brands' : 'Toutes les marques')}</Link></div>
           </div>
-          <Link href="/discovery">{ar ? 'التقسيمات' : 'Décants'}</Link>
-          <Link href="/build">{ar ? 'الباقات' : 'Coffrets'}</Link>
+          <Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>
+          <Link href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link>
           <Link href="/gift">{d.gifts}</Link>
           <Link href="/flash" className="m-nav-hot">{d.flash}</Link>
           <div className="m-dd">
             <Link href="/match" className="m-dd-t" aria-haspopup="true">{d.discover}</Link>
-            <div className="m-dd-p" role="menu"><Link role="menuitem" href="/match">{ar ? 'اختبار الذوق' : 'Quiz olfactif'}</Link><Link role="menuitem" href="/twin">{ar ? 'التوأم العطري' : 'Jumeau olfactif'}</Link></div>
+            <div className="m-dd-p" role="menu"><Link role="menuitem" href="/match">{ar ? 'اختبار الذوق' : (lang === 'en' ? 'Scent quiz' : 'Quiz olfactif')}</Link><Link role="menuitem" href="/twin">{ar ? 'التوأم العطري' : (lang === 'en' ? 'Scent twin' : 'Jumeau olfactif')}</Link></div>
           </div>
         </div>
       </nav>
@@ -64,28 +64,28 @@ export function Footer({ lang, store, pages = [], hasArticles = false }: { lang:
           <img src={store?.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} style={{ height: 44 }} />
           <p className="muted">{d.footerAbout}</p>
           <ul className="ft-trust">
-            {dl?.cod && <li>{ar ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</li>}
-            {dl && <li>{ar ? 'التوصيل لجميع مدن المغرب' : 'Livraison partout au Maroc'}{dl.etaMin != null && dl.etaMax != null ? (ar ? ` · ${dl.etaMin}–${dl.etaMax} أيام` : ` · ${dl.etaMin}–${dl.etaMax} jours`) : ''}</li>}
-            {dl?.freeOverMinor && <li>{ar ? `توصيل مجاني فوق ${(dl.freeOverMinor / 100).toLocaleString('en-US')} درهم` : `Livraison offerte dès ${(dl.freeOverMinor / 100).toLocaleString('en-US')} MAD`}</li>}
-            <li>{ar ? 'عطور أصلية 100%' : 'Parfums 100% authentiques'}</li>
+            {dl?.cod && <li>{ar ? 'الدفع عند الاستلام' : (lang === 'en' ? 'Cash on delivery' : 'Paiement à la livraison')}</li>}
+            {dl && <li>{ar ? 'التوصيل لجميع مدن المغرب' : (lang === 'en' ? 'Delivery across Morocco' : 'Livraison partout au Maroc')}{dl.etaMin != null && dl.etaMax != null ? (ar ? ` · ${dl.etaMin}–${dl.etaMax} أيام` : (lang === 'en' ? ` · ${dl.etaMin}–${dl.etaMax} days` : ` · ${dl.etaMin}–${dl.etaMax} jours`)) : ''}</li>}
+            {dl?.freeOverMinor && <li>{ar ? `توصيل مجاني فوق ${(dl.freeOverMinor / 100).toLocaleString('en-US')} درهم` : (lang === 'en' ? `Free delivery over ${(dl.freeOverMinor / 100).toLocaleString('en-US')} MAD` : `Livraison offerte dès ${(dl.freeOverMinor / 100).toLocaleString('en-US')} MAD`)}</li>}
+            <li>{ar ? 'عطور أصلية 100%' : (lang === 'en' ? '100% authentic perfumes' : 'Parfums 100% authentiques')}</li>
           </ul>
         </div>
-        <div><h4>{ar ? 'المتجر' : 'Boutique'}</h4>
-          <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'العلامات' : 'Marques'}</Link><Link href="/discovery">{ar ? 'التقسيمات' : 'Décants'}</Link>
-          <Link href="/build">{ar ? 'الباقات' : 'Coffrets'}</Link><Link href="/gift">{d.gifts}</Link><Link href="/flash">{d.flash}</Link>
+        <div><h4>{ar ? 'المتجر' : (lang === 'en' ? 'Shop' : 'Boutique')}</h4>
+          <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link><Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>
+          <Link href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link><Link href="/gift">{d.gifts}</Link><Link href="/flash">{d.flash}</Link>
         </div>
-        <div><h4>{ar ? 'خدمة الزبناء' : 'Service client'}</h4>
+        <div><h4>{ar ? 'خدمة الزبناء' : (lang === 'en' ? 'Customer service' : 'Service client')}</h4>
           <Link href="/track">{d.trackOrder}</Link><Link href="/account">{d.account}</Link>
           {wa && <a href={`https://wa.me/${wa}`} rel="noopener noreferrer" target="_blank">{ar ? 'واتساب' : 'WhatsApp'} <span className="latin" dir="ltr">+{wa}</span></a>}
           {c.phone && <a href={`tel:${String(c.phone).replace(/\s/g, '')}`}><span dir="ltr">{c.phone}</span></a>}
           {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
           {pages.includes('shipping') && <Link href="/page/shipping">{d.shippingInfo}</Link>}{pages.includes('returns') && <Link href="/page/returns">{d.returns}</Link>}
-          {pages.includes('terms') && <Link href="/page/terms">{ar ? 'شروط البيع' : 'CGV'}</Link>}{pages.includes('privacy') && <Link href="/page/privacy">{d.privacy}</Link>}{pages.includes('contact') && <Link href="/page/contact">{d.contact}</Link>}
+          {pages.includes('terms') && <Link href="/page/terms">{ar ? 'شروط البيع' : (lang === 'en' ? 'Terms of sale' : 'CGV')}</Link>}{pages.includes('privacy') && <Link href="/page/privacy">{d.privacy}</Link>}{pages.includes('contact') && <Link href="/page/contact">{d.contact}</Link>}
         </div>
         <div><h4>{d.followUs}</h4>
           {store?.socials?.instagram && <a href={store.socials.instagram} rel="noopener noreferrer" target="_blank">Instagram</a>}
           {store?.socials?.tiktok && <a href={store.socials.tiktok} rel="noopener noreferrer" target="_blank">TikTok</a>}
-          {hasArticles && <Link href="/blog">{ar ? 'المجلة' : 'Le magazine'}</Link>}
+          {hasArticles && <Link href="/blog">{ar ? 'المجلة' : (lang === 'en' ? 'The magazine' : 'Le magazine')}</Link>}
           <Link href="/partners/apply">{d.partnerApply}</Link>
         </div>
       </div>

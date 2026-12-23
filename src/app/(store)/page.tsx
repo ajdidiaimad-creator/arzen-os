@@ -22,6 +22,7 @@ import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
+import { tr } from '@/lib/en';
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
@@ -58,13 +59,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   const parts: Record<string, React.ReactNode> = {
     hero: (<>
-<HeroLux lang={lang} bg={heroBg} slides={layout.hero.slides} text={ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
+<HeroLux lang={lang} bg={heroBg} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),
     loyalty: (<>
 <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
     </>),
     brands: brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
-<section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : 'Les maisons'}>
+<section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : (lang === 'en' ? 'The houses' : 'Les maisons')}>
         {[0, 1].map((row) => (
           <div key={row} className={`a-marq-row${row ? ' rev' : ''}`}>
             <div className="a-marq-track">
@@ -83,7 +84,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     moods: (<>
 <section className="container a-sec">
-        <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اختار مزاجك' : 'Votre humeur'}</h2><p>{d.tasteQ}</p></div>
+        <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اختار مزاجك' : (lang === 'en' ? 'Your mood' : 'Votre humeur')}</h2><p>{d.tasteQ}</p></div>
         <div className="a-moods" data-v="notes">
           {moods.map((m, k) => (
             <Link key={m.k} href={`/shop?mood=${m.k}`} className={`a-mood a-mood-${m.k}`} data-reveal style={{ transitionDelay: `${k * 90}ms` }}>
@@ -93,9 +94,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                 {(moodSet[m.k] ?? []).map((b, j) => <img key={b.slug} className={`mv-b mv-b${j}`} src={b.url} alt="" loading="lazy" draggable={false} />)}
                 {m.s[0].split('…')[0].split(/[،,]\s*/).map((w, j) => <NoteArt key={w} word={w.trim()} className={`mv-w mv-w${j}`} />)}
               </span>}
-              <span className="a-mood-t">{m.t[ar ? 0 : 1]}</span>
-              <span className="a-mood-s">{m.s[ar ? 0 : 1]}</span>
-              <span className="a-mood-go">{ar ? 'تسوق' : 'Voir'} ←</span>
+              <span className="a-mood-t">{tr(lang, m.t[ar ? 0 : 1])}</span>
+              <span className="a-mood-s">{tr(lang, m.s[ar ? 0 : 1])}</span>
+              <span className="a-mood-go">{ar ? 'تسوق' : (lang === 'en' ? 'View' : 'Voir')} ←</span>
             </Link>
           ))}
         </div>
@@ -103,7 +104,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     best: (<>
 <section className="a-sec a-picks-wrap">
-        <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختياراتنا الأكثر مبيعا' : 'Nos meilleures ventes'}</h2>{!best.items.some((p: any) => p.sold > 0) && <p className="a-note">{ar ? 'حتى تبدا المبيعات، هادو مختارات الأتولييه' : 'En attendant les premières ventes : la sélection de l’atelier'}</p>}<Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div></div>
+        <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختياراتنا الأكثر مبيعا' : (lang === 'en' ? 'Our best sellers' : 'Nos meilleures ventes')}</h2>{!best.items.some((p: any) => p.sold > 0) && <p className="a-note">{ar ? 'حتى تبدا المبيعات، هادو مختارات الأتولييه' : (lang === 'en' ? 'Until the first sales: the atelier selection' : 'En attendant les premières ventes : la sélection de l’atelier')}</p>}<Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div></div>
         <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
       </section>
     </>),
@@ -111,10 +112,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 <section className="container a-sec">
         <div className="a-story a-decants" data-reveal>
           <div className="a-story-copy">
-            <span className="a-kicker">{ar ? 'تقسيمات لكل العطور' : 'Décants de chaque parfum'}</span>
-            <h2>{ar ? 'التقسيمات' : 'Les décants'}</h2>
-            <p>{ar ? 'كل عطر فالمجموعة كاين حتى بحجم صغير مقسّم من القنينة الأصلية، باش تجربو وتعيش معاه قبل ما تشري القنينة الكاملة.' : 'Chaque parfum existe aussi en petit format, décanté du flacon d’origine, pour le vivre avant le flacon entier.'}</p>
-            <Link href="/discovery" className="a-btn">{ar ? 'اكتشف التقسيمات' : 'Voir les décants'}<span aria-hidden>←</span></Link>
+            <span className="a-kicker">{ar ? 'تقسيمات لكل العطور' : (lang === 'en' ? 'Decants of every perfume' : 'Décants de chaque parfum')}</span>
+            <h2>{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Les décants')}</h2>
+            <p>{ar ? 'كل عطر فالمجموعة كاين حتى بحجم صغير مقسّم من القنينة الأصلية، باش تجربو وتعيش معاه قبل ما تشري القنينة الكاملة.' : (lang === 'en' ? 'Every perfume also comes in a small size, decanted from the original bottle, so you can live with it before the full bottle.' : 'Chaque parfum existe aussi en petit format, décanté du flacon d’origine, pour le vivre avant le flacon entier.')}</p>
+            <Link href="/discovery" className="a-btn">{ar ? 'اكتشف التقسيمات' : (lang === 'en' ? 'See the decants' : 'Voir les décants')}<span aria-hidden>←</span></Link>
           </div>
           <DiscoveryArt items={allCut} />
         </div>
@@ -122,19 +123,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     new: (<>
 <section className="container a-sec">
-        <div className="a-head" data-reveal><span className="a-idx">03</span><h2>{ar ? 'وصل حديثاً' : 'Nouveautés'}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : 'Voir tout'}</Link></div>
+        <div className="a-head" data-reveal><span className="a-idx">03</span><h2>{ar ? 'وصل حديثاً' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div>
         <div className="grid m-grid">{newest.items.slice(0, 10).map((p, i) => <div key={p.id} data-reveal style={{ transitionDelay: `${(i % 5) * 50}ms` }}><ProductCard p={p} lang={lang} i={i} /></div>)}</div>
       </section>
     </>),
     reviews: (reviews.items.length > 0 && (
-        <section className="container a-sec a-reviews" aria-label={ar ? 'آراء الزبناء' : 'Avis clients'}>
-          <div className="a-head" data-reveal><h2>{ar ? 'آراء الزبناء' : 'Avis clients'}</h2>{reviews.average != null && <p>★ {reviews.average}/5 · {reviews.count} {ar ? 'تقييم من مشتريات مؤكدة' : 'avis d’achats vérifiés'}</p>}</div>
+        <section className="container a-sec a-reviews" aria-label={ar ? 'آراء الزبناء' : (lang === 'en' ? 'Customer reviews' : 'Avis clients')}>
+          <div className="a-head" data-reveal><h2>{ar ? 'آراء الزبناء' : (lang === 'en' ? 'Customer reviews' : 'Avis clients')}</h2>{reviews.average != null && <p>★ {reviews.average}/5 · {reviews.count} {ar ? 'تقييم من مشتريات مؤكدة' : (lang === 'en' ? 'verified purchase reviews' : 'avis d’achats vérifiés')}</p>}</div>
           <div className="a-reviews-row">
             {reviews.items.map((r, k) => (
               <figure key={k} className="a-review" data-reveal>
                 <div className="a-review-stars" aria-label={`${r.rating}/5`}>{'★'.repeat(r.rating)}<span>{'★'.repeat(5 - r.rating)}</span></div>
                 <blockquote>{r.body}</blockquote>
-                <figcaption>{r.name ?? (ar ? 'زبون' : 'Client')} · <span className="a-verified">{ar ? 'شراء مؤكد' : 'Achat vérifié'}</span> · <Link href={`/p/${r.slug}`}>{r.product}</Link></figcaption>
+                <figcaption>{r.name ?? (ar ? 'زبون' : (lang === 'en' ? 'Customer' : 'Client'))} · <span className="a-verified">{ar ? 'شراء مؤكد' : (lang === 'en' ? 'Verified purchase' : 'Achat vérifié')}</span> · <Link href={`/p/${r.slug}`}>{r.product}</Link></figcaption>
               </figure>
             ))}
           </div>
@@ -148,7 +149,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   );
 }
 
-function ProductSection({ title, more, moreLabel, items, lang }: { title: string; more: string; moreLabel: string; items: any[]; lang: 'ar' | 'fr' }) {
+function ProductSection({ title, more, moreLabel, items, lang }: { title: string; more: string; moreLabel: string; items: any[]; lang: 'ar' | 'fr' | 'en' }) {
   if (!items.length) return null;
   return (
     <section className="container m-sec">

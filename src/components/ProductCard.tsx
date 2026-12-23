@@ -18,7 +18,7 @@ export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number
         <span className="fl-petals" aria-hidden />
         <ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} />
         {hover && <img className="prod-img alt" src={mediaUrl(hover)!} alt="" aria-hidden loading="lazy" width={400} height={500} />}
-        {sku?.compareAtMinor && <span className="card-badge">{lang === 'ar' ? 'تخفيض' : 'Promo'}</span>}
+        {sku?.compareAtMinor && <span className="card-badge">{lang === 'ar' ? 'تخفيض' : (lang === 'en' ? 'Sale' : 'Promo')}</span>}
         {soldOut && <span className="card-badge muted-badge">{d.outOfStock}</span>}
       </Link>
       <div className="card-body">

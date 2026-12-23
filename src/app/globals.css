@@ -2540,3 +2540,22 @@ button.ps-w:hover { border-color: var(--g); }
 .brands-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media (max-width:760px){.brands-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .page form.panel[style*="max-width: 720px"], .page form.panel[style*="max-width:720px"]{margin-inline:auto;width:100%}
+/* ADR-059 language switch: ع · FR · EN */
+.lang-seg{display:inline-flex;border:1px solid var(--c-line,#e5ddd0);border-radius:999px;padding:2px;background:#fff;gap:1px}
+.lang-seg button{border:0;background:transparent;font:600 11.5px/1 inherit;padding:7px 9px;border-radius:999px;color:#6f675c;cursor:pointer;min-width:30px}
+.lang-seg button.on{background:#1d1a17;color:#fff}
+.lang-seg button:focus-visible{outline:2px solid #C3A16A;outline-offset:1px}
+/* LTR (French/English): the hero photo keeps its bottles on the left, so the text sits on the right as in Arabic */
+@media (min-width: 761px) {
+  [dir=ltr] .hp-gal .hp-grid { grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); }
+  [dir=ltr] .hp-gal .hp-copy { grid-column: 2; }
+  [dir=ltr] .hp-gal h1 { font-size: clamp(44px, 4.2vw, 64px); line-height: 1.02; }
+}
+.lang-seg button[lang=ar]{font-family:var(--font-ar-fallback), sans-serif;font-size:13px;line-height:1;padding-block:5px 7px}
+/* arrows written for RTL point forward again in LTR */
+[dir=ltr] .hp-btn > span[aria-hidden], [dir=ltr] .lw-cta > span[aria-hidden], [dir=ltr] .pr-go > span[aria-hidden], [dir=ltr] .a-link-arrow { display: inline-block; transform: scaleX(-1); }
+.lang-seg button{height:28px;padding:0 9px;line-height:28px}
+.lang-seg button[lang=ar]{padding:0 9px;line-height:24px}
+[dir=ltr] .a-btn > span[aria-hidden] { display: inline-block; transform: scaleX(-1); }
+.lang-seg button{display:inline-flex;align-items:center;justify-content:center;line-height:normal!important}
+.lang-seg button[lang=ar]{font-size:12.5px;padding-bottom:2px!important}

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { api } from './api';
 import { money, type Lang } from '@/lib/i18n';
 import { ProductImage } from './ProductImage';
+import { tr } from '@/lib/en';
 
 const FORMATS = { decant: ['تقسيمة', 'Décant'], mini: ['ميني', 'Mini'], official_sample: ['عينة رسمية', 'Échantillon'], full: ['قارورة كاملة', 'Flacon'] } as const;
 type Format = keyof typeof FORMATS;
@@ -42,15 +43,15 @@ export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: stri
     <div className="stack">
       <div className="panel stack">
         <div className="field">{ar ? 'الحجم' : 'Format'}
-          <div className="chips">{(Object.keys(FORMATS) as Format[]).map((k) => <button key={k} type="button" className="chip" aria-pressed={format === k} onClick={() => setFormat(k)}>{FORMATS[k][ar ? 0 : 1]}</button>)}</div>
+          <div className="chips">{(Object.keys(FORMATS) as Format[]).map((k) => <button key={k} type="button" className="chip" aria-pressed={format === k} onClick={() => setFormat(k)}>{tr(lang, FORMATS[k][ar ? 0 : 1])}</button>)}</div>
         </div>
         {occasions.length > 0 && <div className="field">{ar ? 'المناسبة' : 'Occasion'}
-          <div className="chips"><button type="button" className="chip" aria-pressed={!occasion} onClick={() => setOccasion(null)}>{ar ? 'الكل' : 'Toutes'}</button>
+          <div className="chips"><button type="button" className="chip" aria-pressed={!occasion} onClick={() => setOccasion(null)}>{ar ? 'الكل' : (lang === 'en' ? 'All' : 'Toutes')}</button>
             {occasions.map((o) => <button key={o} type="button" className="chip" aria-pressed={occasion === o} onClick={() => setOccasion(o)}>{o}</button>)}</div>
         </div>}
       </div>
       {items === null ? <p className="muted">…</p> : !items.length ? (
-        <div className="panel soft" style={{ textAlign: 'center' }}><p>{ar ? 'لا توجد عطور متوفرة بهذا الحجم الآن.' : 'Aucun parfum disponible dans ce format.'}</p></div>
+        <div className="panel soft" style={{ textAlign: 'center' }}><p>{ar ? 'لا توجد عطور متوفرة بهذا الحجم الآن.' : (lang === 'en' ? 'No perfume available in this size.' : 'Aucun parfum disponible dans ce format.')}</p></div>
       ) : (
         <div className="grid builder-grid">
           {items.map((it, i) => {
@@ -66,19 +67,19 @@ export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: stri
           })}
         </div>
       )}
-      <div className="panel builder-bar" role="region" aria-label={ar ? 'مجموعتك' : 'Votre coffret'}>
+      <div className="panel builder-bar" role="region" aria-label={ar ? 'مجموعتك' : (lang === 'en' ? 'Your set' : 'Votre coffret')}>
         <div className="row between" style={{ flexWrap: 'wrap', gap: 10 }}>
           <div>
-            <b>{ar ? `اخترت ${picked.length} من 4` : `${picked.length} / 4 choisis`}</b>
-            {picked.length < 2 && <div className="muted" style={{ fontSize: 13 }}>{ar ? 'اختر عطرين على الأقل' : 'Choisissez au moins deux parfums'}</div>}
+            <b>{ar ? `اخترت ${picked.length} من 4` : (lang === 'en' ? `${picked.length} / 4 chosen` : `${picked.length} / 4 choisis`)}</b>
+            {picked.length < 2 && <div className="muted" style={{ fontSize: 13 }}>{ar ? 'اختر عطرين على الأقل' : (lang === 'en' ? 'Choose at least two perfumes' : 'Choisissez au moins deux parfums')}</div>}
             {quote && <div className="stack" style={{ gap: 2, marginTop: 4 }}>
               {quote.discountMinor > 0 && <span className="muted"><s>{money(quote.subtotalMinor, lang)}</s> · {quote.applied.map((a: any) => a.name).join(' · ')}</span>}
               <span style={{ fontSize: 20, fontWeight: 800 }}>{money(quote.totalBeforeShippingMinor, lang)}</span>
-              <small className="muted">{ar ? 'قبل التوصيل' : 'Hors livraison'}</small>
+              <small className="muted">{ar ? 'قبل التوصيل' : (lang === 'en' ? 'Excl. delivery' : 'Hors livraison')}</small>
             </div>}
           </div>
-          {done ? <Link href="/cart" className="btn btn-gold">{ar ? 'أُضيفت — إلى السلة' : 'Ajouté — voir le panier'}</Link>
-            : <button type="button" className="btn btn-gold" disabled={busy || picked.length < 2 || !quote} onClick={addAll}>{busy ? '…' : ar ? 'أضف المجموعة إلى السلة' : 'Ajouter le coffret au panier'}</button>}
+          {done ? <Link href="/cart" className="btn btn-gold">{ar ? 'أُضيفت — إلى السلة' : (lang === 'en' ? 'Added — view cart' : 'Ajouté — voir le panier')}</Link>
+            : <button type="button" className="btn btn-gold" disabled={busy || picked.length < 2 || !quote} onClick={addAll}>{busy ? '…' : ar ? 'أضف المجموعة إلى السلة' : (lang === 'en' ? 'Add the set to cart' : 'Ajouter le coffret au panier')}</button>}
         </div>
         {err && <div className="alert alert-error" role="alert" style={{ marginTop: 8 }}>{err}</div>}
       </div>

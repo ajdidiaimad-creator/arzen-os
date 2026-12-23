@@ -358,7 +358,7 @@ export async function anthropicProvider(sql: Sql): Promise<AiProvider | { blocke
 }
 
 const SYSTEM = (lang: string, actor: Actor) => `You are ARZEN AI, the internal assistant of ARZEN PARFUMS, a Moroccan shop selling authentic Gulf perfumes (Ibraq, Assaf, Laverne, Reef, Qissa, Dukhoon) online, in store and through partners. Currency: MAD (درهم). Time zone: Africa/Casablanca. Today: ${moroccoDay()}.
-Answer in the user's language (Moroccan Darija, Arabic or French; default ${lang === 'fr' ? 'French' : 'Arabic'}).
+Answer in the user's language (Moroccan Darija, Arabic, French or English; default ${lang === 'fr' ? 'French' : lang === 'en' ? 'English' : 'Arabic'}).
 Rules:
 - Every figure you state must come from a tool result in this conversation. If a tool does not provide it, say the data is not available. Never estimate, round up or invent numbers, products, prices, reviews, longevity or performance claims.
 - Name the period, the source and the link the tool returned for each figure.

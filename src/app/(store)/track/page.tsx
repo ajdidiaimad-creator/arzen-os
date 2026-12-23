@@ -18,7 +18,7 @@ export default async function Track({ searchParams }: { searchParams: Promise<{ 
         <label className="field">{d.phone}<input className="input" name="phone" required inputMode="tel" defaultValue={sp.phone ?? ''} dir="ltr" /></label>
         <button className="btn btn-gold">{d.trackOrder}</button>
       </form>
-      {sp.number && !o && <div className="alert alert-error" style={{ marginTop: 12 }}>{lang === 'ar' ? 'لم نجد طلبًا بهذه المعلومات' : 'Aucune commande trouvée'}</div>}
+      {sp.number && !o && <div className="alert alert-error" style={{ marginTop: 12 }}>{lang === 'ar' ? 'لم نجد طلبًا بهذه المعلومات' : (lang === 'en' ? 'No order found' : 'Aucune commande trouvée')}</div>}
       {o && <div className="panel" style={{ marginTop: 12 }}><OrderView o={o} lang={lang} /></div>}
     </div>
   );

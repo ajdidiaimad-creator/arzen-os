@@ -18,7 +18,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
       <h1>✓ {d.orderPlaced}</h1>
       {o.status === 'awaiting_confirmation' && <div className="alert" style={{ marginBottom: 12 }}>{d.confirmCall}</div>}
       <div className="panel"><OrderView o={o} lang={lang} /></div>
-      <p className="muted" style={{ fontSize: 14 }}>{lang === 'ar' ? 'احتفظ بهذا الرابط لتتبع طلبك.' : 'Gardez ce lien pour suivre votre commande.'}</p>
+      <p className="muted" style={{ fontSize: 14 }}>{lang === 'ar' ? 'احتفظ بهذا الرابط لتتبع طلبك.' : (lang === 'en' ? 'Keep this link to track your order.' : 'Gardez ce lien pour suivre votre commande.')}</p>
       <Link href="/shop" className="btn btn-outline">{d.continueShopping}</Link>
     </div>
   );

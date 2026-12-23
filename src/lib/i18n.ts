@@ -1,5 +1,5 @@
-/** UI strings — Arabic (RTL, default) and French (LTR). Business content comes from the CMS/catalog, not from here. */
-export type Lang = 'ar' | 'fr';
+/** UI strings — Arabic (RTL, default), French and English (LTR). Business content comes from the CMS/catalog, not from here. */
+export type Lang = 'ar' | 'fr' | 'en';
 const ar = {
   brandSub: 'PARFUMS', allPerfumes: 'جميع العطور', ibraq: 'إبراق', brands: 'العلامات', flash: 'عطر اليوم', discover: 'اكتشف ذوقك', gifts: 'الهدايا',
   home: 'الرئيسية', account: 'الحساب', cart: 'السلة', search: 'بحث', searchPh: 'ابحث عن عطر، علامة أو نوتة…', menu: 'القائمة',
@@ -47,11 +47,34 @@ const fr: Dict = {
   partnerApply: 'Devenir partenaire', loading: 'Chargement…', error: 'Erreur', retry: 'Réessayer', save: 'Enregistrer', cancel: 'Annuler', close: 'Fermer', back: 'Retour', remove: 'Supprimer',
   placeholderImg: 'Photo du produit bientôt disponible', testFixture: 'Donnée de test',
 };
-export const DICT: Record<Lang, Dict> = { ar, fr };
+const en: Dict = {
+  brandSub: 'PARFUMS', allPerfumes: 'All perfumes', ibraq: 'Ibraq', brands: 'Brands', flash: 'Perfume of the day', discover: 'Discover your taste', gifts: 'Gifts',
+  home: 'Home', account: 'Account', cart: 'Cart', search: 'Search', searchPh: 'Perfume, brand or note…', menu: 'Menu',
+  heroTitle: 'Your perfume… your signature', heroSub: 'The finest Gulf perfumes, now in Morocco', heroCta: 'Discover',
+  flashTitle: 'ARZEN FLASH', flashSub: 'Today’s offer', endsIn: 'Ends in', hours: 'h', minutes: 'min', seconds: 's', remaining: 'Left', units: 'units only', grab: 'Grab the offer',
+  noFlash: 'No offer today for now', soldOut: 'Sold out', flashEnded: 'Offer ended', tomorrowHint: 'Tomorrow’s hint',
+  tasteQ: 'What is your style?', fresh: 'Freshness', prestige: 'Prestige', seduction: 'Seduction', ibraqPicks: 'Ibraq selection',
+  tryTitle: 'Try before you buy', tryCta: 'Discover the set', loyaltyBar: 'ARZEN loyalty & referral', loyaltyBarSub: 'Earn points with every order and refer your friends.',
+  mad: 'MAD', addToCart: 'Add to cart', added: 'Added', outOfStock: 'Unavailable', notifyMe: 'Notify me', inStock: 'In stock', size: 'Size',
+  description: 'Description', notes: 'Notes', reviews: 'Reviews', noReviews: 'No verified reviews yet', favorite: 'Favourites',
+  filters: 'Filters', sort: 'Sort', sortNew: 'Newest', sortBest: 'Best sellers', sortPriceAsc: 'Price: low to high', sortPriceDesc: 'Price: high to low', all: 'All', results: 'results', noResults: 'No results',
+  emptyCart: 'Your cart is empty', continueShopping: 'Continue shopping', subtotal: 'Subtotal', discount: 'Discount', shipping: 'Delivery', total: 'Total', shippingUnknown: 'Calculated after choosing your city',
+  checkout: 'Checkout', name: 'Name', phone: 'Phone', email: 'Email (optional)', city: 'City', address: 'Address', district: 'District', instructions: 'Delivery instructions',
+  delivery: 'Home delivery', pickup: 'Store pickup', cod: 'Cash on delivery', placeOrder: 'Place order', coupon: 'Promo code', referral: 'Friend code', apply: 'Apply',
+  consentTitle: 'Offers and news (optional)', consentWa: 'I agree to receive offers on WhatsApp', consentSms: 'by SMS', consentEmail: 'by email', consentNote: 'You can unsubscribe at any time. Not linked to your order.',
+  orderPlaced: 'Order received', orderNumber: 'Order number', trackOrder: 'Track my order', confirmCall: 'We will call you to confirm before shipping.',
+  login: 'Sign in', loginPhone: 'Enter your phone number to receive a code', sendCode: 'Send code', code: 'Code', verify: 'Confirm', logout: 'Sign out',
+  myOrders: 'My orders', points: 'My points', stamps: '5+1 card', referralCode: 'Your referral code', consents: 'Contact preferences', status: 'Status',
+  discoveryTitle: 'Build your discovery box', discoveryEmpty: 'The discovery box is not available right now', slotsLeft: 'slots left', addBox: 'Add the box',
+  footerAbout: 'Authentic Gulf perfumes in Morocco', followUs: 'Follow us', policies: 'Policies', privacy: 'Privacy', returns: 'Returns', shippingInfo: 'Delivery', contact: 'Contact',
+  partnerApply: 'Become a partner', loading: 'Loading…', error: 'Error', retry: 'Try again', save: 'Save', cancel: 'Cancel', close: 'Close', back: 'Back', remove: 'Remove',
+  placeholderImg: 'Product photo coming soon', testFixture: 'Test data',
+};
+export const DICT: Record<Lang, Dict> = { ar, fr, en };
 export const t = (lang: Lang) => DICT[lang];
 export const dir = (lang: Lang) => (lang === 'ar' ? 'rtl' : 'ltr');
 export function money(minor: number | null | undefined, lang: Lang) {
   if (minor == null) return '—';
-  const v = (minor / 100).toLocaleString(lang === 'ar' ? 'en-US' : 'fr-FR', { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 });
-  return lang === 'ar' ? `${v} درهم` : `${v} DH`;
+  const v = (minor / 100).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  return lang === 'ar' ? `${v} درهم` : lang === 'en' ? `${v} MAD` : `${v} DH`;
 }

@@ -10,15 +10,15 @@ export default async function Blog() {
   const L = (v: any) => (v ? v[lang] || v.ar : '');
   return (
     <div className="container page stack">
-      <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'دليل العطور' : 'Guide du parfum'}</span><h1>{lang === 'ar' ? 'مجلة ARZEN' : 'Le magazine ARZEN'}</h1><p>{lang === 'ar' ? 'نصائح على اختيار العطر، النوتات، وكيفاش تخلي ريحتك تدوم.' : 'Conseils pour choisir, comprendre les notes et faire durer son parfum.'}</p></header>
-      {!items.length && <div className="panel soft pg-empty"><p>{lang === 'ar' ? 'المقالات الأولى جاية قريبا. فهاد الوقت تقدر تكتاشف ذوقك ولا تشوف العطور.' : 'Les premiers articles arrivent bientôt. En attendant, découvrez votre signature ou nos parfums.'}</p><div className="row" style={{ gap: 8, justifyContent: 'center' }}><Link className="btn btn-outline" href="/match">{lang === 'ar' ? 'اكتشف ذوقك' : 'Votre signature'}</Link><Link className="btn btn-outline" href="/shop">{lang === 'ar' ? 'جميع العطور' : 'Tous les parfums'}</Link></div></div>}
+      <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'دليل العطور' : (lang === 'en' ? 'Perfume guide' : 'Guide du parfum')}</span><h1>{lang === 'ar' ? 'مجلة ARZEN' : (lang === 'en' ? 'The ARZEN magazine' : 'Le magazine ARZEN')}</h1><p>{lang === 'ar' ? 'نصائح على اختيار العطر، النوتات، وكيفاش تخلي ريحتك تدوم.' : (lang === 'en' ? 'Tips to choose, understand notes and make your perfume last.' : 'Conseils pour choisir, comprendre les notes et faire durer son parfum.')}</p></header>
+      {!items.length && <div className="panel soft pg-empty"><p>{lang === 'ar' ? 'المقالات الأولى جاية قريبا. فهاد الوقت تقدر تكتاشف ذوقك ولا تشوف العطور.' : (lang === 'en' ? 'The first articles are coming soon. Meanwhile, discover your signature or browse our perfumes.' : 'Les premiers articles arrivent bientôt. En attendant, découvrez votre signature ou nos parfums.')}</p><div className="row" style={{ gap: 8, justifyContent: 'center' }}><Link className="btn btn-outline" href="/match">{lang === 'ar' ? 'اكتشف ذوقك' : (lang === 'en' ? 'Your signature' : 'Votre signature')}</Link><Link className="btn btn-outline" href="/shop">{lang === 'ar' ? 'جميع العطور' : (lang === 'en' ? 'All perfumes' : 'Tous les parfums')}</Link></div></div>}
       <div className="grid">
         {items.map((a: any) => (
           <Link key={a.slug} href={`/blog/${a.slug}`} className="panel stack" style={{ gap: 6 }}>
             {a.category && <span className="pill pill-gold" style={{ justifySelf: 'start' }}>{a.category}</span>}
             <h2 style={{ margin: 0, fontSize: 20 }}>{L(a.title)}</h2>
             {a.excerpt && <p className="muted" style={{ margin: 0 }}>{L(a.excerpt)}</p>}
-            {a.published_at && <small className="muted">{new Date(a.published_at).toLocaleDateString(lang === 'ar' ? 'ar-MA' : 'fr-MA', { timeZone: 'Africa/Casablanca' })}</small>}
+            {a.published_at && <small className="muted">{new Date(a.published_at).toLocaleDateString(lang === 'ar' ? 'ar-MA' : (lang === 'en' ? 'en-GB' : 'fr-MA'), { timeZone: 'Africa/Casablanca' })}</small>}
           </Link>
         ))}
       </div>

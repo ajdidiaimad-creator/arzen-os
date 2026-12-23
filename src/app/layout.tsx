@@ -20,9 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const base = process.env.APP_URL ?? `https://${store.domain}`;
   return {
     metadataBase: new URL(base),
-    title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : store.tagline_fr}`, template: `%s | ARZEN` },
-    description: lang === 'ar' ? 'عطور خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون الإماراتية. توصيل لكل المدن والدفع عند الاستلام.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Livraison partout, paiement à la livraison.',
-    alternates: { languages: { ar: '/', fr: '/?lang=fr' } },
+    title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : lang === 'en' ? (store.tagline_en ?? 'Your perfume… your signature') : store.tagline_fr}`, template: `%s | ARZEN` },
+    description: lang === 'ar' ? 'عطور خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون الإماراتية. توصيل لكل المدن والدفع عند الاستلام.' : (lang === 'en' ? 'Authentic Gulf perfumes in Morocco: Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Delivery everywhere, cash on delivery.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Livraison partout, paiement à la livraison.'),
+    alternates: { languages: { ar: '/', fr: '/?lang=fr', en: '/?lang=en' } },
   };
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFDF9' };

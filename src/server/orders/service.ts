@@ -60,7 +60,7 @@ export interface PlaceOrderInput {
   idempotencyKey: string;
   holdRef?: { refType: string; refId: string } | null;
   customerId?: number | null;
-  lang?: 'ar' | 'fr';
+  lang?: 'ar' | 'fr' | 'en';
   discovery?: { componentSkuIds: number[] } | null;
 }
 

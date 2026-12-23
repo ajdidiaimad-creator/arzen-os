@@ -4,9 +4,17 @@ import { useRouter } from 'next/navigation';
 import { api } from './api';
 import { ISearch } from './Icons';
 
-export function LangSwitch({ lang }: { lang: 'ar' | 'fr' }) {
+export function LangSwitch({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
   const router = useRouter();
-  return <button type="button" className="lang-switch" onClick={async () => { await api('POST', 'lang', { lang: lang === 'ar' ? 'fr' : 'ar' }); router.refresh(); }} aria-label={lang === 'ar' ? 'Français' : 'العربية'}>{lang === 'ar' ? 'FR' : 'ع'}</button>;
+  const set = async (l: 'ar' | 'fr' | 'en') => { if (l === lang) return; await api('POST', 'lang', { lang: l }); router.refresh(); };
+  // three languages side by side: العربية · Français · English
+  return (
+    <div className="lang-seg" role="group" aria-label={lang === 'ar' ? 'اللغة' : lang === 'en' ? 'Language' : 'Langue'}>
+      {([['ar', 'عربي', 'العربية'], ['fr', 'FR', 'Français'], ['en', 'EN', 'English']] as const).map(([l, short, full]) => (
+        <button key={l} type="button" lang={l} aria-label={full} aria-pressed={lang === l} className={lang === l ? 'on' : ''} onClick={() => set(l)}>{short}</button>
+      ))}
+    </div>
+  );
 }
 
 export function SearchToggle({ label, placeholder }: { label: string; placeholder: string }) {

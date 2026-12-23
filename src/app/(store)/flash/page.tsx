@@ -21,7 +21,7 @@ export default async function FlashPage() {
     <DayPerfume p={pick} flash={live} lang={lang} />
     <div className="container page" style={{ maxWidth: 720 }}>
       <h1>{d.flash}</h1>
-      <p className="muted">{lang === 'ar' ? 'عرض واحد كل يوم بكمية محدودة وسعر حقيقي. الوقت والكمية يحسبان على الخادم.' : 'Une offre par jour, quantité limitée, prix réel. Le temps et le stock sont calculés côté serveur.'}</p>
+      <p className="muted">{lang === 'ar' ? 'عرض واحد كل يوم بكمية محدودة وسعر حقيقي. الوقت والكمية يحسبان على الخادم.' : (lang === 'en' ? 'One offer a day, limited quantity, real price. Time and stock are calculated on our server.' : 'Une offre par jour, quantité limitée, prix réel. Le temps et le stock sont calculés côté serveur.')}</p>
       <FlashCard data={data} lang={lang} />
       <FlashExtras lang={lang} tomorrow={data.tomorrow} />
     </div>

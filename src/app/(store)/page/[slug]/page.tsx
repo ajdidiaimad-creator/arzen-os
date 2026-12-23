@@ -5,7 +5,7 @@ import { renderPage } from '@/server/cms/service';
 import { lang as getLang, staffContext } from '@/server/http/context';
 import { Blocks } from '@/components/Blocks';
 
-const L = (v: any, lang: 'ar' | 'fr') => (v ? v[lang] || v.ar : '');
+const L = (v: any, lang: 'ar' | 'fr' | 'en') => (v ? v[lang] || v.ar : '');
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const lang = await getLang();

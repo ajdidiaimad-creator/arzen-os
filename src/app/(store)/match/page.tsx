@@ -12,7 +12,7 @@ export default async function MatchPage() {
   if (me.signedIn) initial = (await sql`SELECT taste_profile FROM customers WHERE id = ${me.actor.customerId!} AND taste_consent`)[0]?.taste_profile ?? null;
   return (
     <div className="container page stack">
-      <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'اكتشف ذوقك' : 'Votre signature'}</span><h1>{lang === 'ar' ? 'ARZEN MATCH' : 'ARZEN MATCH'}</h1><p>{lang === 'ar' ? 'جاوب على شي أسئلة قصيرة، ونعطيك العطور لي كتشبه ليك من لي متوفر عندنا.' : 'Quelques questions rapides, et nous vous montrons les parfums disponibles qui vous ressemblent.'}</p></header>
+      <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'اكتشف ذوقك' : (lang === 'en' ? 'Your signature' : 'Votre signature')}</span><h1>{lang === 'ar' ? 'ARZEN MATCH' : 'ARZEN MATCH'}</h1><p>{lang === 'ar' ? 'جاوب على شي أسئلة قصيرة، ونعطيك العطور لي كتشبه ليك من لي متوفر عندنا.' : (lang === 'en' ? 'A few quick questions, and we show you the available perfumes that suit you.' : 'Quelques questions rapides, et nous vous montrons les parfums disponibles qui vous ressemblent.')}</p></header>
       <MatchClient lang={lang} options={options} signedIn={me.signedIn} initial={initial ? { families: [], avoid: [], ...initial } : null} />
     </div>
   );

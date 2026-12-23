@@ -14,9 +14,9 @@ export type BrandTile = { slug: string; nameAr: string; nameLatin: string; count
 
 const Logo = ({ b }: { b: BrandTile }) => (b.logo ? <img src={b.logo} alt={b.nameLatin} loading="lazy" /> : <span className="latin">{b.nameLatin}</span>);
 
-export function BrandStrips({ v, tiles, ar }: { v: string; tiles: BrandTile[]; ar: boolean }) {
-  const n = (c: number) => (ar ? `${c} عطر` : `${c} parfums`);
-  const head = <div className="bs-head"><span>{ar ? 'الدور ديالنا' : 'Nos maisons'}</span><h2>{ar ? 'ست دور، ريحة وحدة: الفخامة' : 'Six maisons, une même exigence'}</h2></div>;
+export function BrandStrips({ v, tiles, ar, lang = 'fr' }: { v: string; tiles: BrandTile[]; ar: boolean; lang?: string }) {
+  const n = (c: number) => (ar ? `${c} عطر` : (lang === 'en' ? `${c} perfumes` : `${c} parfums`));
+  const head = <div className="bs-head"><span>{ar ? 'الدور ديالنا' : (lang === 'en' ? 'Our houses' : 'Nos maisons')}</span><h2>{ar ? 'ست دور، ريحة وحدة: الفخامة' : (lang === 'en' ? 'Six houses, one standard' : 'Six maisons, une même exigence')}</h2></div>;
   if (v === 'arches') return (
     <section className="bs bs-arches" aria-label={ar ? 'الدور' : 'Les maisons'}>
       {head}

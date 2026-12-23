@@ -22,7 +22,7 @@ export async function findByPhone(sql: Sql, phone: string) {
 }
 
 /** Find or create a customer by normalized Moroccan phone. Never merges silently: same phone == same identity. */
-export async function upsertByPhone(sql: Sql, actor: Actor, i: { phone: string; name?: string; email?: string; city?: string; lang?: 'ar' | 'fr'; channel: string; branchId?: number; partnerId?: number; verified?: boolean }) {
+export async function upsertByPhone(sql: Sql, actor: Actor, i: { phone: string; name?: string; email?: string; city?: string; lang?: 'ar' | 'fr' | 'en'; channel: string; branchId?: number; partnerId?: number; verified?: boolean }) {
   const e164 = normalizeMoroccanPhone(i.phone);
   if (!e164) throw invalid('bad_phone', 'رقم الهاتف المغربي غير صالح');
   const [existing] = await sql`SELECT * FROM customers WHERE phone_e164 = ${e164}`;

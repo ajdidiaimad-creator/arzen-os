@@ -10,7 +10,7 @@ export const CART_COOKIE = 'arzen_cart';
 export const LANG_COOKIE = 'arzen_lang';
 export const CSRF_COOKIE = 'arzen_csrf';
 
-export type Lang = 'ar' | 'fr';
+export type Lang = 'ar' | 'fr' | 'en';
 
 export async function clientIp() {
   const h = await headers();
@@ -19,7 +19,8 @@ export async function clientIp() {
 
 export async function lang(): Promise<Lang> {
   const c = await cookies();
-  return c.get(LANG_COOKIE)?.value === 'fr' ? 'fr' : 'ar';
+  const v = c.get(LANG_COOKIE)?.value;
+  return v === 'fr' || v === 'en' ? v : 'ar';
 }
 
 /** Staff session (admin / POS / partner). */

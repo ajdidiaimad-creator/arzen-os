@@ -6,6 +6,7 @@ import { listProducts } from '@/server/catalog/service';
 import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { ProductCard } from '@/components/ProductCard';
+import { tr } from '@/lib/en';
 
 async function load(slug: string) {
   const sql = getSql();
@@ -36,7 +37,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
       {r.b.logo_key && <div className="brand-hero-logo"><img src={'/media/' + String(r.b.logo_key).replace(/^public\//, '')} alt={r.b.name_latin} /></div>}
       <h1 style={{ margin: 0 }}>{lang === 'ar' ? r.b.name_ar : r.b.name_fr} <span className="latin muted" style={{ fontSize: '.7em' }}>{r.b.name_latin}</span></h1>
       {(lang === 'ar' ? r.b.description_ar : r.b.description_fr) && <p className="muted" style={{ margin: 0 }}>{lang === 'ar' ? r.b.description_ar : r.b.description_fr}</p>}
-      {r.cols.length > 0 && <div className="chips"><Link href={`/brand/${slug}`} className={`chip ${!c ? 'on' : ''}`}>{d.all}</Link>{r.cols.map((x) => <Link key={x.slug} href={`/brand/${slug}?c=${x.slug}`} className={`chip ${c === x.slug ? 'on' : ''}`}>{lang === 'ar' ? x.name_ar : x.name_fr}</Link>)}</div>}
+      {r.cols.length > 0 && <div className="chips"><Link href={`/brand/${slug}`} className={`chip ${!c ? 'on' : ''}`}>{d.all}</Link>{r.cols.map((x) => <Link key={x.slug} href={`/brand/${slug}?c=${x.slug}`} className={`chip ${c === x.slug ? 'on' : ''}`}>{lang === 'ar' ? x.name_ar : tr(lang, x.name_fr)}</Link>)}</div>}
       {list.items.length ? <div className="grid">{list.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div> : <p className="muted">{d.noResults}</p>}
     </div>
   );

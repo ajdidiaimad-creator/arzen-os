@@ -1,7 +1,7 @@
 /** Money is integer minor units (centimes). 1 MAD = 100 minor. */
 export const toMinor = (mad: number) => Math.round(mad * 100);
 export const fromMinor = (minor: number | bigint) => Number(minor) / 100;
-export function formatMAD(minor: number | bigint, lang: 'ar' | 'fr' = 'ar'): string {
+export function formatMAD(minor: number | bigint, lang: 'ar' | 'fr' | 'en' = 'ar'): string {
   const v = Number(minor) / 100;
   const s = new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : 'fr-MA', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2, numberingSystem: 'latn' } as any).format(v);
   return lang === 'ar' ? `${s} درهم` : `${s} MAD`;

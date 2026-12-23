@@ -5,6 +5,7 @@ import * as catalog from '@/server/catalog/service';
 import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { ProductCard } from '@/components/ProductCard';
+import { tr } from '@/lib/en';
 
 export const metadata: Metadata = { title: 'جميع العطور · Tous les parfums' };
 const MOODS = ['fresh', 'prestige', 'seduction', 'oud', 'musk', 'sweet'] as const;
@@ -34,11 +35,11 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
         {brands.map((b) => <Link key={b.slug} className={sp.brand === b.slug ? 'on' : ''} href={href({ brand: sp.brand === b.slug ? undefined : b.slug })}>{ar ? b.name_ar : b.name_latin}</Link>)}
       </div>
       <div className="m-filter">
-        <h3>{ar ? 'الذوق' : 'Famille'}</h3>
-        {MOODS.map((m) => <Link key={m} className={sp.mood === m ? 'on' : ''} href={href({ mood: sp.mood === m ? undefined : m })}>{MOOD_LABEL[m][ar ? 0 : 1]}</Link>)}
+        <h3>{ar ? 'الذوق' : (lang === 'en' ? 'Family' : 'Famille')}</h3>
+        {MOODS.map((m) => <Link key={m} className={sp.mood === m ? 'on' : ''} href={href({ mood: sp.mood === m ? undefined : m })}>{tr(lang, MOOD_LABEL[m][ar ? 0 : 1])}</Link>)}
       </div>
       <div className="m-filter">
-        <h3>{ar ? 'التوفر' : 'Disponibilité'}</h3>
+        <h3>{ar ? 'التوفر' : (lang === 'en' ? 'Availability' : 'Disponibilité')}</h3>
         <Link className={sp.stock === '1' ? 'on' : ''} href={href({ stock: sp.stock === '1' ? undefined : '1' })}>{d.inStock}</Link>
       </div>
     </>

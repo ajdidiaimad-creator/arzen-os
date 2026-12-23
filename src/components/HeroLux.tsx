@@ -10,6 +10,7 @@ import type { Lang } from '@/lib/i18n';
  */
 const NOTES_AR = ['عود', 'مسك', 'عنبر', 'ورد', 'فانيلا', 'زعفران'];
 const NOTES_FR = ['oud', 'musc', 'ambre', 'rose', 'vanille', 'safran'];
+const NOTES_EN = ['oud', 'musk', 'amber', 'rose', 'vanilla', 'saffron'];
 const LOGO = '/brand/arzen-logo.png';
 
 /** Spray mist: particles leave a nozzle on the side, fly in a cone and settle into the logo's pixels. */
@@ -109,7 +110,7 @@ function Slides({ list }: { list: string[] }) {
 
 export function HeroLux({ lang, bg, slides = [], text = {} }: { lang: Lang; bg?: 'gallery'; slides?: string[]; text?: HeroText }) {
   const ar = lang === 'ar';
-  const notes = ar ? NOTES_AR : NOTES_FR;
+  const notes = ar ? NOTES_AR : lang === 'en' ? NOTES_EN : NOTES_FR;
   const [w, setW] = useState(0);
   // with a background, it runs from the very top: the bar, header and menu go see-through over it until the visitor scrolls
   useEffect(() => {
@@ -135,14 +136,14 @@ export function HeroLux({ lang, bg, slides = [], text = {} }: { lang: Lang; bg?:
       <div className="container hp-grid">
         <div className="hp-copy">
           {bg === 'gallery' && <div className="hp-art hp-art-top" role="img" aria-label="ARZEN Parfums"><Mist strong /></div>}
-          <span className="hp-kick">{text.kick ? text.kick : <>{ar ? 'دار العطور الخليجية' : 'Maison de parfums du Golfe'}<i aria-hidden>·</i>{ar ? 'المغرب' : 'Maroc'}</>}</span>
-          <h1>{text.title ? <>{text.title.split('\n').map((l, k, all) => <span key={k}>{l}{k < all.length - 1 && <br />}</span>)}<span className="hp-dot">.</span></> : ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
-          <p className="hp-line">{ar ? 'فيه ريحة' : 'Il sent'} <b key={w}>{notes[w % notes.length]}</b></p>
+          <span className="hp-kick">{text.kick ? text.kick : <>{ar ? 'دار العطور الخليجية' : (lang === 'en' ? 'House of Gulf perfumes' : 'Maison de parfums du Golfe')}<i aria-hidden>·</i>{ar ? 'المغرب' : (lang === 'en' ? 'Morocco' : 'Maroc')}</>}</span>
+          <h1>{text.title ? <>{text.title.split('\n').map((l, k, all) => <span key={k}>{l}{k < all.length - 1 && <br />}</span>)}<span className="hp-dot">.</span></> : ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : lang === 'en' ? <>Your perfume,<br />your signature<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
+          <p className="hp-line">{ar ? 'فيه ريحة' : (lang === 'en' ? 'A hint of' : 'Il sent')} <b key={w}>{notes[w % notes.length]}</b></p>
           <div className="hp-ctas">
-            <Link href="/shop" className="hp-btn">{text.cta || (ar ? 'اكتشف المجموعة' : 'Découvrir la collection')}<span aria-hidden>←</span></Link>
-            <Link href="/match" className="hp-link">{text.link || (ar ? 'لقى عطرك ف60 ثانية' : 'Votre parfum en 60 s')}</Link>
+            <Link href="/shop" className="hp-btn">{text.cta || (ar ? 'اكتشف المجموعة' : (lang === 'en' ? 'Discover the collection' : 'Découvrir la collection'))}<span aria-hidden>←</span></Link>
+            <Link href="/match" className="hp-link">{text.link || (ar ? 'لقى عطرك ف60 ثانية' : (lang === 'en' ? 'Your perfume in 60 s' : 'Votre parfum en 60 s'))}</Link>
           </div>
-          {bg !== 'gallery' && <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →'}</Link>}
+          {bg !== 'gallery' && <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : (lang === 'en' ? 'Love a designer perfume? Find its twin →' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →')}</Link>}
         </div>
         {bg !== 'gallery' && <div className="hp-art" role="img" aria-label="ARZEN Parfums">
           <Mist />

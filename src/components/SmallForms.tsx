@@ -10,8 +10,8 @@ export function UnsubscribeButton({ lang, token }: { lang: Lang; token: string }
   const [msg, setMsg] = useState('');
   return (
     <div className="stack">
-      {state === 'done' ? <div className="alert alert-ok" role="status">{ar ? 'تم إلغاء اشتراكك في هذه القناة. لن تصلك عروض عبرها.' : 'Désabonnement effectué pour ce canal.'}</div>
-        : <button type="button" className="btn btn-gold" disabled={state === 'busy'} onClick={async () => { setState('busy'); try { await api('POST', 'unsubscribe', { token }); setState('done'); } catch (e: any) { setMsg(e.message); setState('error'); } }}>{ar ? 'تأكيد إلغاء الاشتراك' : 'Confirmer le désabonnement'}</button>}
+      {state === 'done' ? <div className="alert alert-ok" role="status">{ar ? 'تم إلغاء اشتراكك في هذه القناة. لن تصلك عروض عبرها.' : (lang === 'en' ? 'Unsubscribed from this channel.' : 'Désabonnement effectué pour ce canal.')}</div>
+        : <button type="button" className="btn btn-gold" disabled={state === 'busy'} onClick={async () => { setState('busy'); try { await api('POST', 'unsubscribe', { token }); setState('done'); } catch (e: any) { setMsg(e.message); setState('error'); } }}>{ar ? 'تأكيد إلغاء الاشتراك' : (lang === 'en' ? 'Confirm unsubscribe' : 'Confirmer le désabonnement')}</button>}
       {state === 'error' && <div className="alert alert-error" role="alert">{msg}</div>}
     </div>
   );
@@ -33,17 +33,17 @@ export function PartnerApplyForm({ lang }: { lang: Lang }) {
     } catch (x: any) { setErr(x.details?.map?.((i: any) => i.path).join(', ') ? `${x.message}: ${x.details.map((i: any) => i.path).join(', ')}` : x.message); }
     setBusy(false);
   }
-  if (done) return <div className="alert alert-ok" role="status">{ar ? 'توصلنا بطلبك. سيتواصل معك فريق ARZEN بعد مراجعته.' : 'Demande reçue. L’équipe ARZEN vous contactera après étude.'}</div>;
+  if (done) return <div className="alert alert-ok" role="status">{ar ? 'توصلنا بطلبك. سيتواصل معك فريق ARZEN بعد مراجعته.' : (lang === 'en' ? 'Request received. The ARZEN team will contact you after review.' : 'Demande reçue. L’équipe ARZEN vous contactera après étude.')}</div>;
   return (
     <form className="panel stack" onSubmit={submit} style={{ maxWidth: 620 }}>
       <label className="field">{d.name}<input className="input" name="name" required minLength={2} maxLength={120} /></label>
-      <label className="field">{ar ? 'نوع النشاط' : "Type d'activité"}<select className="input" name="type" required>{TYPES.map(([k, a, f]) => <option key={k} value={k}>{ar ? a : f}</option>)}</select></label>
+      <label className="field">{ar ? 'نوع النشاط' : (lang === 'en' ? 'Type of business' : "Type d'activité")}<select className="input" name="type" required>{TYPES.map(([k, a, f]) => <option key={k} value={k}>{ar ? a : f}</option>)}</select></label>
       <label className="field">{d.city}<input className="input" name="city" maxLength={60} /></label>
       <label className="field">{d.phone}<input className="input" name="phone" required inputMode="tel" dir="ltr" /></label>
       <label className="field">{d.email}<input className="input" name="email" type="email" dir="ltr" /></label>
       <label className="field">{ar ? 'رسالة' : 'Message'}<textarea className="input" name="message" rows={4} maxLength={1000} /></label>
       {err && <div className="alert alert-error" role="alert">{err}</div>}
-      <button className="btn btn-gold" disabled={busy}>{busy ? d.loading : (ar ? 'أرسل الطلب' : 'Envoyer')}</button>
+      <button className="btn btn-gold" disabled={busy}>{busy ? d.loading : (ar ? 'أرسل الطلب' : (lang === 'en' ? 'Send' : 'Envoyer'))}</button>
     </form>
   );
 }

@@ -6,14 +6,14 @@ import { api } from './api';
 import { CartIcon } from './AddToCart';
 
 type Sku = { id: number; code: string; kind: string; sizeMl: number | null; priceMinor: number; compareAtMinor: number | null; available: number };
-export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: Sku[]; lang: 'ar' | 'fr'; signedIn: boolean; productId: number;
+export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: Sku[]; lang: 'ar' | 'fr' | 'en'; signedIn: boolean; productId: number;
   labels: { size: string; add: string; added: string; out: string; notify: string; fav: string; inStock: string; login: string } }) {
   useEffect(() => { track('product_view', { productId }); }, [productId]);
   const [sel, setSel] = useState(skus.find((s) => s.available > 0) ?? skus[0]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
-  const fmt = (m: number) => (lang === 'ar' ? `${(m / 100).toLocaleString('en-US')} درهم` : `${(m / 100).toLocaleString('fr-FR')} DH`);
+  const fmt = (m: number) => (lang === 'ar' ? `${(m / 100).toLocaleString('en-US')} درهم` : (lang === 'en' ? `${(m / 100).toLocaleString('en-US')} MAD` : `${(m / 100).toLocaleString('fr-FR')} DH`));
   async function run(fn: () => Promise<any>, ok: string) {
     setBusy(true); setMsg(null);
     try { await fn(); setMsg({ ok: true, text: ok }); router.refresh(); } catch (e: any) { setMsg({ ok: false, text: e.status === 401 ? labels.login : e.message }); } finally { setBusy(false); }
@@ -23,7 +23,7 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: 
     <div className="stack">
       {(skus.length > 1 || skus[0]?.sizeMl) && <div role="radiogroup" aria-label={labels.size} className="sizes">
         {skus.map((s) => <button key={s.id} type="button" role="radio" aria-checked={sel.id === s.id} aria-pressed={sel.id === s.id} className="size-opt" onClick={() => setSel(s)}>
-          {s.sizeMl ? `${s.sizeMl}ml` : s.code} {s.kind !== 'full' ? `· ${s.kind === 'decant' ? (lang === 'ar' ? 'تقسيمة' : 'décant') : s.kind}` : ''}</button>)}
+          {s.sizeMl ? `${s.sizeMl}ml` : s.code} {s.kind !== 'full' ? `· ${s.kind === 'decant' ? (lang === 'ar' ? 'تقسيمة' : (lang === 'en' ? 'decant' : 'décant')) : s.kind}` : ''}</button>)}
       </div>}
       <div className="row" style={{ gap: 12 }}>
         {sel.compareAtMinor && <span className="price-old">{fmt(sel.compareAtMinor)}</span>}

@@ -38,29 +38,29 @@ export default async function Account() {
     <div className="container page">
       <div className="row between"><h1>{c.name ?? d.account}</h1><LogoutButton label={d.logout} csrf={ctx.csrf} /></div>
       <div className="kpis" style={{ marginBottom: 18 }}>
-        {loyaltyCfg.enabled && loyaltyCfg.points_per_mad ? <div className="kpi"><div className="l">{d.points}</div><div className="v">{points.available}</div><div className="u">{lang === 'ar' ? `معلقة: ${points.pending}` : `En attente : ${points.pending}`}</div></div> : null}
-        {card.enabled && <div className="kpi"><div className="l">{d.stamps}</div><div className="v">{card.stamps.length} / {card.required}</div><div className="u">{card.entitlement ? (lang === 'ar' ? 'هدية الطلب السادس متاحة' : 'Cadeau disponible') : ''}</div></div>}
-        <div className="kpi"><div className="l">{lang === 'ar' ? 'رصيدي' : 'Mon crédit'}</div><div className="v">{money((credit as any).availableMinor ?? (credit as any).totalMinor ?? 0, lang)}</div></div>
-        <div className="kpi"><div className="l">{d.referralCode}</div><div className="v" dir="ltr" style={{ fontSize: 20 }}>{c.referral_code}</div><div className="u">{lang === 'ar' ? 'شاركه مع أصدقائك' : 'Partagez-le'}</div></div>
+        {loyaltyCfg.enabled && loyaltyCfg.points_per_mad ? <div className="kpi"><div className="l">{d.points}</div><div className="v">{points.available}</div><div className="u">{lang === 'ar' ? `معلقة: ${points.pending}` : (lang === 'en' ? `Pending: ${points.pending}` : `En attente : ${points.pending}`)}</div></div> : null}
+        {card.enabled && <div className="kpi"><div className="l">{d.stamps}</div><div className="v">{card.stamps.length} / {card.required}</div><div className="u">{card.entitlement ? (lang === 'ar' ? 'هدية الطلب السادس متاحة' : (lang === 'en' ? 'Gift available' : 'Cadeau disponible')) : ''}</div></div>}
+        <div className="kpi"><div className="l">{lang === 'ar' ? 'رصيدي' : (lang === 'en' ? 'My credit' : 'Mon crédit')}</div><div className="v">{money((credit as any).availableMinor ?? (credit as any).totalMinor ?? 0, lang)}</div></div>
+        <div className="kpi"><div className="l">{d.referralCode}</div><div className="v" dir="ltr" style={{ fontSize: 20 }}>{c.referral_code}</div><div className="u">{lang === 'ar' ? 'شاركه مع أصدقائك' : (lang === 'en' ? 'Share it' : 'Partagez-le')}</div></div>
       </div>
       <section className="panel member-card" style={{ marginBottom: 18 }}>
         <div className="row between" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 18 }}>
           <div className="stack" style={{ gap: 6 }}>
-            <span className="eyebrow">{lang === 'ar' ? 'بطاقة العضوية' : 'Carte de membre'}</span>
+            <span className="eyebrow">{lang === 'ar' ? 'بطاقة العضوية' : (lang === 'en' ? 'Member card' : 'Carte de membre')}</span>
             <b style={{ fontSize: 22 }}>ARZEN {tierName}</b>
-            <span className="muted">{c.tier_expires_at ? (lang === 'ar' ? `صالحة حتى ${new Date(c.tier_expires_at).toLocaleDateString('fr-MA')}` : `Valable jusqu'au ${new Date(c.tier_expires_at).toLocaleDateString('fr-MA')}`) : ''}</span>
-            <small className="muted">{lang === 'ar' ? 'أظهرها في المتجر ليُسجَّل الشراء في حسابك. لا تحتوي على اسمك أو هاتفك.' : "Présentez-la en boutique. Elle ne contient ni votre nom ni votre téléphone."}</small>
-            <PrintButton label={lang === 'ar' ? 'طباعة البطاقة' : 'Imprimer la carte'} />
+            <span className="muted">{c.tier_expires_at ? (lang === 'ar' ? `صالحة حتى ${new Date(c.tier_expires_at).toLocaleDateString('fr-MA')}` : (lang === 'en' ? `Valid until ${new Date(c.tier_expires_at).toLocaleDateString('en-GB')}` : `Valable jusqu'au ${new Date(c.tier_expires_at).toLocaleDateString('fr-MA')}`)) : ''}</span>
+            <small className="muted">{lang === 'ar' ? 'أظهرها في المتجر ليُسجَّل الشراء في حسابك. لا تحتوي على اسمك أو هاتفك.' : (lang === 'en' ? 'Show it in store. It contains neither your name nor your phone number.' : "Présentez-la en boutique. Elle ne contient ni votre nom ni votre téléphone.")}</small>
+            <PrintButton label={lang === 'ar' ? 'طباعة البطاقة' : (lang === 'en' ? 'Print card' : 'Imprimer la carte')} />
           </div>
-          <img src={memberQr} alt={lang === 'ar' ? 'رمز بطاقة العضوية' : 'QR carte de membre'} width={150} height={150} />
+          <img src={memberQr} alt={lang === 'ar' ? 'رمز بطاقة العضوية' : (lang === 'en' ? 'Member card QR' : 'QR carte de membre')} width={150} height={150} />
           <div className="stack" style={{ gap: 6, alignItems: 'center' }}>
-            <img src={shareQr} alt={lang === 'ar' ? 'رمز مشاركة الكود مع صديق' : 'QR de parrainage'} width={110} height={110} />
-            <small className="muted">{lang === 'ar' ? 'شاركها مع صديقك' : 'Partagez avec un ami'}</small>
+            <img src={shareQr} alt={lang === 'ar' ? 'رمز مشاركة الكود مع صديق' : (lang === 'en' ? 'Referral QR' : 'QR de parrainage')} width={110} height={110} />
+            <small className="muted">{lang === 'ar' ? 'شاركها مع صديقك' : (lang === 'en' ? 'Share with a friend' : 'Partagez avec un ami')}</small>
           </div>
         </div>
       </section>
       {toReview.length > 0 && (
-        <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{lang === 'ar' ? 'قيّم العطور اللي شريتي' : 'Notez vos parfums'}</h2>
+        <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{lang === 'ar' ? 'قيّم العطور اللي شريتي' : (lang === 'en' ? 'Rate your perfumes' : 'Notez vos parfums')}</h2>
           <ReviewForms lines={toReview.map((r: any) => ({ line_id: Number(r.line_id), name: r.name, name_latin: r.name_latin, number: r.number }))} csrf={ctx.csrf} lang={lang} />
         </section>
       )}

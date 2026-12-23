@@ -2,6 +2,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 /** Sets the double-submit CSRF cookie for visitors and security headers on every page/API response. */
 export function proxy(req: NextRequest) {
+  // ?lang=ar|fr|en (the hreflang links) picks the language, then drops the parameter
+  const want = req.nextUrl.searchParams.get('lang');
+  if (want && ['ar', 'fr', 'en'].includes(want) && !req.nextUrl.pathname.startsWith('/api')) {
+    const u = req.nextUrl.clone(); u.searchParams.delete('lang');
+    const r = NextResponse.redirect(u);
+    r.cookies.set('arzen_lang', want, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
+    return r;
+  }
   const res = NextResponse.next();
   if (!req.cookies.get('arzen_csrf')) {
     const bytes = crypto.getRandomValues(new Uint8Array(24));

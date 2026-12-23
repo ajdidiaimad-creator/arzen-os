@@ -71,7 +71,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
                 <div style={{ flex: 1, minWidth: 160 }}>
                   <Link href={`/p/${it.slug}`} className="latin" style={{ fontWeight: 700, fontSize: 18 }}>{it.name}</Link>
                   <div className="muted" style={{ fontSize: 13 }}>{it.sizeMl ? `${it.sizeMl}ml` : ''} {it.flashCampaignId ? '· ARZEN FLASH' : ''}</div>
-                  {it.available < it.qty && <div className="alert alert-warn" style={{ padding: '4px 8px' }}>{lang === 'ar' ? `المتوفر ${it.available} فقط` : `Seulement ${it.available} disponibles`}</div>}
+                  {it.available < it.qty && <div className="alert alert-warn" style={{ padding: '4px 8px' }}>{lang === 'ar' ? `المتوفر ${it.available} فقط` : (lang === 'en' ? `Only ${it.available} available` : `Seulement ${it.available} disponibles`)}</div>}
                 </div>
                 <div className="qty" aria-label={d.size}>
                   <button type="button" aria-label="-" onClick={() => setQty(it.skuId, it.qty - 1, it.flashCampaignId)}>−</button>
@@ -82,7 +82,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
               </div>
             );
           })}
-          {cart.discovery && <div className="alert">{lang === 'ar' ? `صندوق الاكتشاف: ${cart.discovery.componentSkuIds.length} عينات محجوزة لك` : `Coffret découverte : ${cart.discovery.componentSkuIds.length} échantillons réservés`} · <Link href="/discovery">{lang === 'ar' ? 'تعديل' : 'Modifier'}</Link></div>}
+          {cart.discovery && <div className="alert">{lang === 'ar' ? `صندوق الاكتشاف: ${cart.discovery.componentSkuIds.length} عينات محجوزة لك` : (lang === 'en' ? `Discovery box: ${cart.discovery.componentSkuIds.length} samples reserved` : `Coffret découverte : ${cart.discovery.componentSkuIds.length} échantillons réservés`)} · <Link href="/discovery">{lang === 'ar' ? 'تعديل' : (lang === 'en' ? 'Edit' : 'Modifier')}</Link></div>}
           <SmartOffers lang={lang} pr={pr} freeOverMinor={freeOverMinor} sugg={sugg} onAdd={async (skuId: number) => { try { await api('POST', 'cart/line', { skuId, qty: 1 }); await refresh(); router.refresh(); } catch (e: any) { setErr(e.message); } }} />
           <GiftOptions lang={lang} gift={cart.gift} onChange={async (g) => { setErr(null); try { await api('POST', 'cart/gift', { gift: g }); await refresh(); } catch (e: any) { setErr(e.message); } }} />
           <div className="panel soft stack">
@@ -125,18 +125,18 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
             <small className="muted">{d.consentNote}</small>
           </fieldset>
           {rw && (rw.points?.enabled && rw.points.usable > 0 || rw.gift) && <fieldset className="stack rw-box">
-            <legend>{lang === 'ar' ? 'مكافآتك' : 'Vos récompenses'}</legend>
+            <legend>{lang === 'ar' ? 'مكافآتك' : (lang === 'en' ? 'Your rewards' : 'Vos récompenses')}</legend>
             {rw.points?.enabled && rw.points.usable > 0 && <label className="check"><input type="checkbox" checked={usePts} onChange={(e) => { setUsePts(e.target.checked); refresh(city, method, e.target.checked); }} />
-              {lang === 'ar' ? `استعمل ${rw.points.usable} نقطة (− ${money(rw.points.valueMinor, lang)})` : `Utiliser ${rw.points.usable} pts (− ${money(rw.points.valueMinor, lang)})`}</label>}
-            {rw.gift && (rw.gift.options.length ? <label className="field">{lang === 'ar' ? 'بطاقتك كملات: ختار هديتك' : 'Carte complète : choisissez votre cadeau'}
+              {lang === 'ar' ? `استعمل ${rw.points.usable} نقطة (− ${money(rw.points.valueMinor, lang)})` : (lang === 'en' ? `Use ${rw.points.usable} pts (− ${money(rw.points.valueMinor, lang)})` : `Utiliser ${rw.points.usable} pts (− ${money(rw.points.valueMinor, lang)})`)}</label>}
+            {rw.gift && (rw.gift.options.length ? <label className="field">{lang === 'ar' ? 'بطاقتك كملات: ختار هديتك' : (lang === 'en' ? 'Card complete: choose your gift' : 'Carte complète : choisissez votre cadeau')}
               <select className="input" value={giftSku ?? ''} onChange={(e) => setGiftSku(e.target.value ? Number(e.target.value) : null)}>
-                <option value="">{lang === 'ar' ? 'من بعد' : 'Plus tard'}</option>{rw.gift.options.map((o: any) => <option key={o.skuId} value={o.skuId}>{o.name} · {o.sizeMl} ml</option>)}</select></label>
-              : <small className="muted">{lang === 'ar' ? 'بطاقتك كملات، ولكن ما كاينش دابا تقسيمة هدية فالمخزون. الهدية كتبقى ليك.' : 'Carte complète : aucun cadeau en stock pour l’instant, il reste à vous.'}</small>)}
+                <option value="">{lang === 'ar' ? 'من بعد' : (lang === 'en' ? 'Later' : 'Plus tard')}</option>{rw.gift.options.map((o: any) => <option key={o.skuId} value={o.skuId}>{o.name} · {o.sizeMl} ml</option>)}</select></label>
+              : <small className="muted">{lang === 'ar' ? 'بطاقتك كملات، ولكن ما كاينش دابا تقسيمة هدية فالمخزون. الهدية كتبقى ليك.' : (lang === 'en' ? 'Card complete: no gift in stock right now, it stays yours.' : 'Carte complète : aucun cadeau en stock pour l’instant, il reste à vous.')}</small>)}
           </fieldset>}
           <dl className="stack" style={{ gap: 6, margin: 0 }}>
             <div className="row between"><dt>{d.subtotal}</dt><dd style={{ margin: 0 }}>{money(pr?.subtotalMinor, lang)}</dd></div>
             {pr?.discountMinor > 0 && <div className="row between"><dt>{d.discount}</dt><dd style={{ margin: 0 }}>− {money(pr.discountMinor, lang)}</dd></div>}
-            {giftSku && <div className="row between"><dt>{lang === 'ar' ? 'هدية بطاقة الأختام' : 'Cadeau carte'}</dt><dd style={{ margin: 0 }}>{lang === 'ar' ? 'مجانا' : 'Offert'}</dd></div>}
+            {giftSku && <div className="row between"><dt>{lang === 'ar' ? 'هدية بطاقة الأختام' : (lang === 'en' ? 'Card gift' : 'Cadeau carte')}</dt><dd style={{ margin: 0 }}>{lang === 'ar' ? 'مجانا' : (lang === 'en' ? 'Free' : 'Offert')}</dd></div>}
             <div className="row between"><dt>{d.shipping}</dt><dd style={{ margin: 0 }}>{pr?.shippingKnown ? money(pr.shippingMinor, lang) : d.shippingUnknown}</dd></div>
             <div className="row between" style={{ fontSize: 20, fontWeight: 800 }}><dt>{d.total}</dt><dd style={{ margin: 0 }}>{money(pr?.totalMinor, lang)}</dd></div>
           </dl>
@@ -157,11 +157,11 @@ function GiftOptions({ lang, gift, onChange }: { lang: Lang; gift: any; onChange
   const ar = lang === 'ar';
   return (
     <div className="panel soft stack">
-      <label className="check"><input type="checkbox" checked={open} onChange={async (e) => { setOpen(e.target.checked); setSaved(false); if (!e.target.checked) await onChange(null); }} /> {ar ? 'هذا الطلب هدية' : 'Cette commande est un cadeau'}</label>
+      <label className="check"><input type="checkbox" checked={open} onChange={async (e) => { setOpen(e.target.checked); setSaved(false); if (!e.target.checked) await onChange(null); }} /> {ar ? 'هذا الطلب هدية' : (lang === 'en' ? 'This order is a gift' : 'Cette commande est un cadeau')}</label>
       {open && <>
-        <label className="check"><input type="checkbox" checked={g.wrap} onChange={(e) => setG({ ...g, wrap: e.target.checked })} /> {ar ? 'تغليف هدية' : 'Emballage cadeau'}</label>
-        <label className="check"><input type="checkbox" checked={g.hidePrice} onChange={(e) => setG({ ...g, hidePrice: e.target.checked })} /> {ar ? 'إخفاء الأسعار عن المستلم' : 'Masquer les prix au destinataire'}</label>
-        <label className="field">{ar ? 'اسم المستلم' : 'Nom du destinataire'}<input className="input" maxLength={80} value={g.recipientName} onChange={(e) => setG({ ...g, recipientName: e.target.value })} /></label>
+        <label className="check"><input type="checkbox" checked={g.wrap} onChange={(e) => setG({ ...g, wrap: e.target.checked })} /> {ar ? 'تغليف هدية' : (lang === 'en' ? 'Gift wrap' : 'Emballage cadeau')}</label>
+        <label className="check"><input type="checkbox" checked={g.hidePrice} onChange={(e) => setG({ ...g, hidePrice: e.target.checked })} /> {ar ? 'إخفاء الأسعار عن المستلم' : (lang === 'en' ? 'Hide prices from the recipient' : 'Masquer les prix au destinataire')}</label>
+        <label className="field">{ar ? 'اسم المستلم' : (lang === 'en' ? 'Recipient name' : 'Nom du destinataire')}<input className="input" maxLength={80} value={g.recipientName} onChange={(e) => setG({ ...g, recipientName: e.target.value })} /></label>
         <label className="field">{ar ? 'رسالة مع الهدية' : 'Message'}<textarea className="input" maxLength={300} rows={3} value={g.message} onChange={(e) => setG({ ...g, message: e.target.value })} /></label>
         <div className="row"><button type="button" className="btn btn-outline btn-sm" onClick={async () => { await onChange(g); setSaved(true); }}>{t(lang).save}</button>{saved && <span className="muted" role="status">✓</span>}</div>
       </>}
@@ -181,23 +181,23 @@ function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr:
   const savings = pr?.discountMinor ?? 0;
   if (!tiers.length && !remaining && !gifts.length && !savings && !sugg.length) return null;
   return (
-    <section className="smart" aria-label={ar ? 'العروض' : 'Offres'}>
-      {savings > 0 && <div className="smart-saved">{ar ? 'وفّرتي' : 'Vous économisez'} <b>{money(savings, lang)}</b></div>}
+    <section className="smart" aria-label={ar ? 'العروض' : (lang === 'en' ? 'Offers' : 'Offres')}>
+      {savings > 0 && <div className="smart-saved">{ar ? 'وفّرتي' : (lang === 'en' ? 'You save' : 'Vous économisez')} <b>{money(savings, lang)}</b></div>}
       {tiers.map((t: any) => <div key={t.promotionId} className="smart-row">
-        <div className="smart-txt"><b>{t.label}</b><span>{ar ? `زيد ${t.remainingQty === 1 ? 'عطر واحد' : `${t.remainingQty} عطور`} وخذ ${t.bps / 100}% تخفيض${t.currentBps ? ` (دابا ${t.currentBps / 100}%)` : ''}` : `Ajoutez ${t.remainingQty} parfum(s) : -${t.bps / 100}%${t.currentBps ? ` (actuellement -${t.currentBps / 100}%)` : ''}`}</span></div>
+        <div className="smart-txt"><b>{t.label}</b><span>{ar ? `زيد ${t.remainingQty === 1 ? 'عطر واحد' : `${t.remainingQty} عطور`} وخذ ${t.bps / 100}% تخفيض${t.currentBps ? ` (دابا ${t.currentBps / 100}%)` : ''}` : (lang === 'en' ? `Add ${t.remainingQty} perfume(s): -${t.bps / 100}%${t.currentBps ? ` (currently -${t.currentBps / 100}%)` : ''}` : `Ajoutez ${t.remainingQty} parfum(s) : -${t.bps / 100}%${t.currentBps ? ` (actuellement -${t.currentBps / 100}%)` : ''}`)}</span></div>
       </div>)}
       {remaining > 0 && threshold ? <div className="smart-row">
-        <div className="smart-txt"><b>{ar ? 'التوصيل المجاني' : 'Livraison offerte'}</b><span>{ar ? `باقي ${money(remaining, lang)} والتوصيل عليك فابور` : `Plus que ${money(remaining, lang)}`}</span></div>
+        <div className="smart-txt"><b>{ar ? 'التوصيل المجاني' : (lang === 'en' ? 'Free delivery' : 'Livraison offerte')}</b><span>{ar ? `باقي ${money(remaining, lang)} والتوصيل عليك فابور` : (lang === 'en' ? `${money(remaining, lang)} to go` : `Plus que ${money(remaining, lang)}`)}</span></div>
         <span className="smart-bar"><b style={{ width: `${Math.min(100, Math.round((1 - remaining / threshold) * 100))}%` }} /></span>
-      </div> : (freeOverMinor != null && net >= freeOverMinor ? <div className="smart-row smart-ok"><b>{ar ? 'التوصيل مجاني على هاد الطلب' : 'Livraison offerte sur cette commande'}</b></div> : null)}
-      {gifts.map((g: any) => <div key={g.promotionId} className="smart-row"><div className="smart-txt"><b>{ar ? 'هدية' : 'Cadeau'}</b><span>{ar ? `باقي ${money(g.remainingMinor, lang)} وتاخد الهدية` : `Plus que ${money(g.remainingMinor, lang)}`}</span></div></div>)}
+      </div> : (freeOverMinor != null && net >= freeOverMinor ? <div className="smart-row smart-ok"><b>{ar ? 'التوصيل مجاني على هاد الطلب' : (lang === 'en' ? 'Free delivery on this order' : 'Livraison offerte sur cette commande')}</b></div> : null)}
+      {gifts.map((g: any) => <div key={g.promotionId} className="smart-row"><div className="smart-txt"><b>{ar ? 'هدية' : (lang === 'en' ? 'Gift' : 'Cadeau')}</b><span>{ar ? `باقي ${money(g.remainingMinor, lang)} وتاخد الهدية` : (lang === 'en' ? `${money(g.remainingMinor, lang)} to go` : `Plus que ${money(g.remainingMinor, lang)}`)}</span></div></div>)}
       {sugg.length > 0 && <div className="smart-sugg">
-        <b>{ar ? 'كمّل الباقة بعطر قريب من ذوقك' : 'Complétez avec un parfum proche'}</b>
+        <b>{ar ? 'كمّل الباقة بعطر قريب من ذوقك' : (lang === 'en' ? 'Complete with a similar perfume' : 'Complétez avec un parfum proche')}</b>
         <div className="smart-sugg-row">{sugg.map((p: any) => <div key={p.id} className="smart-item">
           <Link href={`/p/${p.slug}`}>{p.media?.[0]?.key && !String(p.media[0].key).startsWith('public/test/') ? <img src={'/media/' + String(p.media[0].key).replace(/^public\//, '')} alt="" /> : <span className="bottle-ph"><Bottle label={p.nameLatin} /></span>}</Link>
           <div><Link href={`/p/${p.slug}`} className="latin">{String(p.nameLatin).replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</Link>
-            <small>{p.match}% {ar ? 'تشابه فالنوتات' : 'notes proches'} · {money(p.primary?.priceMinor, lang)}</small></div>
-          <button type="button" className="btn btn-sm smart-add" onClick={() => onAdd(p.primary.id)} aria-label={(ar ? 'زيد ' : 'Ajouter ') + p.nameLatin}>+</button>
+            <small>{p.match}% {ar ? 'تشابه فالنوتات' : (lang === 'en' ? 'similar notes' : 'notes proches')} · {money(p.primary?.priceMinor, lang)}</small></div>
+          <button type="button" className="btn btn-sm smart-add" onClick={() => onAdd(p.primary.id)} aria-label={(ar ? 'زيد ' : (lang === 'en' ? 'Add ' : 'Ajouter ')) + p.nameLatin}>+</button>
         </div>)}</div>
       </div>}
     </section>

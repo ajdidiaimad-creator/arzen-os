@@ -25,7 +25,7 @@ const COMPLAINT = /(شكاي|شكوى|مشكل|مشكلة|ما وصل|ماوصل
 const HUMAN = /(بغيت نهضر|نهضر مع|موظف|بشري|إنسان|انسان|conseill|humain|parler à|agent)/i;
 
 const SYSTEM = (lang: string) => `You are the sales assistant of ARZEN PARFUMS (arzenparfums.com), a Moroccan shop of authentic Gulf perfumes (Ibraq, Assaf, Laverne, Reef, Qissa, Dukhoon). Today: ${moroccoDay()}. Currency MAD (درهم).
-Reply in the customer's language: Moroccan Darija, Arabic or French (default ${lang === 'fr' ? 'French' : 'Arabic'}). Be warm, brief (max ~90 words), elegant.
+Reply in the customer's language: Moroccan Darija, Arabic, French or English (default ${lang === 'fr' ? 'French' : lang === 'en' ? 'English' : 'Arabic'}). Be warm, brief (max ~90 words), elegant.
 Strict rules:
 - Use ONLY products, prices, sizes and availability returned by your tools in this conversation. Never invent a product, note, longevity, ingredient, discount or price. If the tools do not have it, say you don't have that information and offer a human.
 - Only recommend items whose available > 0. Mention price as "X درهم".
@@ -57,20 +57,20 @@ async function searchTool(sql: Sql, input: any) {
 }
 
 /** Fallback without AI: catalog search on the message text. */
-async function fallback(sql: Sql, message: string, lang: 'ar' | 'fr'): Promise<ShopReply> {
+async function fallback(sql: Sql, message: string, lang: 'ar' | 'fr' | 'en'): Promise<ShopReply> {
   const cards = (await catalog.search(sql, message, { limit: 6 })).products.filter((c: any) => c.inStock) as Card[];
   const answer = cards.length
-    ? (lang === 'fr' ? 'Voici les parfums disponibles qui correspondent à votre recherche :' : 'هذه العطور المتوفرة التي تطابق بحثك:')
-    : (lang === 'fr' ? "Je n'ai pas trouvé de parfum correspondant. Essayez le quiz « Découvrez votre goût » ou parlez à notre équipe." : 'ما لقيتش عطر مطابق. جرّب «اكتشف ذوقك» أو تواصل مع فريقنا.');
+    ? (lang === 'en' ? 'Here are the available perfumes that match your search:' : lang === 'fr' ? 'Voici les parfums disponibles qui correspondent à votre recherche :' : 'هذه العطور المتوفرة التي تطابق بحثك:')
+    : (lang === 'en' ? 'I could not find a matching perfume. Try the “Discover your taste” quiz or talk to our team.' : lang === 'fr' ? "Je n'ai pas trouvé de parfum correspondant. Essayez le quiz « Découvrez votre goût » ou parlez à notre équipe." : 'ما لقيتش عطر مطابق. جرّب «اكتشف ذوقك» أو تواصل مع فريقنا.');
   return { answer, products: cards, handover: false, mode: 'search' };
 }
 
-export async function chat(sql: Sql, i: { message: string; history: { role: 'user' | 'assistant'; text: string }[]; lang: 'ar' | 'fr'; sessionKey: string }): Promise<ShopReply> {
+export async function chat(sql: Sql, i: { message: string; history: { role: 'user' | 'assistant'; text: string }[]; lang: 'ar' | 'fr' | 'en'; sessionKey: string }): Promise<ShopReply> {
   const message = plainText(i.message, 600);
   if (!message.trim()) throw invalid('empty', 'اكتب سؤالك');
   if (!(await rateLimit(sql, `shopchat:${i.sessionKey}`, 30, 3600))) throw invalid('rate_limited', 'عدد كبير من الرسائل — حاول بعد قليل أو تواصل معنا');
   if (COMPLAINT.test(message) || HUMAN.test(message)) {
-    return { answer: i.lang === 'fr' ? "Je vous mets en relation avec notre équipe. Laissez votre numéro et nous vous recontactons rapidement." : 'غادي نحوّلك لفريق ARZEN باش يعاونك. خلّي رقمك وغادي نتواصلو معاك في أقرب وقت.', products: [], handover: true, mode: 'search' };
+    return { answer: i.lang === 'en' ? 'I am connecting you with our team. Leave your number and we will get back to you shortly.' : i.lang === 'fr' ? "Je vous mets en relation avec notre équipe. Laissez votre numéro et nous vous recontactons rapidement." : 'غادي نحوّلك لفريق ARZEN باش يعاونك. خلّي رقمك وغادي نتواصلو معاك في أقرب وقت.', products: [], handover: true, mode: 'search' };
   }
   const modules = await getConfig(sql, 'modules');
   const p = (await isEnabled(sql)) && modules.ai !== false ? await anthropicProvider(sql) : { blocked: true as const, reason: 'disabled' };
@@ -99,7 +99,7 @@ export async function chat(sql: Sql, i: { message: string; history: { role: 'use
         else if (u.name === 'product_details') {
           const d: any = await catalog.productBySlug(sql, String(u.input?.slug ?? ''));
           if (d) seen.set(d.slug, d);
-          out = d ? { ...slim(d), notes: d.notes, performance: d.performance, occasions: d.occasions, seasons: d.seasons, intensity: d.intensity, concentration: d.concentration, faq: d.faq, description: i.lang === 'fr' ? d.descriptionFr : d.descriptionAr } : { error: 'not_found' };
+          out = d ? { ...slim(d), notes: d.notes, performance: d.performance, occasions: d.occasions, seasons: d.seasons, intensity: d.intensity, concentration: d.concentration, faq: d.faq, description: i.lang === 'ar' ? d.descriptionAr : d.descriptionFr ?? d.descriptionAr } : { error: 'not_found' };
         } else if (u.name === 'handover_to_human') { handover = true; out = { ok: true }; }
         else out = { error: 'unknown_tool' };
       } catch (e: any) { out = { error: String(e.message ?? e).slice(0, 200) }; }
@@ -110,7 +110,7 @@ export async function chat(sql: Sql, i: { message: string; history: { role: 'use
   // Only cards the tools returned and the answer actually mentions (by name, brand or slug); otherwise the first tool results.
   const all = [...seen.values()].filter((c) => c.inStock);
   const mentioned = all.filter((c) => [c.nameLatin, c.nameAr, c.slug].some((n) => n && answer.toLowerCase().includes(String(n).toLowerCase())));
-  return { answer: answer || (i.lang === 'fr' ? 'Pouvez-vous préciser votre demande ?' : 'واش تقدر توضح طلبك؟'), products: (mentioned.length ? mentioned : all).slice(0, 4), handover, mode: 'ai' };
+  return { answer: answer || (i.lang === 'en' ? 'Could you tell me a bit more?' : i.lang === 'fr' ? 'Pouvez-vous préciser votre demande ?' : 'واش تقدر توضح طلبك؟'), products: (mentioned.length ? mentioned : all).slice(0, 4), handover, mode: 'ai' };
 }
 
 /** Customer asked for a human: one support ticket with the transcript; the team replies by phone/WhatsApp. */
