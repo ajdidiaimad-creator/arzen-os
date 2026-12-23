@@ -3,6 +3,8 @@ import QRCode from 'qrcode';
 import { getSql } from '@/server/core/db';
 import { staffContext } from '@/server/http/context';
 import * as partners from '@/server/partners/service';
+import * as wholesale from '@/server/wholesale/service';
+import { WholesaleQuote } from '@/components/admin/WholesaleQuote';
 import { StaffProvider, Act } from '@/components/admin/Act';
 import { LogoutButton } from '@/components/admin/Login';
 import { Table, Section, mad, dt } from '@/components/admin/ui';
@@ -19,6 +21,8 @@ export default async function PartnerPortal() {
   const p = await partners.portal(sql, s.actor, s.actor.partnerId);
   const base = process.env.APP_URL ?? 'http://localhost:3000';
   const qrs = await Promise.all(p.codes.map((c) => QRCode.toDataURL(`${base}/r/${c.code}`, { margin: 1, width: 220 })));
+  const ws = await wholesale.catalog(sql, s.actor, s.actor.partnerId).catch(() => null);
+  const wq = ws ? await wholesale.myQuotes(sql, s.actor, s.actor.partnerId) : [];
   const requests = await sql`SELECT type, details, status, created_at FROM partner_requests WHERE partner_id = ${s.actor.partnerId} ORDER BY id DESC LIMIT 30`;
   return (
     <StaffProvider csrf={s.csrf}>
@@ -34,6 +38,14 @@ export default async function PartnerPortal() {
           <div className="kpi"><div className="l">مدفوعة</div><div className="v">{mad(p.balances.paidMinor)}</div></div>
           <div className="kpi"><div className="l">الطلبات المنسوبة</div><div className="v">{p.orders.length}</div></div>
         </div>
+        {ws && (
+          <Section title="البيع بالجملة">
+            <p className="muted">أسعار الجملة ديالك (خاصة بحسابك وما كيشوفهاش العموم). زيد الكميات وصيفط طلب عرض السعر، وARZEN كتأكد معاك الدفع والتوصيل.</p>
+            <WholesaleQuote items={ws.items} tiers={ws.config.tiers} minOrderQty={ws.config.minOrderQty} trial={ws.config.trial} />
+            <h3>طلباتك</h3>
+            <Table rows={wq} cols={[['#', (q) => q.id], ['التاريخ', (q) => dt(q.at)], ['المنتجات', (q) => q.lines.map((l: any) => `${l.name} × ${l.qty}`).join(' · ')], ['المجموع', (q) => mad(q.totalMinor)], ['الحالة', (q) => ({ sent: 'قيد المراجعة', accepted: 'مقبول', rejected: 'مرفوض', converted: 'تحوّل لطلب' } as any)[q.status] ?? q.status], ['الدفع', (q) => q.terms ?? ''], ['الطلب', (q) => q.orderNumber ?? '']]} empty="لا طلبات جملة بعد." />
+          </Section>
+        )}
         <Section title="أكوادك وQR">
           <div className="grid-cards">
             {p.codes.map((c, i) => (

@@ -18,7 +18,7 @@ export function UnsubscribeButton({ lang, token }: { lang: Lang; token: string }
 }
 
 const TYPES = [['salon', 'صالون', 'Salon'], ['boutique', 'محل', 'Boutique'], ['beauty', 'تجميل', 'Institut de beauté'], ['influencer', 'مؤثر', 'Influenceur'], ['sales_rep', 'مندوب مبيعات', 'Commercial'], ['distributor', 'موزع', 'Distributeur'], ['wholesale', 'جملة', 'Grossiste']] as const;
-export function PartnerApplyForm({ lang }: { lang: Lang }) {
+export function PartnerApplyForm({ lang, defaultType }: { lang: Lang; defaultType?: string }) {
   const ar = lang === 'ar';
   const d = t(lang);
   const [done, setDone] = useState(false);
@@ -37,7 +37,7 @@ export function PartnerApplyForm({ lang }: { lang: Lang }) {
   return (
     <form className="panel stack" onSubmit={submit} style={{ maxWidth: 620 }}>
       <label className="field">{d.name}<input className="input" name="name" required minLength={2} maxLength={120} /></label>
-      <label className="field">{ar ? 'نوع النشاط' : (lang === 'en' ? 'Type of business' : "Type d'activité")}<select className="input" name="type" required>{TYPES.map(([k, a, f]) => <option key={k} value={k}>{ar ? a : f}</option>)}</select></label>
+      <label className="field">{ar ? 'نوع النشاط' : (lang === 'en' ? 'Type of business' : "Type d'activité")}<select className="input" name="type" required defaultValue={defaultType}>{TYPES.map(([k, a, f]) => <option key={k} value={k}>{ar ? a : f}</option>)}</select></label>
       <label className="field">{d.city}<input className="input" name="city" maxLength={60} /></label>
       <label className="field">{d.phone}<input className="input" name="phone" required inputMode="tel" dir="ltr" /></label>
       <label className="field">{d.email}<input className="input" name="email" type="email" dir="ltr" /></label>

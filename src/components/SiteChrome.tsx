@@ -89,6 +89,7 @@ export function Footer({ lang, store, pages = [], hasArticles = false }: { lang:
           {store?.socials?.tiktok && <a href={store.socials.tiktok} rel="noopener noreferrer" target="_blank">TikTok</a>}
           {hasArticles && <Link href="/blog">{ar ? 'المجلة' : (lang === 'en' ? 'The magazine' : 'Le magazine')}</Link>}
           <Link href="/partners/apply">{d.partnerApply}</Link>
+          <Link href="/wholesale">{lang === 'ar' ? 'البيع بالجملة' : lang === 'en' ? 'Wholesale' : 'Vente en gros'}</Link>
         </div>
       </div>
       <div className="container ft-bottom"><span>© {new Date().getFullYear()} ARZEN PARFUMS</span><span className="latin">{store?.domain}</span></div>

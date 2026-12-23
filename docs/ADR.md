@@ -459,3 +459,13 @@ The owner asked for two changes:
 
 ## ADR-089 — Ivory decants: no dash before «التقسيمات»
 The owner asked to remove the small gold dash before the section name. The word now lines up with «شحال تكفيك؟» below it, on desktop and phone. The line under the vials stays.
+
+## ADR-090 — Wholesale / B2B (R18.05)
+The owner asked to add wholesale. It is built on the existing partners model, with no second account system:
+- **Accounts.** A shop applies from the public page `/wholesale`, a partner application preset to «جملة». The owner approves it in «الشركاء», gives it a login, then switches wholesale on in `/admin/wholesale › المحلات` (`partners.wholesale_enabled`, optional `wholesale_tier`).
+- **Prices.** A per-SKU price from `wholesale_prices` (for the shop's tier, best `min_qty` ≤ line qty) wins. Otherwise the price is retail minus the discount of the highest tier in config `wholesale.tiers` whose `min_qty` ≤ the quote's total pieces. A wholesale price is never below the recorded cost (saving one below cost is refused). Retail prices and the public price engine are untouched.
+- **Minimum order.** `min_order_qty` (pieces) and an optional `min_order_minor`. A quote under the minimum is refused with the reason.
+- **Flow.** The shop builds a quote in the partner portal (live server pricing) and sends it as `b2b_quotes` with status `sent`. The owner accepts it with the agreed payment terms, or rejects it. An accepted quote is converted to a `b2b` order at the quoted prices, with stock reserved and payment pending (bank transfer / COD / credit / cash). Every step is audited.
+- **Privacy.** Every read goes through `requireWholesale`: the shop's own login only, active, with wholesale on, or staff with `partners.manage`. Customers, the public and other partners get `forbidden`. Cost is never returned. Covered by `tests/e17-wholesale.test.ts`.
+- **Defaults.** The tiers and minimum are the owner's values: empty by default (no wholesale price until set). `modules.wholesale` is now on. Staging only: `scripts/demo-wholesale.ts` publishes trial tiers (6+ −20%, 12+ −25%, 24+ −30%, minimum 6 pieces) marked `trial: true`/DEMO, opens priced full bottles to b2b, and creates a «محل تجريبي (DEMO)» shop for the admin preview. It is refused in production and keeps owner values once real ones are published.
+- **Not built yet:** per-shop credit limits and receivables, and shop-specific stock reservations (R18.05 mentions both). They are left until the owner sets a credit policy.

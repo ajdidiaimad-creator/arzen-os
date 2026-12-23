@@ -19,6 +19,7 @@ import * as flash from '../flash/service';
 import * as customers from '../customers/service';
 import * as discovery from '../discovery/service';
 import * as partners from '../partners/service';
+import * as wholesale from '../wholesale/service';
 import * as inv from '../inventory/service';
 import * as finance from '../finance/service';
 import * as reports from '../reports/service';
@@ -382,6 +383,15 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/customers/export': { who: 'staff', schema: z.object({ customerId: id }), run: (c, b) => customers.exportData(c.sql, c.staff, b.customerId) },
   'POST admin/customers/erase': { who: 'staff', schema: z.object({ customerId: id, reason: z.string().min(3).max(300) }), run: (c, b) => customers.eraseCustomer(c.sql, c.staff, b.customerId, b.reason) },
   'POST admin/customers/merge': { who: 'staff', schema: z.object({ sourceId: id, targetId: id, verifiedBy: z.enum(['otp', 'documented_call']) }), run: (c, b) => customers.mergeCustomers(c.sql, c.staff, b.sourceId, b.targetId, b.verifiedBy) },
+  // ---- wholesale (R18.05): only the shop's own login or staff with partners.manage ----
+  'POST partner/wholesale/price': { who: 'staff', schema: z.object({ partnerId: id.optional(), lines: z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(0).max(10000) })).max(300) }),
+    run: (c, b) => wholesale.priceQuote(c.sql, c.staff, c.staff.partnerId ?? b.partnerId ?? 0, b.lines) },
+  'POST partner/wholesale/quote': { who: 'staff', schema: z.object({ lines: z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(0).max(10000) })).max(300), note: z.string().max(500).optional() }),
+    run: (c, b) => { if (!c.staff.partnerId) throw forbidden(); return wholesale.requestQuote(c.sql, c.staff, c.staff.partnerId, b.lines, b.note); } },
+  'POST admin/wholesale/partner': { who: 'staff', schema: z.object({ partnerId: id, enabled: z.coerce.boolean(), tier: z.string().max(30).nullish() }), run: (c, b) => wholesale.setPartnerWholesale(c.sql, c.staff, b.partnerId, b.enabled, b.tier) },
+  'POST admin/wholesale/decide': { who: 'staff', schema: z.object({ id, decision: z.enum(['accepted', 'rejected']), terms: z.string().max(300).optional() }), run: (c, b) => wholesale.decideQuote(c.sql, c.staff, b.id, b.decision, b.terms) },
+  'POST admin/wholesale/convert': { who: 'staff', schema: z.object({ id, branchId: id, paymentMethod: z.enum(['bank_transfer', 'cod', 'credit', 'cash']) }), run: (c, b) => wholesale.convertQuote(c.sql, c.staff, b.id, b.branchId, b.paymentMethod) },
+  'POST admin/wholesale/sku-price': { who: 'staff', schema: z.object({ skuCode: z.string().min(1).max(60), tier: z.string().max(30).nullish(), minQty: z.coerce.number().int().min(1).max(10000), priceMinor: minor }), run: (c, b) => wholesale.setSkuPrice(c.sql, c.staff, b) },
   'POST admin/partners/status': { who: 'staff', schema: z.object({ partnerId: id, status: z.enum(['active', 'suspended', 'rejected']), reason: z.string().min(3) }), run: (c, b) => partners.setStatus(c.sql, c.staff, b.partnerId, b.status, b.reason) },
   'POST admin/payouts/approve': { who: 'staff', schema: z.object({ payoutId: id, proofReference: z.string().min(3).max(120) }), run: (c, b) => referral.approvePayout(c.sql, c.staff, b.payoutId, b.proofReference) },
   'POST partner/payout': { who: 'staff', schema: z.object({ amountMinor: minor }), run: (c, b) => { if (!c.staff.partnerId) throw forbidden(); return referral.requestPayout(c.sql, c.staff, c.staff.partnerId, b.amountMinor); } },

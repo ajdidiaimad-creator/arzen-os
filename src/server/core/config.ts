@@ -38,8 +38,10 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   commission: { employee: { enabled: false, bps: null, include_flash: false, min_line_minor: 0 } },
   // Two-step sign-in is off by owner's decision (2026-12-22, ADR-049); add roles here (Staff › security policy) to require it again.
   security: { mfa_required_roles: [] as string[], session_hours: 12, login_max_attempts: 5 },
-  modules: { flash: true, discovery: true, loyalty: true, referral: true, partners: true, stories: true, social: true, ai: true, wholesale: false },
+  modules: { flash: true, discovery: true, loyalty: true, referral: true, partners: true, stories: true, social: true, ai: true, wholesale: true },
   pricing: { default_min_margin_bps: null },
+  // wholesale (R18.05): quantity tiers [{min_qty, bps}] and minimum order are the owner's to set; empty = no wholesale price yet
+  wholesale: { tiers: [] as { min_qty: number; bps: number }[], min_order_qty: null, min_order_minor: null, trial: false, payment_terms: ['تحويل بنكي قبل الإرسال', 'الدفع عند الاستلام'] },
   // perfume of the day: discount set by the owner (null = no discount, never a made-up default)
   day_perfume: { discount_pct: null, channels: ['web'], demo: false },
 };

@@ -65,6 +65,8 @@ jobs:
         run: npx tsx scripts/decant-sizes.ts
       - name: Trial decant prices (staging only, labelled DEMO, 6 MAD per ml as the owner asked)
         run: npx tsx scripts/demo-decant-prices.ts 6
+      - name: Trial wholesale tiers and a demo shop (staging only, labelled DEMO)
+        run: npx tsx scripts/demo-wholesale.ts
       - name: The owner's loyalty rewards (changeable in the admin «المكافآت» form)
         run: npx tsx scripts/loyalty-rules.ts
       - name: Put demo stock in the boutique too (transfer from the online branch)
