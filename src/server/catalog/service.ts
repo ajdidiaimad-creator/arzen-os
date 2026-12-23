@@ -64,8 +64,10 @@ export async function upsertCollection(sql: Sql, actor: Actor, c: { id?: number;
 export interface ProductInput {
   id?: number; brandId: number; collectionId?: number | null; slug?: string; nameAr: string; nameFr: string; nameLatin: string; synonyms?: string[];
   descriptionAr?: string; descriptionFr?: string; gender?: 'men' | 'women' | 'unisex' | null; families?: string[]; moods?: string[]; occasions?: string[]; seasons?: string[];
-  intensity?: number | null; concentration?: string | null; notes?: any; performance?: any; faq?: any[]; theme?: any; seo?: any; origin?: string | null; isTestFixture?: boolean;
+  intensity?: number | null; concentration?: string | null; notes?: any; performance?: any; faq?: any[]; theme?: any; seo?: any; origin?: string | null; isTestFixture?: boolean; productType?: ProductType;
 }
+export const PRODUCT_TYPES = ['perfume', 'oil', 'musk', 'coffret'] as const;
+export type ProductType = typeof PRODUCT_TYPES[number];
 export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
   requirePerm(actor, 'catalog.edit');
   if (p.notes && p.notes.source && !['official', 'supplier', 'arzen_opinion'].includes(p.notes.source)) throw invalid('notes_source', 'مصدر النوتات مطلوب: رسمي/مورد/رأي ARZEN');
@@ -79,7 +81,7 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
       synonyms = ${p.synonyms ?? []}, description_ar = ${p.descriptionAr ?? null}, description_fr = ${p.descriptionFr ?? null}, gender = ${p.gender ?? null}, families = ${p.families ?? []},
       moods = ${p.moods ?? []}, occasions = ${p.occasions ?? []}, seasons = ${p.seasons ?? before.seasons ?? []}, intensity = ${p.intensity ?? null}, concentration = ${p.concentration ?? null},
       notes = ${sql.json(p.notes ?? before.notes ?? {})}, performance = ${sql.json(p.performance ?? before.performance ?? {})}, faq = ${sql.json(p.faq ?? before.faq ?? [])}, theme = ${sql.json(p.theme ?? before.theme ?? {})}, seo = ${sql.json(p.seo ?? before.seo ?? {})},
-      origin = ${p.origin ?? null}, updated_at = now() WHERE id = ${id}`;
+      origin = ${p.origin ?? null}, product_type = ${p.productType ?? before.product_type ?? 'perfume'}, updated_at = now() WHERE id = ${id}`;
     if (before.slug !== slug && before.status === 'published') {
       await sql`INSERT INTO redirects (from_path, to_path) VALUES (${'/p/' + before.slug}, ${'/p/' + slug}) ON CONFLICT (from_path) DO UPDATE SET to_path = EXCLUDED.to_path`;
       await sql`INSERT INTO redirects (from_path, to_path) VALUES (${'/fr/p/' + before.slug}, ${'/fr/p/' + slug}) ON CONFLICT (from_path) DO UPDATE SET to_path = EXCLUDED.to_path`;
@@ -87,10 +89,10 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
     await audit(sql, actor, 'product.update', 'product', id, { before: { name: before.name_latin, slug: before.slug }, after: { name: p.nameLatin, slug } });
   } else {
     const [r] = await sql`INSERT INTO products (brand_id, collection_id, slug, name_ar, name_fr, name_latin, synonyms, description_ar, description_fr, gender, families, moods, occasions, seasons,
-      intensity, concentration, notes, performance, faq, theme, seo, origin, is_test_fixture)
+      intensity, concentration, notes, performance, faq, theme, seo, origin, is_test_fixture, product_type)
       VALUES (${p.brandId}, ${p.collectionId ?? null}, ${slug}, ${p.nameAr}, ${p.nameFr}, ${p.nameLatin}, ${p.synonyms ?? []}, ${p.descriptionAr ?? null}, ${p.descriptionFr ?? null}, ${p.gender ?? null},
         ${p.families ?? []}, ${p.moods ?? []}, ${p.occasions ?? []}, ${p.seasons ?? []}, ${p.intensity ?? null}, ${p.concentration ?? null}, ${sql.json(p.notes ?? {})}, ${sql.json(p.performance ?? {})},
-        ${sql.json(p.faq ?? [])}, ${sql.json(p.theme ?? {})}, ${sql.json(p.seo ?? {})}, ${p.origin ?? null}, ${p.isTestFixture ?? false}) RETURNING id`;
+        ${sql.json(p.faq ?? [])}, ${sql.json(p.theme ?? {})}, ${sql.json(p.seo ?? {})}, ${p.origin ?? null}, ${p.isTestFixture ?? false}, ${p.productType ?? 'perfume'}) RETURNING id`;
     id = Number(r.id);
     await audit(sql, actor, 'product.create', 'product', id, { after: { name: p.nameLatin } });
   }
@@ -175,7 +177,7 @@ export async function addDecantSizes(sql: Sql, actor: Actor, i: { sizesMl: numbe
   const sizes = [...new Set(i.sizesMl.map(Number))].filter((x) => x > 0 && x <= 50).sort((a, b) => a - b);
   if (!sizes.length) throw invalid('no_sizes', 'حدد حجمًا واحدًا على الأقل (بين 1 و50 مل)');
   const fulls = await sql`SELECT DISTINCT ON (s.product_id) s.id, s.code, s.product_id, s.is_test_fixture FROM skus s JOIN products p ON p.id = s.product_id
-    WHERE s.kind = 'full' AND s.status = 'active' AND p.status <> 'archived'
+    WHERE s.kind = 'full' AND s.status = 'active' AND p.status <> 'archived' AND p.product_type <> 'coffret'
       ${i.productIds?.length ? sql`AND s.product_id = ANY(${i.productIds})` : sql``}
     ORDER BY s.product_id, s.size_ml DESC NULLS LAST, s.id`;
   let created = 0, skipped = 0;
@@ -286,7 +288,16 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
 }
 
 export interface ListFilters { brand?: string; collection?: string; mood?: string; family?: string; gender?: string; occasion?: string; season?: string; minPrice?: number; maxPrice?: number;
-  size?: number; kind?: string; inStock?: boolean; sale?: boolean; isNew?: boolean; sort?: 'price_asc' | 'price_desc' | 'new' | 'best'; q?: string; page?: number }
+  size?: number; kind?: string; type?: string; inStock?: boolean; sale?: boolean; isNew?: boolean; sort?: 'price_asc' | 'price_desc' | 'new' | 'best'; q?: string; page?: number }
+
+/** How many published, sellable products each type has (the store hides an empty type). */
+export async function typeCounts(sql: Sql) {
+  const r = await sql`SELECT p.product_type AS type, count(*)::int AS n FROM products p JOIN brands b ON b.id = p.brand_id
+    WHERE p.status = 'published' AND b.published AND (NOT p.is_test_fixture OR ${showTestFixtures()})
+      AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL AND s.kind <> 'decant')
+    GROUP BY 1`;
+  return r.map((x) => ({ type: x.type as string, n: Number(x.n) }));
+}
 
 /** Catalog listing with multi-filters reflected in URL; sorting from real data. */
 export async function listProducts(sql: Sql, f: ListFilters) {
@@ -299,6 +310,7 @@ export async function listProducts(sql: Sql, f: ListFilters) {
       AND (${f.occasion ?? null}::text IS NULL OR ${f.occasion ?? null} = ANY(p.occasions))
       AND (${f.season ?? null}::text IS NULL OR ${f.season ?? null} = ANY(p.seasons))
       AND (${f.gender ?? null}::text IS NULL OR p.gender = ${f.gender ?? null})
+      AND (${f.type ?? null}::text IS NULL OR p.product_type = ${f.type ?? null})
       AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL
          AND (${f.minPrice ?? null}::bigint IS NULL OR s.price_minor >= ${f.minPrice ?? null}) AND (${f.maxPrice ?? null}::bigint IS NULL OR s.price_minor <= ${f.maxPrice ?? null})
          AND (${f.size ?? null}::numeric IS NULL OR s.size_ml = ${f.size ?? null}) AND (${f.kind ?? null}::text IS NULL OR s.kind = ${f.kind ?? null})

@@ -2759,3 +2759,14 @@ body:has(.consent) .chat-fab { display: none; }
 }
 @media (prefers-reduced-motion:reduce){.ds-sheet[open],.ds-tick,.ds-bagbar{animation:none}.ds-tile{transition:none}}
 @media (min-width:721px){.ds-bagbar{align-self:center;width:min(460px,100%);bottom:24px}}
+
+/* ADR-074 · product type bar: perfumes, oils, musks, gift sets */
+.pt-bar{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:6px 0 18px;padding:2px}
+.pt-bar a{flex:1 0 auto;min-width:104px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 14px 10px;border:1px solid var(--c-line);border-radius:18px;background:#fff;color:var(--c-head);text-decoration:none;position:relative;transition:border-color .2s,background .2s,transform .2s}
+.pt-bar a svg{color:#7a5a2e}
+.pt-bar a span{font-weight:700;font-size:14px;white-space:nowrap}
+.pt-bar a small{position:absolute;top:6px;inset-inline-end:8px;font-size:10.5px;color:var(--c-muted)}
+.pt-bar a:hover{border-color:#c3a16a;transform:translateY(-1px)}
+.pt-bar a.on{background:#14110d;border-color:#14110d;color:#fff}
+.pt-bar a.on svg{color:#e9d5a6}.pt-bar a.on small{color:#cbb98f}
+@media (max-width:860px){.pt-bar{gap:6px;margin:2px 0 12px;overflow:visible}.pt-bar a{flex:1 1 0;min-width:0;padding:10px 4px 8px;border-radius:14px}.pt-bar a small{top:4px;inset-inline-end:6px}.pt-bar a span{font-size:12.5px}.pt-bar a svg{width:22px;height:22px}}

@@ -149,6 +149,7 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
   const none = <p className="muted">ما عندكش الصلاحية تبدّل هاد الجزء.</p>;
   if (pane === 'info') return edit ? <Act route="admin/products" label="حفظ المعلومات" kind="gold" fixed={{ product: { id: Number(product.id), brandId: Number(product.brand_id) } }} fields={[
     { name: 'product.nameAr', label: 'الاسم بالعربية', required: true, def: product.name_ar }, { name: 'product.nameFr', label: 'الاسم بالفرنسية', required: true, def: product.name_fr }, { name: 'product.nameLatin', label: 'الاسم اللاتيني', required: true, def: product.name_latin },
+    { name: 'product.productType', label: 'النوع', type: 'select', options: [['perfume', 'عطر'], ['oil', 'زيت عطري'], ['musk', 'مسك'], ['coffret', 'كوفري (صندوق هدية)']], def: product.product_type ?? 'perfume' },
     { name: 'product.collectionId', label: 'المجموعة', type: 'select', options: colOpts, def: product.collection_id ? Number(product.collection_id) : '' },
     { name: 'product.gender', label: 'الجنس (حسب الوصف الرسمي فقط)', type: 'select', options: [['men', 'رجالي'], ['women', 'نسائي'], ['unisex', 'للجنسين']], def: product.gender ?? '' },
     { name: 'product.concentration', label: 'التركيز', def: product.concentration ?? '' }, { name: 'product.intensity', label: 'القوة 1-5', type: 'number', def: product.intensity ?? '' },

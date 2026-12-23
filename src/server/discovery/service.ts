@@ -35,7 +35,7 @@ export async function decantCatalog(sql: Sql, o: { brand?: string } = {}) {
   const products = await sql`SELECT p.id, p.slug, p.name_latin, p.name_ar, b.name_latin AS brand, b.slug AS brand_slug,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id AND NOT m.is_private ORDER BY (pm.kind = 'bottle') DESC, pm.sort, pm.id LIMIT 1) AS image
     FROM products p LEFT JOIN brands b ON b.id = p.brand_id
-    WHERE p.status = 'published' AND EXISTS (SELECT 1 FROM skus f WHERE f.product_id = p.id AND f.kind = 'full' AND f.status = 'active' ${testOk ? sql`` : sql`AND NOT f.is_test_fixture`})
+    WHERE p.status = 'published' AND p.product_type <> 'coffret' AND EXISTS (SELECT 1 FROM skus f WHERE f.product_id = p.id AND f.kind = 'full' AND f.status = 'active' ${testOk ? sql`` : sql`AND NOT f.is_test_fixture`})
       ${o.brand ? sql`AND b.slug = ${o.brand}` : sql``}
     ORDER BY b.sort NULLS LAST, p.name_latin`;
   const ids = products.map((p) => p.id);
