@@ -2818,13 +2818,11 @@ body:has(.consent) .chat-fab { display: none; }
 .bn-cell{height:74px;padding:0 14%}
 .bn-logo{height:30px;max-width:150px}
 @media (max-width:720px){.bn{padding:4px 8px;border-radius:14px}.bn-grid{grid-template-columns:repeat(3,1fr)}.bn-cell{height:58px;padding:0 12%}.bn-logo{height:24px}}
-/* ADR-079 · brands band glides: one row, seamless loop, soft fade at both edges */
-.bn-rail{overflow:hidden;direction:ltr;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.bn-track{display:flex;width:max-content;animation:bn-glide 42s linear infinite}
-.bn-rail:hover .bn-track,.bn-rail:focus-within .bn-track{animation-play-state:paused}
-.bn .bn-grid{display:flex;background:none;gap:0}
-.bn .bn-grid li{background:none;flex:none;width:200px;border-inline-start:1px solid rgba(201,168,106,.35)}
-.bn .bn-cell{height:70px;padding:0 26px}
-@keyframes bn-glide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (max-width:720px){.bn .bn-grid li{width:118px}.bn .bn-cell{height:56px;padding:0 18px}.bn-track{animation-duration:30s}}
-@media (prefers-reduced-motion:reduce){.bn-track{animation:none}.bn-rail{overflow-x:auto}}
+/* ADR-080 · brands band: still logos, a soft golden light passes over them one after another */
+.bn-cell{position:relative}
+.bn-logo{animation:bn-shine 7.2s ease-in-out infinite;animation-delay:calc(var(--i,0) * .6s)}
+@keyframes bn-shine{0%,100%{background-position:0% 0;opacity:.78;filter:none}12%{background-position:100% 0;opacity:1;filter:drop-shadow(0 0 6px rgba(233,213,166,.55))}24%{background-position:100% 0;opacity:.78;filter:none}}
+.bn-cell::after{content:"";position:absolute;inset:18% 20%;border-radius:50%;background:radial-gradient(closest-side,rgba(233,213,166,.16),transparent);opacity:0;animation:bn-glow 7.2s ease-in-out infinite;animation-delay:calc(var(--i,0) * .6s);pointer-events:none}
+@keyframes bn-glow{0%,100%{opacity:0}12%{opacity:1}24%{opacity:0}}
+.bn-cell:hover .bn-logo{animation-play-state:paused;opacity:1}
+@media (prefers-reduced-motion:reduce){.bn-logo,.bn-cell::after{animation:none}}

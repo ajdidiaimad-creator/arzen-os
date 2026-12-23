@@ -412,3 +412,6 @@ Owner approved ADR-077 on the decision card. The slim black band with gold logos
 
 ## ADR-079 — Brands band glides
 Owner asked for movement in the approved slim band. The six gold logos now glide slowly in one row on desktop and phone (seamless loop, 42 s desktop / 30 s phone), with the edges fading into the black so no logo looks cut off. It pauses on hover or keyboard focus, and stays still (scrollable) for visitors who ask for reduced motion. Duplicated logos are hidden from screen readers and the keyboard.
+
+## ADR-080 — Brands band: still logos, passing golden light (replaces ADR-079)
+The owner meant light, not travelling logos. The band is back to the still slim layout they approved (six in one row on desktop, three per row on phones). A soft golden light now passes over the logos one after another (gold sheen across the logo plus a faint glow behind it, 0.6 s apart, 7.2 s cycle). It pauses on the logo under the mouse and is off for visitors who ask for reduced motion.
