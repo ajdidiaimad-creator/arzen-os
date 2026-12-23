@@ -2,14 +2,15 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { splitLang, withLang } from '@/lib/seo';
+import { useLang } from './LLink';
 import { api } from './api';
 import { ISearch } from './Icons';
 
 export function LangSwitch({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
-  const router = useRouter();
   const pathname = usePathname();
   // switching language moves to that language's own address (/fr/…, /en/…, Arabic at the root)
-  const set = async (l: 'ar' | 'fr' | 'en') => { if (l === lang) return; await api('POST', 'lang', { lang: l }); router.push(withLang(splitLang(pathname).path, l) + window.location.search); router.refresh(); };
+  // a full page load in the new language: the in-app router kept pages and the header from the previous language
+  const set = async (l: 'ar' | 'fr' | 'en') => { if (l === lang) return; try { await api('POST', 'lang', { lang: l }); } catch { /* the address alone sets the language */ } window.location.assign(withLang(splitLang(pathname).path, l) + window.location.search); };
   // three languages side by side: العربية · Français · English
   return (
     <div className="lang-seg" role="group" aria-label={lang === 'ar' ? 'اللغة' : lang === 'en' ? 'Language' : 'Langue'}>
@@ -23,12 +24,13 @@ export function LangSwitch({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
 export function SearchToggle({ label, placeholder }: { label: string; placeholder: string }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const lang = useLang();
   return (
     <>
       <button type="button" className="icon-btn" aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}><ISearch /></button>
       {open && (
         <div className="search-panel" style={{ position: 'absolute', insetInline: 0, top: '100%', background: '#fff', boxShadow: 'var(--shadow)' }}>
-          <form className="container row" role="search" onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); router.push(`/shop?q=${encodeURIComponent(String(q ?? ''))}`); setOpen(false); }}>
+          <form className="container row" role="search" onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); router.push(withLang(`/shop?q=${encodeURIComponent(String(q ?? ''))}`, lang)); setOpen(false); }}>
             <label className="sr" htmlFor="q">{label}</label>
             <input id="q" name="q" className="input" placeholder={placeholder} autoFocus style={{ flex: 1 }} />
             <button className="btn btn-gold">{label}</button>

@@ -21,6 +21,16 @@ export function proxy(req: NextRequest) {
     const h = new Headers(req.headers); h.set('x-arzen-lang', inPath);
     res = NextResponse.rewrite(u, { request: { headers: h } });
     if (req.cookies.get('arzen_lang')?.value !== inPath) res.cookies.set('arzen_lang', inPath, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
+  } else if (isStorePage(path)) {
+    // the address decides the language: a visitor who chose French/English and lands on an Arabic (root) address
+    // is sent to their language's address; everyone else gets Arabic here, whatever an old cookie says
+    const pref = req.cookies.get('arzen_lang')?.value;
+    if ((pref === 'fr' || pref === 'en') && req.method === 'GET' && !req.headers.get('rsc') && !req.headers.get('next-router-prefetch')) {
+      const u = req.nextUrl.clone(); u.pathname = path === '/' ? '/' + pref : '/' + pref + path;
+      return NextResponse.redirect(u, 307);
+    }
+    const h = new Headers(req.headers); h.set('x-arzen-lang', 'ar');
+    res = NextResponse.next({ request: { headers: h } });
   } else res = NextResponse.next();
   if (!req.cookies.get('arzen_csrf')) {
     const bytes = crypto.getRandomValues(new Uint8Array(24));
@@ -34,5 +44,8 @@ export function proxy(req: NextRequest) {
   if (path.startsWith('/admin') || req.nextUrl.pathname.startsWith('/pos') || req.nextUrl.pathname.startsWith('/partner')) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
 }
+
+/** Store pages (not the API, back office, POS, partner area, media or files like sitemap.xml). */
+function isStorePage(p: string) { return !/^\/(api|admin|pos|partner|media|_next|go|r)(\/|$)/.test(p) && !/\.[a-z0-9]+$/i.test(p); }
 
 export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|media/).*)'] };

@@ -1,4 +1,5 @@
 'use client';
+import { withLang } from '@/lib/seo';
 import { useEffect, useState } from 'react';
 import { track } from './Tracker';
 import Link from '@/components/LLink';
@@ -48,7 +49,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
         consent: { whatsapp: f.get('c_wa') === 'on', sms: f.get('c_sms') === 'on', email: f.get('c_email') === 'on' },
         pointsToRedeem: usePts && rw?.points?.usable ? rw.points.usable : undefined, sixthGiftSkuId: giftSku ?? undefined,
       });
-      router.push(`/order/${r.trackingToken}`); router.refresh();
+      router.push(withLang(`/order/${r.trackingToken}`, lang)); router.refresh();
     } catch (e: any) { setErr(e.details?.map?.((x: any) => `${x.path}: ${x.message}`).join(' · ') || e.message); setBusy(false); }
   }
 
