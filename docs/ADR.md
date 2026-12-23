@@ -421,3 +421,10 @@ Owner asked for the light to show more. Logos rest a little dimmer (62 %), and w
 
 ## ADR-082 — Decants section uses an Ibraq bottle
 Owner asked for an Ibraq perfume in the home decants section. The bottle is now IBRAQ Balas Rose, cut out of the house's own white-studio photo (`balas-rose-01.webp`, rembg ISNet, checked on dark and light) into `public/decants/ibraq-balas-rose.webp`, kept out of `public/hero` so the hero scenes do not change. The pour line and the vials' liquid follow the bottle's ruby colour (`tint` on the bottle, `--dp-tint` in CSS).
+
+## ADR-083 — Imaginative decants concepts (preview)
+Owner asked for imaginative ideas for the home decants section. Three previews, all black and gold with the IBRAQ Balas Rose bottle and the configured sizes, and the same plain message (small sizes taken from the original bottle) plus one button to the decants page:
+- `/?dec=orbit` — the vials circle the bottle like planets on golden rings in a starry sky (CSS `offset-path` ellipses, each ring its own speed).
+- `/?dec=drop` — a golden drop falls from the bottle and lights rings of light one after another, one ring per size.
+- `/?dec=genie` — a golden mist rises from the bottle like a genie's lamp and the vials appear in it («شبيك لبيك»).
+Classes use the `dz-` prefix (an older `.dd` class exists). Reduced motion stops every animation. The live section (Balas Rose pouring) stays until the owner chooses.
