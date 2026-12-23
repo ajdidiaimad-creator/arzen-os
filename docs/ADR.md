@@ -415,3 +415,6 @@ Owner asked for movement in the approved slim band. The six gold logos now glide
 
 ## ADR-080 — Brands band: still logos, passing golden light (replaces ADR-079)
 The owner meant light, not travelling logos. The band is back to the still slim layout they approved (six in one row on desktop, three per row on phones). A soft golden light now passes over the logos one after another (gold sheen across the logo plus a faint glow behind it, 0.6 s apart, 7.2 s cycle). It pauses on the logo under the mouse and is off for visitors who ask for reduced motion.
+
+## ADR-081 — Brands band: the passing light made clearly visible
+Owner asked for the light to show more. Logos rest a little dimmer (62 %), and when the light reaches one it turns bright white-gold with a stronger glow; a soft round light also travels across each cell, so the passage is easy to see. Same still logos, same size; off for reduced motion.

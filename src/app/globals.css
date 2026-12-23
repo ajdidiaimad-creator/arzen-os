@@ -2826,3 +2826,14 @@ body:has(.consent) .chat-fab { display: none; }
 @keyframes bn-glow{0%,100%{opacity:0}12%{opacity:1}24%{opacity:0}}
 .bn-cell:hover .bn-logo{animation-play-state:paused;opacity:1}
 @media (prefers-reduced-motion:reduce){.bn-logo,.bn-cell::after{animation:none}}
+/* ADR-081 · stronger passing light on the brands band */
+.bn-cell{overflow:hidden}
+.bn-logo{background:linear-gradient(100deg,#8a6a38 0%,#d9bf8a 30%,#fff6dc 48%,#f1dca8 56%,#c3a16a 72%,#8a6a38 100%);background-size:260% 100%}
+@keyframes bn-shine{0%,100%{background-position:0% 0;opacity:.62;filter:none}8%{opacity:1}14%{background-position:100% 0;opacity:1;filter:drop-shadow(0 0 10px rgba(255,236,190,.85)) drop-shadow(0 0 22px rgba(233,200,130,.5))}26%{background-position:100% 0;opacity:.62;filter:none}}
+.bn-cell::after{inset:0;border-radius:0;background:radial-gradient(60% 75% at 50% 50%,rgba(240,210,150,.32),rgba(240,210,150,.08) 55%,transparent 75%)}
+@keyframes bn-glow{0%,100%{opacity:0}14%{opacity:1}26%{opacity:0}}
+.bn-cell::before{content:"";position:absolute;top:-30%;bottom:-30%;width:38%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,240,205,.22) 45%,rgba(255,248,225,.38) 50%,rgba(255,240,205,.22) 55%,transparent);transform:skewX(-18deg);animation:bn-beam 7.2s ease-in-out infinite;animation-delay:calc(var(--i,0) * .6s);pointer-events:none;mix-blend-mode:screen}
+@keyframes bn-beam{0%{left:-45%;opacity:0}3%{opacity:1}22%{left:110%;opacity:1}24%,100%{left:110%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.bn-cell::before{animation:none;display:none}}
+.bn-cell::before{width:70%;left:-70%;top:-10%;bottom:-10%;transform:none;mix-blend-mode:normal;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(255,238,200,.30),rgba(255,238,200,.10) 50%,transparent 72%)}
+@keyframes bn-beam{0%{left:-70%;opacity:0}4%{opacity:1}22%{left:100%;opacity:1}24%,100%{left:100%;opacity:0}}
