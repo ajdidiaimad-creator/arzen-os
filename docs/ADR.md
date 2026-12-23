@@ -382,3 +382,6 @@ Owner: «شيل ايقونة اكتشف». The bottom bar is now: الرئيسي
 
 ## ADR-069 — Language switch: the address decides, the page reloads
 Problem (reproduced on the demo): after switching language, the in-app router kept pages and the header from the previous language (e.g. Arabic header with an English title after a click; going back to a French page showed it in Arabic). Fix: the switch saves the choice and loads the page fresh at the new language's address; store pages at the root are always Arabic (a visitor who chose French/English is redirected to /fr or /en); search and checkout navigations keep the language prefix. Checked on desktop and phone through AR→FR→EN→AR, menu clicks, home, product and the back button.
+
+## ADR-070 — Decants section idea: the bottle pours into the vials (preview)
+Owner asked for a nice idea for «التقسيمات». Preview at `/?dec=pour`: a real cut-out bottle with a gold pour line into five vials sized by the configured decant sizes (5–30 ml), the title «جرب العطر قبل ما تشري القنينة», three numbered steps (pick the perfume, pick the size, try it at home) and one button to the decants page. No prices shown because decant prices are not set yet. The live section is unchanged until the owner approves.

@@ -2648,3 +2648,32 @@ body:has(.consent) .chat-fab { display: none; }
   .fab-bottle .tc-mist { top: -2px; inset-inline-end: -2px; }
 }
 @media (prefers-reduced-motion: reduce) { .fab-bottle svg { animation: none !important; } }
+/* ADR-070 · decants preview: the bottle pours into the vials */
+.dp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; background: linear-gradient(180deg, #FFFDF9, #F3EDE3); border: 1px solid #E8E0D4; border-radius: 26px; padding: 44px; overflow: hidden; }
+.dp-copy h2 { margin: 6px 0 10px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.15; }
+.dp-copy > p { margin: 0 0 18px; opacity: .75; line-height: 1.8; max-width: 46ch; }
+.dp-steps { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 12px; }
+.dp-steps li { display: flex; gap: 12px; align-items: center; }
+.dp-steps li > b { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #1B1815; color: #E9D3A6; font-size: 15px; }
+.dp-steps strong { display: block; font-size: 16px; }
+.dp-steps small { display: block; opacity: .65; font-size: 13px; }
+.dp-art { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 18px; min-height: 300px; padding-bottom: 14px; }
+.dp-bottle { position: relative; width: 150px; align-self: end; }
+.dp-bottle img { width: 100%; max-height: 260px; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(40,30,15,.25)); }
+.dp-pour { position: absolute; top: 18%; inset-inline-end: -40%; width: 60%; height: 3px; border-radius: 3px; background: linear-gradient(90deg, rgba(201,164,106,0), #C9A46A, rgba(201,164,106,0)); background-size: 200% 100%; animation: dp-flow 2.4s linear infinite; }
+[dir="rtl"] .dp-pour { transform: scaleX(-1); }
+.dp-vials { display: flex; align-items: end; justify-content: space-around; gap: 6px; }
+.dp-vial { display: grid; justify-items: center; gap: 6px; }
+.dp-vial .dv-vial { width: auto !important; }
+.dp-vial b { font-size: 18px; font-weight: 700; } .dp-vial b small { font-size: 11px; margin-inline-start: 2px; opacity: .7; }
+.dp-shelf { position: absolute; inset-inline: 0; bottom: 0; height: 10px; border-radius: 6px; background: linear-gradient(#2a241f, #1B1815); box-shadow: 0 10px 20px -10px rgba(0,0,0,.5); }
+@keyframes dp-flow { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@media (max-width: 760px) {
+  .dp { grid-template-columns: 1fr; padding: 22px 18px; gap: 22px; border-radius: 20px; }
+  .dp-art { order: -1; min-height: 210px; gap: 8px; }
+  .dp-bottle { width: 92px; } .dp-bottle img { max-height: 170px; }
+  .dp-vial .dv-vial svg { width: 24px; height: auto; }
+  .dp-vial b { font-size: 14px; }
+  .dp-copy .a-btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .dp-pour { animation: none; } }

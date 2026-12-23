@@ -18,6 +18,7 @@ import { Fragment } from 'react';
 import { homeLayout } from '@/server/cms/storefront';
 import { ProductCard } from '@/components/ProductCard';
 import { DiscoveryArt } from '@/components/DiscoveryArt';
+import { DecantPour } from '@/components/DecantPour';
 import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
@@ -42,8 +43,8 @@ async function homeLd(lang: 'ar' | 'fr' | 'en') {
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string }> }) {
-  const { preview, bg, draft, brands: brandsV } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string }> }) {
+  const { preview, bg, draft, brands: brandsV, dec: decV } = await searchParams;
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
   const lang = await getLang();
@@ -124,7 +125,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
       </section>
     </>),
-    decants: (<>
+    decants: decV === 'pour' ? <DecantPour lang={lang} bottle={allCut.find((x) => x.slug.startsWith('ibraq-')) ?? allCut[0] ?? null} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (<>
 <section className="container a-sec">
         <div className="a-story a-decants" data-reveal>
           <div className="a-story-copy">
