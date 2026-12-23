@@ -1,5 +1,5 @@
 /**
- * Home brands section (ADR-076): one calm black panel, the six house logos in gold at the same visual size,
+ * Home brands section (ADR-076, slim band ADR-077): one calm black band, the six house logos in gold at the same visual size,
  * separated by hairline gold lines. No cards, photos, counts or movement; a tap on a logo opens that house.
  * Logos are drawn in gold with a CSS mask from the house's own transparent logo file.
  */
@@ -11,10 +11,7 @@ export function BrandNoir({ tiles, lang }: { tiles: BrandTile[]; lang: 'ar' | 'f
   const L = (a: string, f: string, e: string) => (ar ? a : lang === 'en' ? e : f);
   return (
     <section className="bn" aria-labelledby="bn-h">
-      <div className="bn-head">
-        <span>{L('الدور', 'Les maisons', 'The houses')}</span>
-        <h2 id="bn-h">{L('دور العطور ديالنا', 'Nos maisons de parfum', 'Our perfume houses')}</h2>
-      </div>
+      <h2 id="bn-h" className="sr">{L('دور العطور ديالنا', 'Nos maisons de parfum', 'Our perfume houses')}</h2>
       <ul className="bn-grid">
         {tiles.map((b) => (
           <li key={b.slug}>

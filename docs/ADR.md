@@ -403,3 +403,6 @@ Owner did not like the moving logo strip (cut at the edge). Preview at `/?brands
 
 ## ADR-076 — Brands section idea: the black panel (preview)
 Owner found the shelf not luxurious enough and asked for something luxurious and simple. Preview at `/?brands=noir`: one calm black panel, the six house logos drawn in gold (CSS mask over the houses' own transparent logo files), same visual size, 3 per row on desktop and 2 on phones, separated by hairline gold lines; a slow gold sheen on hover. No cards, photos, counts or movement; each logo opens its house. The live strip stays until the owner approves.
+
+## ADR-077 — Brands black panel made slim
+Owner said the black panel took too much space. It is now a slim band: no visible heading (kept for screen readers), all six gold logos in one row on desktop (74 px tall) and three per row on phones (two rows of 58 px), smaller logos, same black, gold and hairline lines. Still a preview at `/?brands=noir`.

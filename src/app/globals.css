@@ -2812,3 +2812,9 @@ body:has(.consent) .chat-fab { display: none; }
 @media (max-width:720px){.bn{border-radius:22px}.bn-grid{grid-template-columns:repeat(2,1fr)}.bn-cell{height:96px;padding:0 14%}.bn-logo{height:44px}}
 @media (prefers-reduced-motion:reduce){.bn-logo{transition:none}}
 .bn{width:min(1240px,calc(100% - 32px));margin-inline:auto;box-sizing:border-box}
+/* ADR-077 · brands noir as a slim band: one row of six on desktop, three per row on phones */
+.bn{padding:6px clamp(10px,2vw,24px);border-radius:18px;gap:0}
+.bn-grid{grid-template-columns:repeat(6,1fr);background:linear-gradient(90deg,transparent,rgba(201,168,106,.4) 10%,rgba(201,168,106,.4) 90%,transparent)}
+.bn-cell{height:74px;padding:0 14%}
+.bn-logo{height:30px;max-width:150px}
+@media (max-width:720px){.bn{padding:4px 8px;border-radius:14px}.bn-grid{grid-template-columns:repeat(3,1fr)}.bn-cell{height:58px;padding:0 12%}.bn-logo{height:24px}}
