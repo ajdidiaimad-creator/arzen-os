@@ -17,6 +17,8 @@ export function ShopChat({ lang }: { lang: Lang }) {
   const [ho, setHo] = useState<{ phone: string; name: string; sent?: string } | null>(null);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs, ho]);
+  // the phone header has its own chat button (a floating one covered «أضف إلى السلة» on product cards)
+  useEffect(() => { const t = () => setOpen((o) => !o); window.addEventListener('arzen:chat', t); return () => window.removeEventListener('arzen:chat', t); }, []);
 
   async function send(q?: string) {
     const m = (q ?? text).trim();
@@ -40,7 +42,7 @@ export function ShopChat({ lang }: { lang: Lang }) {
     } catch (e: any) { setErr(e.message); }
   }
 
-  const starters = ar ? ['بغيت عطر رجالي فخم تحت 500 درهم', 'عطر هدية لمراتي', 'شنو الفرق بين إبراق وعساف؟', 'عندي مشكل فالطلب ديالي'] : ['Un parfum homme intense < 500 DH', 'Idée cadeau pour elle', 'Différence Ibraq / Assaf ?', 'Problème avec ma commande'];
+  const starters = ar ? ['بغيت عطر رجالي فخم تحت 500 درهم', 'عطر هدية لمراتي', 'شنو الفرق بين إبراق وعساف؟', 'عندي مشكل فالطلب ديالي'] : lang === 'en' ? ['A strong men’s perfume under 500 MAD', 'A gift idea for her', 'Ibraq or Assaf: what’s the difference?', 'A problem with my order'] : ['Un parfum homme intense < 500 DH', 'Idée cadeau pour elle', 'Différence Ibraq / Assaf ?', 'Problème avec ma commande'];
   return (
     <>
       <button type="button" className="chat-fab" aria-label={ar ? 'مساعد ARZEN' : (lang === 'en' ? 'ARZEN assistant' : 'Assistant ARZEN')} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '×' : ar ? 'اسألنا' : (lang === 'en' ? 'Advice' : 'Conseil')}</button>

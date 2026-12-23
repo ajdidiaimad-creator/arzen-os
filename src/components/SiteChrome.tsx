@@ -2,7 +2,7 @@ import Link from '@/components/LLink';
 import { t, type Lang } from '@/lib/i18n';
 import { withLang } from '@/lib/seo';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
-import { LangSwitch, HeaderAutoHide } from './HeaderClient';
+import { LangSwitch, HeaderAutoHide, ChatButton } from './HeaderClient';
 
 export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; cartCount: number; demo?: boolean; store: { socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
@@ -26,6 +26,7 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
         </form>
         <div className="m-actions">
           <LangSwitch lang={lang} />
+          <ChatButton label={ar ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil')} />
           <Link href="/account" className="m-act" aria-label={d.account}><IUser /><span>{d.account}</span></Link>
           <Link href="/cart" className="m-act" aria-label={`${d.cart} (${cartCount})`}><IBag />{cartCount > 0 && <span className="badge">{cartCount}</span>}<span>{d.cart}</span></Link>
         </div>

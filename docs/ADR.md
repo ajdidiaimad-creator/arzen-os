@@ -367,3 +367,6 @@ Language used to live only in a cookie, so Google saw Arabic everywhere and the 
 
 ## ADR-064 — Being found by ChatGPT and other AI assistants
 Owner: «اريد اي واحد يبحت في شات جيبيتي على عطور خليجية او بالاخص عطور ابراق اطلع انا الاول». No one can guarantee first place; we make the shop easy for AI search to read and cite. robots.txt welcomes the AI search crawlers (OAI-SearchBot, ChatGPT-User, GPTBot, PerplexityBot, Claude bots, Google-Extended, Bingbot, Applebot) on the public catalogue (staging stays closed). `/llms.txt` summarises the shop, every house with count and price range, and every perfume with link and price, from live data. Brand pages get a factual intro (count, price range, collections) when none is written and a visible Q&A (price, where to buy, decants, delivery/payment, most requested) with FAQPage + CollectionPage + BreadcrumbList JSON-LD. Every answer comes from the catalogue or delivery settings; a question is dropped when its fact is missing (no «most requested» without real sales).
+
+## ADR-065 — Phone chat button moves to the header
+The floating chat bubble covered «أضف إلى السلة» on product cards. On phones the assistant now opens from a chat icon in the header (next to account and cart); the floating button only appears as the close button of an open chat. English chat starters added.

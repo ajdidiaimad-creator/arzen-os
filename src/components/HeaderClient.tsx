@@ -55,3 +55,12 @@ export function HeaderAutoHide() {
   }, []);
   return null;
 }
+
+/** Phones: opens the shop assistant from the header instead of a floating bubble over the products. */
+export function ChatButton({ label }: { label: string }) {
+  return (
+    <button type="button" className="m-act m-act-chat" aria-label={label} onClick={() => window.dispatchEvent(new Event('arzen:chat'))}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+    </button>
+  );
+}

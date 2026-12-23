@@ -2617,3 +2617,10 @@ body:has(.consent) .chat-fab { display: none; }
 .brand-faq details { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 14px 16px; }
 .brand-faq summary { font-weight: 700; cursor: pointer; }
 .brand-faq p { margin: 10px 0 0; opacity: .8; line-height: 1.8; }
+/* chat on phones lives in the header; the floating bubble shows only as the close button of an open chat */
+.m-act-chat { display: none; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
+@media (max-width: 760px) {
+  .m-act-chat { display: grid; place-items: center; }
+  .chat-fab { display: none !important; }
+  .chat-fab[aria-expanded='true'] { display: grid !important; }
+}
