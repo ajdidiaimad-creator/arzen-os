@@ -83,7 +83,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     loyalty: (<>
 <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
     </>),
-    brands: brandsV === 'noir' ? <BrandNoir tiles={tiles} lang={lang} /> : brandsV === 'shelf' ? <BrandShelf tiles={tiles} photos={await brandShelfImages(sql)} lang={lang} /> : brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
+    brands: (!brandsV || brandsV === 'noir') ? <BrandNoir tiles={tiles} lang={lang} /> : brandsV === 'shelf' ? <BrandShelf tiles={tiles} photos={await brandShelfImages(sql)} lang={lang} /> : brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
 <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : (lang === 'en' ? 'The houses' : 'Les maisons')}>
         {[0, 1].map((row) => (
           <div key={row} className={`a-marq-row${row ? ' rev' : ''}`}>

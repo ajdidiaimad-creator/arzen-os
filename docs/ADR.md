@@ -406,3 +406,6 @@ Owner found the shelf not luxurious enough and asked for something luxurious and
 
 ## ADR-077 — Brands black panel made slim
 Owner said the black panel took too much space. It is now a slim band: no visible heading (kept for screen readers), all six gold logos in one row on desktop (74 px tall) and three per row on phones (two rows of 58 px), smaller logos, same black, gold and hairline lines. Still a preview at `/?brands=noir`.
+
+## ADR-078 — Slim black brands band goes live
+Owner approved ADR-077 on the decision card. The slim black band with gold logos is now the home brands section for everyone. The old moving strip stays reachable at `/?brands=old` so it can be restored in one line.
