@@ -400,3 +400,6 @@ The owner sells four kinds of products. `products.product_type` (migration 0014:
 
 ## ADR-075 — Brands section idea: the houses shelf (preview)
 Owner did not like the moving logo strip (cut at the edge). Preview at `/?brands=shelf`: every house visible at once, nothing moving — six cards (6 across on desktop, 3 across on phones), each with a real perfume photo of that house (a perfume, not a gift set, bottle shot and best seller first: `brandShelfImages`), the logo on a white plate, the name, the number of perfumes, and the whole card opens the house page. Houses with no real photo yet (Reef, Qissa) show their logo large instead; no stock photos. The live strip stays until the owner approves.
+
+## ADR-076 — Brands section idea: the black panel (preview)
+Owner found the shelf not luxurious enough and asked for something luxurious and simple. Preview at `/?brands=noir`: one calm black panel, the six house logos drawn in gold (CSS mask over the houses' own transparent logo files), same visual size, 3 per row on desktop and 2 on phones, separated by hairline gold lines; a slow gold sheen on hover. No cards, photos, counts or movement; each logo opens its house. The live strip stays until the owner approves.

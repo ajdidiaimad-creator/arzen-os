@@ -2796,3 +2796,19 @@ body:has(.consent) .chat-fab { display: none; }
 @media (max-width:1100px){.bsh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:620px){.bsh-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bsh-card{border-radius:14px}.bsh-ph{aspect-ratio:1}.bsh-plate{height:34px;margin-top:-17px;width:88%;padding:6px 8px;border-radius:10px}.bsh-foot{grid-template-columns:1fr;padding:8px 8px 10px;text-align:center}.bsh-foot b{font-size:13px}.bsh-foot small{font-size:11px}.bsh-foot i{display:none}.bsh-ph-logo{padding:14%}}
 @media (prefers-reduced-motion:reduce){.bsh-card,.bsh-ph img{transition:none}}
+
+/* ADR-076 · brands noir: black panel, gold logos, hairline gold lines */
+.bn{background:radial-gradient(120% 90% at 50% 0%,#1d1812 0%,#0e0c09 60%);color:#e9d5a6;border-radius:28px;padding:clamp(28px,4vw,52px) clamp(18px,4vw,56px);display:flex;flex-direction:column;gap:clamp(20px,3vw,34px)}
+.bn-head{text-align:center}
+.bn-head span{font-size:12px;letter-spacing:3px;color:#b39566;font-weight:700;text-transform:uppercase}
+.bn-head h2{margin:8px 0 0;color:#f3e6c6;font-size:clamp(24px,3vw,34px);font-weight:700}
+.bn-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:linear-gradient(90deg,transparent,rgba(201,168,106,.45) 15%,rgba(201,168,106,.45) 85%,transparent)}
+.bn-grid li{background:#110e0b}
+.bn-grid li{background:radial-gradient(120% 90% at 50% 0%,#17130e 0%,#0f0d0a 70%)}
+.bn-cell{display:grid;place-items:center;height:clamp(110px,12vw,150px);padding:0 12%;text-decoration:none;outline-offset:-6px}
+.bn-logo{display:block;width:100%;max-width:220px;height:58px;background:linear-gradient(100deg,#9c7b45 0%,#e9d5a6 35%,#c3a16a 55%,#f4e4bd 75%,#a8854d 100%);background-size:220% 100%;background-position:0% 0;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;opacity:.86;transition:opacity .35s,background-position .9s ease}
+.bn-cell:hover .bn-logo,.bn-cell:focus-visible .bn-logo{opacity:1;background-position:100% 0}
+.bn-word{font-size:22px;letter-spacing:4px;color:#e9d5a6}
+@media (max-width:720px){.bn{border-radius:22px}.bn-grid{grid-template-columns:repeat(2,1fr)}.bn-cell{height:96px;padding:0 14%}.bn-logo{height:44px}}
+@media (prefers-reduced-motion:reduce){.bn-logo{transition:none}}
+.bn{width:min(1240px,calc(100% - 32px));margin-inline:auto;box-sizing:border-box}
