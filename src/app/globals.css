@@ -2504,3 +2504,39 @@ button.ps-w:hover { border-color: var(--g); }
 .bs-stage-arch { top: auto; bottom: 0; height: 340px; }
 @media (max-width: 900px) { .bs-lg img { height: 32px; max-width: 150px; } }
 .bs-seal-ring { direction: ltr; }
+
+/* ADR-058 store tidy-up */
+.demo-ribbon{background:#efe6d6;color:#6b5a3e;font-size:11.5px;text-align:center;padding:3px 12px;letter-spacing:.2px}
+.dc-soon{margin-top:8px}
+.dc-soon-list{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.dc-soon-list a{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,#e8e0d4);border-radius:12px;background:#fff;text-decoration:none;color:inherit;min-height:56px}
+.dc-soon-list img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none;background:#f3eee6}
+.dc-soon-list span{display:flex;flex-direction:column;min-width:0}
+.dc-soon-list small{font-size:10.5px;letter-spacing:.8px;color:#9a8566}
+.dc-soon-list b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.dc-soon-list{grid-template-columns:1fr 1fr}.dc-soon-list b{font-size:12.5px;white-space:normal}}
+.m-nav-row{justify-content:center}
+.m-dd{position:relative;display:flex}
+.m-dd-t::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-inline-start:7px;vertical-align:3px;opacity:.6}
+.m-dd-p{position:absolute;top:100%;inset-inline-start:0;min-width:200px;background:#fff;border:1px solid var(--c-line,#e8e0d4);border-radius:12px;box-shadow:0 14px 34px rgba(30,20,10,.12);padding:6px;display:none;flex-direction:column;z-index:60}
+.m-dd-p a{padding:9px 12px!important;border:0!important;border-radius:8px;font-weight:500!important}
+.m-dd-p a:hover{background:#f6f1ea}
+.m-dd-p .m-dd-all{border-top:1px solid #efe8dd!important;border-radius:0 0 8px 8px;margin-top:4px;color:#8a7350}
+@media (hover:hover) and (min-width:900px){.m-dd:hover .m-dd-p,.m-dd:focus-within .m-dd-p{display:flex}}
+@media (max-width:899px){.m-nav-row{justify-content:flex-start}.m-dd-t::after{display:none}}
+@media (min-width:900px){.m-nav-row{overflow:visible}}
+/* phone: the header already shows the ARZEN logo, so the hero mark is smaller and the CTA comes up into the first screen */
+@media (max-width: 760px) {
+  .hp-gal .hp-art-top { width: min(62%, 230px); }
+  .hp-gal .hp-kick { margin-top: 10px; }
+  .hp-gal h1 { margin-top: 12px; }
+  .hp-gal .hp-ctas { margin-top: 20px; }
+}
+.footer-4{grid-template-columns:1.4fr 1fr 1fr 1fr}
+.ft-trust{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:13px;opacity:.85}
+.ft-trust li::before{content:"✓";margin-inline-end:7px;color:#C3A16A}
+.ft-bottom{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.12);margin-top:26px;padding-top:16px;font-size:12px;opacity:.65}
+@media (max-width:760px){.footer-4{grid-template-columns:1fr 1fr}.ft-about{grid-column:1/-1}}
+.brands-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media (max-width:760px){.brands-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.page form.panel[style*="max-width: 720px"], .page form.panel[style*="max-width:720px"]{margin-inline:auto;width:100%}

@@ -10,7 +10,7 @@ import * as bo from '../src/server/backoffice/service';
 async function main() {
   if (process.env.APP_ENV === 'production') throw new Error('demo offer is staging-only');
   const sql = getSql();
-  const name = 'باقة ARZEN (عرض تجريبي)';
+  const name = 'باقة ARZEN'; // labelled by the store-wide staging ribbon
   const [have] = await sql`SELECT id FROM promotions WHERE name = ${name}`;
   const id = have ? Number(have.id) : (await bo.savePromotion(sql, systemActor(), { name, type: 'tiered_qty', rule: { tiers: [{ min_qty: 2, bps: 1000 }, { min_qty: 3, bps: 1500 }] },
     conditions: { exclude_flash: true }, priority: 50, channels: ['web'] })).id;

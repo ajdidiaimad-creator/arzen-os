@@ -10,8 +10,8 @@ export default async function Blog() {
   const L = (v: any) => (v ? v[lang] || v.ar : '');
   return (
     <div className="container page stack">
-      <h1 style={{ marginBottom: 0 }}>{lang === 'ar' ? 'مجلة ARZEN' : 'Le magazine ARZEN'}</h1>
-      {!items.length && <p className="muted">{lang === 'ar' ? 'لا توجد مقالات منشورة بعد.' : 'Aucun article publié pour le moment.'}</p>}
+      <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'دليل العطور' : 'Guide du parfum'}</span><h1>{lang === 'ar' ? 'مجلة ARZEN' : 'Le magazine ARZEN'}</h1><p>{lang === 'ar' ? 'نصائح على اختيار العطر، النوتات، وكيفاش تخلي ريحتك تدوم.' : 'Conseils pour choisir, comprendre les notes et faire durer son parfum.'}</p></header>
+      {!items.length && <div className="panel soft pg-empty"><p>{lang === 'ar' ? 'المقالات الأولى جاية قريبا. فهاد الوقت تقدر تكتاشف ذوقك ولا تشوف العطور.' : 'Les premiers articles arrivent bientôt. En attendant, découvrez votre signature ou nos parfums.'}</p><div className="row" style={{ gap: 8, justifyContent: 'center' }}><Link className="btn btn-outline" href="/match">{lang === 'ar' ? 'اكتشف ذوقك' : 'Votre signature'}</Link><Link className="btn btn-outline" href="/shop">{lang === 'ar' ? 'جميع العطور' : 'Tous les parfums'}</Link></div></div>}
       <div className="grid">
         {items.map((a: any) => (
           <Link key={a.slug} href={`/blog/${a.slug}`} className="panel stack" style={{ gap: 6 }}>

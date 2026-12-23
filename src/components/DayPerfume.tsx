@@ -97,7 +97,6 @@ function DaySheet({ p, lang }: { p: any; lang: Lang }) {
         {y && tm && <span aria-hidden> — </span>}
         {tm && <span>{ar ? 'ورقة غدا: ' : 'Demain : '}<b>{ar ? `من دار ${tm.brandAr ?? tm.brandLatin}` : `par ${tm.brandLatin}`}</b>{tm.note ? (ar ? ` · فيه ريحة ${tm.note.ar}` : ` · une note de ${tm.note.fr}`) : ''}</span>}
       </p>}
-      {p.demoDiscount && <p className="dd-demo dx-demo">{ar ? 'نسبة التخفيض هنا تجريبية فنسخة العرض؛ المالك كيحددها من لوحة التحكم.' : 'Remise de démonstration ; fixée par le propriétaire.'}</p>}
     </section>
   );
 }

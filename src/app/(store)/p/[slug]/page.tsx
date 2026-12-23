@@ -58,14 +58,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="stack pdp-info">
           <Link href={`/brand/${p.brandSlug}`} className="pdp-brand">{p.brandLogo ? <img className="pdp-brand-logo" src={p.brandLogo} alt={p.brandLatin ?? ''} /> : <>{p.brandLatin}{lang === 'ar' ? ` · ${p.brandAr}` : ''}</>}</Link>
           <h1 className="latin pdp-title">{String(p.nameLatin).replace(new RegExp('^' + p.brandLatin + '\\s+', 'i'), '')}</h1>
-          {lang === 'ar' && <div className="pdp-sub">{p.nameAr}</div>}
-          
-          <ShareButton title={p.nameLatin} path={`/p/${p.slug}`} lang={lang} />
+          {/* Arabic subtitle only when it adds something (it repeated the Latin name, e.g. «Risk X» twice) */}
+          {lang === 'ar' && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) && p.nameAr.trim().toLowerCase() !== String(p.nameLatin).trim().toLowerCase() && <div className="pdp-sub">{p.nameAr}</div>}
           <ProductBuy skus={p.skus} lang={lang} signedIn={cust.signedIn} productId={p.id}
             labels={{ size: d.size, add: d.addToCart, added: d.added, out: d.outOfStock, notify: d.notifyMe, fav: d.favorite, inStock: d.inStock, login: lang === 'ar' ? 'سجّل الدخول برقم هاتفك أولًا' : 'Connectez-vous d’abord' }} />
           {offers.map((o) => <Link key={o.id} href="/build" className="pdp-bundle">
             <span><b>{o.name}</b><small>{o.tiers.map((t) => ar ? `${t.minQty} عطور: خصم ${t.pct}%` : `${t.minQty} parfums −${t.pct}%`).join(' · ')}</small></span>
             <em>{ar ? 'صاوب الباقة ←' : 'Composer ←'}</em></Link>)}
+          <ShareButton title={p.nameLatin} path={`/p/${p.slug}`} lang={lang} />
           <ul className="m-pdp-usp">
             <li>{lang === 'ar' ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</li>
             <li>{lang === 'ar' ? 'توصيل لجميع مدن المغرب' : 'Livraison partout au Maroc'}</li>
@@ -94,7 +94,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </section>
         </div>
       </div>
-      {similar.length > 0 && <section className="pdp-similar"><h2>{ar ? 'عطور نوتاتها قريبة من هذا' : 'Aux notes proches'}</h2>
+      {similar.length > 1 && <section className="pdp-similar"><h2>{ar ? 'عطور نوتاتها قريبة من هذا' : 'Aux notes proches'}</h2>
         <div className="grid twin-grid">{similar.map((x: any, i: number) => <ProductCard key={x.id} p={x} lang={lang} i={i} />)}</div></section>}
     </div>
   );

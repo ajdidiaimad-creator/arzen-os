@@ -10,7 +10,7 @@ export default async function Brands() {
   return (
     <div className="container page">
       <h1>{t(lang).brands}</h1>
-      <div className="grid">
+      <div className="grid brands-grid">
         {brands.map((b) => (
           <Link key={b.slug} href={`/brand/${b.slug}`} className="panel brand-panel" style={{ display: 'grid', gap: 6 }}>
             {b.logo_key ? <span className="brand-logo-box"><img src={'/media/' + String(b.logo_key).replace(/^public\//, '')} alt={b.name_latin} /></span>

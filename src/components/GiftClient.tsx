@@ -6,6 +6,9 @@ import { api } from './api';
 import { t, money, type Lang } from '@/lib/i18n';
 import { ProductCard } from './ProductCard';
 
+const OCC: Record<string, [string, string]> = { prestige: ['مناسبة راقية', 'Soirée chic'], fresh: ['يومي ومنعش', 'Quotidien frais'], daily: ['كل يوم', 'Quotidien'], evening: ['العشية', 'Soirée'], wedding: ['عرس', 'Mariage'], eid: ['العيد', 'Aïd'], date: ['موعد', 'Rendez-vous'], office: ['الخدمة', 'Bureau'], gift: ['هدية', 'Cadeau'], summer: ['الصيف', 'Été'], winter: ['الشتا', 'Hiver'] };
+const occLabel = (o: string, ar: boolean) => (OCC[o] ? OCC[o][ar ? 0 : 1] : o);
+
 export function GiftClient({ lang, occasions }: { lang: Lang; occasions: string[] }) {
   const ar = lang === 'ar';
   const d = t(lang);
@@ -29,7 +32,7 @@ export function GiftClient({ lang, occasions }: { lang: Lang; occasions: string[
         <div className="field">{ar ? 'لمن؟' : 'Pour qui ?'}
           <div className="chips">{([['men', ar ? 'رجل' : 'Homme'], ['women', ar ? 'امرأة' : 'Femme'], ['any', ar ? 'لا يهم' : 'Peu importe']] as const).map(([k, l]) => <button key={k} type="button" className="chip" aria-pressed={recipient === k} onClick={() => setRecipient(k)}>{l}</button>)}</div>
         </div>
-        {occasions.length > 0 && <div className="field">{ar ? 'المناسبة' : 'Occasion'}<div className="chips">{occasions.map((o) => <button key={o} type="button" className="chip" aria-pressed={occasion === o} onClick={() => setOccasion(occasion === o ? null : o)}>{o}</button>)}</div></div>}
+        {occasions.length > 0 && <div className="field">{ar ? 'المناسبة' : 'Occasion'}<div className="chips">{occasions.map((o) => <button key={o} type="button" className="chip" aria-pressed={occasion === o} onClick={() => setOccasion(occasion === o ? null : o)}>{occLabel(o, ar)}</button>)}</div></div>}
         <button className="btn btn-gold" disabled={busy}>{busy ? d.loading : (ar ? 'اقترح هدايا' : 'Trouver un cadeau')}</button>
       </form>
       {err && <div className="alert alert-error" role="alert">{err}</div>}

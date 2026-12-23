@@ -9,7 +9,7 @@ export default async function GiftPage() {
   const o = await quizOptions(getSql());
   return (
     <div className="container page stack">
-      <h1 style={{ marginBottom: 0 }}>{lang === 'ar' ? 'اختر هدية' : 'Trouver un cadeau'}</h1>
+      <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'هدايا ARZEN' : 'Cadeaux ARZEN'}</span><h1>{lang === 'ar' ? 'اختر هدية' : 'Trouver un cadeau'}</h1><p>{lang === 'ar' ? 'قول لينا الميزانية ولمن الهدية، ونقترحو عليك عطور متوفرة دابا. التغليف ورسالة الإهداء كتختارهم فالسلة.' : 'Indiquez le budget et le destinataire : nous proposons des parfums disponibles. Emballage et message se choisissent au panier.'}</p></header>
       <GiftClient lang={lang} occasions={o.occasions} />
       <a className="panel soft row between" href="/build" style={{ textDecoration: 'none' }}><b>{lang === 'ar' ? 'أو صمّم مجموعة هدية من 2 إلى 4 عطور' : 'Ou composez un coffret cadeau de 2 à 4 parfums'}</b><span className="btn btn-outline btn-sm">{lang === 'ar' ? 'صمّم مجموعتك' : 'Composer'}</span></a>
     </div>

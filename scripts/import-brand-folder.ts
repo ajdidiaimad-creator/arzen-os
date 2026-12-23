@@ -22,7 +22,8 @@ interface Manifest {
     images: { file: string; width: number; height: number; kind: string }[]; demoPriceMinor?: number; sizeMl?: number | null; description?: string | null; sourceUrl?: string }[];
 }
 
-const DEMO_DESC = 'سعر ووصف تجريبيان للعرض فقط — سيتم استبدالهما بالسعر والوصف الرسميين قبل البيع.';
+// staging only: the store shows one «نسخة تجريبية» ribbon, so the placeholder text stays customer-neutral
+const DEMO_DESC = 'الوصف الكامل لهاد العطر غادي يتزاد قريبا.';
 
 /** demoPrices: staging only. Activates DEMO prices from the manifest, a labelled placeholder description, and publishes. */
 export async function importFolder(dir: string, opts: { demoPrices?: boolean } = {}) {

@@ -23,9 +23,15 @@ export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number
       </Link>
       <div className="card-body">
         {p.brandLatin && <div className="card-brand">{p.brandLatin}</div>}
-        <Link href={`/p/${p.slug}`}><h3 className="name latin">{String(p.nameLatin ?? '').replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</h3></Link>
-        {lang === 'ar' && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) && <div className="card-sub">{p.nameAr}{sku?.sizeMl ? ` · ${sku.sizeMl}ml` : ''}</div>}
-        {lang !== 'ar' && sku?.sizeMl && <div className="card-sub">{sku.sizeMl}ml</div>}
+        {/* Arabic store: the Arabic name leads and the Latin name sits under it (was Latin-only at first glance) */}
+        {(() => {
+          const latin = String(p.nameLatin ?? '').replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '');
+          const arName = lang === 'ar' && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) ? p.nameAr : null;
+          const size = sku?.sizeMl ? `${sku.sizeMl}ml` : '';
+          return arName
+            ? <><Link href={`/p/${p.slug}`}><h3 className="name">{arName}</h3></Link><div className="card-sub"><span className="latin">{latin}</span>{size ? ` · ${size}` : ''}</div></>
+            : <><Link href={`/p/${p.slug}`}><h3 className="name latin">{latin}</h3></Link>{size && <div className="card-sub">{size}</div>}</>;
+        })()}
         <div className="card-price">
           {sku?.compareAtMinor && <span className="price-old">{money(sku.compareAtMinor, lang)}</span>}
           <span className="price">{money(sku?.priceMinor, lang)}</span>

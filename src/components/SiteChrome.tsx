@@ -3,13 +3,15 @@ import { t, type Lang } from '@/lib/i18n';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
 import { LangSwitch } from './HeaderClient';
 
-export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: number; store: { socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string } } }) {
+export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; cartCount: number; demo?: boolean; store: { socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
   const ar = lang === 'ar';
   const free = store.delivery?.freeOverMinor ? (store.delivery.freeOverMinor / 100).toLocaleString('en-US') : null;
   return (
     <header className="site-header m-header">
       <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : 'Aller au contenu'}</a>
+      {/* staging/demo only: one discreet label instead of «تجريبي» notes sprinkled through the pages */}
+      {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : 'Version de démonstration · prix et offres à titre indicatif'}</div>}
       {store.announce?.on !== false && <div className="announce">{(ar ? store.announce?.ar : store.announce?.fr) || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`)}</div>}
       <div className="container m-hdr">
         <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
@@ -29,45 +31,65 @@ export function Header({ lang, cartCount, store }: { lang: Lang; cartCount: numb
       <nav className="m-nav" aria-label={ar ? 'القائمة الرئيسية' : 'Menu principal'}>
         <div className="container m-nav-row">
           <Link href="/shop">{d.allPerfumes}</Link>
-          <Link href="/brand/ibraq">{ar ? 'إبراق' : 'Ibraq'}</Link>
-          <Link href="/brand/assaf">{ar ? 'عساف' : 'Assaf'}</Link>
-          <Link href="/brand/laverne">{ar ? 'لافيرن' : 'Laverne'}</Link>
-          <Link href="/brand/reef">{ar ? 'ريف' : 'Reef'}</Link>
-          <Link href="/brand/qissa">{ar ? 'قصة' : 'Qissa'}</Link>
-          <Link href="/brand/dukhni">{ar ? 'دخون' : 'Dkhoon'}</Link>
+          {/* 12 flat links became 7: brands and «discover» tools sit in small menus (hover/focus on desktop; on a phone the label opens its page) */}
+          <div className="m-dd">
+            <Link href="/brands" className="m-dd-t" aria-haspopup="true">{ar ? 'العلامات' : 'Marques'}</Link>
+            <div className="m-dd-p" role="menu">{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل العلامات' : 'Toutes les marques'}</Link></div>
+          </div>
+          <Link href="/discovery">{ar ? 'التقسيمات' : 'Décants'}</Link>
           <Link href="/build">{ar ? 'الباقات' : 'Coffrets'}</Link>
           <Link href="/gift">{d.gifts}</Link>
           <Link href="/flash" className="m-nav-hot">{d.flash}</Link>
-          <Link href="/twin">{ar ? 'التوأم العطري' : 'Jumeau olfactif'}</Link>
-          <Link href="/match">{d.discover}</Link>
+          <div className="m-dd">
+            <Link href="/match" className="m-dd-t" aria-haspopup="true">{d.discover}</Link>
+            <div className="m-dd-p" role="menu"><Link role="menuitem" href="/match">{ar ? 'اختبار الذوق' : 'Quiz olfactif'}</Link><Link role="menuitem" href="/twin">{ar ? 'التوأم العطري' : 'Jumeau olfactif'}</Link></div>
+          </div>
         </div>
       </nav>
     </header>
   );
 }
 
-export function Footer({ lang, store, pages = [] }: { lang: Lang; store: any; pages?: string[] }) {
+export function Footer({ lang, store, pages = [], hasArticles = false }: { lang: Lang; store: any; pages?: string[]; hasArticles?: boolean }) {
   const d = t(lang);
+  const ar = lang === 'ar';
+  const dl = store?.delivery as { freeOverMinor: number | null; etaMin: number | null; etaMax: number | null; cod: boolean } | null | undefined;
+  const c = store?.contact ?? {};
+  const wa = c.whatsapp ? String(c.whatsapp).replace(/[^0-9]/g, '') : '';
+  // Only facts the shop has configured are shown: delivery zones, COD, contact details and published policy pages. Nothing is filled in by default.
   return (
     <footer className="site-footer">
-      <div className="container footer-grid">
-        <div>
+      <div className="container footer-grid footer-4">
+        <div className="ft-about">
           <img src={store?.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} style={{ height: 44 }} />
           <p className="muted">{d.footerAbout}</p>
-          <p className="muted" style={{ fontSize: 13 }}>{store?.domain}</p>
+          <ul className="ft-trust">
+            {dl?.cod && <li>{ar ? 'الدفع عند الاستلام' : 'Paiement à la livraison'}</li>}
+            {dl && <li>{ar ? 'التوصيل لجميع مدن المغرب' : 'Livraison partout au Maroc'}{dl.etaMin != null && dl.etaMax != null ? (ar ? ` · ${dl.etaMin}–${dl.etaMax} أيام` : ` · ${dl.etaMin}–${dl.etaMax} jours`) : ''}</li>}
+            {dl?.freeOverMinor && <li>{ar ? `توصيل مجاني فوق ${(dl.freeOverMinor / 100).toLocaleString('en-US')} درهم` : `Livraison offerte dès ${(dl.freeOverMinor / 100).toLocaleString('en-US')} MAD`}</li>}
+            <li>{ar ? 'عطور أصلية 100%' : 'Parfums 100% authentiques'}</li>
+          </ul>
+        </div>
+        <div><h4>{ar ? 'المتجر' : 'Boutique'}</h4>
+          <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'العلامات' : 'Marques'}</Link><Link href="/discovery">{ar ? 'التقسيمات' : 'Décants'}</Link>
+          <Link href="/build">{ar ? 'الباقات' : 'Coffrets'}</Link><Link href="/gift">{d.gifts}</Link><Link href="/flash">{d.flash}</Link>
+        </div>
+        <div><h4>{ar ? 'خدمة الزبناء' : 'Service client'}</h4>
+          <Link href="/track">{d.trackOrder}</Link><Link href="/account">{d.account}</Link>
+          {wa && <a href={`https://wa.me/${wa}`} rel="noopener noreferrer" target="_blank">{ar ? 'واتساب' : 'WhatsApp'} <span className="latin" dir="ltr">+{wa}</span></a>}
+          {c.phone && <a href={`tel:${String(c.phone).replace(/\s/g, '')}`}><span dir="ltr">{c.phone}</span></a>}
+          {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
+          {pages.includes('shipping') && <Link href="/page/shipping">{d.shippingInfo}</Link>}{pages.includes('returns') && <Link href="/page/returns">{d.returns}</Link>}
+          {pages.includes('terms') && <Link href="/page/terms">{ar ? 'شروط البيع' : 'CGV'}</Link>}{pages.includes('privacy') && <Link href="/page/privacy">{d.privacy}</Link>}{pages.includes('contact') && <Link href="/page/contact">{d.contact}</Link>}
         </div>
         <div><h4>{d.followUs}</h4>
-          {store?.socials?.instagram && <a href={store.socials.instagram} rel="noopener noreferrer" target="_blank">Instagram @arzen.offers</a>}
-          {store?.socials?.tiktok && <a href={store.socials.tiktok} rel="noopener noreferrer" target="_blank">TikTok @arzn.arzn</a>}
-        </div>
-        {pages.some((x) => ['shipping', 'returns', 'privacy', 'terms', 'contact'].includes(x)) && <div><h4>{d.policies}</h4>
-          {/* only published policy pages are linked; the owner writes them in the site editor */}
-          {pages.includes('shipping') && <Link href="/page/shipping">{d.shippingInfo}</Link>}{pages.includes('returns') && <Link href="/page/returns">{d.returns}</Link>}{pages.includes('privacy') && <Link href="/page/privacy">{d.privacy}</Link>}{pages.includes('terms') && <Link href="/page/terms">{lang === 'ar' ? 'شروط البيع' : 'CGV'}</Link>}{pages.includes('contact') && <Link href="/page/contact">{d.contact}</Link>}
-        </div>}
-        <div><h4>ARZEN</h4>
-          <Link href="/track">{d.trackOrder}</Link><Link href="/partners/apply">{d.partnerApply}</Link><Link href="/blog">{lang === 'ar' ? 'المقالات' : 'Journal'}</Link>
+          {store?.socials?.instagram && <a href={store.socials.instagram} rel="noopener noreferrer" target="_blank">Instagram</a>}
+          {store?.socials?.tiktok && <a href={store.socials.tiktok} rel="noopener noreferrer" target="_blank">TikTok</a>}
+          {hasArticles && <Link href="/blog">{ar ? 'المجلة' : 'Le magazine'}</Link>}
+          <Link href="/partners/apply">{d.partnerApply}</Link>
         </div>
       </div>
+      <div className="container ft-bottom"><span>© {new Date().getFullYear()} ARZEN PARFUMS</span><span className="latin">{store?.domain}</span></div>
     </footer>
   );
 }
