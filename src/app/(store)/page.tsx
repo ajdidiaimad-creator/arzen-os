@@ -1,6 +1,7 @@
 import { BrandStrips } from '@/components/BrandStrips';
+import { BrandShelf } from '@/components/BrandShelf';
 import { getSql } from '@/server/core/db';
-import { renderPage, heroFallbackPhoto, brandTiles, heroScenes } from '@/server/cms/service';
+import { renderPage, heroFallbackPhoto, brandTiles, heroScenes, brandShelfImages } from '@/server/cms/service';
 import { HeroLux } from '@/components/HeroLux';
 import { HeroRotator } from '@/components/HeroRotator';
 import { publicDeliveryInfo } from '@/server/shipping/service';
@@ -81,7 +82,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     loyalty: (<>
 <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
     </>),
-    brands: brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
+    brands: brandsV === 'shelf' ? <BrandShelf tiles={tiles} photos={await brandShelfImages(sql)} lang={lang} /> : brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
 <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : (lang === 'en' ? 'The houses' : 'Les maisons')}>
         {[0, 1].map((row) => (
           <div key={row} className={`a-marq-row${row ? ' rev' : ''}`}>

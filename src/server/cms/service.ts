@@ -185,6 +185,15 @@ export async function brandTiles(sql: Sql) {
   return rows.map((r) => ({ slug: r.slug as string, nameAr: r.name_ar as string, nameLatin: r.name_latin as string, count: Number(r.n), img: r.key ? '/media/' + String(r.key).replace(/^public\//, '') : null,
     logo: r.logo_key ? '/media/' + String(r.logo_key).replace(/^public\//, '') : null }));
 }
+/** One real perfume photo per house for the home brands shelf (ADR-075): a published perfume (not a gift set), bottle shot first, best seller first. */
+export async function brandShelfImages(sql: Sql) {
+  const rows = await sql`SELECT DISTINCT ON (b.id) b.slug, m.storage_key FROM brands b JOIN products p ON p.brand_id = b.id
+      JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
+    WHERE b.published AND p.status = 'published' AND NOT p.is_test_fixture AND NOT m.is_private
+    ORDER BY b.id, (p.product_type = 'perfume') DESC, (pm.kind = 'bottle') DESC,
+      (SELECT COALESCE(SUM(ol.qty), 0) FROM order_lines ol JOIN skus s ON s.id = ol.sku_id WHERE s.product_id = p.id) DESC, p.published_at, pm.sort`;
+  return new Map(rows.map((r) => [r.slug as string, '/media/' + String(r.storage_key).replace(/^public\//, '')]));
+}
 /** Up to n white-background bottle shots of published products (for the hero trio), preferring the given brand. */
 export async function heroBottles(sql: Sql, brand = 'ibraq', n = 3) {
   const rows = await sql`SELECT DISTINCT ON (p.id) p.slug, p.name_latin, m.storage_key, b.slug = ${brand} AS pref, p.published_at, p.collection_id

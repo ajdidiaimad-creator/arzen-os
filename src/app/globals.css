@@ -2770,3 +2770,29 @@ body:has(.consent) .chat-fab { display: none; }
 .pt-bar a.on{background:#14110d;border-color:#14110d;color:#fff}
 .pt-bar a.on svg{color:#e9d5a6}.pt-bar a.on small{color:#cbb98f}
 @media (max-width:860px){.pt-bar{gap:6px;margin:2px 0 12px;overflow:visible}.pt-bar a{flex:1 1 0;min-width:0;padding:10px 4px 8px;border-radius:14px}.pt-bar a small{top:4px;inset-inline-end:6px}.pt-bar a span{font-size:12.5px}.pt-bar a svg{width:22px;height:22px}}
+
+/* ADR-075 · brands shelf: all houses at once, real photo + logo plate, tap opens the house */
+.bsh{display:flex;flex-direction:column;gap:18px}
+.bsh-head{text-align:center}
+.bsh-head span{font-size:12px;letter-spacing:2px;color:#9a8566;text-transform:uppercase;font-weight:700}
+.bsh-head h2{margin:6px 0 0;font-size:clamp(24px,3vw,34px)}
+.bsh-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.bsh-card{position:relative;display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid var(--c-line);border-radius:20px;overflow:hidden;text-decoration:none;color:var(--c-head);transition:transform .25s,box-shadow .25s,border-color .25s}
+.bsh-card:hover,.bsh-card:focus-visible{transform:translateY(-3px);box-shadow:0 16px 34px rgba(20,17,13,.10);border-color:#c3a16a}
+.bsh-ph{display:block;aspect-ratio:4/5;background:#f4efe7;overflow:hidden}
+.bsh-ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.bsh-card:hover .bsh-ph img{transform:scale(1.05)}
+.bsh-plate{align-self:center;margin-top:-30px;position:relative;z-index:1;width:82%;height:56px;padding:8px 12px;background:#fff;border-radius:14px;box-shadow:0 8px 20px rgba(20,17,13,.10);display:grid;place-items:center}
+.bsh-plate img{width:auto;height:100%;max-width:100%;object-fit:contain;display:block}
+.bsh-ph-logo{display:grid;place-items:center;padding:18%;background:radial-gradient(circle at 50% 40%,#fff 0,#f4efe7 70%)}
+.bsh-ph-logo img{width:100%;height:auto;max-height:100%;object-fit:contain}
+.bsh-ph-logo b{font-size:22px;letter-spacing:3px}
+.bsh-card .bsh-ph-logo+.bsh-foot{margin-top:auto}
+.bsh-plate b{font-size:15px;letter-spacing:1.5px}
+.bsh-foot{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:8px;padding:12px 14px 14px;align-items:center}
+.bsh-foot b{font-size:15px}
+.bsh-foot small{grid-row:2;color:var(--c-muted);font-size:12.5px}
+.bsh-foot i{grid-row:1/3;grid-column:2;width:34px;height:34px;border-radius:50%;background:#14110d;color:#e9d5a6;display:grid;place-items:center;font-style:normal}
+@media (max-width:1100px){.bsh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.bsh-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bsh-card{border-radius:14px}.bsh-ph{aspect-ratio:1}.bsh-plate{height:34px;margin-top:-17px;width:88%;padding:6px 8px;border-radius:10px}.bsh-foot{grid-template-columns:1fr;padding:8px 8px 10px;text-align:center}.bsh-foot b{font-size:13px}.bsh-foot small{font-size:11px}.bsh-foot i{display:none}.bsh-ph-logo{padding:14%}}
+@media (prefers-reduced-motion:reduce){.bsh-card,.bsh-ph img{transition:none}}
