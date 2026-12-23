@@ -388,3 +388,6 @@ Owner asked for a nice idea for «التقسيمات». Preview at `/?dec=pour`:
 
 ## ADR-071 — Decants section: the new idea goes live
 Owner approved ADR-070 on the decision card. The bottle-and-vials section is now the home decants section for everyone. The previous section stays reachable at `/?dec=old` so it can be restored in one line.
+
+## ADR-072 — Decant ordering flow with icons
+Owner asked for a clear way to order a decant, with icons. `/discovery` now uses `DecantShop`: a three-step icon bar (bottle «اختار العطر», vial «اختار الحجم», bag «زيدو للسلة») that follows the visitor, a search box and house chips (client-side, no reload), a photo grid of every perfume (priced first, others say «الثمن قريبا»), and a size sheet (bottom sheet on phones) with vials drawn to scale, the price under each size and one add-to-bag button. After adding: a check mark, «زيد عطر آخر» / «شوف السلة», and a bag bar. Family filters were not added: only 4 of 115 perfumes have family data. No prices are invented; unpriced or out-of-stock sizes cannot be added. The old DecantCard and «قريبا» list were removed. The add flow was tested locally with temporary prices on one perfume, then reverted.

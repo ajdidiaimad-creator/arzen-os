@@ -49,7 +49,7 @@ export async function decantCatalog(sql: Sql, o: { brand?: string } = {}) {
     sizes,
     brands: brands.map((b) => ({ slug: b.slug as string, nameAr: b.name_ar as string, nameLatin: b.name_latin as string })),
     products: products.map((p) => ({
-      productId: Number(p.id), slug: p.slug as string, name: p.name_latin as string, nameAr: p.name_ar as string | null, brand: p.brand as string | null, image: p.image as string | null,
+      productId: Number(p.id), slug: p.slug as string, name: p.name_latin as string, nameAr: p.name_ar as string | null, brand: p.brand as string | null, brandSlug: p.brand_slug as string | null, image: p.image as string | null,
       sizes: sizes.map((ml) => {
         const d = sellable.find((x) => Number(x.product_id) === Number(p.id) && Number(x.size_ml) === ml);
         return d ? { sizeMl: ml, skuId: Number(d.id), priceMinor: n(d.price_minor), available: stock.get(Number(d.id)) ?? 0 } : { sizeMl: ml, skuId: null, priceMinor: null, available: 0 };
