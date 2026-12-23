@@ -2818,3 +2818,13 @@ body:has(.consent) .chat-fab { display: none; }
 .bn-cell{height:74px;padding:0 14%}
 .bn-logo{height:30px;max-width:150px}
 @media (max-width:720px){.bn{padding:4px 8px;border-radius:14px}.bn-grid{grid-template-columns:repeat(3,1fr)}.bn-cell{height:58px;padding:0 12%}.bn-logo{height:24px}}
+/* ADR-079 · brands band glides: one row, seamless loop, soft fade at both edges */
+.bn-rail{overflow:hidden;direction:ltr;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.bn-track{display:flex;width:max-content;animation:bn-glide 42s linear infinite}
+.bn-rail:hover .bn-track,.bn-rail:focus-within .bn-track{animation-play-state:paused}
+.bn .bn-grid{display:flex;background:none;gap:0}
+.bn .bn-grid li{background:none;flex:none;width:200px;border-inline-start:1px solid rgba(201,168,106,.35)}
+.bn .bn-cell{height:70px;padding:0 26px}
+@keyframes bn-glide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (max-width:720px){.bn .bn-grid li{width:118px}.bn .bn-cell{height:56px;padding:0 18px}.bn-track{animation-duration:30s}}
+@media (prefers-reduced-motion:reduce){.bn-track{animation:none}.bn-rail{overflow-x:auto}}

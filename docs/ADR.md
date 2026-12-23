@@ -409,3 +409,6 @@ Owner said the black panel took too much space. It is now a slim band: no visibl
 
 ## ADR-078 — Slim black brands band goes live
 Owner approved ADR-077 on the decision card. The slim black band with gold logos is now the home brands section for everyone. The old moving strip stays reachable at `/?brands=old` so it can be restored in one line.
+
+## ADR-079 — Brands band glides
+Owner asked for movement in the approved slim band. The six gold logos now glide slowly in one row on desktop and phone (seamless loop, 42 s desktop / 30 s phone), with the edges fading into the black so no logo looks cut off. It pauses on hover or keyboard focus, and stays still (scrollable) for visitors who ask for reduced motion. Duplicated logos are hidden from screen readers and the keyboard.
