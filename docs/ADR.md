@@ -441,3 +441,10 @@ The owner turned down the decorative scenes and asked for ideas about decants an
 1. Tap a size. The sizes come from the decants settings and are drawn as vials to scale.
 2. Tap how many sprays a day (1–5).
 It then shows ≈ sprays and ≈ days, with icons: one drop per 10 sprays. A plain line says what the size suits (trying it out, a trip or month, or everyday). Numbers are estimates and are labelled as such: one spray ≈ 0.1 ml, a common atomiser figure, and real sprayers vary. Nothing is said about a specific product. The live section is unchanged until the owner chooses.
+
+## ADR-086 — «شحال تكفيك؟» redesigns (preview)
+The owner liked the idea in ADR-085 but not how it looked ("like a form"). The idea and the maths stay the same. There are now fewer boxes and less text, a realistic SVG decant atomiser (gold sprayer, glass, liquid) instead of the small tubes, and one big days number as the hero. Three looks are in `DecantLast2.tsx`:
+- `/?dec=last-ivory` — a light ivory panel. Every size stands in a row, to scale, and the chosen one lifts and takes colour. There is a huge days number and a − / + sprays-a-day stepper.
+- `/?dec=last-dial` — black. Size chips sit beside a gold ring that fills in proportion to the days (out of the longest case), with the vial and the number inside it.
+- `/?dec=last-cal` — emerald. The days fill a calendar of squares, month by month.
+The ?dec values are listed in page.tsx, because a client module's constants can't be read by the server page. The live section is unchanged.

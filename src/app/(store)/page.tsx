@@ -23,6 +23,7 @@ import { DiscoveryArt } from '@/components/DiscoveryArt';
 import { DecantPour } from '@/components/DecantPour';
 import { DecantDreams, DREAMS, type Dream } from '@/components/DecantDreams';
 import { DecantLast } from '@/components/DecantLast';
+import { DecantLast2, type LastLook } from '@/components/DecantLast2';
 import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
@@ -129,7 +130,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
       </section>
     </>),
-    decants: decV === 'last' ? <DecantLast lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (DREAMS as readonly string[]).includes(decV ?? '') ? <DecantDreams v={decV as Dream} lang={lang} bottle={{ url: '/decants/ibraq-balas-rose.webp', name: 'IBRAQ Balas Rose', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV !== 'old' ? <DecantPour lang={lang} bottle={{ slug: 'ibraq-balas-rose', name: 'IBRAQ Balas Rose', url: '/decants/ibraq-balas-rose.webp', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (<>
+    decants: ['last-ivory', 'last-dial', 'last-cal'].includes(decV ?? '') ? <DecantLast2 look={(decV as string).slice(5) as LastLook} lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'last' ? <DecantLast lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (DREAMS as readonly string[]).includes(decV ?? '') ? <DecantDreams v={decV as Dream} lang={lang} bottle={{ url: '/decants/ibraq-balas-rose.webp', name: 'IBRAQ Balas Rose', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV !== 'old' ? <DecantPour lang={lang} bottle={{ slug: 'ibraq-balas-rose', name: 'IBRAQ Balas Rose', url: '/decants/ibraq-balas-rose.webp', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (<>
 <section className="container a-sec">
         <div className="a-story a-decants" data-reveal>
           <div className="a-story-copy">

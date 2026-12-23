@@ -2980,3 +2980,87 @@ body:has(.consent) .chat-fab { display: none; }
 @media (max-width:860px){.dz-last .dz-text{order:-1}.dl-size{min-height:84px;min-width:0}}
 @media (prefers-reduced-motion:reduce){.dl-dots i{animation:none}}
 @media (max-width:860px){.dl-big{padding:10px;gap:6px}.dl-big span{font-size:13px;white-space:nowrap}.dl-big b{font-size:20px}.dl-big svg{width:18px;flex:none}}
+
+/* ADR-086 · «شحال تكفيك؟» redesigns (?dec=last-ivory|last-dial|last-cal) */
+.lv{position:relative;overflow:hidden;border-radius:28px;padding:clamp(24px,4vw,56px);display:grid;gap:clamp(18px,3vw,40px);align-items:center}
+.lv h2{margin:0;font-size:clamp(30px,4vw,52px);line-height:1.1}
+.lv-kick{font-size:12px;letter-spacing:3px;font-weight:700;text-transform:uppercase}
+.lv-head{display:grid;gap:14px;justify-items:start;align-content:center}
+.lv-vial{display:block;overflow:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s,opacity .35s}
+.lv-vial.dim{opacity:.38;filter:saturate(.3)}
+.lv-hero{display:grid;justify-items:center;line-height:1}
+.lv-hero>b{font-size:clamp(78px,10vw,132px);font-weight:800;letter-spacing:-2px}
+.lv-hero>span{font-size:clamp(20px,2.2vw,26px);font-weight:700;margin-top:4px}
+.lv-hero small{margin-top:10px;font-size:15px;opacity:.75}
+.lv-step{display:inline-flex;align-items:center;gap:14px;border-radius:999px;padding:6px}
+.lv-step button{width:40px;height:40px;border-radius:50%;border:none;font-size:22px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.lv-step button:disabled{opacity:.3;cursor:default}
+.lv-step span{font-size:15px;white-space:nowrap}.lv-step b{font-size:18px}
+.lv-chips{display:flex;flex-wrap:wrap;gap:8px}
+.lv-chips button{display:inline-flex;align-items:baseline;gap:2px;padding:9px 16px;border-radius:999px;cursor:pointer;font-size:16px;background:transparent;transition:.2s}
+.lv-chips small{font-size:11px;opacity:.7}
+.lv-cta{display:inline-flex;padding:14px 30px;border-radius:999px;font-weight:800;text-decoration:none}
+.lv-approx{margin:0;font-size:12.5px;opacity:.6}
+/* ivory */
+.lv-ivory{background:linear-gradient(160deg,#fbf6ec,#f1e6d2);color:#2a1d12;grid-template-columns:auto 1fr auto;grid-template-areas:"head row side"}
+.lv-ivory .lv-head{grid-area:head}.lv-ivory .lv-row{grid-area:row}.lv-ivory .lv-side{grid-area:side}
+.lv-ivory .lv-kick{color:#9a7440}.lv-ivory h2{color:#2a1d12;max-width:8ch}
+.lv-row{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,1.6vw,22px);padding-bottom:6px;border-bottom:2px solid rgba(154,116,64,.35)}
+.lv-pick{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;cursor:pointer;padding:0;color:#7a6650}
+.lv-pick b{font-size:13px}
+.lv-pick.on b{color:#2a1d12;font-size:15px}
+.lv-pick.on .lv-vial{transform:translateY(-10px) scale(1.08);filter:drop-shadow(0 14px 18px rgba(120,60,40,.3))}
+.lv-pick:hover .lv-vial.dim{opacity:.6}
+.lv-side{display:grid;justify-items:center;gap:14px}
+.lv-ivory .lv-hero>b{color:#7d1626}
+.lv-ivory .lv-step{background:#fff;box-shadow:0 6px 20px rgba(90,60,30,.12)}
+.lv-ivory .lv-step button{background:#f3e8d4;color:#2a1d12}
+.lv-ivory .lv-cta{background:#2a1d12;color:#fbf6ec}
+/* dial */
+.lv-dial{background:radial-gradient(80% 110% at 70% 50%,#241b12,#0c0a07 70%);color:#f3e6c6;grid-template-columns:1fr auto}
+[dir="rtl"] .lv-dial{background:radial-gradient(80% 110% at 30% 50%,#241b12,#0c0a07 70%)}
+.lv-dial .lv-kick{color:#c3a16a}.lv-dial h2{color:#fff4da}
+.lv-dial .lv-chips button{border:1px solid rgba(233,213,166,.35);color:#f3e6c6}
+.lv-dial .lv-chips button.on{background:linear-gradient(135deg,#f6e3b0,#b48b4c);color:#14110d;border-color:transparent}
+.lv-dial .lv-step{border:1px solid rgba(233,213,166,.3)}
+.lv-dial .lv-step button{background:rgba(233,213,166,.12);color:#f3e6c6}
+.lv-dial .lv-cta{background:linear-gradient(100deg,#b48b4c,#f1dca8 50%,#b48b4c);color:#14110d}
+.lv-gauge{position:relative;width:clamp(280px,32vw,400px);aspect-ratio:1}
+.lv-ring{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 18px rgba(233,200,130,.25))}
+.lv-ring circle+circle{transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1)}
+.lv-in{position:absolute;inset:14%;display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr}
+.lv-dial .lv-hero>b{font-size:clamp(64px,7vw,96px);color:#fff4da}
+.lv-dial .lv-approx{grid-column:1/-1}
+/* calendar */
+.lv-days{display:grid;gap:10px;align-content:center}
+.lv.lv-cal{background:radial-gradient(100% 120% at 20% 0%,#1d4636,#0b1f17 70%);color:#eef3e6;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}
+.lv-cal .lv-kick{color:#d6b46e}.lv-cal h2{color:#fff8e6}
+.lv-cal .lv-chips button{border:1px solid rgba(214,180,110,.4);color:#eef3e6}
+.lv-cal .lv-chips button.on{background:#d6b46e;color:#10261c;border-color:transparent}
+.lv-cal .lv-step{border:1px solid rgba(214,180,110,.35)}
+.lv-cal .lv-step button{background:rgba(214,180,110,.15);color:#fff8e6}
+.lv-calwrap{display:flex;align-items:center;gap:clamp(16px,3vw,36px);direction:ltr}
+.lv-calv{display:flex;align-items:flex-end;gap:12px}
+.lv-cal .lv-hero>b{color:#f1d58f;font-size:clamp(64px,7vw,100px)}
+.lv-calwrap .lv-days{flex:1;min-width:0}
+.lv-month{display:grid;gap:5px}
+.lv-month span{font-size:11.5px;color:#a9bba8;letter-spacing:1px}
+.lv-month div{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+.lv-month i{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.07)}
+.lv-month i.on{background:linear-gradient(135deg,#f1d58f,#c99a48);animation:lv-fill .3s ease-out both;animation-delay:calc(min(var(--d),90) * 8ms)}
+@keyframes lv-fill{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.lv-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.lv-cal .lv-cta{background:#d6b46e;color:#10261c}
+@media (max-width:860px){
+  .lv{grid-template-columns:1fr!important;border-radius:22px}
+  .lv-ivory{grid-template-areas:"head" "row" "side"}.lv-ivory .lv-head{justify-items:center;text-align:center}.lv-ivory h2{max-width:none}
+  .lv-head{justify-items:center;text-align:center}.lv-chips{justify-content:center}
+  .lv-gauge{margin:0 auto;width:min(86vw,330px)}
+  .lv-calwrap{flex-direction:column}.lv-foot{justify-content:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){.lv-month i.on{animation:none}.lv-vial,.lv-ring circle{transition:none}}
+.lv-ivory .lv-vial{width:auto;height:auto;transform-origin:bottom}
+.lv-ivory .lv-pick .lv-vial{zoom:1.25}
+.lv-dial .lv-in .lv-vial{zoom:1.3}
+.lv-dial{min-height:0}
+@media (max-width:860px){.lv-days{width:100%}.lv-chips{gap:6px}.lv-chips button{padding:8px 12px;font-size:15px}.lv-ivory .lv-pick .lv-vial{zoom:1}.lv-dial .lv-in .lv-vial{zoom:1}}
