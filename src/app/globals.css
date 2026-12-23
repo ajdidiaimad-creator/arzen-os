@@ -2680,3 +2680,18 @@ button.ps-w:hover { border-color: var(--g); }
 @media (max-width:760px){.dc-story{grid-template-columns:1fr}.dc-s-side{display:block;order:-1}.dc-s-big{font-size:34px!important}}
 @media (max-width:760px){.dc-b-rows .dc-flaps{flex-wrap:wrap;row-gap:4px}.dc-b-long .dc-flaps i{width:17px;height:26px;font-size:14px}}
 .dc-fw{display:inline-flex;gap:3px;flex-wrap:nowrap}.dc-flaps{column-gap:12px}
+/* simple «عطر اليوم» */
+.dc-x-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;background:#fff;border:1px solid #eee5d8;border-radius:22px;padding:28px}
+.dc-x-photo{position:relative;display:block;border-radius:16px;overflow:hidden;aspect-ratio:1;background:#f4efe7}
+.dc-x-photo img{width:100%;height:100%;object-fit:cover}
+.dc-x-badge{position:absolute;top:16px;inset-inline-start:16px;background:#8b2a35;color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 16px}
+.dc-x-tag{display:inline-flex;align-items:center;gap:10px;background:#1d1a17;color:#fff;font-weight:700;font-size:17px;border-radius:999px;padding:9px 18px}
+.dc-x-tag i{width:9px;height:9px;border-radius:50%;background:#e0b25a;box-shadow:0 0 0 4px rgba(224,178,90,.25)}
+.dc-x-what{margin:14px 0 0;font-size:16px;opacity:.75}
+.dc-x-brand{display:block;margin-top:22px;font-size:13px;letter-spacing:.25em;color:#a0844f}
+.dc-simple h2{margin:4px 0 0;font-size:clamp(30px,3vw,44px);line-height:1.05}
+.dc-x-price{display:flex;align-items:baseline;gap:14px;margin-top:18px}
+.dc-x-price b{font-size:36px}.dc-x-price s{font-size:18px;opacity:.5}
+.dc-x-buy{margin-top:20px}.dc-x-buy .btn{width:100%;max-width:420px;min-height:58px;font-size:17px}
+.dc-x-time{margin:14px 0 10px;opacity:.75}.dc-x-time b{opacity:1;font-size:17px;margin-inline-start:4px}
+@media (max-width:760px){.dc-x-card{grid-template-columns:1fr;gap:20px;padding:14px}.dc-x-tag{font-size:15px}.dc-x-price b{font-size:30px}}

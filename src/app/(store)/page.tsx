@@ -81,7 +81,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
     </>),
     day: (<>
-{dayPick && dayV && ['vitrine', 'board', 'seal', 'story'].includes(dayV) ? <DayConcepts v={dayV} p={dayPick} lang={lang} /> : <DayPerfume p={dayPick} lang={lang} />}
+{dayPick && dayV && ['simple', 'vitrine', 'board', 'seal', 'story'].includes(dayV) ? <DayConcepts v={dayV} p={dayPick} lang={lang} /> : <DayPerfume p={dayPick} lang={lang} />}
     </>),
     moods: (<>
 <section className="container a-sec">

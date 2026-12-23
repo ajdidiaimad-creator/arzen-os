@@ -43,6 +43,26 @@ export function DayConcepts({ v, p, lang }: { v: string; p: any; lang: Lang }) {
   const y = p.yesterday, tm = p.tomorrow;
   const hint = tm ? L(`غدا: من دار ${tm.brandAr ?? tm.brandLatin}${tm.note ? ` · فيه ريحة ${tm.note.ar}` : ''}`, `Demain : ${tm.brandLatin}${tm.note ? ` · ${tm.note.fr}` : ''}`, `Tomorrow: ${tm.brandLatin}${tm.note ? ` · ${tr(lang, tm.note.fr)}` : ''}`) : null;
 
+  /* 0 · بسيط: what a visitor gets in one glance — the label, the bottle, the name, the price, one button */
+  if (v === 'simple') return (
+    <section className="container dc dc-simple" id="today" aria-labelledby="dc-h">
+      <div className="dc-x-card">
+        <Link href={`/p/${p.slug}`} className="dc-x-photo" aria-label={name}>{photo && <img src={mediaUrl(photo)!} alt={name} />}
+          {pct ? <span className="dc-x-badge" dir="ltr">−{pct}%</span> : null}</Link>
+        <div className="dc-x-info">
+          <span className="dc-x-tag"><i aria-hidden />{title}</span>
+          <p className="dc-x-what">{pct ? L('كل نهار عطر واحد بثمن خاص. هاد الثمن غير اليوم.', 'Chaque jour, un parfum à prix spécial. Ce prix est valable aujourd’hui seulement.', 'Every day, one perfume at a special price. This price is for today only.') : L('كل نهار كنختارو ليك عطر واحد.', 'Chaque jour, nous choisissons un parfum pour vous.', 'Every day, we pick one perfume for you.')}</p>
+          <span className="dc-x-brand latin">{p.brandLatin}</span>
+          <h2 id="dc-h" className="latin">{name}</h2>{arName && <p className="dc-sub">{arName}</p>}
+          <div className="dc-x-price">{pct ? <><b>{money(price, lang)}</b><s>{money(sku.priceMinor, lang)}</s></> : <b>{money(price, lang)}</b>}</div>
+          <div className="dc-x-buy">{buy}</div>
+          <p className="dc-x-time">{pct ? L('العرض كيسالي من بعد', 'L’offre se termine dans', 'Offer ends in') : L('عطر جديد من بعد', 'Nouveau parfum dans', 'New perfume in')} <b dir="ltr">{p2(h)}:{p2(m)}:{p2(s)}</b></p>
+          {more}
+        </div>
+      </div>
+    </section>
+  );
+
   /* 1 · الفيترينة: a lit museum case at night — one bottle under a beam of light */
   if (v === 'vitrine') return (
     <section className="dc dc-vitrine" id="today" aria-labelledby="dc-h">
