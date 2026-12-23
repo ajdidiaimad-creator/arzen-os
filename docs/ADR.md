@@ -456,3 +456,6 @@ The owner chose the ivory look (ADR-086) on the decision card. It is now the def
 The owner asked for two changes:
 - Each size now shows its own spray count under its vial (≈ ml ÷ 0.1), and the chosen size is highlighted in burgundy. The "≈ N رشة" line under the days number is gone from this look.
 - «التقسيمات» is now the biggest title in the section (40–68px on desktop, 42px on phone), and «شحال تكفيك؟» sits smaller below it.
+
+## ADR-089 — Ivory decants: no dash before «التقسيمات»
+The owner asked to remove the small gold dash before the section name. The word now lines up with «شحال تكفيك؟» below it, on desktop and phone. The line under the vials stays.
