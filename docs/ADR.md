@@ -448,3 +448,6 @@ The owner liked the idea in ADR-085 but not how it looked ("like a form"). The i
 - `/?dec=last-dial` — black. Size chips sit beside a gold ring that fills in proportion to the days (out of the longest case), with the vial and the number inside it.
 - `/?dec=last-cal` — emerald. The days fill a calendar of squares, month by month.
 The ?dec values are listed in page.tsx, because a client module's constants can't be read by the server page. The live section is unchanged.
+
+## ADR-087 — Ivory «شحال تكفيك؟» is the home decants section
+The owner chose the ivory look (ADR-086) on the decision card. It is now the default home «التقسيمات» section. The Balas Rose pouring section is still at `/?dec=pour`, the old one at `/?dec=old`, and the other previews still work. As the owner asked, the section name «التقسيمات» is bigger (22–30px, bold, with a gold dash) so it reads as the section's title.
