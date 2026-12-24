@@ -472,3 +472,10 @@ The owner asked to add wholesale. It is built on the existing partners model, wi
 
 ## ADR-091 — Perfume of the day: compact on phones
 The owner asked to make the perfume-of-the-day card shorter so all of it fits on a phone screen; the buy button was hidden behind the bottom bar. On phones (≤600px) the stacked paper sheets and rings are hidden, and the photo (112px) sits beside the date, brand and name (the info block uses `display: contents` in a named grid). Notes are hidden. Prices go on one row, the countdown is one slim line, and the button is full width. The card went from 846px to 387px tall on an iPhone 13, and 431px on an iPhone SE. Desktop is unchanged.
+
+## ADR-092 — Brands page: three previews
+The owner did not like the brands page (a grid of white cards with small logos in beige boxes). There are three previews, and the current page stays the default until they choose:
+- `/brands?v=noir` — one black panel with a row per house: a big gold logo (CSS mask, same as the home band), the name, the count and an arrow.
+- `/brands?v=gallery` — big cards with a real perfume photo from that house (`brandShelfImages`) behind its white logo. Houses with no photo get a dark gradient. Two columns on phones.
+- `/brands?v=ivory` — a light ivory panel with large centred dark logos, the name and count under each, and thin gold rules between them.
+The name is no longer repeated in a box under the logo.

@@ -3162,3 +3162,55 @@ body:has(.consent) .chat-fab { display: none; }
   .dx-cal .dcd-tiles small { display: none; }
 }
 @media (max-width:380px){.dx-cal .dx-ribbon-in{font-size:9.5px}.dx-cal .dx-was small{display:none}.dx-cal .dx-now b{font-size:20px}}
+
+/* ADR-092 · brands page previews (?v=noir | gallery | ivory) */
+.bx-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.bx-h small{font-size:14px;font-weight:600;color:var(--c-muted,#8a7f72)}
+.bx-list{list-style:none;margin:0;padding:0;display:grid}
+.bx-item{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:16px;text-decoration:none;color:inherit}
+.bx-logo{display:block;height:52px;width:100%;max-width:260px;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.bx-logo-t{font-size:24px;letter-spacing:.2em;font-weight:700}
+.bx-meta{display:grid;gap:2px}.bx-name{font-weight:800;font-size:17px}.bx-n{font-size:13px;opacity:.7}
+.bx-go{font-size:20px;opacity:.5;transition:transform .3s,opacity .3s}
+[dir="ltr"] .bx-go{transform:scaleX(-1)}
+.bx-item:hover .bx-go{opacity:1;transform:translateX(-4px)}
+/* noir */
+.bx-noir .bx-list{background:#0f0d0b;border-radius:26px;overflow:hidden;padding:6px 0}
+.bx-noir li+li .bx-item{border-top:1px solid rgba(195,161,106,.22)}
+.bx-noir .bx-item{padding:26px clamp(20px,4vw,48px);color:#f3e6c6;transition:background .3s}
+.bx-noir .bx-item:hover{background:rgba(195,161,106,.07)}
+.bx-noir .bx-logo{background:linear-gradient(100deg,#9c7b45 0%,#e9d5a6 35%,#c3a16a 55%,#f4e4bd 75%,#a8854d 100%);justify-self:start}
+.bx-noir .bx-logo-t{color:#e9d5a6}
+.bx-noir .bx-n{color:#c3a16a;opacity:1}.bx-noir .bx-go{color:#c3a16a}
+/* gallery */
+.bx-gallery .bx-list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.bx-gallery .bx-item{grid-template-columns:1fr;grid-template-rows:1fr auto;min-height:300px;border-radius:22px;overflow:hidden;padding:20px;background:#15120f;color:#fff8ea;isolation:isolate}
+.bx-gallery .bx-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s ease}
+.bx-gallery .bx-nophoto{background:radial-gradient(120% 90% at 50% 20%,#3a2d1f,#120f0c)}
+.bx-gallery .bx-item::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,8,6,.15) 0%,rgba(10,8,6,.35) 45%,rgba(10,8,6,.85) 100%)}
+.bx-gallery .bx-item:hover .bx-photo{transform:scale(1.05)}
+.bx-gallery .bx-logo{background:#fff;align-self:center;justify-self:center;height:60px;max-width:230px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5))}
+.bx-gallery .bx-meta{grid-template-columns:1fr auto;align-items:end}
+.bx-gallery .bx-n{justify-self:end;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);padding:5px 12px;border-radius:999px;opacity:1}
+.bx-gallery .bx-go{display:none}
+/* ivory */
+.bx-ivory .bx-list{background:linear-gradient(170deg,#fbf6ec,#f1e6d2);border-radius:26px;padding:8px clamp(18px,4vw,56px)}
+.bx-ivory li+li .bx-item{border-top:1px solid rgba(154,116,64,.35)}
+.bx-ivory .bx-item{grid-template-columns:1fr;justify-items:center;text-align:center;padding:30px 0 26px;gap:10px}
+.bx-ivory .bx-logo{background:#2a1d12;height:56px;max-width:280px;transition:background .3s}
+.bx-ivory .bx-item:hover .bx-logo{background:#7a5a2e}
+.bx-ivory .bx-meta{grid-auto-flow:column;gap:10px;align-items:center}
+.bx-ivory .bx-name{font-size:15px;color:#5a4632}.bx-ivory .bx-n{color:#9a7440;opacity:1;font-weight:700}
+.bx-ivory .bx-n::before{content:"·";margin-inline-end:10px;color:#c9a15a}
+.bx-ivory .bx-go{display:none}
+@media (max-width:640px){
+  .bx-noir .bx-item{grid-template-columns:1fr auto;padding:22px 20px;gap:8px 12px}
+  .bx-noir .bx-logo{grid-column:1/-1;height:42px;max-width:220px}
+  .bx-noir .bx-meta{grid-auto-flow:column;justify-content:start;gap:10px;align-items:baseline}
+  .bx-gallery .bx-list{grid-template-columns:1fr 1fr;gap:10px}
+  .bx-gallery .bx-item{min-height:210px;padding:12px;border-radius:18px}
+  .bx-gallery .bx-logo{height:40px;max-width:130px}
+  .bx-gallery .bx-meta{grid-template-columns:1fr;gap:6px;justify-items:center;text-align:center}
+  .bx-gallery .bx-n{justify-self:center;font-size:11.5px}
+  .bx-gallery .bx-name{font-size:14px}
+  .bx-ivory .bx-item{padding:24px 0 20px}.bx-ivory .bx-logo{height:46px;max-width:230px}
+}
