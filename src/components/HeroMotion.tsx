@@ -264,35 +264,41 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
           const pv = (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160, cyc = Math.floor(t / CY);
           el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
           const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
-          const cf = ease((u - 0.2) / 1.2), kz = 1.03 - 0.03 * ease((u - 0.3) / 3.2); // ingredients alone: a plain cross-fade
+          const bo = ease(u / 0.6) * (1 - ease((u - (CY - 0.6)) / 0.6)), cf = bo, kz = 1.03 - 0.03 * ease((u - 0.3) / 3.2); // ingredients alone: out to the scene colour, then in
           imgs.forEach((im, j) => {
             if (j === i) { put(im, j, kz); set(im, 'zIndex', '2'); if (MIST) { set(im, 'opacity', '1'); set(im, 'wp', w >= 1 ? '300%' : (WIDE ? (60 + front) / 3.5 : front).toFixed(0) + '%'); } else { set(im, 'opacity', cf.toFixed(3)); set(im, 'wp', '300%'); } }
-            else if (j === pv && (MIST ? w < 1 : cf < 1)) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
+            else if (MIST && j === pv && w < 1) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
             else set(im, 'opacity', '0');
           });
           frameOf(i); if (MIST) mist(u, i, cyc);
           if (NOTE) {
-            // the perfume's own ingredients drift in, circle the bottle (behind it and in front of it), then leave
-            const pin = MIST ? 2.4 : 1.3, ein = ease((u - pin) / 1.1), eout = 1 - ease((u - (CY - 0.8)) / 0.8), vis = ein * eout;
-            bots.forEach((b, j) => { if (j === i && vis > 0) { putSq(b, j, kz); set(b, 'opacity', '1'); } else set(b, 'opacity', '0'); });
+            // one tilted ring round the bottle: every piece on the same path, evenly spaced, one calm speed.
+            // It opens out once the bottle is there and, before the change, speeds up and closes in on the bottle.
+            const pin = MIST ? 2.3 : 0.5, op = ease((u - pin) / 1.3), cl = ease((u - (CY - 1.1)) / 1.0);
+            const vis = op * (1 - cl), rf = 0.45 + 0.55 * op - 0.5 * cl;
+            const cy0 = BY - BT * 0.42, rx = BW * (PH ? 2.2 : 2.6) * rf, ry = BT * 0.3 * rf;
+            const ph = t * 0.42 - (1 - op) * 1.1 + cl * 1.6, g = tint[i];
+            bots.forEach((b, j) => { if (j === i && vis > 0) { putSq(b, j, kz); set(b, 'opacity', MIST ? '1' : bo.toFixed(3)); } else set(b, 'opacity', '0'); });
             pcs.forEach((list, j) => {
               if (j !== i || vis <= 0) { list.forEach((p) => set(p, 'opacity', '0')); return; }
-              const sz = NOTES[S[j].img], nn = list.length, R0 = BW * (PH ? 2.3 : 2.7) * (1 + 1.3 * (1 - ein) + 0.9 * (1 - eout));
+              const nn = list.length;
               list.forEach((p, k) => {
-                const th = (k / nn) * Math.PI * 2 + t * 0.32 + (1 - ein) * 1.4 - (1 - eout) * 1.0, z = Math.sin(th);
-                const x = BX + Math.cos(th) * R0, y = BY - BT * (0.2 + 0.64 * (k + 0.5) / nn) + Math.sin(t * 0.7 + k * 1.7) * BT * 0.04 + z * BT * 0.05;
-                const d = BT * Math.min(0.3, Math.max(0.12, sz[k] ?? 0.2)) * (1 + 0.24 * z), rot = (k * 57 + t * (k % 2 ? 9 : -7)) % 360;
+                const th = (k / nn) * Math.PI * 2 + ph, z = Math.sin(th), c = Math.cos(th);
+                // front of the ring is low (near the base, under the label), back is high and hidden by the glass
+                const x = BX + c * rx, y = cy0 + z * ry + c * BT * 0.05;
+                const zq = Math.round(z * 10) / 10, d = BT * (PH ? 0.14 : 0.12) * (0.8 + 0.3 * (zq + 1) / 2), rot = (k * 67 + t * 8) % 360;
                 p.style.width = d.toFixed(1) + 'px';
                 p.style.transform = `translate3d(${(x - d / 2).toFixed(1)}px,${(y - d / 2).toFixed(1)}px,0) rotate(${rot.toFixed(1)}deg)`;
                 set(p, 'zIndex', z > 0 ? '5' : '3');
-                set(p, 'opacity', (vis * (0.6 + 0.4 * (z + 1) / 2)).toFixed(2));
-                const bl = z > 0.78 ? (z - 0.78) * 9 : z < -0.55 ? 1.1 : 0, br = (light ? 0.9 : 0.66) + (light ? 0.1 : 0.3) * (z + 1) / 2;
-                set(p, 'filter', `blur(${bl.toFixed(1)}px) brightness(${br.toFixed(2)})`);
+                set(p, 'opacity', (vis * (0.55 + 0.45 * (z + 1) / 2)).toFixed(2));
+                // lit by the scene: dimmer at the back, a rim of the scene's own light, a soft shadow below
+                const br = light ? 0.86 + 0.12 * (zq + 1) / 2 : 0.55 + 0.3 * (zq + 1) / 2, bl = zq < -0.5 ? 0.8 : 0;
+                set(p, 'filter', `blur(${bl}px) brightness(${br.toFixed(2)}) saturate(${light ? 1 : 0.85}) drop-shadow(0 0 ${(d * 0.08).toFixed(0)}px rgba(${g},${light ? 0.35 : 0.55})) drop-shadow(0 ${(d * 0.22).toFixed(0)}px ${(d * 0.16).toFixed(0)}px rgba(0,0,0,${light ? 0.22 : 0.5}))`);
               });
             });
           }
           const sh = w < .55 ? S[pv] : S[i];
-          tag.textContent = `${sh.brand} · ${sh.name}`; tag.style.opacity = String(w < .55 ? 1 - ease(w / .4) : ease((w - .55) / .4));
+          tag.textContent = `${(MIST ? sh : S[i]).brand} · ${(MIST ? sh : S[i]).name}`; tag.style.opacity = MIST ? String(w < .55 ? 1 - ease(w / .4) : ease((w - .55) / .4)) : bo.toFixed(3);
         } else {
           const tr = 1.3, k = Math.min(1, Math.max(0, (u - (CY - tr)) / tr)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
           el.style.setProperty('--hmo-bg', mix(S[i].bg, S[nx].bg, e));
