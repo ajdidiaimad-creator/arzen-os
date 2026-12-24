@@ -13,7 +13,7 @@ import BrandWorlds, { type WorldLook } from '@/components/BrandWorlds';
 
 export async function generateMetadata() { return metaFor('brands', { alternates: { canonical: '/brands' } }); }
 
-/** Brands page. Default = current grid; worlds (ADR-093): ?v=street | stage | cabinet; ideas (ADR-094): ?v=fill | map | meet; film (ADR-095): ?v=film; stand (ADR-096): ?v=stand; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
+/** Brands page. Default = current grid; worlds (ADR-093): ?v=street | stage | cabinet; ideas (ADR-094): ?v=fill | map | meet; film (ADR-095): ?v=film; stand (ADR-096): ?v=stand; mosaic (ADR-097): ?v=mosaic; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
 export default async function Brands({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
   const { v } = await searchParams;
   const lang = await getLang();
@@ -23,6 +23,30 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
   const logo = (b: any) => (b.logo_key ? '/media/' + String(b.logo_key).replace(/^public\//, '') : null);
   const count = (b: any) => `${Number(b.n)} ${L('عطر', 'parfums', 'perfumes')}`;
   const nm = (b: any) => (lang === 'ar' ? b.name_ar : b.name_latin);
+  if (v === 'mosaic') {
+    // ADR-096b: a mosaic of colour — the houses themselves, no perfumes. Panel order/sizes follow the brands' sort.
+    const prods = await brandProducts(getSql());
+    const SKIN: Record<string, string> = { ibraq: 'silk', assaf: 'silk', laverne: 'silk', dukhni: 'gold', reef: 'linen', qissa: 'silk' };
+    return (
+      <div className="container page bm-page">
+        <h1 className="bm-title">{t(lang).brands}</h1>
+        <ul className="bm">
+          {brands.map((b, i) => {
+            const real = (prods.get(b.slug as string) ?? []).length;
+            return (
+              <li key={b.slug} className={`bm-p bm-${i + 1} bm-skin-${SKIN[b.slug as string] ?? 'silk'} bm-b-${b.slug}`}>
+                <Link href={`/brand/${b.slug}`} aria-label={`${b.name_latin} — ${nm(b)}`}>
+                  <span className="bm-tex" aria-hidden />
+                  {logo(b) ? <span className="bm-logo" style={{ ['--logo' as any]: `url("${logo(b)}")` }} aria-hidden /> : <span className="bm-logo-t latin" aria-hidden>{String(b.name_latin).toUpperCase()}</span>}
+                  <span className="bm-foot"><span className="bm-name">{nm(b)}</span>{real ? <span className="bm-go" aria-hidden>←</span> : <span className="bm-soon">{L('قريبًا', 'Bientôt', 'Soon')}</span>}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
   if (v === 'stand') {
     // one real bottle per house (transparent cut-outs of published products), chosen for how clearly it shows the house
     const HERO: Record<string, string> = { ibraq: 'ibraq-cuban-tobacco', assaf: 'assaf-nomad', laverne: 'laverne-incense-bouquet-200-ml', dukhni: 'dukhni-105187' };

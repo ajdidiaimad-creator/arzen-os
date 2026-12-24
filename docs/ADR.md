@@ -511,3 +511,8 @@ The owner rejected the cinematic film because a visitor would find it hard to un
 - One tap makes that bottle rise. The others dim slightly, and a panel opens under the shelf with up to 4 of the house's real perfumes (links to their pages) and a plain "see all its perfumes" button. On phones the panel scrolls into view.
 - REEF and GISSAH have no bottle photos or real products yet. They show an honest dashed bottle outline with "soon", and their panel says photos and perfumes are coming.
 Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a different component and is untouched); CSS block "ADR-096" (`bt-`).
+
+## ADR-097 — Brands page "mosaic" preview (?v=mosaic)
+- Context: the owner rejected the bottle stand and asked for «فكرة اخرى بدون عطور».
+- Decision: the six houses as touching colour panels of different sizes (IBRAQ largest), each a rich house colour with a CSS texture (silk sheen, gold leaf, linen), its official logo very large, and one tap straight to /brand/<slug>. No products, no photos, no motion except a slow texture drift on hover. All six fit the first phone screen (2-column, 4 rows of 104px). Reef and Gissah carry «قريبًا».
+- A marble texture was tried and dropped (read as camouflage). Default page unchanged until approved.
