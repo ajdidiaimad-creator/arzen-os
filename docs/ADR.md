@@ -524,3 +524,9 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
   callig — «عطرك بصمتك» as one gold Aref Ruqaa piece written right to left once, logo small above;
   thread — a gold thread comes in from the silk side, loops and runs along the logo while the logo is revealed behind it; headline «قبل ما تهضر، / ريحتك هضرات».
 - Arabic only for the new wording; FR/EN keep their titles. A Kufic carved headline was tried and dropped (hard to read). Current hero unchanged until chosen.
+
+## ADR-099 — Home hero "monument" preview (?hero=monument)
+- Context: all three lettering treatments (ADR-098) rejected: «ولا وحدة عجبتني شغل لي اقصى شيئ في الابداع». The composition itself had to change.
+- Decision: the ARZEN word of the official logo (traced to public/brand/arzen-word.svg by scripts/arzen-word-svg.mjs) stands on the palace marble as thick gold letters rendered live with three.js (lazy-loaded when the hero is on screen): physical gold with environment reflections, a sun spot light with a lattice cookie from the same side as the wall shadows, contact shadows on the real floor, a reflection that fades away from the floor line, and a sheer silk ribbon that weaves in front of some letters and behind others. The light and a slight turn follow the pointer; on touch screens they drift by themselves; reduced motion renders one still frame.
+- Background: one fixed crop of the owner's palace picture (arch + empty wall + floor, public/brand/hero-monument.jpg) so the letters have room; the camera is fitted so the letters' base lands on the photo's floor at 80% (desktop) / 97% (phone) of the width.
+- Words: one short sentence with strong size contrast, «عطرك» small in gold over a very large «بصمتك», the two existing buttons under it. Current hero unchanged until approved.

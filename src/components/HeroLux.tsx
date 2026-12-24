@@ -2,6 +2,7 @@
 import Link from '@/components/LLink';
 import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
+import { HeroMonument } from '@/components/HeroMonument';
 
 /**
  * The owner's reference layout (white, big two-line headline, changing scent word, one button and a link),
@@ -111,8 +112,8 @@ function Slides({ list }: { list: string[] }) {
 /** Hero lettering previews (ADR-098). carve: logo and headline engraved in the palace stone, gold inside, a slow light passing;
  *  callig: the headline as one gold calligraphy piece written right to left, the logo small above;
  *  thread: a gold thread comes in from the silk and writes ARZEN, then the headline. */
-export type HeroLook = 'carve' | 'callig' | 'thread';
-const LOOK_TITLE: Record<HeroLook, [string, string]> = { carve: ['ريحتك', 'كتبقى من بعدك'], callig: ['عطرك', 'بصمتك'], thread: ['قبل ما تهضر،', 'ريحتك هضرات'] };
+export type HeroLook = 'carve' | 'callig' | 'thread' | 'monument';
+const LOOK_TITLE: Record<Exclude<HeroLook, 'monument'>, [string, string]> = { carve: ['ريحتك', 'كتبقى من بعدك'], callig: ['عطرك', 'بصمتك'], thread: ['قبل ما تهضر،', 'ريحتك هضرات'] };
 
 function CarvedLogo() {
   return <div className="hl-carve-logo" aria-hidden><i className="hl-cl-lo" /><i className="hl-cl-hi" /><i className="hl-cl-gold" /><i className="hl-cl-sun" /></div>;
@@ -152,6 +153,11 @@ export function HeroLux({ lang, bg, slides = [], text = {}, look }: { lang: Lang
     return () => clearInterval(t);
   }, []);
 
+  if (look === 'monument') return <HeroMonument lang={lang} text={{
+    kick: text.kick || (ar ? 'دار العطور الخليجية · المغرب' : lang === 'en' ? 'House of Gulf perfumes · Morocco' : 'Maison de parfums du Golfe · Maroc'),
+    small: ar ? 'عطرك' : lang === 'en' ? 'Your perfume,' : 'Votre parfum,', big: ar ? 'بصمتك' : lang === 'en' ? 'your signature' : 'votre empreinte',
+    cta: text.cta || (ar ? 'اكتشف المجموعة' : lang === 'en' ? 'Discover the collection' : 'Découvrir la collection'),
+    link: text.link || (ar ? 'لقى عطرك ف60 ثانية' : lang === 'en' ? 'Your perfume in 60 s' : 'Votre parfum en 60 s') }} />;
   return (
     <section className={`hp${bg === 'gallery' ? ' hp-gal' : ''}${look ? ` hl hl-${look}` : ''}`}>
       {bg === 'gallery' && <Slides list={slides} />}
