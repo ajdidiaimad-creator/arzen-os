@@ -6,6 +6,7 @@ import { renderPage, heroFallbackPhoto, brandTiles, heroScenes, brandShelfImages
 import { HeroLux } from '@/components/HeroLux';
 import { HeroSwitcher } from '@/components/HeroSix';
 import { HeroRotator } from '@/components/HeroRotator';
+import { HeroMotion } from '@/components/HeroMotion';
 import { publicDeliveryInfo } from '@/server/shipping/service';
 import { latestReviews } from '@/server/storefront/service';
 import * as flash from '@/server/flash/service';
@@ -81,9 +82,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   // the owner's own wording for the three moods (back office), else the default
   for (const m of moods) { const o = layout.moods.find((x) => x.k === m.k); if (!o) continue; if (o.titleAr) m.t[0] = o.titleAr; if (o.titleFr) m.t[1] = o.titleFr; if (o.subAr) m.s[0] = o.subAr; if (o.subFr) m.s[1] = o.subFr; }
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
+  // ADR-102: the owner's chosen hero (store editor); ?hero=film|spray|worlds|classic previews one without publishing
+  const motion = heroV === 'film' || heroV === 'spray' || heroV === 'worlds' ? heroV : heroLook || heroV === 'classic' || heroV === 'now' || layout.hero.look === 'classic' ? null : layout.hero.look;
   const parts: Record<string, React.ReactNode> = {
-    hero: (<>
-{heroV && <HeroSwitcher lang={lang} current={heroLook ?? 'now'} />}
+    hero: motion ? <HeroMotion lang={lang} look={motion} /> : (<>
+{heroLook && <HeroSwitcher lang={lang} current={heroLook} />}
 <HeroLux lang={lang} bg={heroBg} look={heroLook} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),
     loyalty: (<>

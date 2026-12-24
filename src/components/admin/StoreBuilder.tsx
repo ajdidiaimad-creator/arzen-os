@@ -123,6 +123,12 @@ export function StoreBuilder({ state, sections, canPublish, published, media, cs
 const DEF_HERO = { kickAr: 'دار العطور الخليجية · المغرب', kickFr: 'Maison de parfums du Golfe · Maroc', titleAr: 'عطرك\nبصمتك', titleFr: 'Votre parfum,\nvotre empreinte', ctaAr: 'اكتشف المجموعة', ctaFr: 'Découvrir la collection', linkAr: 'لقى عطرك ف60 ثانية', linkFr: 'Votre parfum en 60 s' };
 type Change = (f: (l: HomeLayout) => HomeLayout) => void;
 
+const LOOKS: [HomeLayout['hero']['look'], string, string, string][] = [
+  ['film', 'فيلم قصير', 'لقطات قريبة: ذهب، زجاج، ضوء… ثم أنت', '/hero-motion/jamaican-tobacco.webp'],
+  ['spray', 'الرشّة', 'رذاذ كيجيب عطر جديد مع كل ضغطة', '/hero-motion/emerald-soul-diamond.webp'],
+  ['worlds', 'عوالم كتبدل', 'الزجاجات كيتبعو واللون كيتبدل', '/hero-motion/spanish-tobacco.webp'],
+  ['classic', 'الكلاسيكية', 'صور القصر والشعار (اللي كانت)', '/brand/hero-s1.jpg'],
+];
 /** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
 function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change; media: { url: string; alt: string }[]; csrf: string | null }) {
   const [pick, setPick] = useState(false);
@@ -136,6 +142,15 @@ function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change;
   );
   return (
     <div className="sb-ed">
+      <h3>شكل الواجهة <small>اختار وحدة، شوفها فالمعاينة، ومن بعد انشر</small></h3>
+      <div className="sb-looks" role="radiogroup" aria-label="شكل الواجهة">
+        {LOOKS.map(([k, label, hint, img]) => (
+          <button type="button" key={k} role="radio" aria-checked={L.hero.look === k} className={`sb-look${L.hero.look === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.look = k; return l; })}>
+            <img src={img} alt="" loading="lazy" /><b>{label}</b><small>{hint}</small>
+          </button>
+        ))}
+      </div>
+      {L.hero.look !== 'classic' && <p className="muted">الصور والكلام اللي لتحت خاصين بالواجهة الكلاسيكية. الواجهات المتحركة كتستعمل صور حملات إبراق الرسمية وكلامها.</p>}
       <h3>الصور ({sl.length}) <small>كيتبدلو كل 6 ثواني، بهاد الترتيب</small></h3>
       <div className="sb-slides">
         {sl.map((u, i) => (
