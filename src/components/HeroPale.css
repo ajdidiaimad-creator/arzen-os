@@ -1,0 +1,18 @@
+/* ADR-108 · pale spray heroes (Dukhni, Osma): one scene to every edge, dark lettering */
+.hmp-scene,.hmp-bot{position:absolute;max-width:none;display:block}
+.hmp-bot{z-index:1;will-change:mask-image}
+.hmp-back{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hmp-back,.hmp .hmo-mist{filter:blur(2.5px)}
+.hmp .hmo-fade,.hmp.hmo-ltr .hmo-fade{opacity:1;background:none}
+.hmp.hmo-ph .hmo-fade,.hmp.hmo-ph.hmo-ltr .hmo-fade{opacity:1;background:linear-gradient(0deg,rgba(250,238,222,.62) 0%,rgba(250,238,222,.5) 28%,rgba(250,238,222,0) 44%)}
+.hmp .hmo-h{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#2b190b;font-weight:400}
+.hmp.hmo-ltr .hmo-h{font-weight:600}
+.hmp .hmo-lat{color:#4f3216}.hmp .hmo-tag{color:#3d2814;font-size:17px;font-weight:600}.hmp .hmo-hint{color:#4a3420;font-weight:400;font-size:14px}
+.hmp .hmo-ln{background:linear-gradient(90deg,transparent,#5a3a1a)}.hmp.hmo-ltr .hmo-ln{background:linear-gradient(270deg,transparent,#5a3a1a)}
+.hmp .hmo-btn{background:#2b190b;border-color:#2b190b;color:#fbeedb;font-weight:400}.hmp .hmo-btn:hover{background:#4a2d14;border-color:#4a2d14;color:#fff6e8}
+.hmp .hmo-dots button{background-image:linear-gradient(rgba(43,25,11,.38),rgba(43,25,11,.38))}.hmp .hmo-dots button.on{background-image:linear-gradient(#2b190b,#2b190b);background-size:100% 2px}
+.hdr-over-pale .m-header:not(.hdr-solid){background:none;border-color:transparent;box-shadow:none}
+.hdr-over-pale .m-header:not(.hdr-solid) .announce,.hdr-over-pale .m-header:not(.hdr-solid) .demo-ribbon{color:#3d2a17}
+.hmp.hmo-ph .hmo-copy{top:auto;bottom:18px;transform:none}
+.hmp.hmo-ph .hmo-lat,.hmp.hmo-ph .hmo-ln{display:none}
+.hmp.hmo-ph .hmo-hint{margin-top:6px}.hmp.hmo-ph .hmo-btn{margin-top:14px;padding:13px 32px}.hmp.hmo-ph .hmo-dots{margin-top:14px}

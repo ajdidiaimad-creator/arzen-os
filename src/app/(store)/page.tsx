@@ -19,6 +19,8 @@ import { LoyaltyClub } from '@/components/LoyaltyClub';
 import { getConfig } from '@/server/core/config';
 import Link from '@/components/LLink';
 import { Fragment } from 'react';
+import { HeroPale } from '@/components/HeroPale';
+import { isPale } from '@/lib/pale-sets';
 import { homeLayout, SPRAY_KEYS, SPRAY_FX, type SprayKey, type SprayFxKey } from '@/server/cms/storefront';
 import { ProductCard } from '@/components/ProductCard';
 import { DiscoveryArt } from '@/components/DiscoveryArt';
@@ -90,7 +92,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const motion = !heroV && (SPRAY_FX as readonly string[]).includes(fxQ ?? '') ? 'spray' : !heroV && (SPRAY_KEYS as readonly string[]).includes(sprayQ) ? 'spray' : motion0;
   const refined = !heroLook && heroV !== 'classic' && heroV !== 'now' && (heroV === 'palace' || layout.hero.look === 'palace');
   const parts: Record<string, React.ReactNode> = {
-    hero: motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} /> : (<>
+    hero: motion === 'spray' && isPale(sprayV) ? <HeroPale lang={lang} set={sprayV} /> : motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} /> : (<>
 {heroLook && <HeroSwitcher lang={lang} current={heroLook} />}
 <HeroLux lang={lang} bg={heroBg} look={heroLook} refined={refined} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),
