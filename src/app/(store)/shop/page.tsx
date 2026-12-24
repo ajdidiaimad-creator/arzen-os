@@ -10,7 +10,6 @@ import { tr } from '@/lib/en';
 import { Glass } from '@/components/Glass';
 
 export async function generateMetadata() { return metaFor('shop'); }
-const TYPE_TONE = { perfume: 'emerald', oil: 'amber', musk: 'gold', coffret: 'wine' } as const;
 const MOODS = ['fresh', 'prestige', 'seduction', 'oud', 'musk', 'sweet'] as const;
 const MOOD_LABEL: Record<string, [string, string]> = { fresh: ['انتعاش', 'Fraîcheur'], prestige: ['هيبة', 'Prestige'], seduction: ['جاذبية', 'Séduction'], oud: ['عود', 'Oud'], musk: ['مسك', 'Musc'], sweet: ['حلو', 'Gourmand'] };
 
@@ -54,8 +53,8 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
     <div className="container page m-shop">
       <nav aria-label="breadcrumb" className="m-crumbs"><Link href="/">{d.home}</Link> / <span>{d.allPerfumes}</span></nav>
       <nav className="pt-bar pt-glass" aria-label={lang === 'ar' ? 'نوع المنتج' : (lang === 'en' ? 'Product type' : 'Type de produit')}>
-        <Link className={!type ? 'on' : ''} href={href({ type: undefined })} aria-current={!type ? 'page' : undefined}><Glass k="all" tone="onyx" /><span>{d.all}</span><small>{[...counts.values()].reduce((x, y) => x + y, 0)}</small></Link>
-        {(['perfume', 'oil', 'musk', 'coffret'] as const).filter((k) => (counts.get(k) ?? 0) > 0).map((k) => <Link key={k} className={type === k ? 'on' : ''} href={href({ type: type === k ? undefined : k })} aria-current={type === k ? 'page' : undefined}><Glass k={k} tone={TYPE_TONE[k]} /><span>{typeLabel(k)}</span><small>{counts.get(k)}</small></Link>)}
+        <Link className={!type ? 'on' : ''} href={href({ type: undefined })} aria-current={!type ? 'page' : undefined}><Glass k="all" /><span>{d.all}</span><small>{[...counts.values()].reduce((x, y) => x + y, 0)}</small></Link>
+        {(['perfume', 'oil', 'musk', 'coffret'] as const).filter((k) => (counts.get(k) ?? 0) > 0).map((k) => <Link key={k} className={type === k ? 'on' : ''} href={href({ type: type === k ? undefined : k })} aria-current={type === k ? 'page' : undefined}><Glass k={k} /><span>{typeLabel(k)}</span><small>{counts.get(k)}</small></Link>)}
       </nav>
       <div className="m-shop-grid">
         <aside className="m-side" aria-label={d.filters}>

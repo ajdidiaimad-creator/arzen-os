@@ -26,11 +26,11 @@ export function LoyaltyClub({ loyalty: L, referral: R, lang }: { loyalty: any; r
   ].filter(Boolean) as string[];
   const steps = [
     { t: ar ? 'سجّل برقمك' : (lang === 'en' ? 'Sign up' : 'Inscrivez-vous'), s: ar ? 'رقم التيليفون كافي' : (lang === 'en' ? 'Your phone number is enough' : 'Votre numéro suffit'),
-      i: <Glass k="phone" tone="emerald" size="lg" /> },
+      i: <Glass k="phone" size="lg" /> },
     { t: ar ? 'طلب عطورك' : (lang === 'en' ? 'Order' : 'Commandez'), s: order ? (ar ? `كل طلب = ${order}` : (lang === 'en' ? `Every order = ${order}` : `Chaque commande = ${order}`)) : null,
-      i: <Glass k="bag" tone="onyx" size="lg" /> },
+      i: <Glass k="bag" size="lg" /> },
     { t: ar ? 'خوذ هديتك' : (lang === 'en' ? 'Get your gift' : 'Recevez votre cadeau'), s: null, lines: gifts, gift: true,
-      i: <Glass k="coffret" tone="gold" size="lg" /> },
+      i: <Glass k="coffret" size="lg" /> },
   ];
   return (
     <section className="lw" aria-label={ar ? 'كيفاش تربح هديتك' : (lang === 'en' ? 'How to earn your gift' : 'Comment gagner votre cadeau')}>
