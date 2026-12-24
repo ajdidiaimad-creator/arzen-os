@@ -119,10 +119,12 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
       BX = cx; BY = base; BT = tgt; BW = tgt * 0.17;
       return { sz, x: cx - c * sz, y: base - b * sz };
     };
+    // pale sets on wide screens use a wide picture: the photo plus its own wall and table, carried on out of focus
+    const WIDE = light && !PH, OFF = rtl ? 0.6 : 1.9;
     const put = (im: HTMLElement, j: number, k = 1) => {
-      const f = frameOf(j), sz = f.sz * k;
-      im.style.width = im.style.height = sz + 'px';
-      im.style.transform = `translate3d(${(BX - (BX - f.x) * k).toFixed(1)}px,${(BY - (BY - f.y) * k).toFixed(1)}px,0)`;
+      const f = frameOf(j), sz = f.sz * k, x = BX - (BX - f.x) * k;
+      im.style.width = (WIDE ? sz * 3.5 : sz) + 'px'; im.style.height = sz + 'px';
+      im.style.transform = `translate3d(${(WIDE ? x - OFF * sz : x).toFixed(1)}px,${(BY - (BY - f.y) * k).toFixed(1)}px,0)`;
     };
 
     // ---- mist (spray) — an atomiser burst: ~0.3 s of very fine droplets leave the nozzle fast, air drag slows them,
@@ -247,7 +249,7 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
           el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
           const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
           imgs.forEach((im, j) => {
-            if (j === i) { put(im, j, 1.03 - 0.03 * ease((u - 0.3) / 3.2)); set(im, 'opacity', '1'); set(im, 'zIndex', '2'); set(im, 'wp', w >= 1 ? '300%' : front.toFixed(0) + '%'); }
+            if (j === i) { put(im, j, 1.03 - 0.03 * ease((u - 0.3) / 3.2)); set(im, 'opacity', '1'); set(im, 'zIndex', '2'); set(im, 'wp', w >= 1 ? '300%' : (WIDE ? (60 + front) / 3.5 : front).toFixed(0) + '%'); }
             else if (j === pv && w < 1) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
             else set(im, 'opacity', '0');
           });
@@ -310,7 +312,10 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
       <div className="hmo-stage" aria-hidden>
         {look === 'film'
           ? [0, 1].map((k) => <img key={k} className="hmo-L" src={IMG(shots[0].img)} alt="" fetchPriority={k === 0 ? 'high' : 'auto'} decoding="async" />)
-          : shots.map((s, k) => <img key={s.img} className="hmo-L" src={IMG(s.img)} srcSet={look === 'spray' ? SRCSET(s.img) : undefined} sizes={look === 'spray' ? '(max-width: 700px) 92vw, 115vh' : undefined} alt="" fetchPriority={k === 0 ? 'high' : 'low'} decoding="async" />)}
+          : shots.map((s, k) => {
+            const img = <img key={s.img} className="hmo-L" src={IMG(s.img)} srcSet={look === 'spray' ? SRCSET(s.img) : undefined} sizes={look === 'spray' ? '(max-width: 700px) 92vw, 115vh' : undefined} alt="" fetchPriority={k === 0 ? 'high' : 'low'} decoding="async" />;
+            return light ? <picture key={s.img}><source media="(min-width: 700px)" srcSet={`/hero-motion/${s.img}-${rtl ? 'wl' : 'wr'}.webp`} />{img}</picture> : img;
+          })}
       </div>
       {look === 'spray' && <><canvas className="hmo-mist" aria-hidden /><canvas className="hmo-drops" aria-hidden /></>}
       <div className="hmo-fade" aria-hidden /><div className="hmo-vig" aria-hidden />
