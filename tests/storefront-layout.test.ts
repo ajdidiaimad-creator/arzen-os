@@ -32,7 +32,8 @@ describe('hero look (ADR-102)', () => {
     expect(normalizeLayout({}).hero.fx).toBe('spray');
     expect(normalizeLayout({ hero: { fx: 'both' } }).hero.fx).toBe('both');
     expect(normalizeLayout({ hero: { fx: 'x' } }).hero.fx).toBe('spray');
-    expect(normalizeLayout({ hero: { spray: 'osma' } }).hero.spray).toBe('osma');
+    expect(normalizeLayout({ hero: { spray: 'night' } }).hero.spray).toBe('night');
+    expect(normalizeLayout({ hero: { spray: 'osma' } }).hero.spray).toBe('amber');
     expect(normalizeLayout({ hero: { spray: 'x' } }).hero.spray).toBe('amber');
     expect(normalizeLayout({ hero: { look: 'worlds' } }).hero.look).toBe('worlds');
     expect(normalizeLayout({ hero: { look: 'classic' } }).hero.look).toBe('classic');

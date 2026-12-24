@@ -134,8 +134,6 @@ const SPRAYS: [HomeLayout['hero']['spray'], string, string, string][] = [
   ['amber', 'كهرمان التبغ', 'إبراق: Jamaican، Mexican، Cuban Tobacco', '/hero-motion/jamaican-tobacco-m.webp'],
   ['jewels', 'جواهر', 'إبراق: Emerald، Sapphire، Balas Rose، Purple Heart', '/hero-motion/emerald-soul-diamond-m.webp'],
   ['night', 'ليل البحر', 'إبراق: Spanish، Brazilian، Black Diamond Incense', '/hero-motion/spanish-tobacco-m.webp'],
-  ['dukhni', 'قصر دخون', 'دخون: زمرد، برايفت، كحيلان، كوتور، كوين (خاص إذن الدار)', '/hero-motion/dukhni-zomorod-m.webp'],
-  ['osma', 'نور أوسما', 'أوسما: أمالفي، روزا، بيبي بينك، بودري، مسك فلاور (خاص إذن الدار)', '/hero-motion/osma-amalfi-m.webp'],
 ];
 const FXS: [HomeLayout['hero']['fx'], string, string][] = [
   ['spray', 'الرشّة', 'رذاذ ناعم كيدور بالقرعة'],
