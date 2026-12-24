@@ -4019,3 +4019,7 @@ html[dir=ltr] .hst-img::after{background:linear-gradient(90deg,#faf4ea 0%,rgba(2
 .hmo-B,.hmo-P{position:absolute;left:0;top:0;max-width:none;opacity:0;pointer-events:none;will-change:transform,opacity}
 .hmo-B{z-index:4}
 .hmo-P{height:auto}
+
+/* ADR-107: the dark spray scenes carried on across the hero */
+.hmo-amb{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hmo-ph .hmo-amb{display:none}

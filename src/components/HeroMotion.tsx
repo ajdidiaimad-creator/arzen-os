@@ -232,6 +232,59 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
       hx.globalAlpha = dx.globalAlpha = 1; hx.globalCompositeOperation = dx.globalCompositeOperation = 'source-over';
     };
 
+    // ---- the scene carried on across the whole hero (dark sets, wide screens): the photo's own wall and floor colours,
+    // read from its edge on the text side, continue to the far edge; the floor keeps one line with a sheen of the scene's
+    // light, the light itself reaches across, and slow smoke drifts through, calmer behind the words. Nothing is mirrored.
+    const cvA = q<HTMLCanvasElement>('.hmo-amb'), ax = cvA?.getContext('2d');
+    const hexRgb = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+    const pal = shots.map((s) => { const b = hexRgb(s.bg); return { wall: b, floor: b.map((v) => v * 1.3), ok: false }; });
+    const readEdge = (j: number) => {
+      const im = imgs[j].tagName === 'IMG' ? imgs[j] : imgs[j].querySelector('img'); if (!im || !im.complete || !im.naturalWidth) return;
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d', { willReadFrequently: true })!;
+        g.drawImage(im, 0, 0, 64, 64); const base = SB[j][2], x0 = rtl ? 56 : 2;
+        const avg = (y0: number, y1: number) => { const d = g.getImageData(x0, y0, 6, Math.max(1, y1 - y0)).data, m = [0, 0, 0]; for (let k = 0; k < d.length; k += 4) { m[0] += d[k]; m[1] += d[k + 1]; m[2] += d[k + 2]; } return m.map((v) => v / (d.length / 4)); };
+        pal[j] = { wall: avg(16, 40).map((v) => v * 0.8), floor: avg(Math.min(62, Math.round(base * 64) + 1), Math.min(64, Math.round(base * 64) + 4)), ok: true };
+      } catch { /* keep the scene colour */ }
+    };
+    const smoke = Array.from({ length: 12 }, () => [rnd(), rnd(), rnd(), rnd()]);
+    const lerpC = (a: number[], b: number[], k: number) => a.map((v, n) => Math.round(v + (b[n] - v) * k));
+    const ambient = (j: number, pj: number, k: number, t: number) => {
+      if (!ax) return;
+      const hw = Math.ceil(W / LQ), hh = Math.ceil(H / LQ);
+      if (cvA.width !== hw || cvA.height !== hh) { cvA.width = hw; cvA.height = hh; }
+      ax.setTransform(1, 0, 0, 1, 0, 0); ax.clearRect(0, 0, hw, hh);
+      if (PH || light) return;
+      if (!pal[j].ok) readEdge(j); if (!pal[pj].ok) readEdge(pj);
+      ax.setTransform(1 / LQ, 0, 0, 1 / LQ, 0, 0);
+      const wl = lerpC(pal[pj].wall, pal[j].wall, k), fl = lerpC(pal[pj].floor, pal[j].floor, k);
+      const g0 = tint[pj].split(',').map(Number), g1 = tint[j].split(',').map(Number), gl = lerpC(g0, g1, k).join(',');
+      const far = rtl ? W : 0, hz = BY - BT * 0.03, c = (a: number[], m: number, al = 1) => `rgba(${a.map((v) => Math.round(v * m)).join(',')},${al})`;
+      // wall: the photo's edge colour, deepening towards the far side and the top
+      let gr = ax.createLinearGradient(BX, 0, far, 0); gr.addColorStop(0, c(wl, 1)); gr.addColorStop(0.55, c(wl, 0.82)); gr.addColorStop(1, c(wl, 0.6));
+      ax.fillStyle = gr; ax.fillRect(0, 0, W, hz);
+      gr = ax.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, c(wl, 0.45, 0.7)); gr.addColorStop(0.45, c(wl, 0.45, 0)); ax.fillStyle = gr; ax.fillRect(0, 0, W, hz);
+      // floor: one line across, the photo's floor colour falling into shadow towards the viewer
+      gr = ax.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, c(fl, 1)); gr.addColorStop(1, c(fl, 0.55)); ax.fillStyle = gr; ax.fillRect(0, hz, W, H - hz);
+      gr = ax.createLinearGradient(BX, 0, far, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.3)'); ax.fillStyle = gr; ax.fillRect(0, hz, W, H - hz);
+      ax.globalCompositeOperation = 'lighter';
+      // the scene's light reaching across, and its sheen along the floor line and reflection on the floor
+      const lx = BX + (far - BX) * 0.35, ly = BY - BT * 0.55;
+      let rg = ax.createRadialGradient(lx, ly, 0, lx, ly, W * 0.55); rg.addColorStop(0, `rgba(${gl},0.09)`); rg.addColorStop(1, `rgba(${gl},0)`); ax.fillStyle = rg; ax.fillRect(0, 0, W, H);
+      gr = ax.createLinearGradient(BX, 0, far, 0); gr.addColorStop(0, `rgba(${gl},0.3)`); gr.addColorStop(0.6, `rgba(${gl},0.1)`); gr.addColorStop(1, `rgba(${gl},0)`);
+      ax.fillStyle = gr; ax.fillRect(0, hz - 2, W, 4);
+      ax.save(); ax.translate(lx, hz + (H - hz) * 0.35); ax.scale(1, 0.12); rg = ax.createRadialGradient(0, 0, 0, 0, 0, W * 0.35); rg.addColorStop(0, `rgba(${gl},0.12)`); rg.addColorStop(1, `rgba(${gl},0)`); ax.fillStyle = rg; ax.fillRect(-W, -W, W * 2, W * 2); ax.restore();
+      // slow smoke in the scene's light, thinner behind the words
+      const pf = sprites[j].puff;
+      smoke.forEach(([a, b, r, v]) => {
+        const span = W * 1.3, x = ((a * span + t * (10 + v * 14) * (rtl ? 1 : -1)) % span + span) % span - W * 0.15;
+        const y = T0 + (H - T0) * (0.15 + b * 0.55) + Math.sin(t * 0.2 + a * 9) * 20, rr = H * (0.22 + r * 0.25);
+        const toText = Math.min(1, Math.abs(x - BX) / (W * 0.6));
+        ax.globalAlpha = 0.05 * (1 - 0.55 * toText); ax.drawImage(pf, x - rr * 1.6, y - rr, rr * 3.2, rr * 2);
+      });
+      ax.globalAlpha = 1; ax.globalCompositeOperation = 'source-over';
+    };
+
     let R: (t: number) => void = () => {};
     if (look === 'film') {
       const [A, B] = imgs;
@@ -270,7 +323,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
             else if (MIST && j === pv && w < 1) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
             else set(im, 'opacity', '0');
           });
-          frameOf(i); if (MIST) mist(u, i, cyc);
+          frameOf(i); if (!light) ambient(i, pv, MIST ? w : ease(u / 0.6), t); if (MIST) mist(u, i, cyc);
           if (NOTE) {
             // one tilted ring round the bottle: every piece on the same path, evenly spaced, one calm speed.
             // It opens out once the bottle is there and, before the change, speeds up and closes in on the bottle.
@@ -353,6 +406,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
   return (
     <section ref={root} className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
       <div className="hmo-stage" aria-hidden>
+        {look === 'spray' && !kit.light && <canvas className="hmo-amb" />}
         {look === 'film'
           ? [0, 1].map((k) => <img key={k} className="hmo-L" src={IMG(shots[0].img)} alt="" fetchPriority={k === 0 ? 'high' : 'auto'} decoding="async" />)
           : shots.map((s, k) => {
