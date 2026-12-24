@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 import { HeroMonument } from '@/components/HeroMonument';
 import { HeroIdeas } from '@/components/HeroIdeas';
+import { HeroSix } from '@/components/HeroSix';
 
 /**
  * The owner's reference layout (white, big two-line headline, changing scent word, one button and a link),
@@ -113,7 +114,7 @@ function Slides({ list }: { list: string[] }) {
 /** Hero lettering previews (ADR-098). carve: logo and headline engraved in the palace stone, gold inside, a slow light passing;
  *  callig: the headline as one gold calligraphy piece written right to left, the logo small above;
  *  thread: a gold thread comes in from the silk and writes ARZEN, then the headline. */
-export type HeroLook = 'carve' | 'callig' | 'thread' | 'monument' | 'print' | 'smoke' | 'amber';
+export type HeroLook = 'carve' | 'callig' | 'thread' | 'monument' | 'print' | 'smoke' | 'amber' | 'door' | 'dunes' | 'magazine' | 'word' | 'stars' | 'seal';
 const LOOK_TITLE: Record<'carve' | 'callig' | 'thread', [string, string]> = { carve: ['ريحتك', 'كتبقى من بعدك'], callig: ['عطرك', 'بصمتك'], thread: ['قبل ما تهضر،', 'ريحتك هضرات'] };
 
 function CarvedLogo() {
@@ -138,8 +139,9 @@ export function HeroLux({ lang, bg, slides = [], text = {}, look }: { lang: Lang
   const [w, setW] = useState(0);
   // with a background, it runs from the very top: the bar, header and menu go see-through over it until the visitor scrolls
   const idea = look === 'print' || look === 'smoke' || look === 'amber';
+  const six = look === 'door' || look === 'dunes' || look === 'magazine' || look === 'word' || look === 'stars' || look === 'seal';
   useEffect(() => {
-    if (!bg || idea) return;
+    if (!bg || idea || six) return;
     const html = document.documentElement, hdr = document.querySelector<HTMLElement>('.m-header');
     if (!hdr) return;
     const size = () => html.style.setProperty('--hdr-h', `${hdr.offsetHeight}px`);
@@ -148,13 +150,18 @@ export function HeroLux({ lang, bg, slides = [], text = {}, look }: { lang: Lang
     const ro = new ResizeObserver(size); ro.observe(hdr);
     window.addEventListener('scroll', scroll, { passive: true });
     return () => { html.classList.remove(`hdr-over-${bg}`); html.style.removeProperty('--hdr-h'); hdr.classList.remove('hdr-solid'); ro.disconnect(); window.removeEventListener('scroll', scroll); };
-  }, [bg, idea]);
+  }, [bg, idea, six]);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = setInterval(() => setW((x) => x + 1), 2800);
     return () => clearInterval(t);
   }, []);
 
+  const tx = {
+    kick: text.kick || (ar ? 'دار العطور الخليجية · المغرب' : lang === 'en' ? 'House of Gulf perfumes · Morocco' : 'Maison de parfums du Golfe · Maroc'),
+    cta: text.cta || (ar ? 'اكتشف المجموعة' : lang === 'en' ? 'Discover the collection' : 'Découvrir la collection'),
+    link: text.link || (ar ? 'لقى عطرك ف60 ثانية' : lang === 'en' ? 'Your perfume in 60 s' : 'Votre parfum en 60 s') };
+  if (six) return <HeroSix lang={lang} look={look} text={tx} />;
   if (idea) return <HeroIdeas lang={lang} look={look} text={{
     kick: text.kick || (ar ? 'دار العطور الخليجية · المغرب' : lang === 'en' ? 'House of Gulf perfumes · Morocco' : 'Maison de parfums du Golfe · Maroc'),
     cta: text.cta || (ar ? 'اكتشف المجموعة' : lang === 'en' ? 'Discover the collection' : 'Découvrir la collection'),

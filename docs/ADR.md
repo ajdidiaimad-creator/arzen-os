@@ -537,3 +537,8 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
 - smoke: dark room, an ember in a small burner, a thin wisp, and smoke particles that rise, gather into the word ARZEN (sampled from the logo), hold and drift away on a 13 s loop; headline «الريحة ما كتشافش، كتتحس».
 - amber: the screen as the inside of the bottle — amber liquid, light that follows the pointer (drifts on phones), caustic ribbons, rising bubbles, the logo bent by the liquid; headline «قطرة وحدة كتكفي».
 - Same two buttons. The header is not laid over these heroes. Current hero unchanged until chosen.
+
+## ADR-101 — Six more hero ideas built live + a preview switcher
+- Context: after the six picture mockups, the owner asked to see them all («طلهم كلهم اشوفهم»).
+- Decision: ?hero=door|dunes|magazine|word|stars|seal built as real heroes (src/components/HeroSix.tsx, CSS root class `hsx` because `.hx` is already used elsewhere): door — the logo's A (exact crop from the official logo) in gold with light breathing through it; dunes — sand seen from above, drifting wind ripples, ARZEN pressed into the sand; magazine — ARZEN masthead, a real Ibraq campaign picture (no person), cover lines; word — the whole word «بصمتك», huge and readable, filled with the Laverne flowers-and-bottles picture panning slowly; stars — a twinkling sky where ARZEN is drawn star to star; seal — an ivory envelope with a red ARZEN wax seal that opens and leads to the shop.
+- A dark preview-only bar (HeroSwitcher) appears on the home page whenever ?hero= is present and links the current hero and all nine ideas. The real home page (no parameter) is unchanged.

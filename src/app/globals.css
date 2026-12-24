@@ -3734,3 +3734,99 @@ html[dir=ltr] .hi-b{font-family:var(--font-lat);font-weight:600;font-size:clamp(
   .hi-ctas{justify-content:center;gap:14px;margin-top:16px}
 }
 .hi-smoke .hi-btn span,.hi-amber .hi-btn span{color:inherit}
+
+/* ADR-101 · six more hero ideas (?hero=door|dunes|magazine|word|stars|seal) + preview switcher */
+.hsx{position:relative;overflow:hidden;height:max(600px,min(calc(100svh - 190px),860px))}
+.hx-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hx-wrap{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.hx-copy{max-width:min(46%,600px)}
+.hx-kick{font-size:13px;font-weight:700;letter-spacing:.14em}
+.hsx h1{margin:14px 0 0;display:flex;flex-direction:column;line-height:1.02}
+.hx-a{font-size:clamp(26px,2.6vw,38px);font-weight:500;margin-bottom:8px}
+.hx-b{font-size:clamp(60px,6.6vw,104px);font-weight:800;letter-spacing:-.01em}
+html[dir=ltr] .hx-b{font-family:var(--font-lat);font-weight:600}
+.hx-ctas{display:flex;gap:24px;align-items:center;margin-top:28px;flex-wrap:wrap}
+.hsx .hp-btn{height:54px}.hsx .hx-btn span{color:inherit}
+/* door */
+.hx-door{background:radial-gradient(70% 90% at 28% 55%,#3a2a1c,#120d09 70%);color:#f1e6d2}
+.hx-door .hx-kick{color:#c9a15c}.hx-door .hx-a{color:#d8c4a0}.hx-door .hx-btn{background:#e2c27e;color:#1a130c}.hx-door .hx-link{color:#e9dcc6;border-color:#e9dcc6}
+.hx-A{position:absolute;left:8%;top:6%;height:84%;aspect-ratio:232/214;-webkit-mask:url(/brand/arzen-logo.png) 0 0/auto 154.2% no-repeat;mask:url(/brand/arzen-logo.png) 0 0/auto 154.2% no-repeat;background:linear-gradient(100deg,#4e3718,#a37b3c 30%,#f0d9a0 46%,#b8914f 60%,#5a401c)}
+.hx-light{position:absolute;left:10%;top:30%;width:36%;height:70%;background:radial-gradient(50% 60% at 45% 70%,rgba(255,232,180,.95),rgba(255,196,110,.5) 40%,rgba(255,170,80,0) 75%);filter:blur(10px);animation:hx-pulse 5s ease-in-out infinite}
+@keyframes hx-pulse{50%{opacity:.75;transform:scale(1.04)}}
+.hx-floor{position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(180deg,rgba(255,210,140,.12),transparent)}
+/* dunes */
+.hx-dunes{background:#d4a868;color:#2b1d0e}.hx-dunes .hx-wrap{justify-content:flex-end;padding-bottom:64px}.hx-dunes .hx-kick{color:#6b4a22}
+.hx-dunes .hx-btn{background:#2b1d0e;color:#f6e7c8}.hx-dunes .hx-link{color:#2b1d0e;border-color:#2b1d0e}
+.hx-dunes .hx-b{text-shadow:0 2px 0 rgba(255,240,210,.4)}
+/* stars */
+.hx-stars{background:radial-gradient(80% 90% at 30% 20%,#1c2340,#0a0d1c 70%);color:#eef0f6}.hx-stars .hx-wrap{justify-content:flex-end;padding-bottom:64px}
+.hx-stars .hx-kick{color:#d9b871}.hx-stars .hx-b{color:#d9b871}.hx-stars .hx-btn{background:#d9b871;color:#0a0d1c}.hx-stars .hx-link{color:#eef0f6;border-color:#eef0f6}
+/* big word: the whole word, huge, with the flowers and bottles inside */
+.hx-word{background:#f7f1e6;color:#15120e}
+.hx-big{position:absolute;inset-inline:2%;top:2%;text-align:center;font-size:min(23vw,40vh);font-weight:800;line-height:1.1;letter-spacing:-.02em;background:url(/film/laverne-2.webp) 40% 50%/cover;-webkit-background-clip:text;background-clip:text;color:transparent;filter:saturate(1.15) contrast(1.05);animation:hx-pan 24s ease-in-out infinite alternate}
+@keyframes hx-pan{to{background-position:60% 40%}}
+.hx-word .hx-wrap{justify-content:flex-end;padding-bottom:56px}.hx-word .hx-kick{color:#9a7a45}.hx-word .hx-a{color:#7a6650}
+.hx-word h1{flex-direction:row;align-items:baseline;gap:12px}.hx-word .hx-a{font-size:36px;margin:0}.hx-word .hx-b{font-size:44px}
+.hx-word .hx-btn{background:#15120e;color:#f7f1e6}
+/* seal */
+.hx-seal{background:radial-gradient(90% 90% at 50% 40%,#efe6d6,#d9ccb6);color:#2a1b12}
+.hx-env{position:absolute;left:9%;top:14%;width:min(48%,700px);aspect-ratio:700/470;background:linear-gradient(160deg,#fbf6ec,#efe5d2);box-shadow:0 40px 80px -30px rgba(70,45,20,.45);border-radius:6px;overflow:visible;transform:rotate(-4deg)}
+.hx-fl{position:absolute;inset:0}
+.hx-fl-l{background:linear-gradient(90deg,#efe5d2,#f7f0e3);clip-path:polygon(0 0,0 100%,50% 52%)}
+.hx-fl-r{background:linear-gradient(270deg,#ece0cb,#f6efe2);clip-path:polygon(100% 0,100% 100%,50% 52%)}
+.hx-fl-b{background:linear-gradient(0deg,#e8dac2,#f3eadb);clip-path:polygon(0 100%,100% 100%,50% 48%)}
+.hx-fl-t{bottom:auto;height:57%;background:linear-gradient(180deg,#f4ecdc,#e9dcc4);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .8s cubic-bezier(.5,0,.2,1);filter:drop-shadow(0 4px 6px rgba(0,0,0,.15))}
+.hx-seal.is-open .hx-fl-t{transform:rotateX(180deg)}
+.hx-sealbtn{position:absolute;left:calc(9% + min(48%,700px)/2 - 95px);top:calc(14% + min(48%,700px)*470/700*.52 - 70px);width:190px;height:190px;border:0;background:none;cursor:pointer;transform:rotate(-4deg);transition:transform .3s,opacity .5s;z-index:4}
+.hx-sealbtn:hover{transform:rotate(-4deg) scale(1.05)}
+.hx-seal.is-open .hx-sealbtn{opacity:0;transform:rotate(20deg) translateY(40px)}
+.hx-wax{position:absolute;inset:0;border-radius:47% 53% 50% 50%/52% 48% 52% 48%;background:radial-gradient(60% 60% at 38% 32%,#b2333a,#7a141b 60%,#4e0a10);box-shadow:0 10px 20px -6px rgba(60,0,0,.6),inset 0 -6px 12px rgba(0,0,0,.35),inset 0 6px 10px rgba(255,160,160,.25)}
+.hx-ring{position:absolute;inset:22px;border-radius:50%;box-shadow:inset 0 3px 6px rgba(0,0,0,.45),0 2px 2px rgba(255,170,170,.3);background:radial-gradient(60% 60% at 40% 35%,#9e2530,#6a1017)}
+.hx-stamp{position:absolute;left:36px;right:36px;top:72px;height:46px;background:#4a0a10;-webkit-mask:url(/brand/arzen-logo.png) center/contain no-repeat;mask:url(/brand/arzen-logo.png) center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(255,170,170,.45)) drop-shadow(0 -1px 0 rgba(0,0,0,.5))}
+.hx-seal .hx-kick{color:#8c1d24}.hx-seal .hx-a{color:#7a6650}.hx-seal .hx-btn{background:#7a141b;color:#fbf6ec}
+/* magazine */
+.hx-mag{background:#ece4d6;color:#141110}
+.hx-mast{position:absolute;left:4%;right:4%;top:3%;height:20%;background:#141110;-webkit-mask:url(/brand/arzen-word.svg) center/contain no-repeat;mask:url(/brand/arzen-word.svg) center/contain no-repeat}
+.hx-issue{position:absolute;top:2.5%;left:3%;font:600 13px var(--font-lat),serif;letter-spacing:.3em}
+.hx-img{position:absolute;left:23%;width:54%;top:25%;bottom:0;background:url(/film/ibraq-2.webp) center 30%/cover}
+.hx-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(236,228,214,0) 70%,rgba(236,228,214,1))}
+.hx-left{position:absolute;left:3.5%;top:36%;width:18%;z-index:3}
+.hx-left .hx-kick{color:#8c1d24}.hx-left .hx-b{font-size:clamp(44px,5vw,76px);line-height:.95;color:#8c1d24}
+.hx-left .hx-ctas{flex-direction:column;align-items:flex-start;gap:16px}.hx-left .hx-btn{background:#141110;color:#ece4d6;height:50px;font-size:15px}
+.hx-lines{position:absolute;right:3.5%;top:36%;width:19%}
+.hx-lines p{font-size:15px;font-weight:500;line-height:1.4;margin:0 0 24px;border-top:1px solid #141110;padding-top:10px}
+.hx-lines b{display:block;font-size:clamp(20px,2vw,30px);font-weight:800;line-height:1.05;margin-bottom:6px}
+/* switcher */
+.hx-switch{position:relative;z-index:5;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px 16px;background:#15120e;color:#e9dcc6;scrollbar-width:none}
+.hx-switch::-webkit-scrollbar{display:none}
+.hx-switch-t{font-size:13px;font-weight:700;color:#b8914f;white-space:nowrap;margin-inline-end:6px}
+.hx-switch a{white-space:nowrap;font-size:13px;font-weight:700;color:#e9dcc6;padding:7px 12px;border-radius:999px;border:1px solid rgba(233,220,198,.25);display:inline-flex;gap:6px;align-items:center;text-decoration:none}
+.hx-switch a i{font-style:normal;color:#b8914f}
+.hx-switch a.on{background:#d9b871;color:#15120e;border-color:#d9b871}.hx-switch a.on i{color:#15120e}
+@media (max-width:760px){
+  .hsx{height:600px}
+  .hx-wrap{justify-content:flex-end;align-items:center;text-align:center;padding-bottom:34px}
+  .hx-copy{max-width:100%}.hsx h1{align-items:center}
+  .hx-a{font-size:22px}.hx-b{font-size:clamp(46px,13vw,60px)}
+  .hx-ctas{justify-content:center;gap:14px;margin-top:16px}
+  .hx-A{left:50%;transform:translateX(-50%);top:4%;height:46%}.hx-light{left:22%;top:12%;width:56%;height:44%}
+  .hx-dunes .hx-wrap,.hx-stars .hx-wrap,.hx-word .hx-wrap{padding-bottom:34px}
+  .hx-big{top:6%;font-size:30vw}
+  .hx-word h1{flex-direction:column;align-items:center;gap:0}.hx-word .hx-a{font-size:24px}.hx-word .hx-b{font-size:40px}
+  .hx-env{left:8%;width:84%;top:5%}
+  .hx-sealbtn{left:calc(50% - 60px);top:calc(5% + 84vw*470/700*.52 - 50px);width:120px;height:120px}
+  .hx-ring{inset:14px}.hx-stamp{left:22px;right:22px;top:45px;height:30px}
+  .hx-mast{top:2%;height:11%}.hx-issue{display:none}
+  .hx-img{left:0;width:100%;top:13%;bottom:46%}
+  .hx-left{left:0;right:0;width:auto;top:auto;bottom:24px;text-align:center}.hx-left h1{align-items:center}.hx-left .hx-ctas{align-items:center}
+  .hx-left .hx-b{font-size:48px}
+  .hx-lines{display:none}
+}
+
+.hx-door .hx-b{color:#f6ead4}
+.hsx .hx-btn{white-space:nowrap}
+@media (max-width:760px){
+  .hx-A{height:36%;top:3%}.hx-light{top:8%;height:36%}
+  .hx-big{top:16%;font-size:31vw}
+  .hx-seal .hx-ctas,.hx-door .hx-ctas{flex-direction:column}
+}
