@@ -1,5 +1,5 @@
 import sys; sys.path.insert(0,'/root/r')
-from scenery import *; from dolls import figure,GREEN,RED
+from scenery import *; from dolls import figure
 who,sea,q=sys.argv[1:4]; reset(); W=sea=='winter'
 if W:
     world('#9fc2ea','#ffe6c8',1.0); g,at=ground(-9,9,-3.2,24,[(0,0,.05,1.6),(-2.6,2.4,.5,2),(2.8,2.6,.5,2)],res=(520,300),amp=.09)
@@ -20,11 +20,11 @@ else:
         for j in range(2):
             o=box((i*.3+(.15 if j else 0),2.17,.02+j*.15),(.2,.04,.2),tl[(i*3+j)%4],bev=.008); o.rotation_euler=(0,math.pi/4,0); o.location.z=.14+j*.15; o.location.x-=.1
 if who in 'mw':
-    e,h=figure(who,wave=who=='m',pal=GREEN if who=='m' else RED); e.location=(0,0,at(0,0)-.015); e.rotation_euler=(0,0,.10 if who=='m' else -.08); h.rotation_euler=(.03,0,.06 if who=='m' else -.10)
+    e,h=figure(who,wave=who=='m'); e.location=(0,0,at(0,0)-.015); e.rotation_euler=(0,0,.10 if who=='m' else -.08); h.rotation_euler=(.03,0,.06 if who=='m' else -.10)
     s=-1 if who=='w' else 1; lantern((.80*s,-.18,at(.8*s,-.18)-.02),.72,6 if W else 5,.3)
 else:
-    e,h=figure('m',pal=GREEN); e.location=(.47,.06,at(.47,.06)-.015); e.rotation_euler=(0,0,-.32); h.rotation_euler=(.03,0,-.22)
-    e,h=figure('w',pal=RED); e.location=(-.50,-.04,at(-.5,0)-.015); e.rotation_euler=(0,0,.28); h.rotation_euler=(.03,0,.20)
+    e,h=figure('m'); e.location=(.47,.06,at(.47,.06)-.015); e.rotation_euler=(0,0,-.32); h.rotation_euler=(.03,0,-.22)
+    e,h=figure('w'); e.location=(-.50,-.04,at(-.5,0)-.015); e.rotation_euler=(0,0,.28); h.rotation_euler=(.03,0,.20)
     lantern((.0,-.72,at(0,-.72)-.02),.50,4,.3)
 if W:
     area((-4,-5,5),(0,0,.9),2.6,620,'#ffe6c6'); area((5,-2,3.5),(0,0,1),3,170,'#cfe0ff'); area((2.5,5,5),(0,0,1.2),3,520,'#ffd9ae')
