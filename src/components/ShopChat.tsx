@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import { ProductCard } from './ProductCard';
-import { Sym } from './Glass';
 import type { Lang } from '@/lib/i18n';
 
 type M = { role: 'user' | 'assistant'; text: string; products?: any[]; handover?: boolean };
@@ -46,7 +45,7 @@ export function ShopChat({ lang }: { lang: Lang }) {
   const starters = ar ? ['بغيت عطر رجالي فخم تحت 500 درهم', 'عطر هدية لمراتي', 'شنو الفرق بين إبراق وعساف؟', 'عندي مشكل فالطلب ديالي'] : lang === 'en' ? ['A strong men’s perfume under 500 MAD', 'A gift idea for her', 'Ibraq or Assaf: what’s the difference?', 'A problem with my order'] : ['Un parfum homme intense < 500 DH', 'Idée cadeau pour elle', 'Différence Ibraq / Assaf ?', 'Problème avec ma commande'];
   return (
     <>
-      <button type="button" className="chat-fab" aria-label={ar ? 'مساعد ARZEN' : (lang === 'en' ? 'ARZEN assistant' : 'Assistant ARZEN')} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '×' : <><span className="fab-bottle" aria-hidden><Sym k="perfume" size={22} /><span className="tc-mist"><i /><i /><i /></span></span>{ar ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil')}</>}</button>
+      <button type="button" className="chat-fab" aria-label={ar ? 'مساعد ARZEN' : (lang === 'en' ? 'ARZEN assistant' : 'Assistant ARZEN')} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '×' : <><span className="fab-bottle" aria-hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><rect x="7" y="9" width="10" height="11" rx="2.5" /><path d="M10 9V6.5h4V9" /><path d="M9.5 4.5h5" /><path d="M10 14h4" /></svg><span className="tc-mist"><i /><i /><i /></span></span>{ar ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil')}</>}</button>
       {open && (
         <section className="chat-box" role="dialog" aria-label={ar ? 'مساعد المبيعات' : 'Assistant'} dir={ar ? 'rtl' : 'ltr'}>
           <header><b>ARZEN</b> <span className="muted">{ar ? 'مستشار العطور — يجيب من المتوفر فعليًا' : (lang === 'en' ? 'Advisor — answers from real stock' : 'Conseiller — répond selon le stock réel')}</span></header>

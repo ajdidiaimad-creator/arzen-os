@@ -30,7 +30,6 @@ import { DecantLast } from '@/components/DecantLast';
 import { DecantLast2, type LastLook } from '@/components/DecantLast2';
 import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
-import { Glass } from '@/components/Glass';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
 import { tr } from '@/lib/en';
@@ -183,7 +182,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             ['/build', ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets'), ar ? 'جمع عطور فباقة وحدة' : (lang === 'en' ? 'Put several perfumes together in one set' : 'Réunissez plusieurs parfums en un coffret')],
             ['/cart', ar ? 'تغليف ورسالة' : (lang === 'en' ? 'Wrap and message' : 'Emballage et message'), ar ? 'تغليف هدية، رسالة باسمك، وإخفاء الثمن، كتختارهم فالسلة' : (lang === 'en' ? 'Gift wrap, your message and hidden prices, chosen in the cart' : 'Emballage cadeau, votre message et prix masqués, au panier')],
           ].map(([href, t1, t2], k) => (
-            <Link key={href} href={href} className="hg-card" data-reveal style={{ transitionDelay: `${k * 90}ms` }}><Glass k={(['finder', 'sets', 'letter'] as const)[k]} /><b>{t1}</b><span>{t2}</span><i aria-hidden>{ar ? '←' : '→'}</i></Link>
+            <Link key={href} href={href} className="hg-card" data-reveal style={{ transitionDelay: `${k * 90}ms` }}><span className="hg-n">{`0${k + 1}`}</span><b>{t1}</b><span>{t2}</span><i aria-hidden>{ar ? '←' : '→'}</i></Link>
           ))}
         </div>
       </section>

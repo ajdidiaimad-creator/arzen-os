@@ -591,9 +591,3 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
 - Change: a soft front crosses the bottle inside the mist; the old bottle leaves only where the new one is already whole. Mist: torn wisps of vapour on two canvases, behind and in front of the bottle, with fine droplets that show light and dark against the pale wall.
 - Words are dark brown (#2b190b) and heavier. Only the spray exists here; the ingredients modes show the spray.
 - Still held back from the store editor. Previews: `?spray=dukhni`, `?spray=osma`. The bottles come from the houses' own pictures: the owner needs their permission before publishing.
-
-## ADR-109 — Modern icons and clear glass
-- Owner: «اريد موقعي يكون بايقونات شبه ايقونات ايفون», «وزجاجية». A first set of glossy coloured tiles was turned down: «تحسها قديمة خليها مودرن». Rebuilt with one ink colour, even strokes, no gloss, bevel or coloured shadow. Every symbol is drawn for ARZEN (`src/components/Glass.tsx`); no Apple artwork or SF Symbols.
-- Phone bottom bar: one floating sheet of glass with bare symbols and a pill that slides to the open page. Header: search, language, account and cart share one glass capsule. Product types, decant steps, loyalty steps and gift cards use the same symbols. The bottle chat icon with its gold spray and the cart with the smile are kept, redrawn in this style.
-- Two modern looks were shown (line on clear glass, solid on smoked glass); the owner chose line on clear glass. The other was removed.
-- Real `backdrop-filter` (8 px) only on the fixed bar and the desktop chat button.

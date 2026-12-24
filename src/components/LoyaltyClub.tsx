@@ -1,5 +1,4 @@
 import Link from '@/components/LLink';
-import { Glass } from './Glass';
 import { money, type Lang } from '@/lib/i18n';
 
 /**
@@ -26,11 +25,11 @@ export function LoyaltyClub({ loyalty: L, referral: R, lang }: { loyalty: any; r
   ].filter(Boolean) as string[];
   const steps = [
     { t: ar ? 'سجّل برقمك' : (lang === 'en' ? 'Sign up' : 'Inscrivez-vous'), s: ar ? 'رقم التيليفون كافي' : (lang === 'en' ? 'Your phone number is enough' : 'Votre numéro suffit'),
-      i: <Glass k="phone" size="lg" /> },
+      i: <svg viewBox="0 0 48 48" aria-hidden><rect x="14" y="4" width="20" height="40" rx="4" /><path d="M21 9h6M22 38h4" /><path d="m19 24 4 4 7-8" /></svg> },
     { t: ar ? 'طلب عطورك' : (lang === 'en' ? 'Order' : 'Commandez'), s: order ? (ar ? `كل طلب = ${order}` : (lang === 'en' ? `Every order = ${order}` : `Chaque commande = ${order}`)) : null,
-      i: <Glass k="bag" size="lg" /> },
+      i: <svg viewBox="0 0 48 48" aria-hidden><path d="M9 15h30l-2.5 27h-25Z" /><path d="M17 19v-6a7 7 0 0 1 14 0v6" /></svg> },
     { t: ar ? 'خوذ هديتك' : (lang === 'en' ? 'Get your gift' : 'Recevez votre cadeau'), s: null, lines: gifts, gift: true,
-      i: <Glass k="coffret" size="lg" /> },
+      i: <svg viewBox="0 0 48 48" aria-hidden><rect x="7" y="18" width="34" height="9" rx="2" /><path d="M10 27v15h28V27M24 18v24M24 18c-3-8-12-9-12-3 0 4 12 3 12 3Zm0 0c3-8 12-9 12-3 0 4-12 3-12 3Z" /></svg> },
   ];
   return (
     <section className="lw" aria-label={ar ? 'كيفاش تربح هديتك' : (lang === 'en' ? 'How to earn your gift' : 'Comment gagner votre cadeau')}>
@@ -39,7 +38,7 @@ export function LoyaltyClub({ loyalty: L, referral: R, lang }: { loyalty: any; r
         <ol className="lw-steps">
           {steps.map((s, k) => <li key={k} className={s.gift ? 'lw-gift' : ''}>
             <span className="lw-n latin">{k + 1}</span>
-            <span className="lw-ic lw-glass">{s.i}</span>
+            <span className="lw-ic">{s.i}</span>
             <strong>{s.t}</strong>
             {s.lines ? (s.lines.length ? <ul className="lw-gifts">{s.lines.map((g) => <li key={g}>{g}</li>)}</ul> : <small className="lw-soon">{ar ? 'الهدية كتتعلن قريبا' : (lang === 'en' ? 'Gift announced soon' : 'Cadeau annoncé bientôt')}</small>) : s.s ? <small>{s.s}</small> : null}
           </li>)}
