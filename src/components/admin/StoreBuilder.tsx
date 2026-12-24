@@ -15,7 +15,7 @@ import { Upload } from './Upload';
 type Sec = { key: string; label: string; hint: string; icon: string; manage: string | null };
 const QUICK: [string, string, string][] = [['/admin/catalog', 'الكتالوج', 'catalog'], ['/admin/promotions', 'Flash والعروض', 'flash'], ['/admin/loyalty', 'الولاء', 'loyalty'], ['/admin/site?tab=theme', 'الألوان والخطوط', 'site'], ['/admin/site', 'الصفحات والمقالات', 'setup'], ['/admin/site?tab=store', 'بيانات المتجر', 'settings']];
 
-export function StoreBuilder({ state, sections, canPublish, published, media, csrf }: { state: { live: HomeLayout; draft: HomeLayout | null; liveAt: string | null; draftVersion: number | null }; sections: Sec[]; canPublish: boolean; published: number; media: { url: string; alt: string }[]; csrf: string | null }) {
+export function StoreBuilder({ state, sections, canPublish, published, media, bottles, csrf }: { bottles: { slug: string; name: string }[]; state: { live: HomeLayout; draft: HomeLayout | null; liveAt: string | null; draftVersion: number | null }; sections: Sec[]; canPublish: boolean; published: number; media: { url: string; alt: string }[]; csrf: string | null }) {
   const api = useStaffApi();
   const router = useRouter();
   const [L, setL] = useState<HomeLayout>(state.draft ?? state.live);
@@ -89,6 +89,7 @@ export function StoreBuilder({ state, sections, canPublish, published, media, cs
                     </button>
                   </span>
                   {openEd === s.key && s.key === 'hero' && <HeroEditor L={L} change={change} media={media} csrf={csrf} />}
+                  {openEd === s.key && s.key === 'winter' && <WinterEditor L={L} change={change} bottles={bottles} />}
                   {openEd === s.key && s.key === 'moods' && <MoodEditor L={L} change={change} />}
                 </li>
               );
@@ -239,6 +240,37 @@ function MoodEditor({ L, change }: { L: HomeLayout; change: Change }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** Winter (ADR-109): the seasonal look of the home sections, and which three bottles stand in the snow scene. */
+function WinterEditor({ L, change, bottles }: { L: HomeLayout; change: Change; bottles: { slug: string; name: string }[] }) {
+  const looks: [HomeLayout['season'], string, string, string][] = [
+    ['winter', 'الجو الشتوي', 'ثلج الأطلس ورا الشخصيات، ونجمة ثلج مع النوتات', '/home-genders/unisex-winter.webp'],
+    ['all', 'كل العام', 'قوس مغربي وزليج، بلا ثلج', '/home-genders/unisex-all.webp'],
+  ];
+  return (
+    <div className="sb-ed">
+      <h3>جو «النوتات» و«الفئة» <small>ملي يسالي الشتا، اختار «كل العام» وخبّي قسم شتا أرزن</small></h3>
+      <div className="sb-looks" role="radiogroup" aria-label="الجو">
+        {looks.map(([k, label, hint, img]) => (
+          <button type="button" key={k} role="radio" aria-checked={L.season === k} className={`sb-look${L.season === k ? ' on' : ''}`} onClick={() => change((l) => { l.season = k; return l; })}>
+            <img src={img} alt="" loading="lazy" /><b>{label}</b><small>{hint}</small>
+          </button>
+        ))}
+      </div>
+      <h3>عطور مشهد الثلج <small>غير العطور اللي عندها صورة قنينة مقطوعة. الثمن والنوتات كيجيو من الكتالوج، والعطر اللي سالا كيتبدل بوحدو</small></h3>
+      <div className="sb-grid2">
+        {[0, 1, 2].map((i) => (
+          <label key={i} className="sb-f"><span>القنينة {i + 1}</span>
+            <select className="input" value={L.winter[i] ?? ''} disabled={i > L.winter.length} onChange={(e) => change((l) => { const w = [...l.winter]; if (e.target.value) w[i] = e.target.value; else w.splice(i, 1); l.winter = [...new Set(w.filter(Boolean))]; return l; })}>
+              <option value="">اختيار أرزن</option>
+              {bottles.map((b) => <option key={b.slug} value={b.slug} disabled={L.winter.includes(b.slug) && L.winter[i] !== b.slug}>{b.name}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
     </div>
   );
 }

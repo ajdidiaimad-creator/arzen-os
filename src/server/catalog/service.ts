@@ -288,7 +288,8 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
 }
 
 export interface ListFilters { brand?: string; collection?: string; mood?: string; family?: string; gender?: string; occasion?: string; season?: string; minPrice?: number; maxPrice?: number;
-  size?: number; kind?: string; type?: string; inStock?: boolean; sale?: boolean; isNew?: boolean; sort?: 'price_asc' | 'price_desc' | 'new' | 'best'; q?: string; page?: number }
+  size?: number; kind?: string; type?: string; inStock?: boolean; sale?: boolean; isNew?: boolean; sort?: 'price_asc' | 'price_desc' | 'new' | 'best'; q?: string; page?: number;
+  /** declared notes (any tier) whose key or family is in these lists */ notes?: { keys: string[]; families: string[] } }
 
 /** How many published, sellable products each type has (the store hides an empty type). */
 export async function typeCounts(sql: Sql) {
@@ -311,6 +312,8 @@ export async function listProducts(sql: Sql, f: ListFilters) {
       AND (${f.season ?? null}::text IS NULL OR ${f.season ?? null} = ANY(p.seasons))
       AND (${f.gender ?? null}::text IS NULL OR p.gender = ${f.gender ?? null})
       AND (${f.type ?? null}::text IS NULL OR p.product_type = ${f.type ?? null})
+      AND (${!f.notes} OR EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(p.notes) = 'object' THEN p.notes ELSE '{}'::jsonb END) t, jsonb_array_elements(CASE WHEN jsonb_typeof(t.value) = 'array' THEN t.value ELSE '[]'::jsonb END) n
+         WHERE t.key IN ('top', 'heart', 'base', 'key') AND (n->>'key' = ANY(${f.notes?.keys ?? []}) OR n->>'family' = ANY(${f.notes?.families ?? []}))))
       AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL
          AND (${f.minPrice ?? null}::bigint IS NULL OR s.price_minor >= ${f.minPrice ?? null}) AND (${f.maxPrice ?? null}::bigint IS NULL OR s.price_minor <= ${f.maxPrice ?? null})
          AND (${f.size ?? null}::numeric IS NULL OR s.size_ml = ${f.size ?? null}) AND (${f.kind ?? null}::text IS NULL OR s.kind = ${f.kind ?? null})

@@ -32,6 +32,8 @@ import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
+import { ShopNotes, WinterScene, ShopGenders } from '@/components/HomeSections';
+import { shopFacets, winterTrio } from '@/server/storefront/home-sections';
 import { tr } from '@/lib/en';
 import { alternatesFor, withLang } from '@/lib/seo';
 
@@ -52,8 +54,8 @@ async function homeLd(lang: 'ar' | 'fr' | 'en') {
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string; spray?: string; fx?: string }> }) {
-  const { preview, bg, draft, brands: brandsV, dec: decV, hero: heroV, spray: sprayQ0, fx: fxQ } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string; spray?: string; fx?: string; season?: string }> }) {
+  const { preview, bg, draft, brands: brandsV, dec: decV, hero: heroV, spray: sprayQ0, fx: fxQ, season: seasonQ } = await searchParams;
   const heroLook = heroV === 'carve' || heroV === 'callig' || heroV === 'thread' || heroV === 'monument' || heroV === 'print' || heroV === 'smoke' || heroV === 'amber' || heroV === 'door' || heroV === 'dunes' || heroV === 'magazine' || heroV === 'word' || heroV === 'stars' || heroV === 'seal' ? heroV : undefined; // ADR-098 previews
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
@@ -72,6 +74,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     catalog.listProducts(sql, { brand: 'ibraq' }), catalog.listProducts(sql, { sort: 'new' })]);
   const total = tiles.reduce((a, b) => a + b.count, 0);
   const [delivery, reviews, scenes] = await Promise.all([publicDeliveryInfo(sql), latestReviews(sql), heroScenes(sql)]);
+  const on = (k: string) => layout.sections.some((x) => x.key === k && x.on);
+  const facets = on('notes') || on('genders') ? await shopFacets(sql) : null;
+  const trio = on('winter') ? await winterTrio(sql, layout.winter) : [];
+  const season = seasonQ === 'all' || seasonQ === 'winter' ? seasonQ : layout.season; // ?season= previews the other look
   const mad = (m: number) => (m / 100).toLocaleString('en-US');
   const moods: { k: string; t: [string, string]; s: [string, string] }[] = [
     { k: 'seduction', t: ['جاذبية', 'Séduction'], s: ['ورد، فواكه، فانيلا… حضور ما يتنساش', 'Rose, fruits, vanille'] },
@@ -96,6 +102,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 {heroLook && <HeroSwitcher lang={lang} current={heroLook} />}
 <HeroLux lang={lang} bg={heroBg} look={heroLook} refined={refined} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),
+    winter: <WinterScene items={trio} lang={lang} />,
+    notes: facets && <ShopNotes counts={facets.notes} season={season} lang={lang} />,
+    genders: facets && <ShopGenders counts={facets.genders} season={season} lang={lang} />,
     loyalty: (<>
 <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
     </>),

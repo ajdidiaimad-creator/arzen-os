@@ -7,6 +7,8 @@ import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { ProductCard } from '@/components/ProductCard';
 import { tr } from '@/lib/en';
+import { shopFacets } from '@/server/storefront/home-sections';
+import { NOTE_GROUPS, GENDERS, pick } from '@/lib/home-sections';
 
 export async function generateMetadata() { return metaFor('shop'); }
 const MOODS = ['fresh', 'prestige', 'seduction', 'oud', 'musk', 'sweet'] as const;
@@ -20,7 +22,10 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
   const brands = await sql`SELECT slug, name_ar, name_latin FROM brands WHERE published ORDER BY sort, id`;
   const sort = (['price_asc', 'price_desc', 'new', 'best'] as const).find((s) => s === sp.sort);
   const type = (['perfume', 'oil', 'musk', 'coffret'] as const).find((x) => x === sp.type);
-  const res = await catalog.listProducts(sql, { type, brand: sp.brand, mood: sp.mood, q: sp.q?.slice(0, 80), sort, inStock: sp.stock === '1', page: Number(sp.page) || 1 });
+  const note = NOTE_GROUPS.find((x) => x.k === sp.note);
+  const gender = GENDERS.find((x) => x.k === sp.gender);
+  const facets = await shopFacets(sql);
+  const res = await catalog.listProducts(sql, { type, gender: gender?.k, notes: note && { keys: [...note.keys], families: [...note.families] }, brand: sp.brand, mood: sp.mood, q: sp.q?.slice(0, 80), sort, inStock: sp.stock === '1', page: Number(sp.page) || 1 });
   const href = (patch: Record<string, string | undefined>) => {
     const merged: Record<string, string | undefined> = { ...sp, page: undefined, ...patch };
     const q = new URLSearchParams(Object.entries(merged).filter((e): e is [string, string] => !!e[1]));
@@ -42,6 +47,14 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
         <h3>{ar ? 'الذوق' : (lang === 'en' ? 'Family' : 'Famille')}</h3>
         {MOODS.map((m) => <Link key={m} className={sp.mood === m ? 'on' : ''} href={href({ mood: sp.mood === m ? undefined : m })}>{tr(lang, MOOD_LABEL[m][ar ? 0 : 1])}</Link>)}
       </div>
+      {GENDERS.some((g) => facets.genders[g.k] > 0) && <div className="m-filter">
+        <h3>{ar ? 'لمن' : (lang === 'en' ? 'For' : 'Pour')}</h3>
+        {GENDERS.filter((g) => facets.genders[g.k] > 0).map((g) => <Link key={g.k} className={gender?.k === g.k ? 'on' : ''} href={href({ gender: gender?.k === g.k ? undefined : g.k })}>{pick(g.t, lang)}</Link>)}
+      </div>}
+      {NOTE_GROUPS.some((g) => facets.notes[g.k] > 0) && <div className="m-filter">
+        <h3>{ar ? 'النوتة' : (lang === 'en' ? 'Note' : 'Note')}</h3>
+        {NOTE_GROUPS.filter((g) => facets.notes[g.k] > 0).map((g) => <Link key={g.k} className={note?.k === g.k ? 'on' : ''} href={href({ note: note?.k === g.k ? undefined : g.k })}>{pick(g.t, lang)}</Link>)}
+      </div>}
       <div className="m-filter">
         <h3>{ar ? 'التوفر' : (lang === 'en' ? 'Availability' : 'Disponibilité')}</h3>
         <Link className={sp.stock === '1' ? 'on' : ''} href={href({ stock: sp.stock === '1' ? undefined : '1' })}>{d.inStock}</Link>
@@ -62,7 +75,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
         </aside>
         <div>
           <div className="m-shop-head">
-            <h1>{activeBrand ? (ar ? activeBrand.name_ar : activeBrand.name_latin) : sp.q ? `${d.search}: ${sp.q}` : type ? typeLabel(type) : d.allPerfumes}</h1>
+            <h1>{activeBrand ? (ar ? activeBrand.name_ar : activeBrand.name_latin) : sp.q ? `${d.search}: ${sp.q}` : type ? typeLabel(type) : note ? (ar ? `عطور فيها ${note.t[0]}` : pick(note.t, lang)) : gender ? (ar ? `عطور ${gender.t[0] === 'للجنسين' ? 'للجنسين' : gender.t[0] + 'ة'}` : pick(gender.t, lang)) : d.allPerfumes}</h1>
             <div className="m-shop-bar">
               <span className="muted">{res.total} {d.results}</span>
               <div className="m-sort" role="group" aria-label={d.sort}>
