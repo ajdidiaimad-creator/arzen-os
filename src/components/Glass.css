@@ -71,3 +71,4 @@
 @media (max-width:760px){.lw-glass .gx{--s:74px}.pt-bar.pt-glass{gap:2px;margin-bottom:14px}.pt-glass a{flex:1 1 0;padding:6px 2px}.pt-glass a .gx{--s:56px}.pt-glass a span:not(.gx){font-size:12.5px}}
 @media (max-width:380px){.m-header .m-act{width:34px}.tabbar a,.tabbar .tab-chat{font-size:9.8px}}
 @media (prefers-reduced-motion:reduce){.tab-pill,.sy,.gx,.m-act{transition:none!important}}
+@media (max-width:380px){[data-glass=solid] .tabbar{inset-inline:14px}[data-glass=solid] .tabbar :is(a,.tab-chat){min-width:40px;padding:0 8px;font-size:12px}}
