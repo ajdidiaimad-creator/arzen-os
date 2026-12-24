@@ -239,7 +239,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
     // the photo's own far side (42 % of its width, the bottle never in it), enlarged and soft, fills the rest of the hero;
     // its floor sits on the same line as the bottle's
     const putPlate = (im: HTMLElement, j: number) => {
-      const f = frameOf(j), sz = f.sz, pw = rtl ? W - (f.x + sz * 0.5) : f.x + sz * 0.5, ph = pw / 0.42;
+      const f = frameOf(j), sz = f.sz, pw = rtl ? W - (f.x + sz * 0.3) : f.x + sz * 0.7, ph = pw / 0.42;
       im.style.width = pw.toFixed(0) + 'px'; im.style.height = ph.toFixed(0) + 'px';
       im.style.transform = `translate3d(${(rtl ? W - pw : 0).toFixed(0)}px,${(BY - SB[j][2] * ph).toFixed(0)}px,0)`;
     };
@@ -302,10 +302,10 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
           const pv = (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160, cyc = Math.floor(t / CY);
           el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
           const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
-          const bo = ease(u / 0.6) * (1 - ease((u - (CY - 0.6)) / 0.6)), cf = bo, kz = 1.03 - 0.03 * ease((u - 0.3) / 3.2); // ingredients alone: out to the scene colour, then in
+          const bo = ease(u / 0.7), cf = bo, kz = 1.03 - 0.03 * ease((u - 0.3) / 3.2); // ingredients alone: the next bottle dissolves in over the last, on the same base and height
           imgs.forEach((im, j) => {
             if (j === i) { put(im, j, kz); set(im, 'zIndex', '2'); if (MIST) { set(im, 'opacity', '1'); set(im, 'wp', w >= 1 ? '300%' : (WIDE ? (60 + front) / 3.5 : front).toFixed(0) + '%'); } else { set(im, 'opacity', cf.toFixed(3)); set(im, 'wp', '300%'); } }
-            else if (MIST && j === pv && w < 1) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
+            else if (j === pv && (MIST ? w < 1 : bo < 1)) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
             else set(im, 'opacity', '0');
           });
           if (!light) { const pk = MIST ? w : ease(u / 0.6); plates.forEach((pl, j) => { if (j === i) { putPlate(pl, j); set(pl, 'zIndex', '1'); set(pl, 'opacity', pk.toFixed(3)); } else if (j === pv && pk < 1) { putPlate(pl, j); set(pl, 'zIndex', '0'); set(pl, 'opacity', '1'); } else set(pl, 'opacity', '0'); }); }
@@ -337,7 +337,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
             });
           }
           const sh = w < .55 ? S[pv] : S[i];
-          tag.textContent = `${(MIST ? sh : S[i]).brand} · ${(MIST ? sh : S[i]).name}`; tag.style.opacity = MIST ? String(w < .55 ? 1 - ease(w / .4) : ease((w - .55) / .4)) : bo.toFixed(3);
+          const tg = MIST ? sh : u < 0.35 ? S[pv] : S[i]; tag.textContent = `${tg.brand} · ${tg.name}`; tag.style.opacity = MIST ? String(w < .55 ? 1 - ease(w / .4) : ease((w - .55) / .4)) : String(u < 0.35 ? 1 - ease(u / 0.35) : ease((u - 0.35) / 0.35));
         } else {
           const tr = 1.3, k = Math.min(1, Math.max(0, (u - (CY - tr)) / tr)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
           el.style.setProperty('--hmo-bg', mix(S[i].bg, S[nx].bg, e));
