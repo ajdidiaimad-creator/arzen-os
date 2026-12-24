@@ -29,6 +29,9 @@ describe('hero look (ADR-102)', () => {
   it('defaults to the short film and keeps only known looks', () => {
     expect(normalizeLayout({}).hero.look).toBe('spray');
     expect(normalizeLayout({}).hero.spray).toBe('amber');
+    expect(normalizeLayout({}).hero.fx).toBe('spray');
+    expect(normalizeLayout({ hero: { fx: 'both' } }).hero.fx).toBe('both');
+    expect(normalizeLayout({ hero: { fx: 'x' } }).hero.fx).toBe('spray');
     expect(normalizeLayout({ hero: { spray: 'osma' } }).hero.spray).toBe('osma');
     expect(normalizeLayout({ hero: { spray: 'x' } }).hero.spray).toBe('amber');
     expect(normalizeLayout({ hero: { look: 'worlds' } }).hero.look).toBe('worlds');

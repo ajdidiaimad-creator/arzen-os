@@ -137,6 +137,11 @@ const SPRAYS: [HomeLayout['hero']['spray'], string, string, string][] = [
   ['dukhni', 'قصر دخون', 'دخون: زمرد، برايفت، كحيلان، كوتور، كوين (خاص إذن الدار)', '/hero-motion/dukhni-zomorod-m.webp'],
   ['osma', 'نور أوسما', 'أوسما: أمالفي، روزا، بيبي بينك، بودري، مسك فلاور (خاص إذن الدار)', '/hero-motion/osma-amalfi-m.webp'],
 ];
+const FXS: [HomeLayout['hero']['fx'], string, string][] = [
+  ['spray', 'الرشّة', 'رذاذ ناعم كيدور بالقرعة'],
+  ['notes', 'المكونات', 'مكونات العطر كيطيرو ويدورو بالقرعة (غير العطور اللي عندها صورة نوتات رسمية)'],
+  ['both', 'بجوج', 'الرشّة، ومن بعدها المكونات'],
+];
 /** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
 function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change; media: { url: string; alt: string }[]; csrf: string | null }) {
   const [pick, setPick] = useState(false);
@@ -159,6 +164,14 @@ function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change;
         ))}
       </div>
       {L.hero.look === 'spray' && <>
+        <h3>شنو كيدور بالقرعة</h3>
+        <div className="sb-looks" role="radiogroup" aria-label="شنو كيدور بالقرعة">
+          {FXS.map(([k, label, hint]) => (
+            <button type="button" key={k} role="radio" aria-checked={L.hero.fx === k} className={`sb-look${L.hero.fx === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.fx = k; return l; })}>
+              <b>{label}</b><small>{hint}</small>
+            </button>
+          ))}
+        </div>
         <h3>عطور الرشّة <small>كل مجموعة بعطورها وألوانها</small></h3>
         <div className="sb-looks" role="radiogroup" aria-label="عطور الرشّة">
           {SPRAYS.map(([k, label, hint, img]) => (

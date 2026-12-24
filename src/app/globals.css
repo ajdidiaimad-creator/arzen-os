@@ -4015,3 +4015,7 @@ html[dir=ltr] .hst-img::after{background:linear-gradient(90deg,#faf4ea 0%,rgba(2
 .hmo-spray.hmo-light:not(.hmo-ph) .hmo-L,.hmo-spray.hmo-light.hmo-ltr:not(.hmo-ph) .hmo-L{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--wp) - 10%),transparent var(--wp));mask-image:linear-gradient(90deg,#000 calc(var(--wp) - 10%),transparent var(--wp))}
 .hmo-spray.hmo-light.hmo-ltr:not(.hmo-ph) .hmo-L{-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--wp) - 10%),transparent var(--wp));mask-image:linear-gradient(270deg,#000 calc(var(--wp) - 10%),transparent var(--wp))}
 .hmo-spray.hmo-light:not(.hmo-ph) .hmo-fade{opacity:.45}
+/* ADR-106 — ingredients circling the bottle: bottle cut-out above the pieces that pass behind it */
+.hmo-B,.hmo-P{position:absolute;left:0;top:0;max-width:none;opacity:0;pointer-events:none;will-change:transform,opacity}
+.hmo-B{z-index:4}
+.hmo-P{height:auto}

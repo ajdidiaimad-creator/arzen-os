@@ -47,6 +47,11 @@ export const SPRAY_SETS = {
     { img: 'osma-musk-flower', box: [.5,.15,.85], glow: '255,242,230', bg: '#d8c0aa', brand: 'Osma', name: 'Musk Flower' }] },
 } as const;
 export type SpraySet = keyof typeof SPRAY_SETS;
+/** Ingredient pieces (ADR-106), cut from each perfume's own official notes photo (the house's picture of its notes),
+ *  with the relative size each piece had beside the bottle. Perfumes without a clean notes photo are not listed. */
+export const NOTES: Record<string, number[]> = {'jamaican-tobacco': [0.16, 0.26, 0.34, 0.31, 0.25, 0.14], 'mexican-tobacco': [0.19, 0.22, 0.21, 0.38], 'cuban-tobacco': [0.25, 0.23, 0.21, 0.27, 0.14, 0.25], 'emerald-soul-diamond': [0.13, 0.15], 'sapphire-leather': [0.2, 0.21], 'balas-rose': [0.15, 0.14, 0.24], 'spanish-tobacco': [0.41, 0.23, 0.29, 0.21, 0.38], 'brazilian-tobacco': [0.14, 0.34, 0.11, 0.1, 0.28, 0.1], 'dukhni-private': [0.21, 0.23, 0.14, 0.14], 'dukhni-kahilan': [0.18, 0.2, 0.16, 0.17, 0.13], 'osma-amalfi': [0.24, 0.13, 0.25, 0.26]};
+export type SprayFx = 'spray' | 'notes' | 'both';
+
 const SRCSET = (s: string) => `/hero-motion/${s}-m.webp 860w, /hero-motion/${s}.webp 1254w`;
 const WORLDS: Shot[] = [
   { img: 'jamaican-tobacco', box: [.5,.08,.93], glow: '255,180,110', bg: '#140703', name: 'Jamaican Tobacco', tone: { ar: 'كهرمانٌ دافئ', fr: 'Ambre chaud', en: 'Warm amber' } },
@@ -76,18 +81,24 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const hex = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const mix = (a: string, b: string, t: number) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`; };
 
-export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: MotionLook; set?: SpraySet }) {
+export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx }) {
   const root = useRef<HTMLElement>(null);
   const rtl = lang === 'ar';
   const c = (COPY[look] as any)[lang] ?? (COPY[look] as any).fr;
   const kit = SPRAY_SETS[set] ?? SPRAY_SETS.amber, light = look === 'spray' && kit.light;
-  const shots: readonly Shot[] = look === 'spray' ? kit.shots : look === 'worlds' ? WORLDS : FILM;
+  // with ingredients, only the perfumes whose notes photo gave clean pieces take part
+  const withNotes = kit.shots.filter((x) => NOTES[x.img]?.length >= 2);
+  const mode: SprayFx = look === 'spray' && fx !== 'spray' && withNotes.length >= 2 ? fx : 'spray';
+  const shots: readonly Shot[] = look === 'spray' ? (mode === 'spray' ? kit.shots : withNotes) : look === 'worlds' ? WORLDS : FILM;
+  const NOTE = mode !== 'spray', MIST = mode !== 'notes';
   const shop = lang === 'ar' ? '/shop' : `/${lang}/shop`;
 
   useEffect(() => {
     const el = root.current!;
     const q = <T extends Element>(s: string) => el.querySelector(s) as T;
     const imgs = [...el.querySelectorAll<HTMLImageElement>('.hmo-L')];
+    const bots = [...el.querySelectorAll<HTMLImageElement>('.hmo-B')];
+    const pcs = shots.map((_, j) => [...el.querySelectorAll<HTMLImageElement>(`.hmo-P[data-s="${j}"]`)]);
     const cv = q<HTMLCanvasElement>('.hmo-mist');
     const words = [...el.querySelectorAll<HTMLElement>('.hmo-word')];
     const fin = q<HTMLElement>('.hmo-fin');
@@ -118,6 +129,11 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
       const sz = tgt / (b - t);
       BX = cx; BY = base; BT = tgt; BW = tgt * 0.17;
       return { sz, x: cx - c * sz, y: base - b * sz };
+    };
+    const putSq = (im: HTMLElement, j: number, k = 1) => {
+      const f = frameOf(j), sz = f.sz * k;
+      im.style.width = im.style.height = sz + 'px';
+      im.style.transform = `translate3d(${(BX - (BX - f.x) * k).toFixed(1)}px,${(BY - (BY - f.y) * k).toFixed(1)}px,0)`;
     };
     // pale sets on wide screens use a wide picture: the photo plus its own wall and table, carried on out of focus
     const WIDE = light && !PH, OFF = rtl ? 0.6 : 1.9;
@@ -248,12 +264,33 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
           const pv = (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160, cyc = Math.floor(t / CY);
           el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
           const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
+          const cf = ease((u - 0.2) / 1.2), kz = 1.03 - 0.03 * ease((u - 0.3) / 3.2); // ingredients alone: a plain cross-fade
           imgs.forEach((im, j) => {
-            if (j === i) { put(im, j, 1.03 - 0.03 * ease((u - 0.3) / 3.2)); set(im, 'opacity', '1'); set(im, 'zIndex', '2'); set(im, 'wp', w >= 1 ? '300%' : (WIDE ? (60 + front) / 3.5 : front).toFixed(0) + '%'); }
-            else if (j === pv && w < 1) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
+            if (j === i) { put(im, j, kz); set(im, 'zIndex', '2'); if (MIST) { set(im, 'opacity', '1'); set(im, 'wp', w >= 1 ? '300%' : (WIDE ? (60 + front) / 3.5 : front).toFixed(0) + '%'); } else { set(im, 'opacity', cf.toFixed(3)); set(im, 'wp', '300%'); } }
+            else if (j === pv && (MIST ? w < 1 : cf < 1)) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
             else set(im, 'opacity', '0');
           });
-          frameOf(i); mist(u, i, cyc);
+          frameOf(i); if (MIST) mist(u, i, cyc);
+          if (NOTE) {
+            // the perfume's own ingredients drift in, circle the bottle (behind it and in front of it), then leave
+            const pin = MIST ? 2.4 : 1.3, ein = ease((u - pin) / 1.1), eout = 1 - ease((u - (CY - 0.8)) / 0.8), vis = ein * eout;
+            bots.forEach((b, j) => { if (j === i && vis > 0) { putSq(b, j, kz); set(b, 'opacity', '1'); } else set(b, 'opacity', '0'); });
+            pcs.forEach((list, j) => {
+              if (j !== i || vis <= 0) { list.forEach((p) => set(p, 'opacity', '0')); return; }
+              const sz = NOTES[S[j].img], nn = list.length, R0 = BW * (PH ? 2.3 : 2.7) * (1 + 1.3 * (1 - ein) + 0.9 * (1 - eout));
+              list.forEach((p, k) => {
+                const th = (k / nn) * Math.PI * 2 + t * 0.32 + (1 - ein) * 1.4 - (1 - eout) * 1.0, z = Math.sin(th);
+                const x = BX + Math.cos(th) * R0, y = BY - BT * (0.2 + 0.64 * (k + 0.5) / nn) + Math.sin(t * 0.7 + k * 1.7) * BT * 0.04 + z * BT * 0.05;
+                const d = BT * Math.min(0.3, Math.max(0.12, sz[k] ?? 0.2)) * (1 + 0.24 * z), rot = (k * 57 + t * (k % 2 ? 9 : -7)) % 360;
+                p.style.width = d.toFixed(1) + 'px';
+                p.style.transform = `translate3d(${(x - d / 2).toFixed(1)}px,${(y - d / 2).toFixed(1)}px,0) rotate(${rot.toFixed(1)}deg)`;
+                set(p, 'zIndex', z > 0 ? '5' : '3');
+                set(p, 'opacity', (vis * (0.6 + 0.4 * (z + 1) / 2)).toFixed(2));
+                const bl = z > 0.78 ? (z - 0.78) * 9 : z < -0.55 ? 1.1 : 0, br = (light ? 0.9 : 0.66) + (light ? 0.1 : 0.3) * (z + 1) / 2;
+                set(p, 'filter', `blur(${bl.toFixed(1)}px) brightness(${br.toFixed(2)})`);
+              });
+            });
+          }
           const sh = w < .55 ? S[pv] : S[i];
           tag.textContent = `${sh.brand} · ${sh.name}`; tag.style.opacity = String(w < .55 ? 1 - ease(w / .4) : ease((w - .55) / .4));
         } else {
@@ -270,7 +307,7 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
         }
         dots.forEach((d, j) => d.classList.toggle('on', j === i));
       };
-      if (reduce) { const base = R; R = (t) => base(Math.floor(t / CY) * CY + (look === 'spray' ? 5.95 : 1)); }
+      if (reduce) { const base = R; R = (t) => base(Math.floor(t / CY) * CY + (look === 'spray' ? (NOTE ? 4 : 5.95) : 1)); }
     }
 
     // ---- clock: runs only while visible; a tap (spray) or a dot jumps to the start of a cycle ----
@@ -293,7 +330,7 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
     Promise.all(imgs.map((im) => (im.complete ? Promise.resolve() : im.decode().catch(() => {})))).then(() => { el.classList.add('hmo-on'); t0 = performance.now(); reduce ? R(0) : resume(); });
     R(0);
     return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); el.removeEventListener('click', onTap); };
-  }, [look, lang, rtl, shots, light]);
+  }, [look, lang, rtl, shots, light, mode]);
 
   const bg = shots[0].bg;
   // the bar, header and menu go see-through over the moving hero until the visitor scrolls (owner, ADR-104)
@@ -316,8 +353,10 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
             const img = <img key={s.img} className="hmo-L" src={IMG(s.img)} srcSet={look === 'spray' ? SRCSET(s.img) : undefined} sizes={look === 'spray' ? '(max-width: 700px) 92vw, 115vh' : undefined} alt="" fetchPriority={k === 0 ? 'high' : 'low'} decoding="async" />;
             return light ? <picture key={s.img}><source media="(min-width: 700px)" srcSet={`/hero-motion/${s.img}-${rtl ? 'wl' : 'wr'}.webp`} />{img}</picture> : img;
           })}
+        {NOTE && shots.map((s, j) => <img key={'b' + s.img} className="hmo-B" src={`/hero-motion/${s.img}-bottle.webp`} alt="" loading="lazy" decoding="async" />)}
+        {NOTE && shots.map((s, j) => (NOTES[s.img] ?? []).map((_, k) => <img key={`p${s.img}${k}`} className="hmo-P" data-s={j} src={`/hero-notes/${s.img}-${k}.webp`} alt="" loading="lazy" decoding="async" />))}
       </div>
-      {look === 'spray' && <><canvas className="hmo-mist" aria-hidden /><canvas className="hmo-drops" aria-hidden /></>}
+      {look === 'spray' && MIST && <><canvas className="hmo-mist" aria-hidden /><canvas className="hmo-drops" aria-hidden /></>}
       <div className="hmo-fade" aria-hidden /><div className="hmo-vig" aria-hidden />
       <div className="hmo-copy">
         {look === 'film' && <div className="hmo-words" aria-hidden>{c.words.map((w: string) => <div key={w} className="hmo-word">{w}</div>)}</div>}
