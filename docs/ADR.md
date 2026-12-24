@@ -503,3 +503,11 @@ After nine rejected concepts, the owner asked for more creativity and the coordi
 Scenes are sticky-stacked, so the next house slides over the previous one as you scroll. An opener title card comes first, and an end-credits list links every house. Every house is always one tap away: a side rail on desktop and chips above the tab bar on phones. Houses without photographs or real products (REEF, GISSAH) get a quiet title card that says their perfumes are coming soon, and they are placed after the houses with photographs.
 Photos: `scripts/brand-film.py` builds `public/film/<brand>-<n>.webp` (+ `-bg`) from IBRAQ/ASSAF imports and from the official sites of LAVERNE (laverne.co homepage campaign photos) and DKHOON (dkhoonemirates.com homepage photos), saved in `imports/film/`. ASSAF shots are trimmed of their white canvas margin. Note: dukhni.com is a different brand (UK incense) and was not used. With prefers-reduced-motion, the zoom, sweep, dust and grain are off.
 Component: `src/components/BrandFilm.tsx`; CSS block "ADR-095" (`bf-`).
+
+## ADR-096 · Brands page "stand" preview (?v=stand)
+The owner rejected the cinematic film because a visitor would find it hard to understand. The new rule is that a visitor must understand the page at a glance. "Stand" is a light ivory page:
+- Every house shows together from the first moment, 3 per row on phones (all 6 fit above the tab bar on an iPhone 13) and one row on desktop. There is no intro, no long scroll and nothing changes on its own.
+- Each house is one real transparent bottle cut-out of a published product, chosen per house (IBRAQ Cuban Tobacco, ASSAF Nomade, LAVERNE Bouquet Bakhur, DKHOON Reflection), standing on a soft shadow. Its clear logo, name and real product count sit under it.
+- One tap makes that bottle rise. The others dim slightly, and a panel opens under the shelf with up to 4 of the house's real perfumes (links to their pages) and a plain "see all its perfumes" button. On phones the panel scrolls into view.
+- REEF and GISSAH have no bottle photos or real products yet. They show an honest dashed bottle outline with "soon", and their panel says photos and perfumes are coming.
+Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a different component and is untouched); CSS block "ADR-096" (`bt-`).

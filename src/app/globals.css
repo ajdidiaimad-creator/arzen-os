@@ -3531,3 +3531,63 @@ body:has(.consent) .chat-fab { display: none; }
   .bf-bars{margin-top:8px}.bf-bars i{width:34px}
   .bf-mono{font-size:30vw;padding:0 0 30%}
 }
+
+/* ADR-096 · brands page "stand" (?v=stand): all houses at a glance, one real bottle each, one tap */
+.bt-page{padding-top:10px}
+.bt{--ink:#2b2219;--mut:#8a7f72;--line:#e7ddcc;color:var(--ink);background:radial-gradient(110% 80% at 50% 0%,#fffdf8,#faf6ee 55%,#f3ece0);border-radius:24px;padding:clamp(20px,3.5vw,44px) clamp(10px,3vw,40px) clamp(18px,3vw,36px)}
+.bt h1{margin:0}
+.bt img{display:block}
+.bt-head{text-align:center;display:grid;gap:4px;margin-bottom:clamp(10px,2vw,22px)}
+.bt-head h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+.bt-head p{margin:0;color:var(--mut);font-size:clamp(13px,1.3vw,15px)}
+.bt-shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.6vw,22px);position:relative}
+.bt-shelf::after{content:"";position:absolute;left:2%;right:2%;bottom:clamp(74px,7vw,92px);height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,90,50,.16),transparent);pointer-events:none}
+.bt-btn{width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:grid;justify-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.bt-stage{position:relative;width:100%;height:clamp(150px,19vw,280px);display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.bt-bottle{position:relative;z-index:1;height:100%;max-width:86%;width:auto;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 14px rgba(70,45,20,.16));transform-origin:50% 100%;transition:transform .55s cubic-bezier(.3,1.35,.5,1),filter .4s}
+.bt-shadow{position:absolute;bottom:-4px;left:50%;width:58%;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,20,.28),transparent);transition:transform .55s cubic-bezier(.3,1.35,.5,1),opacity .4s}
+.bt-btn:hover .bt-bottle{transform:translateY(-4px)}
+.bt-item.is-on .bt-bottle{transform:translateY(-18px) scale(1.06);filter:drop-shadow(0 26px 22px rgba(70,45,20,.22))}
+.bt-item.is-on .bt-shadow{transform:translateX(-50%) scale(.72);opacity:.6}
+.bt-item.is-dim .bt-bottle{filter:drop-shadow(0 10px 10px rgba(70,45,20,.1)) saturate(.75) opacity(.7)}
+.bt-logo{width:88%;height:clamp(22px,2.6vw,34px);margin-top:12px;background:var(--ink);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;transition:background .3s}
+.bt-logo-t{background:none;-webkit-mask:none;mask:none;font-size:13px;letter-spacing:.14em;display:grid;place-items:center}
+.bt-item.is-on .bt-logo{background:linear-gradient(115deg,#7e5e32,#b8914f 40%,#d9bd7f 55%,#8a6a3a)}
+.bt-name{font-weight:800;font-size:clamp(13px,1.3vw,16px)}
+.bt-n{font-size:12px;color:var(--mut)}
+.bt-item.is-on .bt-name{color:#8a6a3a}
+.bt-btn:focus-visible{outline:2px solid #b8914f;outline-offset:4px;border-radius:12px}
+/* houses without a bottle photo: an honest outline */
+.bt-ghost{position:relative;z-index:1;width:clamp(58px,7vw,96px);height:82%;display:block}
+.bt-ghost::before{content:"";position:absolute;left:30%;right:30%;top:0;height:16%;border:1.5px dashed #cdbfa8;border-bottom:0;border-radius:6px 6px 0 0}
+.bt-ghost i{position:absolute;left:0;right:0;top:15%;bottom:0;border:1.5px dashed #cdbfa8;border-radius:18px 18px 12px 12px;background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(205,191,168,.18) 9px 10px)}
+.bt-item.is-soon .bt-n{color:#b8914f;font-weight:700}
+/* panel */
+.bt-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
+.bt-panel.is-open{grid-template-rows:1fr}
+.bt-panel>*{overflow:hidden}
+.bt-panel-in{margin-top:clamp(14px,2vw,22px);background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,26px);display:grid;justify-items:center;gap:14px;animation:bt-in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes bt-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bt-panel-head{display:flex;align-items:center;gap:14px;color:var(--mut);font-size:14px}
+.bt-plogo{width:130px;height:34px;background:var(--ink);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.bt-plogo-t{background:none;-webkit-mask:none;mask:none;font-size:14px;display:grid;place-items:center}
+.bt-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:640px}
+.bt-items li{opacity:0;transform:translateY(12px);animation:bt-in .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--k) * 70ms + .1s)}
+.bt-items a{display:grid;justify-items:center;gap:6px;text-decoration:none;color:inherit;font-size:12px;text-align:center}
+.bt-items img{height:clamp(90px,11vw,130px);width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(70,45,20,.14));transition:transform .25s}
+.bt-items a:hover img{transform:translateY(-5px)}
+.bt-ph{width:40px;height:clamp(90px,11vw,130px);border-radius:12px 12px 8px 8px;background:linear-gradient(180deg,#f1e9db,#e4d7c1)}
+.bt-all{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fbf8f2;font-weight:800;padding:12px 26px;border-radius:999px;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.bt-bottle,.bt-shadow,.bt-panel{transition:none}.bt-items li,.bt-panel-in{animation:none;opacity:1;transform:none}}
+@media (max-width:760px){
+  .bt{border-radius:18px}
+  .bt-shelf{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
+  .bt-shelf::after{display:none}
+  .bt-stage{height:clamp(120px,34vw,150px)}
+  .bt-logo{margin-top:8px;height:20px}
+  .bt-name{font-size:13px}.bt-n{font-size:11px}
+  .bt-item.is-on .bt-bottle{transform:translateY(-12px) scale(1.06)}
+  .bt-items{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .bt-items a{font-size:10px}
+}
+@media (max-width:760px){.bt-head{margin-bottom:22px}}

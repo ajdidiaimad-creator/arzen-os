@@ -6,13 +6,14 @@ import { t } from '@/lib/i18n';
 import { brandShelfImages, brandCutouts, brandProducts } from '@/server/cms/service';
 import BrandIdeas, { type IdeaLook } from '@/components/BrandIdeas';
 import BrandFilm from '@/components/BrandFilm';
+import BrandStand from '@/components/BrandStand';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import BrandWorlds, { type WorldLook } from '@/components/BrandWorlds';
 
 export async function generateMetadata() { return metaFor('brands', { alternates: { canonical: '/brands' } }); }
 
-/** Brands page. Default = current grid; worlds (ADR-093): ?v=street | stage | cabinet; ideas (ADR-094): ?v=fill | map | meet; film (ADR-095): ?v=film; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
+/** Brands page. Default = current grid; worlds (ADR-093): ?v=street | stage | cabinet; ideas (ADR-094): ?v=fill | map | meet; film (ADR-095): ?v=film; stand (ADR-096): ?v=stand; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
 export default async function Brands({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
   const { v } = await searchParams;
   const lang = await getLang();
@@ -22,6 +23,22 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
   const logo = (b: any) => (b.logo_key ? '/media/' + String(b.logo_key).replace(/^public\//, '') : null);
   const count = (b: any) => `${Number(b.n)} ${L('عطر', 'parfums', 'perfumes')}`;
   const nm = (b: any) => (lang === 'ar' ? b.name_ar : b.name_latin);
+  if (v === 'stand') {
+    // one real bottle per house (transparent cut-outs of published products), chosen for how clearly it shows the house
+    const HERO: Record<string, string> = { ibraq: 'ibraq-cuban-tobacco', assaf: 'assaf-nomad', laverne: 'laverne-incense-bouquet-200-ml', dukhni: 'dukhni-105187' };
+    const prods = await brandProducts(getSql());
+    const data = brands.map((b) => {
+      const ps = (prods.get(b.slug as string) ?? []).filter((x) => x.type !== 'coffret');
+      const cut = ps.filter((x) => x.cut);
+      const hero = cut.find((x) => x.slug === HERO[b.slug as string])?.cut ?? cut[0]?.cut ?? null;
+      const items = [...cut.filter((x) => x.cut !== hero), ...ps.filter((x) => !x.cut)].slice(0, 4).map((x) => ({ slug: x.slug, name: x.name, url: x.cut }));
+      return { slug: b.slug as string, name: nm(b) as string, latin: b.name_latin as string, logo: logo(b), n: (prods.get(b.slug as string) ?? []).length, hero, items };
+    });
+    const T = { title: t(lang).brands, hint: L('اضغط على أي قرعة باش تشوف عطور الدار', 'Touchez un flacon pour voir les parfums de la maison', 'Tap a bottle to see the house’s perfumes'),
+      perfumes: L('منتوج', 'produits', 'products'), soon: L('قريبًا', 'Bientôt', 'Coming soon'), soonLong: L('صور وعطور هاد الدار جايين قريبًا', 'Photos et parfums bientôt', 'Photos and perfumes coming soon'),
+      all: L('شوف كل عطورها', 'Voir tous ses parfums', 'See all its perfumes') };
+    return <div className="container page bt-page"><BrandStand brands={data} t={T} /></div>;
+  }
   if (v === 'film') {
     const prods = await brandProducts(getSql());
     const shots = (slug: string) => [1, 2, 3, 4].filter((k) => existsSync(join(process.cwd(), 'public', 'film', `${slug}-${k}.webp`))).map((k) => ({ src: `/film/${slug}-${k}.webp`, bg: `/film/${slug}-${k}-bg.webp` }));
