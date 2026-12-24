@@ -235,17 +235,13 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
     // ---- the scene carried on across the whole hero (dark sets, wide screens): the photo's own wall and floor colours,
     // read from its edge on the text side, continue to the far edge; the floor keeps one line with a sheen of the scene's
     // light, the light itself reaches across, and slow smoke drifts through, calmer behind the words. Nothing is mirrored.
-    const cvA = q<HTMLCanvasElement>('.hmo-amb'), ax = cvA?.getContext('2d');
-    const hexRgb = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
-    const pal = shots.map((s) => { const b = hexRgb(s.bg); return { wall: b, floor: b.map((v) => v * 1.3), ok: false }; });
-    const readEdge = (j: number) => {
-      const im = imgs[j].tagName === 'IMG' ? imgs[j] : imgs[j].querySelector('img'); if (!im || !im.complete || !im.naturalWidth) return;
-      try {
-        const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d', { willReadFrequently: true })!;
-        g.drawImage(im, 0, 0, 64, 64); const base = SB[j][2], x0 = rtl ? 56 : 2;
-        const avg = (y0: number, y1: number) => { const d = g.getImageData(x0, y0, 6, Math.max(1, y1 - y0)).data, m = [0, 0, 0]; for (let k = 0; k < d.length; k += 4) { m[0] += d[k]; m[1] += d[k + 1]; m[2] += d[k + 2]; } return m.map((v) => v / (d.length / 4)); };
-        pal[j] = { wall: avg(16, 40).map((v) => v * 0.8), floor: avg(Math.min(62, Math.round(base * 64) + 1), Math.min(64, Math.round(base * 64) + 4)), ok: true };
-      } catch { /* keep the scene colour */ }
+    const cvA = q<HTMLCanvasElement>('.hmo-amb'), ax = cvA?.getContext('2d'), plates = [...el.querySelectorAll<HTMLImageElement>('.hmo-Z')];
+    // the photo's own far side (42 % of its width, the bottle never in it), enlarged and soft, fills the rest of the hero;
+    // its floor sits on the same line as the bottle's
+    const putPlate = (im: HTMLElement, j: number) => {
+      const f = frameOf(j), sz = f.sz, pw = rtl ? W - (f.x + sz * 0.5) : f.x + sz * 0.5, ph = pw / 0.42;
+      im.style.width = pw.toFixed(0) + 'px'; im.style.height = ph.toFixed(0) + 'px';
+      im.style.transform = `translate3d(${(rtl ? W - pw : 0).toFixed(0)}px,${(BY - SB[j][2] * ph).toFixed(0)}px,0)`;
     };
     const smoke = Array.from({ length: 12 }, () => [rnd(), rnd(), rnd(), rnd()]);
     const lerpC = (a: number[], b: number[], k: number) => a.map((v, n) => Math.round(v + (b[n] - v) * k));
@@ -255,24 +251,13 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
       if (cvA.width !== hw || cvA.height !== hh) { cvA.width = hw; cvA.height = hh; }
       ax.setTransform(1, 0, 0, 1, 0, 0); ax.clearRect(0, 0, hw, hh);
       if (PH || light) return;
-      if (!pal[j].ok) readEdge(j); if (!pal[pj].ok) readEdge(pj);
       ax.setTransform(1 / LQ, 0, 0, 1 / LQ, 0, 0);
-      const wl = lerpC(pal[pj].wall, pal[j].wall, k), fl = lerpC(pal[pj].floor, pal[j].floor, k);
-      const g0 = tint[pj].split(',').map(Number), g1 = tint[j].split(',').map(Number), gl = lerpC(g0, g1, k).join(',');
-      const far = rtl ? W : 0, hz = BY - BT * 0.03, c = (a: number[], m: number, al = 1) => `rgba(${a.map((v) => Math.round(v * m)).join(',')},${al})`;
-      // wall: the photo's edge colour, deepening towards the far side and the top
-      let gr = ax.createLinearGradient(BX, 0, far, 0); gr.addColorStop(0, c(wl, 1)); gr.addColorStop(0.55, c(wl, 0.82)); gr.addColorStop(1, c(wl, 0.6));
-      ax.fillStyle = gr; ax.fillRect(0, 0, W, hz);
-      gr = ax.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, c(wl, 0.45, 0.7)); gr.addColorStop(0.45, c(wl, 0.45, 0)); ax.fillStyle = gr; ax.fillRect(0, 0, W, hz);
-      // floor: one line across, the photo's floor colour falling into shadow towards the viewer
-      gr = ax.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, c(fl, 1)); gr.addColorStop(1, c(fl, 0.55)); ax.fillStyle = gr; ax.fillRect(0, hz, W, H - hz);
-      gr = ax.createLinearGradient(BX, 0, far, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.3)'); ax.fillStyle = gr; ax.fillRect(0, hz, W, H - hz);
+            const g0 = tint[pj].split(',').map(Number), g1 = tint[j].split(',').map(Number), gl = lerpC(g0, g1, k).join(',');
+      const far = rtl ? W : 0, hz = BY - BT * 0.03;
       ax.globalCompositeOperation = 'lighter';
       // the scene's light reaching across, and its sheen along the floor line and reflection on the floor
       const lx = BX + (far - BX) * 0.35, ly = BY - BT * 0.55;
-      let rg = ax.createRadialGradient(lx, ly, 0, lx, ly, W * 0.55); rg.addColorStop(0, `rgba(${gl},0.09)`); rg.addColorStop(1, `rgba(${gl},0)`); ax.fillStyle = rg; ax.fillRect(0, 0, W, H);
-      gr = ax.createLinearGradient(BX, 0, far, 0); gr.addColorStop(0, `rgba(${gl},0.3)`); gr.addColorStop(0.6, `rgba(${gl},0.1)`); gr.addColorStop(1, `rgba(${gl},0)`);
-      ax.fillStyle = gr; ax.fillRect(0, hz - 2, W, 4);
+      let rg = ax.createRadialGradient(lx, ly, 0, lx, ly, W * 0.55); rg.addColorStop(0, `rgba(${gl},0.05)`); rg.addColorStop(1, `rgba(${gl},0)`); ax.fillStyle = rg; ax.fillRect(0, 0, W, H);
       ax.save(); ax.translate(lx, hz + (H - hz) * 0.35); ax.scale(1, 0.12); rg = ax.createRadialGradient(0, 0, 0, 0, 0, W * 0.35); rg.addColorStop(0, `rgba(${gl},0.12)`); rg.addColorStop(1, `rgba(${gl},0)`); ax.fillStyle = rg; ax.fillRect(-W, -W, W * 2, W * 2); ax.restore();
       // slow smoke in the scene's light, thinner behind the words
       const pf = sprites[j].puff;
@@ -323,6 +308,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
             else if (MIST && j === pv && w < 1) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
             else set(im, 'opacity', '0');
           });
+          if (!light) { const pk = MIST ? w : ease(u / 0.6); plates.forEach((pl, j) => { if (j === i) { putPlate(pl, j); set(pl, 'zIndex', '1'); set(pl, 'opacity', pk.toFixed(3)); } else if (j === pv && pk < 1) { putPlate(pl, j); set(pl, 'zIndex', '0'); set(pl, 'opacity', '1'); } else set(pl, 'opacity', '0'); }); }
           frameOf(i); if (!light) ambient(i, pv, MIST ? w : ease(u / 0.6), t); if (MIST) mist(u, i, cyc);
           if (NOTE) {
             // one tilted ring round the bottle: every piece on the same path, evenly spaced, one calm speed.
@@ -330,7 +316,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
             const pin = MIST ? 2.3 : 0.5, op = ease((u - pin) / 1.3), cl = ease((u - (CY - 1.1)) / 1.0);
             const vis = op * (1 - cl), rf = 0.45 + 0.55 * op - 0.5 * cl;
             const cy0 = BY - BT * 0.42, rx = BW * (PH ? 2.2 : 2.6) * rf, ry = BT * 0.3 * rf;
-            const ph = t * 0.42 - (1 - op) * 1.1 + cl * 1.6, g = tint[i];
+            const ph = t * 0.42 - (1 - op) * 1.1 + cl * 1.6;
             bots.forEach((b, j) => { if (j === i && vis > 0) { putSq(b, j, kz); set(b, 'opacity', MIST ? '1' : bo.toFixed(3)); } else set(b, 'opacity', '0'); });
             pcs.forEach((list, j) => {
               if (j !== i || vis <= 0) { list.forEach((p) => set(p, 'opacity', '0')); return; }
@@ -343,10 +329,10 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
                 p.style.width = d.toFixed(1) + 'px';
                 p.style.transform = `translate3d(${(x - d / 2).toFixed(1)}px,${(y - d / 2).toFixed(1)}px,0) rotate(${rot.toFixed(1)}deg)`;
                 set(p, 'zIndex', z > 0 ? '5' : '3');
-                set(p, 'opacity', (vis * (0.55 + 0.45 * (z + 1) / 2)).toFixed(2));
+                set(p, 'opacity', (vis * (0.75 + 0.25 * (z + 1) / 2)).toFixed(2));
                 // lit by the scene: dimmer at the back, a rim of the scene's own light, a soft shadow below
-                const br = light ? 0.86 + 0.12 * (zq + 1) / 2 : 0.55 + 0.3 * (zq + 1) / 2, bl = zq < -0.5 ? 0.8 : 0;
-                set(p, 'filter', `blur(${bl}px) brightness(${br.toFixed(2)}) saturate(${light ? 1 : 0.85}) drop-shadow(0 0 ${(d * 0.08).toFixed(0)}px rgba(${g},${light ? 0.35 : 0.55})) drop-shadow(0 ${(d * 0.22).toFixed(0)}px ${(d * 0.16).toFixed(0)}px rgba(0,0,0,${light ? 0.22 : 0.5}))`);
+                const br = light ? 0.86 + 0.12 * (zq + 1) / 2 : 0.74 + 0.2 * (zq + 1) / 2, bl = zq < -0.5 ? 0.8 : 0;
+                set(p, 'filter', `blur(${bl}px) brightness(${br.toFixed(2)}) saturate(${light ? 1 : 0.85}) drop-shadow(0 ${(d * 0.22).toFixed(0)}px ${(d * 0.16).toFixed(0)}px rgba(0,0,0,${light ? 0.22 : 0.5}))`);
               });
             });
           }
@@ -406,6 +392,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
   return (
     <section ref={root} className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
       <div className="hmo-stage" aria-hidden>
+        {look === 'spray' && !kit.light && shots.map((s) => <img key={'z' + s.img} className="hmo-Z" src={`/hero-motion/${s.img}-${rtl ? 'pr' : 'pl'}.webp`} alt="" decoding="async" />)}
         {look === 'spray' && !kit.light && <canvas className="hmo-amb" />}
         {look === 'film'
           ? [0, 1].map((k) => <img key={k} className="hmo-L" src={IMG(shots[0].img)} alt="" fetchPriority={k === 0 ? 'high' : 'auto'} decoding="async" />)
