@@ -595,5 +595,5 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
 ## ADR-109 — Modern icons and clear glass
 - Owner: «اريد موقعي يكون بايقونات شبه ايقونات ايفون», «وزجاجية». A first set of glossy coloured tiles was turned down: «تحسها قديمة خليها مودرن». Rebuilt with one ink colour, even strokes, no gloss, bevel or coloured shadow. Every symbol is drawn for ARZEN (`src/components/Glass.tsx`); no Apple artwork or SF Symbols.
 - Phone bottom bar: one floating sheet of glass with bare symbols and a pill that slides to the open page. Header: search, language, account and cart share one glass capsule. Product types, decant steps, loyalty steps and gift cards use the same symbols. The bottle chat icon with its gold spray and the cart with the smile are kept, redrawn in this style.
-- Two looks: line in clear glass (default) and solid on smoked glass (`data-glass=solid` on the html element). Remove the one the owner does not choose.
+- Two modern looks were shown (line on clear glass, solid on smoked glass); the owner chose line on clear glass. The other was removed.
 - Real `backdrop-filter` (8 px) only on the fixed bar and the desktop chat button.
