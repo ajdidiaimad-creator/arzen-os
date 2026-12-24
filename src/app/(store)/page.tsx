@@ -50,7 +50,7 @@ async function homeLd(lang: 'ar' | 'fr' | 'en') {
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string }> }) {
   const { preview, bg, draft, brands: brandsV, dec: decV, hero: heroV } = await searchParams;
-  const heroLook = heroV === 'carve' || heroV === 'callig' || heroV === 'thread' || heroV === 'monument' ? heroV : undefined; // ADR-098 previews
+  const heroLook = heroV === 'carve' || heroV === 'callig' || heroV === 'thread' || heroV === 'monument' || heroV === 'print' || heroV === 'smoke' || heroV === 'amber' ? heroV : undefined; // ADR-098 previews
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
   const lang = await getLang();
