@@ -28,7 +28,7 @@
 .m-header .m-act{width:38px;height:38px;padding:0;justify-content:center;border-radius:50%;transition:transform .25s cubic-bezier(.3,1.7,.5,1),background .2s}
 .m-header .m-act:hover{background:rgba(27,24,21,.06);color:inherit}.m-header .m-act:active{transform:scale(.86)}
 .m-header .m-act svg{width:22px;height:22px}.m-header .lang-menu-t{padding:0 7px}.m-header .lang-menu-t:hover,.m-header .lang-menu-t[aria-expanded=true]{border-color:transparent}
-.m-header .m-act .badge{top:-2px;inset-inline-start:auto;inset-inline-end:-2px}
+.m-header .m-act .badge{top:0;inset-inline-start:auto;inset-inline-end:-1px}
 :is(.hdr-over-motion,.hdr-over-gallery) .m-header:not(.hdr-solid) .m-actions{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 .75px rgba(255,255,255,.28)}
 :is(.hdr-over-motion,.hdr-over-gallery) .m-header:not(.hdr-solid) .m-act:hover{background:rgba(255,255,255,.14)}
 :is(.hdr-over-light,.hdr-over-gallery) .m-header:not(.hdr-solid) .m-actions{background:rgba(255,255,255,.34);box-shadow:inset 0 0 0 .75px rgba(255,255,255,.75),0 0 0 .5px rgba(27,24,21,.08)}
