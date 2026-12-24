@@ -13,7 +13,7 @@ import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
 
 export type MotionLook = 'film' | 'spray' | 'worlds';
-type Shot = { img: string; bg: string; name: string; brand?: string; tone?: Record<Lang, string> };
+type Shot = { img: string; bg: string; name: string; brand?: string; box?: readonly number[]; glow?: string; tone?: Record<Lang, string> };
 
 const IMG = (s: string) => `/hero-motion/${s}.webp`;
 const FILM: Shot[] = [{ img: 'jamaican-tobacco', bg: '#0a0503', name: 'Jamaican Tobacco' }];
@@ -21,38 +21,37 @@ const FILM: Shot[] = [{ img: 'jamaican-tobacco', bg: '#0a0503', name: 'Jamaican 
  *  original photo (1254 px, never enlarged); phones get an 860 px copy. `light` sets sit on pale palace photos. */
 export const SPRAY_SETS = {
   amber: { ar: 'كهرمان التبغ', fr: 'Ambre de tabac', en: 'Tobacco amber', light: false, shots: [
-    { img: 'jamaican-tobacco', bg: '#0b0503', brand: 'Ibraq', name: 'Jamaican Tobacco' },
-    { img: 'mexican-tobacco', bg: '#0d0302', brand: 'Ibraq', name: 'Mexican Tobacco' },
-    { img: 'cuban-tobacco', bg: '#120603', brand: 'Ibraq', name: 'Cuban Tobacco' }] },
+    { img: 'jamaican-tobacco', box: [.5,.08,.93], glow: '255,180,110', bg: '#230c04', brand: 'Ibraq', name: 'Jamaican Tobacco' },
+    { img: 'mexican-tobacco', box: [.5,.08,.87], glow: '255,150,120', bg: '#160302', brand: 'Ibraq', name: 'Mexican Tobacco' },
+    { img: 'cuban-tobacco', box: [.5,.07,.87], glow: '255,175,105', bg: '#130602', brand: 'Ibraq', name: 'Cuban Tobacco' }] },
   jewels: { ar: 'جواهر', fr: 'Joyaux', en: 'Jewels', light: false, shots: [
-    { img: 'emerald-soul-diamond', bg: '#030a06', brand: 'Ibraq', name: 'Emerald Soul Diamond' },
-    { img: 'sapphire-leather', bg: '#02060d', brand: 'Ibraq', name: 'Sapphire Leather' },
-    { img: 'balas-rose', bg: '#0e0204', brand: 'Ibraq', name: 'Balas Rose' },
-    { img: 'purple-heart-diamond', bg: '#0d0408', brand: 'Ibraq', name: 'Purple Heart Diamond' }] },
+    { img: 'emerald-soul-diamond', box: [.5,.07,.90], glow: '190,255,215', bg: '#162013', brand: 'Ibraq', name: 'Emerald Soul Diamond' },
+    { img: 'sapphire-leather', box: [.5,.08,.89], glow: '255,205,150', bg: '#161a19', brand: 'Ibraq', name: 'Sapphire Leather' },
+    { img: 'balas-rose', box: [.5,.08,.90], glow: '255,175,175', bg: '#270606', brand: 'Ibraq', name: 'Balas Rose' },
+    { img: 'purple-heart-diamond', box: [.5,.09,.90], glow: '255,190,225', bg: '#3a2023', brand: 'Ibraq', name: 'Purple Heart Diamond' }] },
   night: { ar: 'ليل البحر', fr: 'Nuit marine', en: 'Sea night', light: false, shots: [
-    { img: 'spanish-tobacco', bg: '#020714', brand: 'Ibraq', name: 'Spanish Tobacco' },
-    { img: 'brazilian-tobacco', bg: '#010b0e', brand: 'Ibraq', name: 'Brazilian Tobacco' },
-    { img: 'manta-lthr', bg: '#020a12', brand: 'Ibraq', name: 'Manta LTHR' },
-    { img: 'black-diamond-incense', bg: '#05080c', brand: 'Ibraq', name: 'Black Diamond Incense' }] },
+    { img: 'spanish-tobacco', box: [.5,.08,.89], glow: '255,205,140', bg: '#07101b', brand: 'Ibraq', name: 'Spanish Tobacco' },
+    { img: 'brazilian-tobacco', box: [.5,.08,.91], glow: '160,235,255', bg: '#0b121d', brand: 'Ibraq', name: 'Brazilian Tobacco' },
+    { img: 'black-diamond-incense', box: [.5,.08,.90], glow: '205,225,255', bg: '#14191d', brand: 'Ibraq', name: 'Black Diamond Incense' }] },
   dukhni: { ar: 'قصر دخون', fr: 'Palais Dukhni', en: 'Dukhni palace', light: true, shots: [
-    { img: 'dukhni-zomorod', bg: '#efe2d1', brand: 'Dukhni', name: 'Zomorod' },
-    { img: 'dukhni-private', bg: '#f0e1d2', brand: 'Dukhni', name: 'Private 2 December' },
-    { img: 'dukhni-kahilan', bg: '#efdfcd', brand: 'Dukhni', name: 'Kahilan' },
-    { img: 'dukhni-couture', bg: '#f0e3d4', brand: 'Dukhni', name: 'Couture' },
-    { img: 'dukhni-queen', bg: '#efe4d3', brand: 'Dukhni', name: 'Queen' }] },
+    { img: 'dukhni-zomorod', box: [.5,.10,.91], glow: '255,240,215', bg: '#d3b28f', brand: 'Dukhni', name: 'Zomorod' },
+    { img: 'dukhni-private', box: [.5,.10,.88], glow: '255,238,215', bg: '#dbbfa5', brand: 'Dukhni', name: 'Private 2 December' },
+    { img: 'dukhni-kahilan', box: [.5,.10,.90], glow: '255,236,205', bg: '#ddc0a3', brand: 'Dukhni', name: 'Kahilan' },
+    { img: 'dukhni-couture', box: [.59,.09,.92], glow: '255,240,220', bg: '#dbc2a7', brand: 'Dukhni', name: 'Couture' },
+    { img: 'dukhni-queen', box: [.5,.10,.90], glow: '255,240,218', bg: '#d7bda2', brand: 'Dukhni', name: 'Queen' }] },
   osma: { ar: 'نور أوسما', fr: 'Lumière Osma', en: 'Osma light', light: true, shots: [
-    { img: 'osma-amalfi', bg: '#f0e6dc', brand: 'Osma', name: 'Amalfi' },
-    { img: 'osma-rosa', bg: '#f2e4d8', brand: 'Osma', name: 'Rosa' },
-    { img: 'osma-baby-pink', bg: '#f3e5d9', brand: 'Osma', name: 'Baby Pink' },
-    { img: 'osma-paudree', bg: '#f2e6db', brand: 'Osma', name: 'Paudree F' },
-    { img: 'osma-musk-flower', bg: '#f2e6da', brand: 'Osma', name: 'Musk Flower' }] },
+    { img: 'osma-amalfi', box: [.5,.14,.86], glow: '255,244,228', bg: '#d4ba9f', brand: 'Osma', name: 'Amalfi' },
+    { img: 'osma-rosa', box: [.5,.17,.83], glow: '255,240,230', bg: '#d8bda8', brand: 'Osma', name: 'Rosa' },
+    { img: 'osma-baby-pink', box: [.5,.14,.86], glow: '255,240,230', bg: '#dcc0a9', brand: 'Osma', name: 'Baby Pink' },
+    { img: 'osma-paudree', box: [.5,.17,.83], glow: '255,244,232', bg: '#d2baa5', brand: 'Osma', name: 'Paudree F' },
+    { img: 'osma-musk-flower', box: [.5,.15,.85], glow: '255,242,230', bg: '#d8c0aa', brand: 'Osma', name: 'Musk Flower' }] },
 } as const;
 export type SpraySet = keyof typeof SPRAY_SETS;
 const SRCSET = (s: string) => `/hero-motion/${s}-m.webp 860w, /hero-motion/${s}.webp 1254w`;
 const WORLDS: Shot[] = [
-  { img: 'jamaican-tobacco', bg: '#140703', name: 'Jamaican Tobacco', tone: { ar: 'كهرمانٌ دافئ', fr: 'Ambre chaud', en: 'Warm amber' } },
-  { img: 'spanish-tobacco', bg: '#020714', name: 'Spanish Tobacco', tone: { ar: 'أزرقُ الليل', fr: 'Bleu nuit', en: 'Midnight blue' } },
-  { img: 'emerald-soul-diamond', bg: '#03100a', name: 'Emerald Soul Diamond', tone: { ar: 'زمرّدٌ هادئ', fr: 'Émeraude calme', en: 'Calm emerald' } },
+  { img: 'jamaican-tobacco', box: [.5,.08,.93], glow: '255,180,110', bg: '#140703', name: 'Jamaican Tobacco', tone: { ar: 'كهرمانٌ دافئ', fr: 'Ambre chaud', en: 'Warm amber' } },
+  { img: 'spanish-tobacco', box: [.5,.08,.89], glow: '255,205,140', bg: '#020714', name: 'Spanish Tobacco', tone: { ar: 'أزرقُ الليل', fr: 'Bleu nuit', en: 'Midnight blue' } },
+  { img: 'emerald-soul-diamond', box: [.5,.07,.90], glow: '190,255,215', bg: '#03100a', name: 'Emerald Soul Diamond', tone: { ar: 'زمرّدٌ هادئ', fr: 'Émeraude calme', en: 'Calm emerald' } },
 ];
 const COPY = {
   film: {
@@ -106,67 +105,112 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
       im.style.transform = `translate3d(${px * W - fx * sz}px,${T0 + py * HH - fy * sz}px,0)`;
     };
 
-    // ---- mist (spray) — an atomiser burst: ~0.3 s of very fine droplets leave the nozzle fast, air drag slows them
-    // within a second, the plume widens, drifts and thins unevenly. Two layers: sharp glinting droplets at screen
-    // resolution, and a soft haze on a quarter-resolution canvas blurred by the GPU. Nothing is drawn once it has gone.
+    // ---- spray framing (ADR-105): every bottle stands on the same base line, at the same height and centre, so one
+    // perfume turns into the next without a double outline. The photo's edges dissolve into the scene colour (CSS mask).
+    const SB = shots.map((s) => s.box ?? [.5, .08, .9]);
+    let BX = 0, BY = 0, BT = 0, BW = 0; // bottle centre x, base y, height, half width (screen px)
+    const frameOf = (j: number) => {
+      const [c, t, b] = SB[j];
+      const base = PH ? H * 0.6 : H * 0.93, top = T0 + (PH ? 14 : H * 0.05);
+      const tgt = Math.min(base - top, PH ? W * 0.82 : H * 0.8);
+      const hmin = Math.min(...SB.map((x) => x[2] - x[1]));
+      const szMax = tgt / hmin, cx = PH ? W / 2 : (rtl ? 1 : -1) * Math.min(W * 0.3, Math.max(W * 0.2, szMax * 0.5)) + (rtl ? 0 : W);
+      const sz = tgt / (b - t);
+      BX = cx; BY = base; BT = tgt; BW = tgt * 0.17;
+      return { sz, x: cx - c * sz, y: base - b * sz };
+    };
+    const put = (im: HTMLElement, j: number, k = 1) => {
+      const f = frameOf(j), sz = f.sz * k;
+      im.style.width = im.style.height = sz + 'px';
+      im.style.transform = `translate3d(${(BX - (BX - f.x) * k).toFixed(1)}px,${(BY - (BY - f.y) * k).toFixed(1)}px,0)`;
+    };
+
+    // ---- mist (spray) — an atomiser burst: ~0.3 s of very fine droplets leave the nozzle fast, air drag slows them,
+    // the plume widens, wraps round the bottle and lingers as a light haze. Droplets take the colour of the scene's light;
+    // a few close to the eye are large and soft, the far ones small and sharp. Two canvases: droplets at screen resolution,
+    // haze at quarter resolution blurred by the GPU. A tap sprays from the finger towards the bottle.
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const ND = 1500, NH = 80, DR = new Float32Array(ND * 10), HZ = new Float32Array(NH * 6);
+    const ND = 1800, NH = 120, DR = new Float32Array(ND * 11), HZ = new Float32Array(NH * 7);
     for (let i = 0; i < DR.length; i++) DR[i] = rnd();
     for (let i = 0; i < HZ.length; i++) HZ[i] = rnd();
-    const dot = (rgb: string, a: number) => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d')!, r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-      r.addColorStop(0, `rgba(${rgb},${a})`); r.addColorStop(.3, `rgba(${rgb},${a * .45})`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c; };
-    const glint = dot(light ? '255,255,255' : '255,246,228', 1), puff = dot(light ? '255,255,255' : '255,240,220', 1), shade = dot('120,92,64', 1);
+    const dot = (rgb: string, a: number, hard = 0.3) => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d')!, r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      r.addColorStop(0, `rgba(${rgb},${a})`); r.addColorStop(hard, `rgba(${rgb},${a * .5})`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c; };
+    const tint = shots.map((s) => s.glow ?? '255,244,226');
+    const sprites = tint.map((t) => ({ glint: dot(t, 1, 0.25), soft: dot(t, 0.7, 0.55), puff: dot(light ? '255,255,255' : t, 1, 0.4) }));
+    const shade = dot('110,84,58', 1);
     const cvH = cv, cvD = q<HTMLCanvasElement>('.hmo-drops');
     const hx = cvH?.getContext('2d'), dx = cvD?.getContext('2d');
     const LQ = 4; let drawn = false;
-    const mist = (u: number) => {
+    let tap: null | { x: number; y: number; cyc: number } = null;
+    const mist = (u: number, j: number, cyc: number) => {
       if (!hx || !dx) return;
       const dpr = PH ? 1 : Math.min(devicePixelRatio || 1, 1.5);
       const hw = Math.ceil(W / LQ), hh = Math.ceil(H / LQ), dw = Math.ceil(W * dpr), dh = Math.ceil(H * dpr);
       if (cvH.width !== hw || cvH.height !== hh) { cvH.width = hw; cvH.height = hh; }
       if (cvD.width !== dw || cvD.height !== dh) { cvD.width = dw; cvD.height = dh; }
-      if (u > 4.6) { if (drawn) { hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hw, hh); dx.setTransform(1, 0, 0, 1, 0, 0); dx.clearRect(0, 0, dw, dh); drawn = false; } return; }
+      if (u > 5.9) { if (drawn) { hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hw, hh); dx.setTransform(1, 0, 0, 1, 0, 0); dx.clearRect(0, 0, dw, dh); drawn = false; } return; }
       drawn = true;
       hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hw, hh); dx.setTransform(1, 0, 0, 1, 0, 0); dx.clearRect(0, 0, dw, dh);
-      const dir = rtl || PH ? 1 : -1, reach = PH ? W * 1.05 : W * 0.62;
-      const nx = PH ? -W * 0.04 : rtl ? -W * 0.02 : W * 1.02, ny = T0 + (H - T0) * (PH ? 0.16 : 0.34), base = PH ? 0.22 : 0.06;
-      // haze
+      const sp = sprites[j], by = BY - BT * 0.55; // bottle middle
+      // nozzle: off-screen beside the bottle, or the finger
+      let nx: number, ny: number, base: number, dir = 1;
+      if (tap && tap.cyc === cyc) { nx = tap.x; ny = tap.y; const a = Math.atan2(by - ny, BX - nx); dir = Math.cos(a) >= 0 ? 1 : -1; base = Math.atan2(by - ny, Math.abs(BX - nx)); }
+      else { dir = rtl || PH ? 1 : -1; nx = PH ? -W * 0.04 : dir > 0 ? -W * 0.02 : W * 1.02; ny = PH ? BY - BT * 0.8 : by - BT * 0.12; base = PH ? 0.28 : 0.05; }
+      const reach = Math.max(Math.abs(BX - nx) * 1.9, PH ? W * 0.9 : W * 0.45);
+      // haze: grows along the jet, parts round the bottle, rises and lingers
       hx.setTransform(1 / LQ, 0, 0, 1 / LQ, 0, 0); hx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-      for (let j = 0, nh = PH ? 45 : NH; j < nh; j++) {
-        const o = j * 6, te = 0.06 + HZ[o] * 0.45, age = u - te; if (age <= 0) continue;
-        const life = 2.2 + HZ[o + 1] * 1.8; if (age > life) continue; const lf = age / life;
-        const D = (0.2 + 0.7 * Math.pow(HZ[o + 2], 0.7)) * reach, k = 1.5 + HZ[o + 3] * 1.4, ang = base + (HZ[o + 4] - .5) * 0.34;
-        const d = D * (1 - Math.exp(-k * age)), sw = Math.sin(age * 0.9 + HZ[o + 5] * 6.3);
-        const x = nx + dir * Math.cos(ang) * d + sw * 26 * age, y = ny + Math.sin(ang) * d - age * (10 + HZ[o + 5] * 14) + Math.cos(age * 0.7 + HZ[o] * 6) * 12 * age;
-        const r = (10 + (PH ? 60 : 105) * Math.pow(age, 0.6) * (0.5 + HZ[o + 1] * 0.8)) * (0.35 + 0.65 * Math.min(1, d / (reach * 0.25)));
-        const env = Math.min(1, age / 0.18) * Math.pow(1 - lf, 1.7) * (0.65 + 0.35 * Math.sin(age * 2.1 + HZ[o + 2] * 9));
-        hx.globalAlpha = env * (light ? 0.34 : 0.075) * Math.min(1, 0.35 + d / (reach * 0.3));
-        hx.drawImage(puff, x - r, y - r, r * 2, r * 2);
-        if (light) { hx.globalAlpha = env * 0.035; hx.drawImage(shade, x - r * 0.8, y - r * 0.6, r * 1.6, r * 1.6); }
+      for (let k = 0, nh = PH ? 60 : NH; k < nh; k++) {
+        const o = k * 7, te = 0.04 + HZ[o] * 0.55, age = u - te; if (age <= 0) continue;
+        const life = 3.2 + HZ[o + 1] * 2.0; if (age > life || te + life > 5.9 && age > 5.85 - te) continue; const lf = age / life;
+        const D = (0.15 + 0.85 * Math.pow(HZ[o + 2], 0.8)) * reach, kk = 1.3 + HZ[o + 3] * 1.3, ang = base + (HZ[o + 4] - .5) * 0.5;
+        const d = D * (1 - Math.exp(-kk * age));
+        let x = nx + dir * Math.cos(ang) * d + Math.sin(age * 0.8 + HZ[o + 5] * 6.3) * 30 * age;
+        let y = ny + Math.sin(ang) * d - age * (8 + HZ[o + 5] * 16) + Math.cos(age * 0.6 + HZ[o] * 6) * 16 * age;
+        // the bottle parts the cloud: puffs reaching it slide over or under it and wrap round its sides
+        const near = Math.max(0, 1 - Math.abs(x - BX) / (BW * 2.4));
+        if (near > 0 && y > BY - BT && y < BY) { const side = HZ[o + 6] < 0.5 ? -1 : 1; y += side * near * BT * 0.32 * Math.min(1, age); x += dir * near * BW * 0.4; }
+        const r = (14 + (PH ? 70 : 130) * Math.pow(age, 0.6) * (0.5 + HZ[o + 1] * 0.8)) * (0.35 + 0.65 * Math.min(1, d / (reach * 0.22)));
+        const env = Math.min(1, age / 0.16) * Math.pow(1 - lf, 1.5) * (0.6 + 0.4 * Math.sin(age * 1.7 + HZ[o + 2] * 9));
+        hx.globalAlpha = env * (light ? 0.26 : 0.085) * Math.min(1, 0.15 + d / (reach * 0.4));
+        hx.drawImage(sp.puff, x - r, y - r, r * 2, r * 2);
+        if (light) { hx.globalAlpha = env * 0.05; hx.drawImage(shade, x - r * 0.8, y - r * 0.6, r * 1.6, r * 1.6); }
+      }
+      // light caught by the glass as the mist passes: a soft sheen sweeping across the bottle
+      const pass = (u - 0.35) / 1.3;
+      if (pass > 0 && pass < 1) {
+        const e = Math.sin(pass * Math.PI), sx = BX + dir * (pass - 0.5) * BW * 2.4;
+        hx.globalCompositeOperation = 'lighter'; hx.globalAlpha = e * (light ? 0.25 : 0.28);
+        hx.drawImage(sp.puff, sx - BW * 0.6, BY - BT * 0.92, BW * 1.2, BT * 0.85);
       }
       // droplets
       dx.setTransform(dpr, 0, 0, dpr, 0, 0); dx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-      dx.strokeStyle = light ? 'rgba(255,255,255,1)' : 'rgba(255,244,224,1)'; dx.lineCap = 'round';
-      const n = PH ? 420 : ND;
+      dx.strokeStyle = `rgb(${tint[j]})`; dx.lineCap = 'round';
+      const n = PH ? 520 : ND;
       for (let i = 0; i < n; i++) {
-        const o = i * 10, te = 0.3 * Math.pow(DR[o], 0.75), age = u - te; if (age <= 0) continue;
-        const life = 0.9 + DR[o + 1] * 2.0; if (age > life) continue; const lf = age / life;
+        const o = i * 11, te = 0.32 * Math.pow(DR[o], 0.7), age = u - te; if (age <= 0) continue;
+        const life = 1.0 + DR[o + 1] * 2.6; if (age > life) continue; const lf = age / life;
         const g = (DR[o + 2] + DR[o + 3] + DR[o + 4] - 1.5) / 1.5; // bell-shaped spread: dense core, thin edges
-        const ang = base + g * 0.42, D = (0.16 + 0.78 * Math.pow(DR[o + 5], 0.85)) * reach, k = 2.4 + DR[o + 6] * 3.2;
+        const ang = base + g * 0.46, D = (0.14 + 0.86 * Math.pow(DR[o + 5], 0.8)) * reach, k = 2.2 + DR[o + 6] * 3.4;
         const ek = Math.exp(-k * age), d = D * (1 - ek), v = D * k * ek;
         const tb = Math.min(1, age * 1.2) * age;
-        const x = nx + dir * Math.cos(ang) * d + Math.sin(age * (1.3 + DR[o + 7]) + DR[o + 8] * 6.3) * 22 * tb;
-        const y = ny + Math.sin(ang) * d + Math.cos(age * (1.1 + DR[o + 8]) + DR[o + 7] * 6.3) * 16 * tb + (DR[o + 9] - 0.62) * 34 * age * age;
-        const sz = (0.5 + 1.5 * DR[o + 9] * DR[o + 9]) * (PH ? 0.85 : 1);
+        let x = nx + dir * Math.cos(ang) * d + Math.sin(age * (1.3 + DR[o + 7]) + DR[o + 8] * 6.3) * 24 * tb;
+        let y = ny + Math.sin(ang) * d + Math.cos(age * (1.1 + DR[o + 8]) + DR[o + 7] * 6.3) * 18 * tb + (DR[o + 9] - 0.6) * 36 * age * age;
+        const near = Math.max(0, 1 - Math.abs(x - BX) / (BW * 1.8));
+        if (near > 0 && y > BY - BT && y < BY) y += (DR[o + 10] < 0.5 ? -1 : 1) * near * BT * 0.12 * Math.min(1, age * 2);
+        const z = DR[o + 10]; // depth: a few large soft droplets close to the eye, the rest far and sharp
+        const closeUp = z > 0.93, sz = closeUp ? 3 + 7 * DR[o + 9] : (0.5 + 1.5 * DR[o + 9] * DR[o + 9]) * (PH ? 0.85 : 1);
         const tw = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(age * (7 + DR[o + 7] * 16) + DR[o + 3] * 6.3), 3);
-        const a = Math.min(1, age * 25) * Math.pow(1 - lf, 1.3) * tw * (light ? 0.75 : 0.8);
+        const a = Math.min(1, age * 25) * Math.pow(1 - lf, 1.2) * (closeUp ? 0.22 : tw * (light ? 0.85 : 0.95));
         if (a < 0.02) continue;
         dx.globalAlpha = a;
-        if (v > 420) { // still flying fast: a short streak, as the eye sees it
-          const L = Math.min(16, v * 0.008), cx = dir * Math.cos(ang), cy = Math.sin(ang);
-          dx.globalAlpha = a * 0.45; dx.lineWidth = Math.max(0.5, sz * 0.6); dx.beginPath(); dx.moveTo(x - cx * L, y - cy * L); dx.lineTo(x, y); dx.stroke();
-        } else dx.drawImage(glint, x - sz * 2.2, y - sz * 2.2, sz * 4.4, sz * 4.4);
+        if (!closeUp && v > 420) {
+          const L = Math.min(18, v * 0.009), cx = dir * Math.cos(ang), cy = Math.sin(ang);
+          dx.globalAlpha = a * 0.5; dx.lineWidth = Math.max(0.5, sz * 0.6); dx.beginPath(); dx.moveTo(x - cx * L, y - cy * L); dx.lineTo(x, y); dx.stroke();
+        } else if (closeUp) dx.drawImage(sp.soft, x - sz * 2, y - sz * 2, sz * 4, sz * 4);
+        else dx.drawImage(sp.glint, x - sz * 2.2, y - sz * 2.2, sz * 4.4, sz * 4.4);
       }
+      // where the finger touched: a small soft ring
+      if (tap && tap.cyc === cyc && u < 0.7) { const e = u / 0.7; dx.globalAlpha = (1 - e) * 0.6; dx.lineWidth = 1.2; dx.beginPath(); dx.arc(tap.x, tap.y, 8 + e * 40, 0, Math.PI * 2); dx.stroke(); }
       hx.globalAlpha = dx.globalAlpha = 1; hx.globalCompositeOperation = dx.globalCompositeOperation = 'source-over';
     };
 
@@ -199,15 +243,15 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
         const px = PH ? .5 : .3, py = PH ? .3 : .5, s0 = PH ? 1 : 1.12;
         if (look === 'spray') {
           // the next bottle appears inside the mist: a soft wipe that follows the plume, no blur, no jump
-          const pv = (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160;
+          const pv = (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160, cyc = Math.floor(t / CY);
           el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
           const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
           imgs.forEach((im, j) => {
-            if (j === i) { place(im, s0 * (1.035 - 0.035 * ease((u - 0.3) / 3.2)), .49, .5, px, py); set(im, 'opacity', '1'); set(im, 'zIndex', '2'); set(im, 'wp', w >= 1 ? '300%' : front.toFixed(0) + '%'); }
-            else if (j === pv && w < 1) { place(im, s0, .49, .5, px, py); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
+            if (j === i) { put(im, j, 1.03 - 0.03 * ease((u - 0.3) / 3.2)); set(im, 'opacity', '1'); set(im, 'zIndex', '2'); set(im, 'wp', w >= 1 ? '300%' : front.toFixed(0) + '%'); }
+            else if (j === pv && w < 1) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
             else set(im, 'opacity', '0');
           });
-          mist(u);
+          frameOf(i); mist(u, i, cyc);
           const sh = w < .55 ? S[pv] : S[i];
           tag.textContent = `${sh.brand} · ${sh.name}`; tag.style.opacity = String(w < .55 ? 1 - ease(w / .4) : ease((w - .55) / .4));
         } else {
@@ -224,7 +268,7 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
         }
         dots.forEach((d, j) => d.classList.toggle('on', j === i));
       };
-      if (reduce) { const base = R; R = (t) => base(Math.floor(t / CY) * CY + (look === 'spray' ? 5 : 1)); }
+      if (reduce) { const base = R; R = (t) => base(Math.floor(t / CY) * CY + (look === 'spray' ? 5.95 : 1)); }
     }
 
     // ---- clock: runs only while visible; a tap (spray) or a dot jumps to the start of a cycle ----
@@ -241,7 +285,7 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
     ro.observe(el);
     const CY = look === 'spray' ? 6 : 4;
     const jump = (idx: number) => { const target = idx * CY; t0 = performance.now() - target * 1000; held = target; R(target); if (reduce) R(target); };
-    const onTap = (ev: Event) => { if (look !== 'spray' || (ev.target as HTMLElement).closest('a,button')) return; const cur = Math.floor((now() % (CY * shots.length)) / CY); jump((cur + 1) % shots.length); };
+    const onTap = (ev: Event) => { if (look !== 'spray' || (ev.target as HTMLElement).closest('a,button')) return; const cur = Math.floor((now() % (CY * shots.length)) / CY), nx = (cur + 1) % shots.length; const r = el.getBoundingClientRect(), pe = ev as MouseEvent; tap = { x: pe.clientX - r.left, y: pe.clientY - r.top, cyc: nx }; jump(nx); };
     el.addEventListener('click', onTap);
     dots.forEach((d, j) => d.addEventListener('click', () => jump(j)));
     Promise.all(imgs.map((im) => (im.complete ? Promise.resolve() : im.decode().catch(() => {})))).then(() => { el.classList.add('hmo-on'); t0 = performance.now(); reduce ? R(0) : resume(); });
