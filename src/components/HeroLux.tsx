@@ -133,7 +133,9 @@ function ThreadLogo() {
   );
 }
 
-export function HeroLux({ lang, bg, slides = [], text = {}, look }: { lang: Lang; bg?: 'gallery'; slides?: string[]; text?: HeroText; look?: HeroLook }) {
+/** ADR-103 refreshed palace: only the three-bottle pictures (stepped pedestals), no second big logo, fine lettering, moving light. */
+const TRIOS = ['/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s5.jpg'];
+export function HeroLux({ lang, bg, slides = [], text = {}, look, refined = false }: { lang: Lang; bg?: 'gallery'; slides?: string[]; text?: HeroText; look?: HeroLook; refined?: boolean }) {
   const ar = lang === 'ar';
   const notes = ar ? NOTES_AR : lang === 'en' ? NOTES_EN : NOTES_FR;
   const [w, setW] = useState(0);
@@ -172,16 +174,17 @@ export function HeroLux({ lang, bg, slides = [], text = {}, look }: { lang: Lang
     cta: text.cta || (ar ? 'اكتشف المجموعة' : lang === 'en' ? 'Discover the collection' : 'Découvrir la collection'),
     link: text.link || (ar ? 'لقى عطرك ف60 ثانية' : lang === 'en' ? 'Your perfume in 60 s' : 'Votre parfum en 60 s') }} />;
   return (
-    <section className={`hp${bg === 'gallery' ? ' hp-gal' : ''}${look ? ` hl hl-${look}` : ''}`}>
-      {bg === 'gallery' && <Slides list={slides} />}
+    <section className={`hp${bg === 'gallery' ? ' hp-gal' : ''}${look ? ` hl hl-${look}` : ''}${refined ? ' hp-ref' : ''}`}>
+      {bg === 'gallery' && <Slides list={refined ? TRIOS : slides} />}
+      {refined && <div className="hp-light" aria-hidden><i /><i /></div>}
       <div className="container hp-grid">
         <div className="hp-copy">
-          {bg === 'gallery' && <div className="hp-art hp-art-top" role="img" aria-label="ARZEN Parfums">{look === 'carve' ? <CarvedLogo /> : look === 'thread' ? <ThreadLogo /> : look === 'callig' ? <CarvedLogo /> : <Mist strong />}</div>}
+          {bg === 'gallery' && !refined && <div className="hp-art hp-art-top" role="img" aria-label="ARZEN Parfums">{look === 'carve' ? <CarvedLogo /> : look === 'thread' ? <ThreadLogo /> : look === 'callig' ? <CarvedLogo /> : <Mist strong />}</div>}
           <span className="hp-kick">{text.kick ? text.kick : <>{ar ? 'دار العطور الخليجية' : (lang === 'en' ? 'House of Gulf perfumes' : 'Maison de parfums du Golfe')}<i aria-hidden>·</i>{ar ? 'المغرب' : (lang === 'en' ? 'Morocco' : 'Maroc')}</>}</span>
           <h1>{(look === 'carve' || look === 'callig' || look === 'thread') && ar ? <>{LOOK_TITLE[look].map((l, k) => <span key={k} className={`hl-l hl-l${k + 1}`}>{l}</span>)}</> : text.title ? <>{text.title.split('\n').map((l, k, all) => <span key={k}>{l}{k < all.length - 1 && <br />}</span>)}<span className="hp-dot">.</span></> : ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : lang === 'en' ? <>Your perfume,<br />your signature<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
           <p className="hp-line">{ar ? 'فيه ريحة' : (lang === 'en' ? 'A hint of' : 'Il sent')} <b key={w}>{notes[w % notes.length]}</b></p>
           <div className="hp-ctas">
-            <Link href="/shop" className="hp-btn">{text.cta || (ar ? 'اكتشف المجموعة' : (lang === 'en' ? 'Discover the collection' : 'Découvrir la collection'))}<span aria-hidden>←</span></Link>
+            <Link href="/shop" className="hp-btn">{refined ? <span className="hp-btn-t">{text.cta || (ar ? 'اكتشف المجموعة' : (lang === 'en' ? 'Discover the collection' : 'Découvrir la collection'))}</span> : (text.cta || (ar ? 'اكتشف المجموعة' : (lang === 'en' ? 'Discover the collection' : 'Découvrir la collection')))}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
             <Link href="/match" className="hp-link">{text.link || (ar ? 'لقى عطرك ف60 ثانية' : (lang === 'en' ? 'Your perfume in 60 s' : 'Votre parfum en 60 s'))}</Link>
           </div>
           {bg !== 'gallery' && <Link href="/twin" className="hp-twin">{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا ←' : (lang === 'en' ? 'Love a designer perfume? Find its twin →' : 'Un parfum de créateur vous plaît ? Trouvez son jumeau →')}</Link>}

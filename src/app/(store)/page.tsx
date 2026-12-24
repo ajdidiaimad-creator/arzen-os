@@ -83,11 +83,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   for (const m of moods) { const o = layout.moods.find((x) => x.k === m.k); if (!o) continue; if (o.titleAr) m.t[0] = o.titleAr; if (o.titleFr) m.t[1] = o.titleFr; if (o.subAr) m.s[0] = o.subAr; if (o.subFr) m.s[1] = o.subFr; }
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   // ADR-102: the owner's chosen hero (store editor); ?hero=film|spray|worlds|classic previews one without publishing
-  const motion = heroV === 'film' || heroV === 'spray' || heroV === 'worlds' ? heroV : heroLook || heroV === 'classic' || heroV === 'now' || layout.hero.look === 'classic' ? null : layout.hero.look;
+  const motion = heroV === 'film' || heroV === 'spray' || heroV === 'worlds' ? heroV : heroLook || heroV === 'classic' || heroV === 'now' || heroV === 'palace' || layout.hero.look === 'classic' || layout.hero.look === 'palace' ? null : layout.hero.look;
+  const refined = !heroLook && heroV !== 'classic' && heroV !== 'now' && (heroV === 'palace' || layout.hero.look === 'palace');
   const parts: Record<string, React.ReactNode> = {
     hero: motion ? <HeroMotion lang={lang} look={motion} /> : (<>
 {heroLook && <HeroSwitcher lang={lang} current={heroLook} />}
-<HeroLux lang={lang} bg={heroBg} look={heroLook} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
+<HeroLux lang={lang} bg={heroBg} look={heroLook} refined={refined} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),
     loyalty: (<>
 <LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
@@ -112,7 +113,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     moods: (<>
 <section className="container a-sec">
-        <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اختار مزاجك' : (lang === 'en' ? 'Your mood' : 'Votre humeur')}</h2><p>{d.tasteQ}</p></div>
+        <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اكتشف عالمك العطري' : (lang === 'en' ? 'Your scent world' : 'Votre univers olfactif')}</h2><p>{d.tasteQ}</p></div>
         <div className="a-moods" data-v="notes">
           {moods.map((m, k) => (
             <Link key={m.k} href={`/shop?mood=${m.k}`} className={`a-mood a-mood-${m.k}`} data-reveal style={{ transitionDelay: `${k * 90}ms` }}>
@@ -155,6 +156,42 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <div className="grid m-grid">{newest.items.slice(0, 10).map((p, i) => <div key={p.id} data-reveal style={{ transitionDelay: `${(i % 5) * 50}ms` }}><ProductCard p={p} lang={lang} i={i} /></div>)}</div>
       </section>
     </>),
+    // ADR-103: three quiet editorial sections from the owner's plan; only facts the store really offers
+    quiz: (
+      <section className="container a-sec hz">
+        <div className="hz-in" data-reveal>
+          <span className="hz-k">{ar ? '60 ثانية' : (lang === 'en' ? '60 seconds' : '60 secondes')}</span>
+          <h2>{ar ? 'شنو هي شخصيتك العطرية؟' : (lang === 'en' ? 'What is your scent personality?' : 'Quelle est votre personnalité olfactive ?')}</h2>
+          <p>{ar ? 'جاوب على أسئلة قصيرة على ذوقك، ونقترحو عليك العطور اللي كتشبه ليك من المجموعة.' : (lang === 'en' ? 'Answer a few short questions about your taste and we suggest the perfumes from the collection that suit you.' : 'Répondez à quelques questions sur vos goûts : nous vous proposons les parfums de la collection qui vous ressemblent.')}</p>
+          <Link href="/match" className="hz-btn">{ar ? 'ابدأ الاختبار' : (lang === 'en' ? 'Start the quiz' : 'Commencer le quiz')}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
+        </div>
+      </section>
+    ),
+    gifts: (
+      <section className="container a-sec hg">
+        <div className="a-head" data-reveal><h2>{ar ? 'هدايا أرزن' : (lang === 'en' ? 'ARZEN gifts' : 'Cadeaux ARZEN')}</h2><p>{ar ? 'هدية كتبقى فالبال، بلا ما تحتار' : (lang === 'en' ? 'A gift that stays in mind, without the guesswork' : 'Un cadeau qui reste en mémoire, sans hésiter')}</p></div>
+        <div className="hg-row">
+          {[
+            ['/gift', ar ? 'باحث الهدايا' : (lang === 'en' ? 'Gift finder' : 'Trouveur de cadeaux'), ar ? 'الميزانية، لمن، والمناسبة… ونقترحو عليك عطور متوفرة' : (lang === 'en' ? 'Budget, recipient, occasion: we suggest perfumes in stock' : 'Budget, destinataire, occasion : nous proposons des parfums en stock')],
+            ['/build', ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets'), ar ? 'جمع عطور فباقة وحدة' : (lang === 'en' ? 'Put several perfumes together in one set' : 'Réunissez plusieurs parfums en un coffret')],
+            ['/cart', ar ? 'تغليف ورسالة' : (lang === 'en' ? 'Wrap and message' : 'Emballage et message'), ar ? 'تغليف هدية، رسالة باسمك، وإخفاء الثمن، كتختارهم فالسلة' : (lang === 'en' ? 'Gift wrap, your message and hidden prices, chosen in the cart' : 'Emballage cadeau, votre message et prix masqués, au panier')],
+          ].map(([href, t1, t2], k) => (
+            <Link key={href} href={href} className="hg-card" data-reveal style={{ transitionDelay: `${k * 90}ms` }}><span className="hg-n">{`0${k + 1}`}</span><b>{t1}</b><span>{t2}</span><i aria-hidden>{ar ? '←' : '→'}</i></Link>
+          ))}
+        </div>
+      </section>
+    ),
+    story: (
+      <section className="hst">
+        <div className="hst-img" aria-hidden />
+        <div className="container hst-in" data-reveal>
+          <span className="hst-k">{ar ? 'قصة أرزن' : (lang === 'en' ? 'The ARZEN story' : 'L’histoire d’ARZEN')}</span>
+          <h2>{ar ? 'دار مغربية، بروح الخليج' : (lang === 'en' ? 'A Moroccan house with a Gulf soul' : 'Une maison marocaine à l’âme du Golfe')}</h2>
+          <p>{ar ? `أرزن كتجمع ليك عطور ${tiles.length} ديال الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب. كل عطر كاين بالقنينة الكاملة وبالتقسيمات، باش تجربو قبل ما تختار.` : (lang === 'en' ? `ARZEN brings together the perfumes of ${tiles.length} authentic Gulf houses in one place and delivers them to your door in Morocco. Every perfume comes as a full bottle and as a decant, so you can try before you choose.` : `ARZEN réunit les parfums de ${tiles.length} maisons authentiques du Golfe et les livre chez vous au Maroc. Chaque parfum existe en flacon et en décant, pour essayer avant de choisir.`)}</p>
+          <Link href="/brands" className="hz-btn">{ar ? 'تعرّف على الدور' : (lang === 'en' ? 'Meet the houses' : 'Découvrir les maisons')}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
+        </div>
+      </section>
+    ),
     reviews: (reviews.items.length > 0 && (
         <section className="container a-sec a-reviews" aria-label={ar ? 'آراء الزبناء' : (lang === 'en' ? 'Customer reviews' : 'Avis clients')}>
           <div className="a-head" data-reveal><h2>{ar ? 'آراء الزبناء' : (lang === 'en' ? 'Customer reviews' : 'Avis clients')}</h2>{reviews.average != null && <p>★ {reviews.average}/5 · {reviews.count} {ar ? 'تقييم من مشتريات مؤكدة' : (lang === 'en' ? 'verified purchase reviews' : 'avis d’achats vérifiés')}</p>}</div>

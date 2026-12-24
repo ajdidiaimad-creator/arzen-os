@@ -7,20 +7,24 @@ import type { Sql } from '../core/db';
 import { getConfig, CONFIG_DEFAULTS } from '../core/config';
 
 export const HOME_SECTIONS = [
-  { key: 'hero', label: 'الواجهة', hint: 'الصور اللي كيتبدلو، العنوان والأزرار', icon: 'site', manage: 'edit' },
-  { key: 'loyalty', label: 'نادي الولاء', hint: 'النقاط، المكافآت والإحالة', icon: 'loyalty', manage: '/admin/loyalty' },
-  { key: 'brands', label: 'شريط الديور', hint: 'لوغوهات الديور كيدوزو', icon: 'catalog', manage: '/admin/catalog?tab=brands' },
+  // ADR-103 order (owner's plan): cinematic hero, scent worlds, best sellers, 60 s quiz, perfume of the day, shop by house, gifts, reviews, the ARZEN story; then the rest
+  { key: 'hero', label: 'الواجهة', hint: 'الواجهة المتحركة أو القصر', icon: 'site', manage: 'edit' },
+  { key: 'moods', label: 'اكتشف عالمك العطري', hint: 'جاذبية، هيبة، انتعاش بالصور', icon: 'lab', manage: 'edit' },
+  { key: 'best', label: 'الأكثر طلبا', hint: 'كيتحسبو من المبيعات الحقيقية', icon: 'trend', manage: '/admin/catalog' },
+  { key: 'quiz', label: 'الشخصية العطرية ف60 ثانية', hint: 'دعوة لاختبار الذوق', icon: 'lab', manage: null },
   { key: 'day', label: 'عطر النهار', hint: 'عطر كيتبدل كل نهار', icon: 'flash', manage: '/admin/promotions' },
-  { key: 'moods', label: 'اختار مزاجك', hint: 'جاذبية، هيبة، انتعاش', icon: 'lab', manage: 'edit' },
-  { key: 'best', label: 'الأكثر مبيعا', hint: 'كيتحسبو من المبيعات الحقيقية', icon: 'trend', manage: '/admin/catalog' },
+  { key: 'brands', label: 'تسوق حسب الدار', hint: 'لوغوهات الديور', icon: 'catalog', manage: '/admin/catalog?tab=brands' },
+  { key: 'gifts', label: 'هدايا أرزن', hint: 'باحث الهدايا، الباقات، التغليف والرسالة', icon: 'loyalty', manage: null },
+  { key: 'reviews', label: 'تجارب الزبناء', hint: 'غير التقييمات المنشورة ديال مشتريات مؤكدة (كتختفي إلا ما كاينينش)', icon: 'chat', manage: '/admin/catalog?tab=reviews' },
+  { key: 'story', label: 'قصة أرزن', hint: 'الدار المغربية والدور الستة', icon: 'site', manage: null },
+  { key: 'loyalty', label: 'نادي الولاء', hint: 'النقاط، المكافآت والإحالة', icon: 'loyalty', manage: '/admin/loyalty' },
   { key: 'decants', label: 'التقسيمات', hint: 'تعريف بالأحجام الصغار', icon: 'lab', manage: '/admin/catalog?tab=decants' },
   { key: 'new', label: 'وصل حديثا', hint: 'آخر العطور اللي تزادو', icon: 'box', manage: '/admin/catalog' },
-  { key: 'reviews', label: 'آراء الزبناء', hint: 'غير التقييمات المنشورة ديال مشتريات مؤكدة', icon: 'chat', manage: '/admin/catalog?tab=reviews' },
 ] as const;
 /** The owner's five palace pictures, the hero's default slides. */
 export const DEFAULT_SLIDES = ['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s4.jpg', '/brand/hero-s5.jpg'];
 export const MOOD_KEYS = ['seduction', 'prestige', 'fresh'] as const;
-export const HERO_LOOKS = ['film', 'spray', 'worlds', 'classic'] as const;
+export const HERO_LOOKS = ['film', 'spray', 'worlds', 'palace', 'classic'] as const;
 export type HeroLookKey = (typeof HERO_LOOKS)[number];
 export type HeroCopy = { look: HeroLookKey; slides: string[]; kickAr: string; kickFr: string; titleAr: string; titleFr: string; ctaAr: string; ctaFr: string; linkAr: string; linkFr: string };
 export type MoodCopy = { k: string; titleAr: string; titleFr: string; subAr: string; subFr: string };

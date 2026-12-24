@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { splitLang, withLang } from '@/lib/seo';
 import { useLang } from './LLink';
@@ -34,6 +34,58 @@ export function SearchToggle({ label, placeholder }: { label: string; placeholde
             <label className="sr" htmlFor="q">{label}</label>
             <input id="q" name="q" className="input" placeholder={placeholder} autoFocus style={{ flex: 1 }} />
             <button className="btn btn-gold">{label}</button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
+
+const LANGS = [['ar', 'عربي', 'العربية'], ['fr', 'FR', 'Français'], ['en', 'EN', 'English']] as const;
+/** ADR-103: a small, quiet language menu (current language + chevron); the same addresses as LangSwitch. */
+export function LangMenu({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const set = async (l: 'ar' | 'fr' | 'en') => { setOpen(false); if (l === lang) return; try { await api('POST', 'lang', { lang: l }); } catch { /* the address alone sets the language */ } window.location.assign(withLang(splitLang(pathname).path, l) + window.location.search); };
+  const cur = LANGS.find((x) => x[0] === lang)!;
+  return (
+    <div className="lang-menu" ref={box}>
+      <button type="button" className="lang-menu-t" aria-haspopup="listbox" aria-expanded={open} aria-label={lang === 'ar' ? 'اللغة' : lang === 'en' ? 'Language' : 'Langue'} lang={lang} onClick={() => setOpen((o) => !o)}>
+        {cur[1]}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+      </button>
+      {open && <ul className="lang-menu-p" role="listbox">{LANGS.map(([l, , full]) => <li key={l}><button type="button" role="option" aria-selected={l === lang} lang={l} className={l === lang ? 'on' : ''} onClick={() => set(l)}>{full}</button></li>)}</ul>}
+    </div>
+  );
+}
+
+/** ADR-103: search as an icon; it opens a wide search under the header (Esc or a click outside closes it). */
+export function SearchOverlay({ label, placeholder }: { label: string; placeholder: string }) {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const lang = useLang();
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc);
+  }, [open]);
+  return (
+    <>
+      <button type="button" className="m-act m-search-t" aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}><ISearch /></button>
+      {open && (
+        <div className="m-sov" role="dialog" aria-label={label} onPointerDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+          <form className="m-sov-in container" role="search" onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); router.push(withLang(`/shop?q=${encodeURIComponent(String(q ?? ''))}`, lang)); setOpen(false); }}>
+            <ISearch />
+            <label className="sr" htmlFor="hq">{label}</label>
+            <input id="hq" name="q" type="search" placeholder={placeholder} autoComplete="off" autoFocus />
+            <button type="button" className="m-sov-x" aria-label={lang === 'ar' ? 'سد' : lang === 'en' ? 'Close' : 'Fermer'} onClick={() => setOpen(false)}>×</button>
           </form>
         </div>
       )}

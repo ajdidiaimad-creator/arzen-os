@@ -127,7 +127,8 @@ const LOOKS: [HomeLayout['hero']['look'], string, string, string][] = [
   ['film', 'فيلم قصير', 'لقطات قريبة: ذهب، زجاج، ضوء… ثم أنت', '/hero-motion/jamaican-tobacco.webp'],
   ['spray', 'الرشّة', 'رذاذ كيجيب عطر جديد مع كل ضغطة', '/hero-motion/emerald-soul-diamond.webp'],
   ['worlds', 'عوالم كتبدل', 'الزجاجات كيتبعو واللون كيتبدل', '/hero-motion/spanish-tobacco.webp'],
-  ['classic', 'الكلاسيكية', 'صور القصر والشعار (اللي كانت)', '/brand/hero-s1.jpg'],
+  ['palace', 'القصر الجديدة', 'القصر بـ3 عطور، خط رقيق وضو كيتحرك', '/brand/hero-s3.jpg'],
+  ['classic', 'الكلاسيكية', 'صور القصر والشعار الكبير (القديمة)', '/brand/hero-s1.jpg'],
 ];
 /** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
 function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change; media: { url: string; alt: string }[]; csrf: string | null }) {
@@ -150,7 +151,7 @@ function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change;
           </button>
         ))}
       </div>
-      {L.hero.look !== 'classic' && <p className="muted">الصور والكلام اللي لتحت خاصين بالواجهة الكلاسيكية. الواجهات المتحركة كتستعمل صور حملات إبراق الرسمية وكلامها.</p>}
+      {L.hero.look !== 'classic' && L.hero.look !== 'palace' && <p className="muted">الصور والكلام اللي لتحت خاصين بالواجهة الكلاسيكية. الواجهات المتحركة كتستعمل صور حملات إبراق الرسمية وكلامها.</p>}
       <h3>الصور ({sl.length}) <small>كيتبدلو كل 6 ثواني، بهاد الترتيب</small></h3>
       <div className="sb-slides">
         {sl.map((u, i) => (

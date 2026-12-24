@@ -2,7 +2,7 @@ import Link from '@/components/LLink';
 import { t, type Lang } from '@/lib/i18n';
 import { withLang } from '@/lib/seo';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
-import { LangSwitch, HeaderAutoHide } from './HeaderClient';
+import { LangMenu, SearchOverlay, HeaderAutoHide } from './HeaderClient';
 
 export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; cartCount: number; demo?: boolean; store: { socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
@@ -15,39 +15,39 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
       {/* staging/demo only: one discreet label instead of «تجريبي» notes sprinkled through the pages */}
       {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : (lang === 'en' ? 'Demo version · prices and offers for display only' : 'Version de démonstration · prix et offres à titre indicatif')}</div>}
       {store.announce?.on !== false && <div className="announce">{(ar ? store.announce?.ar : store.announce?.fr) || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery  ·  100% authentic perfumes` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`))}</div>}
-      <div className="container m-hdr">
+      {/* ADR-103: one calm row — logo, a short menu with room to breathe, then search (an icon opening a wide search), a small language menu, account, cart */}
+      <div className="container m-hdr m-hdr2">
         <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
           <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />
         </Link>
-        <form action={withLang('/shop', lang)} role="search" className="m-search">
-          <label className="sr" htmlFor="hq">{d.search}</label>
-          <ISearch />
-          <input id="hq" name="q" type="search" placeholder={d.searchPh} autoComplete="off" />
-        </form>
+        <nav className="m-nav m-nav2" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
+          <div className="m-nav-row">
+            <div className="m-dd">
+              <Link href="/shop" className="m-dd-t" aria-haspopup="true">{ar ? 'العطور' : (lang === 'en' ? 'Perfumes' : 'Parfums')}</Link>
+              <div className="m-dd-p" role="menu"><Link role="menuitem" href="/shop">{d.allPerfumes}</Link><Link role="menuitem" href="/shop?sort=new">{ar ? 'وصل حديثا' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</Link><Link role="menuitem" href="/flash" className="m-nav-hot">{d.flash}</Link></div>
+            </div>
+            <div className="m-dd">
+              <Link href="/brands" className="m-dd-t" aria-haspopup="true">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>
+              <div className="m-dd-p" role="menu">{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل العلامات' : (lang === 'en' ? 'All brands' : 'Toutes les marques')}</Link></div>
+            </div>
+            <Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>
+            <div className="m-dd">
+              <Link href="/gift" className="m-dd-t" aria-haspopup="true">{d.gifts}</Link>
+              <div className="m-dd-p" role="menu"><Link role="menuitem" href="/gift">{d.gifts}</Link><Link role="menuitem" href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link></div>
+            </div>
+            <div className="m-dd">
+              <Link href="/match" className="m-dd-t" aria-haspopup="true">{d.discover}</Link>
+              <div className="m-dd-p" role="menu"><Link role="menuitem" href="/match">{ar ? 'اختبار الذوق' : (lang === 'en' ? 'Scent quiz' : 'Quiz olfactif')}</Link><Link role="menuitem" href="/twin">{ar ? 'التوأم العطري' : (lang === 'en' ? 'Scent twin' : 'Jumeau olfactif')}</Link></div>
+            </div>
+          </div>
+        </nav>
         <div className="m-actions">
-          <LangSwitch lang={lang} />
-          <Link href="/account" className="m-act" aria-label={d.account}><IUser /><span>{d.account}</span></Link>
-          <Link href="/cart" className="m-act" aria-label={`${d.cart} (${cartCount})`}><IBag />{cartCount > 0 && <span className="badge">{cartCount}</span>}<span>{d.cart}</span></Link>
+          <SearchOverlay label={d.search} placeholder={d.searchPh} />
+          <LangMenu lang={lang} />
+          <Link href="/account" className="m-act" aria-label={d.account}><IUser /></Link>
+          <Link href="/cart" className="m-act" aria-label={`${d.cart} (${cartCount})`}><IBag />{cartCount > 0 && <span className="badge">{cartCount}</span>}</Link>
         </div>
       </div>
-      <nav className="m-nav" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
-        <div className="container m-nav-row">
-          <Link href="/shop">{d.allPerfumes}</Link>
-          {/* 12 flat links became 7: brands and «discover» tools sit in small menus (hover/focus on desktop; on a phone the label opens its page) */}
-          <div className="m-dd">
-            <Link href="/brands" className="m-dd-t" aria-haspopup="true">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>
-            <div className="m-dd-p" role="menu">{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل العلامات' : (lang === 'en' ? 'All brands' : 'Toutes les marques')}</Link></div>
-          </div>
-          <Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>
-          <Link href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link>
-          <Link href="/gift">{d.gifts}</Link>
-          <Link href="/flash" className="m-nav-hot">{d.flash}</Link>
-          <div className="m-dd">
-            <Link href="/match" className="m-dd-t" aria-haspopup="true">{d.discover}</Link>
-            <div className="m-dd-p" role="menu"><Link role="menuitem" href="/match">{ar ? 'اختبار الذوق' : (lang === 'en' ? 'Scent quiz' : 'Quiz olfactif')}</Link><Link role="menuitem" href="/twin">{ar ? 'التوأم العطري' : (lang === 'en' ? 'Scent twin' : 'Jumeau olfactif')}</Link></div>
-          </div>
-        </div>
-      </nav>
     </header>
   );
 }
