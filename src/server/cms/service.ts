@@ -364,3 +364,17 @@ export async function createPage(sql: Sql, actor: Actor, slug: string) {
   await audit(sql, actor, 'page.create', 'page', Number(r.id), { after: { slug } });
   return Number(r.id);
 }
+/** Brands-page worlds (ADR-093): transparent bottle cut-outs of published products (public/hero + public/cutouts), grouped by brand slug. */
+export async function brandCutouts(sql: Sql) {
+  const files = new Map<string, string>();
+  for (const d of ['hero', 'cutouts']) {
+    const dir = join(process.cwd(), 'public', d);
+    if (existsSync(dir)) for (const f of readdirSync(dir)) if (f.endsWith('.webp')) files.set(f.slice(0, -5), `/${d}/${f}`);
+  }
+  const out = new Map<string, { slug: string; name: string; url: string }[]>();
+  if (!files.size) return out;
+  const rows = await sql`SELECT p.slug, p.name_latin, b.slug AS brand FROM products p JOIN brands b ON b.id = p.brand_id
+    WHERE p.status = 'published' AND NOT p.is_test_fixture AND p.slug = ANY(${[...files.keys()]}) ORDER BY p.published_at, p.id`;
+  for (const r of rows) out.set(r.brand as string, [...(out.get(r.brand as string) ?? []), { slug: r.slug as string, name: r.name_latin as string, url: files.get(r.slug as string)! }]);
+  return out;
+}

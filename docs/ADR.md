@@ -479,3 +479,10 @@ The owner did not like the brands page (a grid of white cards with small logos i
 - `/brands?v=gallery` — big cards with a real perfume photo from that house (`brandShelfImages`) behind its white logo. Houses with no photo get a dark gradient. Two columns on phones.
 - `/brands?v=ivory` — a light ivory panel with large centred dark logos, the name and count under each, and thin gold rules between them.
 The name is no longer repeated in a box under the logo.
+
+## ADR-093 · Brands page "worlds" previews (street / stage / cabinet)
+The owner turned down the list and card looks (ADR-092) and asked for something more creative. Three concept previews, each on its own URL; the current grid stays the default until the owner picks one:
+- `?v=street`: a lit perfume street. Each house is a shop front with an awning in its tone, a gold sign with its real logo, a lit window holding real bottle cut-outs, and a door tag with the real perfume count. A house with no published perfume gets a lowered shutter that says "soon". On phones the street scrolls sideways.
+- `?v=stage`: one house fills the screen, with its logo, name, count, a floating hero bottle and two blurred side bottles. You swipe or use the arrows and dots to move to the next house.
+- `?v=cabinet`: a wooden perfume cabinet. Each house is a door with a brass plate; it swings open in 3D onto a lit shelf of its bottles and a link to the house.
+Data: `brandCutouts` (cms/service) returns transparent cut-outs of published products from public/hero and the new public/cutouts. The 9 IBRAQ cut-outs were made by `scripts/brand-cutouts.py` (ISNet, checked by eye; Sapphire Leather was dropped because the podium stayed in the cut-out). The house tones are design colours only, not brand data. Component: `src/components/BrandWorlds.tsx`; CSS block "ADR-093" (`bw-`, `bws-`, `bwg-`, `bwc-`).

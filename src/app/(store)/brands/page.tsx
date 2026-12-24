@@ -3,11 +3,12 @@ import Link from '@/components/LLink';
 import { getSql } from '@/server/core/db';
 import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
-import { brandShelfImages } from '@/server/cms/service';
+import { brandShelfImages, brandCutouts } from '@/server/cms/service';
+import BrandWorlds, { type WorldLook } from '@/components/BrandWorlds';
 
 export async function generateMetadata() { return metaFor('brands', { alternates: { canonical: '/brands' } }); }
 
-/** Brands page. Default = current grid; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
+/** Brands page. Default = current grid; worlds (ADR-093): ?v=street | stage | cabinet; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
 export default async function Brands({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
   const { v } = await searchParams;
   const lang = await getLang();
@@ -17,6 +18,14 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
   const logo = (b: any) => (b.logo_key ? '/media/' + String(b.logo_key).replace(/^public\//, '') : null);
   const count = (b: any) => `${Number(b.n)} ${L('عطر', 'parfums', 'perfumes')}`;
   const nm = (b: any) => (lang === 'ar' ? b.name_ar : b.name_latin);
+  if (v === 'street' || v === 'stage' || v === 'cabinet') {
+    const cuts = await brandCutouts(getSql());
+    const data = brands.map((b) => ({ slug: b.slug as string, name: nm(b) as string, latin: b.name_latin as string, logo: logo(b), n: Number(b.n), bottles: Number(b.n) ? cuts.get(b.slug as string) ?? [] : [] }));
+    const T = { title: t(lang).brands, perfumes: L('عطر', 'parfums', 'perfumes'), soon: L('قريبًا', 'Bientôt', 'Coming soon'), enter: L('ادخل للدار', 'Entrer dans la maison', 'Enter the house'),
+      open: L('شوف الدار', 'Voir la maison', 'See the house'), hint: L('حلّ باب أي دار وشوف عطورها', 'Ouvrez une porte pour voir ses parfums', 'Open a door to see its perfumes'),
+      prev: L('السابق', 'Précédent', 'Previous'), next: L('التالي', 'Suivant', 'Next'), houses: L(`${brands.length} دور عطور فزنقة وحدة`, `${brands.length} maisons dans une rue`, `${brands.length} houses on one street`) };
+    return <div className="container page bw-page"><BrandWorlds look={v as WorldLook} brands={data} t={T} /></div>;
+  }
   if (v === 'noir' || v === 'gallery' || v === 'ivory') {
     const photos = v === 'gallery' ? await brandShelfImages(getSql()) : new Map<string, string>();
     return (
