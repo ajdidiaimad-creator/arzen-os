@@ -3975,3 +3975,33 @@ html[dir=ltr] .hst-img::after{background:linear-gradient(90deg,#faf4ea 0%,rgba(2
 @media (min-width:761px){.hst-img{width:50%}.hst-img::after{background:linear-gradient(270deg,#faf4ea 0%,rgba(250,244,234,.6) 22%,rgba(250,244,234,0) 55%)!important}html[dir=ltr] .hst-img::after{background:linear-gradient(90deg,#faf4ea 0%,rgba(250,244,234,.6) 22%,rgba(250,244,234,0) 55%)!important}}
 @media (min-width:761px){.hst-img{width:44%}.hst-in>*{max-width:460px}}
 .hst-in{width:100%}
+/* ADR-104 — see-through header over the moving hero */
+.hdr-over-motion .m-header{transition:background .35s,box-shadow .35s,color .35s}
+.hdr-over-motion .m-header:not(.hdr-solid),.hdr-over-motion .m-header:not(.hdr-solid) .announce,.hdr-over-motion .m-header:not(.hdr-solid) .demo-ribbon{background:transparent;box-shadow:none;border-bottom-color:transparent}
+.hdr-over-motion .m-header:not(.hdr-solid){background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,0))}
+.hdr-over-motion .m-header:not(.hdr-solid) .announce,.hdr-over-motion .m-header:not(.hdr-solid) .demo-ribbon{color:rgba(243,236,223,.82)}
+.hdr-over-motion .m-header:not(.hdr-solid) .m-nav,.hdr-over-motion .m-header:not(.hdr-solid) .m-nav-row{border-color:transparent;background:transparent}
+.hdr-over-motion .m-header:not(.hdr-solid) .m-dd-t,.hdr-over-motion .m-header:not(.hdr-solid) .m-nav a:not([role=menuitem]),.hdr-over-motion .m-header:not(.hdr-solid) .m-act,.hdr-over-motion .m-header:not(.hdr-solid) .lang-menu-t{color:#F3ECDF}
+.hdr-over-motion .m-header:not(.hdr-solid) .m-logo .logo-img{filter:brightness(0) invert(1) sepia(.25)}
+.hdr-over-motion .m-header.hdr-solid{box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.hdr-over-motion .hmo{margin-top:calc(-1 * var(--hdr-h,0px));height:calc(clamp(560px,calc(100svh - 150px),820px) + var(--hdr-h,0px))}
+.hdr-over-motion .hmo-copy{top:calc(50% + var(--hdr-h,0px) / 2)}
+.hdr-over-motion .hmo.hmo-ph{height:calc(max(540px,calc(100svh - 280px)) + var(--hdr-h,0px))}
+/* ADR-104 — spray: wipe inside the mist, two mist layers, light sets */
+.hmo-spray .hmo-L{--wp:300%;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent 99%),linear-gradient(90deg,#000 calc(var(--wp) - 36%),transparent var(--wp));mask-image:linear-gradient(90deg,#000 58%,transparent 99%),linear-gradient(90deg,#000 calc(var(--wp) - 36%),transparent var(--wp));-webkit-mask-composite:source-in;mask-composite:intersect;will-change:transform,mask-image}
+.hmo-spray.hmo-ltr:not(.hmo-ph) .hmo-L{-webkit-mask-image:linear-gradient(270deg,#000 58%,transparent 99%),linear-gradient(270deg,#000 calc(var(--wp) - 36%),transparent var(--wp));mask-image:linear-gradient(270deg,#000 58%,transparent 99%),linear-gradient(270deg,#000 calc(var(--wp) - 36%),transparent var(--wp))}
+.hmo-spray.hmo-ph .hmo-L{-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 99%),linear-gradient(90deg,#000 calc(var(--wp) - 36%),transparent var(--wp));mask-image:linear-gradient(180deg,#000 70%,transparent 99%),linear-gradient(90deg,#000 calc(var(--wp) - 36%),transparent var(--wp))}
+.hmo-mist{filter:blur(5px)}
+.hmo-drops{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hmo-light{color:#2a2218}
+.hmo-light .hmo-vig{display:none}
+.hmo-light .hmo-h{background:linear-gradient(180deg,#5a4122 10%,#8a6630 60%,#6b4c22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hmo-light .hmo-lat{color:#8a6a3a}.hmo-light .hmo-tag{color:#7a6448}.hmo-light .hmo-hint{color:#8a7a62}
+.hmo-light .hmo-btn{border-color:#a9823f;color:#3a2c1a}.hmo-light .hmo-btn:hover{background:#3a2c1a;color:#f3e7d3;border-color:#3a2c1a}
+.hmo-light .hmo-dots button{background-image:linear-gradient(rgba(138,102,48,.35),rgba(138,102,48,.35))}.hmo-light .hmo-dots button.on{background-image:linear-gradient(#8a6630,#8a6630)}
+.hdr-over-light .m-header:not(.hdr-solid){background:linear-gradient(180deg,rgba(255,250,242,.55),rgba(255,250,242,0))}
+.hdr-over-light .m-header:not(.hdr-solid) .announce,.hdr-over-light .m-header:not(.hdr-solid) .demo-ribbon{color:#5a4a36}
+.hdr-over-light .m-header:not(.hdr-solid) .m-dd-t,.hdr-over-light .m-header:not(.hdr-solid) .m-nav a:not([role=menuitem]),.hdr-over-light .m-header:not(.hdr-solid) .m-act,.hdr-over-light .m-header:not(.hdr-solid) .lang-menu-t{color:#2a2218}
+.hdr-over-light .m-header:not(.hdr-solid) .m-logo .logo-img{filter:none}
+/* phones: the bottle starts under the menu rows, not behind them */
+

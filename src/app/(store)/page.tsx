@@ -19,7 +19,7 @@ import { LoyaltyClub } from '@/components/LoyaltyClub';
 import { getConfig } from '@/server/core/config';
 import Link from '@/components/LLink';
 import { Fragment } from 'react';
-import { homeLayout } from '@/server/cms/storefront';
+import { homeLayout, SPRAY_KEYS, type SprayKey } from '@/server/cms/storefront';
 import { ProductCard } from '@/components/ProductCard';
 import { DiscoveryArt } from '@/components/DiscoveryArt';
 import { DecantPour } from '@/components/DecantPour';
@@ -50,8 +50,8 @@ async function homeLd(lang: 'ar' | 'fr' | 'en') {
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string }> }) {
-  const { preview, bg, draft, brands: brandsV, dec: decV, hero: heroV } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string; spray?: string }> }) {
+  const { preview, bg, draft, brands: brandsV, dec: decV, hero: heroV, spray: sprayQ0 } = await searchParams;
   const heroLook = heroV === 'carve' || heroV === 'callig' || heroV === 'thread' || heroV === 'monument' || heroV === 'print' || heroV === 'smoke' || heroV === 'amber' || heroV === 'door' || heroV === 'dunes' || heroV === 'magazine' || heroV === 'word' || heroV === 'stars' || heroV === 'seal' ? heroV : undefined; // ADR-098 previews
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
@@ -83,10 +83,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   for (const m of moods) { const o = layout.moods.find((x) => x.k === m.k); if (!o) continue; if (o.titleAr) m.t[0] = o.titleAr; if (o.titleFr) m.t[1] = o.titleFr; if (o.subAr) m.s[0] = o.subAr; if (o.subFr) m.s[1] = o.subFr; }
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   // ADR-102: the owner's chosen hero (store editor); ?hero=film|spray|worlds|classic previews one without publishing
-  const motion = heroV === 'film' || heroV === 'spray' || heroV === 'worlds' ? heroV : heroLook || heroV === 'classic' || heroV === 'now' || heroV === 'palace' || layout.hero.look === 'classic' || layout.hero.look === 'palace' ? null : layout.hero.look;
+  const motion0 = heroV === 'film' || heroV === 'spray' || heroV === 'worlds' ? heroV : heroLook || heroV === 'classic' || heroV === 'now' || heroV === 'palace' || layout.hero.look === 'classic' || layout.hero.look === 'palace' ? null : layout.hero.look;
+  const sprayQ = typeof sprayQ0 === 'string' ? sprayQ0 : '';
+  const sprayV = ((SPRAY_KEYS as readonly string[]).includes(sprayQ) ? sprayQ : layout.hero.spray) as SprayKey;
+  const motion = !heroV && (SPRAY_KEYS as readonly string[]).includes(sprayQ) ? 'spray' : motion0;
   const refined = !heroLook && heroV !== 'classic' && heroV !== 'now' && (heroV === 'palace' || layout.hero.look === 'palace');
   const parts: Record<string, React.ReactNode> = {
-    hero: motion ? <HeroMotion lang={lang} look={motion} /> : (<>
+    hero: motion ? <HeroMotion lang={lang} look={motion} set={sprayV} /> : (<>
 {heroLook && <HeroSwitcher lang={lang} current={heroLook} />}
 <HeroLux lang={lang} bg={heroBg} look={heroLook} refined={refined} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),

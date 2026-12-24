@@ -27,9 +27,12 @@ describe('store hero and moods', () => {
 
 describe('hero look (ADR-102)', () => {
   it('defaults to the short film and keeps only known looks', () => {
-    expect(normalizeLayout({}).hero.look).toBe('film');
+    expect(normalizeLayout({}).hero.look).toBe('spray');
+    expect(normalizeLayout({}).hero.spray).toBe('amber');
+    expect(normalizeLayout({ hero: { spray: 'osma' } }).hero.spray).toBe('osma');
+    expect(normalizeLayout({ hero: { spray: 'x' } }).hero.spray).toBe('amber');
     expect(normalizeLayout({ hero: { look: 'worlds' } }).hero.look).toBe('worlds');
     expect(normalizeLayout({ hero: { look: 'classic' } }).hero.look).toBe('classic');
-    expect(normalizeLayout({ hero: { look: '<script>' } }).hero.look).toBe('film');
+    expect(normalizeLayout({ hero: { look: '<script>' } }).hero.look).toBe('spray');
   });
 });

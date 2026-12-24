@@ -26,7 +26,10 @@ export const DEFAULT_SLIDES = ['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/bra
 export const MOOD_KEYS = ['seduction', 'prestige', 'fresh'] as const;
 export const HERO_LOOKS = ['film', 'spray', 'worlds', 'palace', 'classic'] as const;
 export type HeroLookKey = (typeof HERO_LOOKS)[number];
-export type HeroCopy = { look: HeroLookKey; slides: string[]; kickAr: string; kickFr: string; titleAr: string; titleFr: string; ctaAr: string; ctaFr: string; linkAr: string; linkFr: string };
+/** spray sets (ADR-104), same keys as SPRAY_SETS in HeroMotion */
+export const SPRAY_KEYS = ['amber', 'jewels', 'night', 'dukhni', 'osma'] as const;
+export type SprayKey = (typeof SPRAY_KEYS)[number];
+export type HeroCopy = { look: HeroLookKey; spray: SprayKey; slides: string[]; kickAr: string; kickFr: string; titleAr: string; titleFr: string; ctaAr: string; ctaFr: string; linkAr: string; linkFr: string };
 export type MoodCopy = { k: string; titleAr: string; titleFr: string; subAr: string; subFr: string };
 export type HomeLayout = { sections: { key: string; on: boolean }[]; announcement: { on: boolean; ar: string; fr: string }; hero: HeroCopy; moods: MoodCopy[] };
 const txt = (v: any, n: number) => String(v ?? '').slice(0, n);
@@ -42,7 +45,7 @@ export function normalizeLayout(raw: any): HomeLayout {
   const a = raw?.announcement ?? {};
   const h = raw?.hero ?? {};
   const slides = (Array.isArray(h.slides) ? h.slides.filter(okSlide) : []).slice(0, 8);
-  const hero: HeroCopy = { look: (HERO_LOOKS as readonly string[]).includes(h.look) ? h.look : 'film', slides: slides.length ? slides : [...DEFAULT_SLIDES], kickAr: txt(h.kickAr, 80), kickFr: txt(h.kickFr, 80), titleAr: txt(h.titleAr, 90), titleFr: txt(h.titleFr, 90),
+  const hero: HeroCopy = { look: (HERO_LOOKS as readonly string[]).includes(h.look) ? h.look : 'spray', spray: (SPRAY_KEYS as readonly string[]).includes(h.spray) ? h.spray : 'amber', slides: slides.length ? slides : [...DEFAULT_SLIDES], kickAr: txt(h.kickAr, 80), kickFr: txt(h.kickFr, 80), titleAr: txt(h.titleAr, 90), titleFr: txt(h.titleFr, 90),
     ctaAr: txt(h.ctaAr, 40), ctaFr: txt(h.ctaFr, 40), linkAr: txt(h.linkAr, 60), linkFr: txt(h.linkFr, 60) };
   const mm = Array.isArray(raw?.moods) ? raw.moods : [];
   const moods = MOOD_KEYS.map((k) => { const m = mm.find((x: any) => x?.k === k) ?? {}; return { k, titleAr: txt(m.titleAr, 30), titleFr: txt(m.titleFr, 30), subAr: txt(m.subAr, 80), subFr: txt(m.subFr, 80) }; });

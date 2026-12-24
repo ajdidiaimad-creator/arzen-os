@@ -125,10 +125,17 @@ type Change = (f: (l: HomeLayout) => HomeLayout) => void;
 
 const LOOKS: [HomeLayout['hero']['look'], string, string, string][] = [
   ['film', 'فيلم قصير', 'لقطات قريبة: ذهب، زجاج، ضوء… ثم أنت', '/hero-motion/jamaican-tobacco.webp'],
-  ['spray', 'الرشّة', 'رذاذ كيجيب عطر جديد مع كل ضغطة', '/hero-motion/emerald-soul-diamond.webp'],
+  ['spray', 'الرشّة', 'رذاذ ناعم كيجيب عطر جديد مع كل رشة', '/hero-motion/emerald-soul-diamond.webp'],
   ['worlds', 'عوالم كتبدل', 'الزجاجات كيتبعو واللون كيتبدل', '/hero-motion/spanish-tobacco.webp'],
   ['palace', 'القصر الجديدة', 'القصر بـ3 عطور، خط رقيق وضو كيتحرك', '/brand/hero-s3.jpg'],
   ['classic', 'الكلاسيكية', 'صور القصر والشعار الكبير (القديمة)', '/brand/hero-s1.jpg'],
+];
+const SPRAYS: [HomeLayout['hero']['spray'], string, string, string][] = [
+  ['amber', 'كهرمان التبغ', 'إبراق: Jamaican، Mexican، Cuban Tobacco', '/hero-motion/jamaican-tobacco-m.webp'],
+  ['jewels', 'جواهر', 'إبراق: Emerald، Sapphire، Balas Rose، Purple Heart', '/hero-motion/emerald-soul-diamond-m.webp'],
+  ['night', 'ليل البحر', 'إبراق: Spanish، Brazilian، Manta، Black Diamond', '/hero-motion/spanish-tobacco-m.webp'],
+  ['dukhni', 'قصر دخون', 'دخون: زمرد، برايفت، كحيلان، كوتور، كوين (خاص إذن الدار)', '/hero-motion/dukhni-zomorod-m.webp'],
+  ['osma', 'نور أوسما', 'أوسما: أمالفي، روزا، بيبي بينك، بودري، مسك فلاور (خاص إذن الدار)', '/hero-motion/osma-amalfi-m.webp'],
 ];
 /** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
 function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change; media: { url: string; alt: string }[]; csrf: string | null }) {
@@ -151,7 +158,17 @@ function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change;
           </button>
         ))}
       </div>
-      {L.hero.look !== 'classic' && L.hero.look !== 'palace' && <p className="muted">الصور والكلام اللي لتحت خاصين بالواجهة الكلاسيكية. الواجهات المتحركة كتستعمل صور حملات إبراق الرسمية وكلامها.</p>}
+      {L.hero.look === 'spray' && <>
+        <h3>عطور الرشّة <small>كل مجموعة بعطورها وألوانها</small></h3>
+        <div className="sb-looks" role="radiogroup" aria-label="عطور الرشّة">
+          {SPRAYS.map(([k, label, hint, img]) => (
+            <button type="button" key={k} role="radio" aria-checked={L.hero.spray === k} className={`sb-look${L.hero.spray === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.spray = k; return l; })}>
+              <img src={img} alt="" loading="lazy" /><b>{label}</b><small>{hint}</small>
+            </button>
+          ))}
+        </div>
+      </>}
+      {L.hero.look !== 'classic' && L.hero.look !== 'palace' && <p className="muted">الصور والكلام اللي لتحت خاصين بالواجهة الكلاسيكية. الواجهات المتحركة كتستعمل صور العطور الرسمية وكلامها.</p>}
       <h3>الصور ({sl.length}) <small>كيتبدلو كل 6 ثواني، بهاد الترتيب</small></h3>
       <div className="sb-slides">
         {sl.map((u, i) => (
