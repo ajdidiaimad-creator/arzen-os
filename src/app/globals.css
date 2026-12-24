@@ -4005,3 +4005,4 @@ html[dir=ltr] .hst-img::after{background:linear-gradient(90deg,#faf4ea 0%,rgba(2
 .hdr-over-light .m-header:not(.hdr-solid) .m-logo .logo-img{filter:none}
 /* phones: the bottle starts under the menu rows, not behind them */
 
+.hmo-ph .hmo-mist{filter:blur(3px)}

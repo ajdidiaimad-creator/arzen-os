@@ -121,7 +121,7 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
     const LQ = 4; let drawn = false;
     const mist = (u: number) => {
       if (!hx || !dx) return;
-      const dpr = Math.min(devicePixelRatio || 1, PH ? 2 : 1.5);
+      const dpr = PH ? 1 : Math.min(devicePixelRatio || 1, 1.5);
       const hw = Math.ceil(W / LQ), hh = Math.ceil(H / LQ), dw = Math.ceil(W * dpr), dh = Math.ceil(H * dpr);
       if (cvH.width !== hw || cvH.height !== hh) { cvH.width = hw; cvH.height = hh; }
       if (cvD.width !== dw || cvD.height !== dh) { cvD.width = dw; cvD.height = dh; }
@@ -132,7 +132,7 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
       const nx = PH ? -W * 0.04 : rtl ? -W * 0.02 : W * 1.02, ny = T0 + (H - T0) * (PH ? 0.16 : 0.34), base = PH ? 0.22 : 0.06;
       // haze
       hx.setTransform(1 / LQ, 0, 0, 1 / LQ, 0, 0); hx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-      for (let j = 0; j < NH; j++) {
+      for (let j = 0, nh = PH ? 45 : NH; j < nh; j++) {
         const o = j * 6, te = 0.06 + HZ[o] * 0.45, age = u - te; if (age <= 0) continue;
         const life = 2.2 + HZ[o + 1] * 1.8; if (age > life) continue; const lf = age / life;
         const D = (0.2 + 0.7 * Math.pow(HZ[o + 2], 0.7)) * reach, k = 1.5 + HZ[o + 3] * 1.4, ang = base + (HZ[o + 4] - .5) * 0.34;
@@ -147,7 +147,7 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
       // droplets
       dx.setTransform(dpr, 0, 0, dpr, 0, 0); dx.globalCompositeOperation = light ? 'source-over' : 'lighter';
       dx.strokeStyle = light ? 'rgba(255,255,255,1)' : 'rgba(255,244,224,1)'; dx.lineCap = 'round';
-      const n = PH ? 650 : ND;
+      const n = PH ? 420 : ND;
       for (let i = 0; i < n; i++) {
         const o = i * 10, te = 0.3 * Math.pow(DR[o], 0.75), age = u - te; if (age <= 0) continue;
         const life = 0.9 + DR[o + 1] * 2.0; if (age > life) continue; const lf = age / life;
@@ -201,10 +201,11 @@ export function HeroMotion({ lang, look, set = 'amber' }: { lang: Lang; look: Mo
           // the next bottle appears inside the mist: a soft wipe that follows the plume, no blur, no jump
           const pv = (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160;
           el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
+          const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
           imgs.forEach((im, j) => {
-            if (j === i) { place(im, s0 * (1.035 - 0.035 * ease((u - 0.3) / 3.2)), .49, .5, px, py); im.style.opacity = '1'; im.style.zIndex = '2'; im.style.setProperty('--wp', w >= 1 ? '300%' : front.toFixed(1) + '%'); }
-            else if (j === pv && w < 1) { place(im, s0, .49, .5, px, py); im.style.opacity = '1'; im.style.zIndex = '1'; im.style.setProperty('--wp', '300%'); }
-            else im.style.opacity = '0';
+            if (j === i) { place(im, s0 * (1.035 - 0.035 * ease((u - 0.3) / 3.2)), .49, .5, px, py); set(im, 'opacity', '1'); set(im, 'zIndex', '2'); set(im, 'wp', w >= 1 ? '300%' : front.toFixed(0) + '%'); }
+            else if (j === pv && w < 1) { place(im, s0, .49, .5, px, py); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
+            else set(im, 'opacity', '0');
           });
           mist(u);
           const sh = w < .55 ? S[pv] : S[i];
