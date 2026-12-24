@@ -3,12 +3,13 @@ import Link from '@/components/LLink';
 import { getSql } from '@/server/core/db';
 import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
-import { brandShelfImages, brandCutouts } from '@/server/cms/service';
+import { brandShelfImages, brandCutouts, brandProducts } from '@/server/cms/service';
+import BrandIdeas, { type IdeaLook } from '@/components/BrandIdeas';
 import BrandWorlds, { type WorldLook } from '@/components/BrandWorlds';
 
 export async function generateMetadata() { return metaFor('brands', { alternates: { canonical: '/brands' } }); }
 
-/** Brands page. Default = current grid; worlds (ADR-093): ?v=street | stage | cabinet; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
+/** Brands page. Default = current grid; worlds (ADR-093): ?v=street | stage | cabinet; ideas (ADR-094): ?v=fill | map | meet; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
 export default async function Brands({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
   const { v } = await searchParams;
   const lang = await getLang();
@@ -18,6 +19,32 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
   const logo = (b: any) => (b.logo_key ? '/media/' + String(b.logo_key).replace(/^public\//, '') : null);
   const count = (b: any) => `${Number(b.n)} ${L('عطر', 'parfums', 'perfumes')}`;
   const nm = (b: any) => (lang === 'ar' ? b.name_ar : b.name_latin);
+  if (v === 'fill' || v === 'map' || v === 'meet') {
+    const prods = await brandProducts(getSql());
+    const data = brands.map((b) => ({ slug: b.slug as string, name: nm(b) as string, latin: b.name_latin as string, logo: logo(b), n: Number(b.n), products: prods.get(b.slug as string) ?? [] }));
+    const groups = [
+      { k: 'oud', icon: '#7b5236', label: L('عود وخشب', 'Oud & bois', 'Oud & woods') }, { k: 'warm', icon: '#b8642a', label: L('شرقي دافي', 'Ambré épicé', 'Warm amber') },
+      { k: 'floral', icon: '#c2546f', label: L('ورود', 'Floral', 'Floral') }, { k: 'fresh', icon: '#3f8fb0', label: L('منعش', 'Frais', 'Fresh') },
+      { k: 'sweet', icon: '#d39a2f', label: L('حلو', 'Gourmand', 'Sweet') }, { k: 'musk', icon: '#b9aec8', label: L('مسك', 'Musc', 'Musk') }];
+    const T = {
+      title: t(lang).brands, all: L('كل الدور', 'Toutes les maisons', 'All houses'), perfumes: L('عطر', 'parfums', 'perfumes'), soon: L('قريبًا', 'Bientôt', 'Coming soon'),
+      enter: L('ادخل للدار', 'Entrer dans la maison', 'Enter the house'), of: L('من', 'sur', 'of'),
+      fillH: L('كل دار، بعطرها', 'Chaque maison, remplie de son parfum', 'Each house, filled with its perfume'), fillP: L('نزل شوية، وكل لوغو كيتعمر بالعطر وكتبان قراعيه', 'Faites défiler : chaque logo se remplit, puis ses flacons apparaissent', 'Scroll: each logo fills up, then its bottles appear'),
+      mapH: L('شنو الريحة اللي كتعجبك؟', 'Quelle odeur aimez-vous ?', 'Which scent do you love?'), mapP: L('اختار ريحة، والدور اللي عطورها فيها هاد الريحة كتقرب ليك وكتكبر', 'Choisissez une odeur : les maisons qui la portent se rapprochent', 'Pick a scent: the houses that carry it move closer'),
+      mapLegend: L('محسوب غير من النوتات الرسمية المكتوبة لكل عطر. الرقم = شحال من عطر فيه هاد الريحة من العطور اللي عندها نوتات.', 'Calculé uniquement sur les notes officielles déclarées.', 'Based only on each perfume’s declared official notes.'),
+      mapHit: L('{n} عطور من هاد الدار فيهم {g}', '{n} parfums de cette maison portent : {g}', '{n} perfumes from this house carry {g}'), mapNone: L('حتى عطر من هاد الدار ما فيه {g} فالنوتات المكتوبة', 'Aucun parfum déclaré en {g}', 'No declared {g} perfume here'),
+      noNotes: L('النوتات ديال عطور هاد الدار مازال ما تكتبوش فالموقع', 'Notes pas encore saisies pour cette maison', 'Notes not entered yet for this house'), noNotesShort: L('بلا نوتات', 'sans notes', 'no notes'),
+      meetH: L('تعرّف على دارك', 'Trouvez votre maison', 'Meet your house'), meetP: L('3 أسئلة صغار، ونقولو ليك أشمن دار كتناسبك', 'Trois questions, et on vous présente votre maison', 'Three quick taps and we introduce your house'),
+      q1: L('شنو الريحة اللي كتعجبك؟', 'Quelle odeur aimez-vous ?', 'Which scent do you love?'), q2: L('لمن هاد العطر؟', 'C’est pour qui ?', 'Who is it for?'), q3: L('شحال باغي؟', 'Quel format ?', 'Which size?'),
+      anyScent: L('ما عرفتش', 'Je ne sais pas', 'Not sure'), forMe: L('ليا أنا', 'Pour moi', 'For me'), gift: L('هدية (بوكس)', 'Un cadeau (coffret)', 'A gift (set)'),
+      small: L('صغير للتجربة (10 مل ولا قل)', 'Petit, pour essayer (≤10 ml)', 'Small to try (≤10 ml)'), mid: L('عادي (حتى 100 مل)', 'Classique (jusqu’à 100 ml)', 'Regular (up to 100 ml)'), big: L('كبير (أكثر من 100 مل)', 'Grand (plus de 100 ml)', 'Large (over 100 ml)'), anySize: L('ما يهمش', 'Peu importe', 'Any'),
+      back: L('رجوع', 'Retour', 'Back'), again: L('عاود من الأول', 'Recommencer', 'Start again'), yourHouse: L('دارك هي', 'Votre maison', 'Your house is'),
+      whyFit: L('{n} منتوج عندها كيجاوب على اختياراتك', '{n} produits correspondent à vos choix', '{n} products match your answers'), whyScent: L('{n} عطور فيهم {g} فالنوتات الرسمية', '{n} parfums déclarent {g}', '{n} perfumes declare {g}'),
+      whySize: L('{n} منتوج عندو الحجم اللي بغيتي', '{n} produits dans ce format', '{n} products in that size'), also: L('حتى هادو قراب ليك:', 'Proches aussi :', 'Also close:'),
+      noFit: L('حتى دار ما عندها هاد التركيبة دابا. جرب اختيار آخر.', 'Aucune maison ne correspond pour l’instant.', 'No house matches yet. Try another answer.'),
+      meetLegend: L('النتيجة محسوبة من الكاتالوج الحقيقي: النوتات الرسمية، نوع المنتوج، والأحجام المتوفرة.', 'Calculé sur le vrai catalogue.', 'Computed from the real catalogue.') };
+    return <div className="container page bi-page"><BrandIdeas look={v as IdeaLook} brands={data} groups={groups} t={T} /></div>;
+  }
   if (v === 'street' || v === 'stage' || v === 'cabinet') {
     const cuts = await brandCutouts(getSql());
     const data = brands.map((b) => ({ slug: b.slug as string, name: nm(b) as string, latin: b.name_latin as string, logo: logo(b), n: Number(b.n), bottles: Number(b.n) ? cuts.get(b.slug as string) ?? [] : [] }));

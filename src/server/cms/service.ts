@@ -17,7 +17,7 @@ import { sanitizeRich, safeLink, plainText } from '../core/sanitize';
 import { slugify } from '../core/util';
 import * as catalog from '../catalog/service';
 import * as flash from '../flash/service';
-import { familyProfile, type Family } from '../../lib/scent';
+import { familyProfile, hasNotes, type Family } from '../../lib/scent';
 import { noteSet } from '../scent/service';
 
 // ===== Theme =====
@@ -376,5 +376,24 @@ export async function brandCutouts(sql: Sql) {
   const rows = await sql`SELECT p.slug, p.name_latin, b.slug AS brand FROM products p JOIN brands b ON b.id = p.brand_id
     WHERE p.status = 'published' AND NOT p.is_test_fixture AND p.slug = ANY(${[...files.keys()]}) ORDER BY p.published_at, p.id`;
   for (const r of rows) out.set(r.brand as string, [...(out.get(r.brand as string) ?? []), { slug: r.slug as string, name: r.name_latin as string, url: files.get(r.slug as string)! }]);
+  return out;
+}
+/** Brands-page ideas (ADR-094): every published product with its *declared* scent groups, type, sizes and cut-out, grouped by brand.
+ * A product joins a scent group only when its declared notes put at least 20% of their weight there; products without notes join none. */
+export const SCENT_GROUPS = { oud: ['oud', 'woody', 'leather', 'tobacco', 'resin'], warm: ['amber', 'spicy'], floral: ['floral', 'white_floral', 'powdery'],
+  fresh: ['citrus', 'aquatic', 'green', 'aromatic'], sweet: ['gourmand', 'fruity'], musk: ['musk'] } as const;
+export type ScentGroup = keyof typeof SCENT_GROUPS;
+export async function brandProducts(sql: Sql) {
+  const cuts = await brandCutouts(sql); const cutBySlug = new Map([...cuts.values()].flat().map((c) => [c.slug, c.url]));
+  const rows = await sql`SELECT b.slug AS brand, p.slug, p.name_latin, p.product_type, p.notes,
+      COALESCE((SELECT array_agg(DISTINCT s.size_ml::float) FROM skus s WHERE s.product_id = p.id AND s.size_ml IS NOT NULL), '{}') AS sizes
+    FROM products p JOIN brands b ON b.id = p.brand_id WHERE p.status = 'published' AND NOT p.is_test_fixture ORDER BY p.published_at, p.id`;
+  const out = new Map<string, { slug: string; name: string; type: string; sizes: number[]; groups: ScentGroup[]; noted: boolean; cut: string | null }[]>();
+  for (const r of rows) {
+    const ns = noteSet(r.notes); const prof = hasNotes(ns) ? familyProfile(ns) : [];
+    const groups = (Object.keys(SCENT_GROUPS) as ScentGroup[]).filter((g) => prof.filter((x) => (SCENT_GROUPS[g] as readonly string[]).includes(x.family)).reduce((a, x) => a + x.share, 0) >= 0.2);
+    const item = { slug: r.slug as string, name: r.name_latin as string, type: r.product_type as string, sizes: (r.sizes as number[]).map(Number), groups, noted: prof.length > 0, cut: cutBySlug.get(r.slug as string) ?? null };
+    out.set(r.brand as string, [...(out.get(r.brand as string) ?? []), item]);
+  }
   return out;
 }
