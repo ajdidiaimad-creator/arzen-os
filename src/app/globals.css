@@ -3097,3 +3097,68 @@ body:has(.consent) .chat-fab { display: none; }
 .ws-steps li{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:#fbf6ec;border:1px solid #eadfca}
 .ws-steps li>b{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#2a1d12;color:#fbf6ec}
 .ws-steps li div{display:grid;gap:4px}
+
+/* ADR-091 · perfume of the day: compact on phones so the whole card (date, photo, price, timer, button) fits one screen */
+@media (max-width: 600px) {
+  .dx-cal .dx-pad { padding-top: 8px; }
+  .dx-cal .dx-sheet-mid, .dx-cal .dx-sheet-back { display: none; }
+  .dx-cal .dx-sheet-top, .dx-cal .dx-sheet-top.has-offer { grid-template-columns: auto 132px; justify-content: center; gap: 10px 18px; padding: 44px 14px 14px; }
+  .dx-cal .dx-ribbon { top: 10px; }
+  .dx-cal .dx-ribbon-in { font-size: 11px; padding: 5px 12px; white-space: nowrap; }
+  .dx-cal .dx-rings { display: none; }
+  .dx-cal .dx-date b { font-size: 46px; line-height: .95; }
+  .dx-cal .dx-date { gap: 0; padding-inline-end: 14px; }
+  .dx-cal .dx-cal-photo { width: 132px; height: 132px; border-radius: 14px; box-shadow: 0 0 0 1px var(--c-gold), 0 0 0 4px #FFFDF9, 0 14px 24px -16px rgba(20,18,16,.5); }
+  .dx-cal .dx-gseal { width: 54px; height: 54px; top: -6px; inset-inline-start: -6px; }
+  .dx-cal .dx-gseal b { font-size: 14px; } .dx-cal .dx-gseal small { font-size: 8.5px; }
+  .dx-cal .dx-info { gap: 6px; text-align: center; justify-items: center; }
+  .dx-cal .dx-brand img { height: 20px; }
+  .dx-cal .dx-brand-t { font-size: 18px; }
+  .dx-cal .dx-name { font-size: 22px; margin: 0; line-height: 1.15; }
+  .dx-cal .dx-sub { font-size: 12.5px; margin: 0; }
+  .dx-cal .dx-notes-line { display: none; }
+  .dx-cal .dx-offer { width: 100%; border-radius: 14px; }
+  .dx-cal .dx-offer-prices { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; flex-wrap: nowrap; }
+  .dx-cal .dx-was small, .dx-cal .dx-now small { font-size: 10.5px; }
+  .dx-cal .dx-was s { font-size: 14px; }
+  .dx-cal .dx-now b { font-size: 24px; }
+  .dx-cal .dx-saved { padding: 6px 10px; font-size: 12px; border-radius: 999px; width: auto; flex: none; display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .dx-cal .dx-saved b { font-size: 13px; }
+  .dx-cal .dcd { padding: 8px 10px 9px; gap: 6px; display: grid; grid-template-columns: auto 1fr; align-items: center; }
+  .dx-cal .dcd-t { font-size: 12px; margin: 0; }
+  .dx-cal .dcd-tiles { gap: 4px; justify-content: flex-end; }
+  .dx-cal .dcd-tiles > span { padding: 3px 8px; min-width: 0; border-radius: 8px; }
+  .dx-cal .dcd-tiles b { font-size: 17px; }
+  .dx-cal .dcd-tiles small { font-size: 9px; }
+  .dx-cal .dcd-track { grid-column: 1 / -1; margin: 0; }
+  .dx-cal .dx-actions { width: 100%; gap: 6px; margin: 0; }
+  .dx-cal .dx-actions .btn { width: 100%; min-width: 0; min-height: 46px; font-size: 15px; }
+  .dx-cal .dx-actions .a-link { display: none; }
+  .dx-cal .dx-head { margin-bottom: 4px; }
+  .dx-cal .dx-next { margin-top: 10px; font-size: 13px; }
+}
+/* ADR-091b · phone: photo beside the name and date (one compact row), so the card fits under the sticky header */
+@media (max-width: 600px) {
+  .dx-cal .dx-sheet-top, .dx-cal .dx-sheet-top.has-offer { grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "photo date" "photo brand" "photo name" "photo sub" "offer offer" "act act" "tear tear"; justify-content: stretch; align-items: center; gap: 2px 14px; padding: 52px 14px 14px; }
+  .dx-cal .dx-sheet-top:not(.has-offer) { padding-top: 22px; }
+  .dx-cal .dx-ribbon { top: 14px; height: 28px; }
+  .dx-cal .dx-info { display: contents; }
+  .dx-cal .dx-cal-photo { grid-area: photo; width: 112px; height: 112px; align-self: start; }
+  .dx-cal .dx-date { grid-area: date; display: flex; align-items: baseline; justify-content: flex-start; gap: 6px; border: 0; padding: 0; align-self: end; }
+  .dx-cal .dx-date b { font-size: 30px; line-height: 1; }
+  .dx-cal .dx-date span { font-size: 15px; } .dx-cal .dx-date small { font-size: 12px; }
+  .dx-cal .dx-brand, .dx-cal .dx-brand-t { grid-area: brand; justify-self: start; }
+  .dx-cal .dx-name { grid-area: name; justify-self: start; text-align: start; font-size: 20px; }
+  .dx-cal .dx-sub { grid-area: sub; justify-self: start; text-align: start; align-self: start; }
+  .dx-cal .dx-offer, .dx-cal .dx-price { grid-area: offer; margin-top: 10px; }
+  .dx-cal .dx-actions { grid-area: act; margin-top: 8px; }
+  .dx-cal .dx-tear { grid-area: tear; }
+  .dx-cal .dx-gseal { width: 48px; height: 48px; }
+  .dx-cal .dx-gseal b { font-size: 12.5px; } .dx-cal .dx-gseal small { font-size: 8px; }
+  .dx-cal .dx-offer-prices { padding: 6px 10px; }
+  .dx-cal .dx-now b { font-size: 22px; }
+  .dx-cal .dcd { padding: 6px 10px 7px; }
+  .dx-cal .dcd-tiles b { font-size: 15px; }
+  .dx-cal .dcd-tiles small { display: none; }
+}
+@media (max-width:380px){.dx-cal .dx-ribbon-in{font-size:9.5px}.dx-cal .dx-was small{display:none}.dx-cal .dx-now b{font-size:20px}}
