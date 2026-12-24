@@ -1,0 +1,70 @@
+/* ADR-109 · glass icons. Tiles are gradients only; backdrop blur is used on two fixed surfaces (phone bar, header buttons over a hero). */
+.gx{--s:54px;--a:#5d534a;--z:#1a1511;--ic:#fff;position:relative;flex:none;display:inline-grid;place-items:center;width:var(--s);height:var(--s);border-radius:28%;isolation:isolate;
+  background:radial-gradient(120% 70% at 50% 118%,color-mix(in srgb,var(--a) 85%,#fff) 0,transparent 62%),linear-gradient(165deg,var(--a),var(--z) 88%);
+  box-shadow:0 calc(var(--s)*.14) calc(var(--s)*.3) calc(var(--s)*-.14) color-mix(in srgb,var(--z) 75%,transparent),0 1px 2px rgba(30,20,8,.16)}
+@supports (corner-shape:squircle){.gx{border-radius:46%;corner-shape:squircle}.gx::before,.gx::after{corner-shape:squircle}}
+/* sheen: light entering at the top of the glass */
+.gx::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:0;background:radial-gradient(95% 62% at 30% -6%,rgba(255,255,255,.62),rgba(255,255,255,.14) 62%,transparent)}
+/* rim: bright where light enters and where it leaves, as on a real glass edge */
+.gx::after{content:'';position:absolute;inset:0;border-radius:inherit;z-index:2;padding:max(1px,calc(var(--s)*.024));background:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.18) 34%,rgba(255,255,255,.1) 62%,rgba(255,255,255,.75));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.gx svg{position:relative;z-index:1;width:62%;height:62%;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.28))}
+.gx .gf{fill:var(--ic)}.gx .gb{fill:var(--ic);opacity:.52}
+.gx .gl{fill:none;stroke:var(--ic);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.gx .gs{stroke-width:2.2}.gx .gk{stroke-width:2.8}
+.gx-sm{--s:38px}.gx-lg{--s:92px}
+.gx-emerald{--a:#3f9c80;--z:#0a4a39}.gx-gold{--a:#d3a758;--z:#7d5820}.gx-wine{--a:#b84a60;--z:#5e1024}.gx-amber{--a:#dc8a4a;--z:#933f12}
+.gx-onyx{--ic:#f3dfb2}
+
+/* second look: clear glass, the colour is in the symbol */
+[data-glass=clear] .gx{--ic:var(--z);background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,252,246,.74));box-shadow:0 calc(var(--s)*.16) calc(var(--s)*.34) calc(var(--s)*-.16) rgba(74,50,16,.42),0 0 0 .75px rgba(120,92,48,.2)}
+[data-glass=clear] .gx::before{background:linear-gradient(180deg,#fff,transparent 46%),radial-gradient(80% 40% at 50% 108%,color-mix(in srgb,var(--a) 34%,transparent),transparent)}
+[data-glass=clear] .gx::after{background:linear-gradient(140deg,#fff,rgba(255,255,255,.3) 40%,rgba(196,160,100,.35) 65%,#fff)}
+[data-glass=clear] .gx svg{filter:none}[data-glass=clear] .gx .gb{fill:var(--a);opacity:.6}
+
+/* phone bottom bar: a floating sheet of glass */
+@media (max-width:760px){
+  .tabbar{inset-inline:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:7px 5px 6px;border:0;border-radius:30px;background:rgba(255,253,249,.78);-webkit-backdrop-filter:blur(8px) saturate(1.7);backdrop-filter:blur(8px) saturate(1.7);
+    box-shadow:0 14px 34px -12px rgba(40,24,6,.42),0 0 0 .5px rgba(90,66,30,.22),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.5)}
+  .tabbar a,.tabbar .tab-chat{position:relative;padding:3px 0 2px;gap:4px;min-height:0;font-size:11px;line-height:1.3;color:#1b1815;border-radius:23px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .tabbar a[aria-current=page]{color:#1b1815;background:rgba(255,255,255,.72);box-shadow:0 1px 5px rgba(60,40,10,.14),inset 0 0 0 .5px rgba(120,92,48,.2)}
+  .tabbar .gx{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+  .tabbar a:active .gx,.tabbar .tab-chat:active .tab-chat-orb{transform:scale(.88)}
+  .tabbar .tab-chat-orb{width:auto;height:auto;margin-top:-20px;border-radius:0;background:none;box-shadow:none;transition:transform .25s}
+  .tabbar .tab-chat .gx{--s:55px}
+  .tabbar .tc-mist{z-index:3;top:9px;inset-inline-end:7px}
+  .consent{bottom:calc(98px + env(safe-area-inset-bottom))}
+  .ds-bagbar{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabbar{background:rgba(255,253,249,.96)}}
+@media (prefers-reduced-transparency:reduce){.tabbar{background:#fffdf9}}
+
+/* header buttons: small round glass */
+.m-header .m-actions{gap:8px}
+.m-header .m-act{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;background:linear-gradient(160deg,#fff,rgba(246,238,225,.75));box-shadow:0 5px 12px -6px rgba(74,50,16,.4),0 0 0 .75px rgba(120,92,48,.18),inset 0 1px 0 #fff;transition:transform .2s,background .3s}
+.m-header .m-act:hover{background:#fff;transform:translateY(-1px)}.m-header .m-act:active{transform:scale(.92)}
+.m-header .m-act svg{width:20px;height:20px}
+.m-header .m-act .badge{top:-3px;inset-inline-start:auto;inset-inline-end:-3px}
+:is(.hdr-over-motion,.hdr-over-gallery) .m-header:not(.hdr-solid) .m-act{background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.1));-webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 .75px rgba(255,255,255,.3),0 6px 14px -8px rgba(0,0,0,.6)}
+:is(.hdr-over-light,.hdr-over-gallery) .m-header:not(.hdr-solid) .m-act{background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.35))}
+
+/* desktop «اسألنا» */
+@media (min-width:721px){.chat-fab:not([aria-expanded=true]){height:58px;padding:0 9px 0 20px;gap:10px;color:#1b1815;border:0;background:rgba(255,253,249,.76);-webkit-backdrop-filter:blur(8px) saturate(1.7);backdrop-filter:blur(8px) saturate(1.7);box-shadow:0 14px 34px -12px rgba(40,24,6,.42),0 0 0 .5px rgba(90,66,30,.22),inset 0 1px 0 #fff}
+  [dir=rtl] .chat-fab:not([aria-expanded=true]){padding:0 9px 0 20px}[dir=ltr] .chat-fab:not([aria-expanded=true]){padding:0 20px 0 9px}
+  .fab-bottle .gx{--s:42px}.fab-bottle .tc-mist{z-index:3;top:4px;inset-inline-end:4px}}
+
+/* product types: a row of app-style shortcuts */
+.pt-bar.pt-glass{gap:10px;margin-bottom:22px}
+.pt-glass a{flex:0 1 128px;min-width:0;gap:8px;padding:12px 8px 10px;border-color:transparent;background:none;border-radius:24px}
+.pt-glass a .gx{--s:62px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.pt-glass a:hover .gx{transform:translateY(-2px) scale(1.03)}.pt-glass a:active .gx{transform:scale(.92)}
+.pt-glass a:hover{border-color:transparent;transform:none}
+.pt-glass a.on{color:var(--c-head);background:#fff;border-color:transparent;box-shadow:0 8px 22px -12px rgba(74,50,16,.35),0 0 0 1px rgba(169,130,63,.4)}
+.pt-glass a span:not(.gx){font-size:14px;font-weight:700;line-height:1.3}
+.pt-glass a small,.pt-glass a.on small{position:static;margin-top:-6px;font-size:12px;color:var(--c-muted)}
+
+/* loyalty steps, gift cards, decant steps */
+.lw-ic.lw-glass{background:none;border:0;box-shadow:none;border-radius:0;animation:none}
+.lw-ic.lw-glass svg{width:60%;height:60%;stroke-width:initial}.lw-ic.lw-glass .gf,.lw-ic.lw-glass .gb{stroke:none}.lw-ic.lw-glass .gl{stroke:var(--ic);stroke-width:2}
+.hg-card .gx{margin-bottom:8px}
+.ds-ic.ds-glass{background:none!important;width:44px;height:44px}.ds-ic.ds-glass svg{width:62%;height:62%}.ds-glass .gx{--s:44px}.ds-ic b{z-index:3}
+@media (max-width:760px){.lw-glass .gx{--s:76px}.pt-bar.pt-glass{gap:4px;margin-bottom:14px}.pt-glass a{flex:1 1 0;padding:9px 2px 8px;border-radius:20px}.pt-glass a .gx{--s:54px}.pt-glass a .gx svg{width:62%;height:62%}.pt-glass a span:not(.gx){font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.gx,.m-act,.tab-chat-orb{transition:none!important}}
+@media (max-width:380px){.m-header .m-actions{gap:5px}.m-header .m-act{width:36px;height:36px}.tabbar a,.tabbar .tab-chat{font-size:10.4px}}

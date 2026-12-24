@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import Link from '@/components/LLink';
 import { api } from './api';
 import { track } from './Tracker';
+import { Glass } from './Glass';
 
 type Size = { sizeMl: number; skuId: number | null; priceMinor: number | null; available: number };
 type P = { productId: number; slug: string; name: string; nameAr: string | null; brand: string | null; brandSlug: string | null; image: string | null; sizes: Size[] };
@@ -70,9 +71,9 @@ export function DecantShop({ lang, products, brands, sizes, initialBrand }: { la
   }
 
   const steps = [
-    { n: 1, icon: <IcBottle />, t: L('اختار العطر', 'Choisissez le parfum', 'Pick the perfume') },
-    { n: 2, icon: <IcVial />, t: L('اختار الحجم', 'Choisissez la taille', 'Pick the size') },
-    { n: 3, icon: <IcBag />, t: L('زيدو للسلة', 'Ajoutez au panier', 'Add to bag') },
+    { n: 1, icon: <Glass k="perfume" tone="emerald" />, t: L('اختار العطر', 'Choisissez le parfum', 'Pick the perfume') },
+    { n: 2, icon: <Glass k="vial" tone="gold" />, t: L('اختار الحجم', 'Choisissez la taille', 'Pick the size') },
+    { n: 3, icon: <Glass k="bag" tone="wine" />, t: L('زيدو للسلة', 'Ajoutez au panier', 'Add to bag') },
   ];
   const maxMl = Math.max(...sizes, 1);
 
@@ -80,7 +81,7 @@ export function DecantShop({ lang, products, brands, sizes, initialBrand }: { la
     <div className="ds">
       <ol className="ds-steps" aria-label={L('خطوات الطلب', 'Étapes', 'Steps')}>
         {steps.map((s) => <li key={s.n} className={step === s.n ? 'on' : step > s.n ? 'done' : ''} aria-current={step === s.n ? 'step' : undefined}>
-          <span className="ds-ic">{step > s.n ? <IcCheck /> : s.icon}<b>{s.n}</b></span><span className="ds-st">{s.t}</span>
+          <span className="ds-ic ds-glass">{step > s.n ? <Glass k="check" tone="emerald" /> : s.icon}<b>{s.n}</b></span><span className="ds-st">{s.t}</span>
         </li>)}
       </ol>
 

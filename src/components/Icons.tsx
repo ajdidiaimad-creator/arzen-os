@@ -1,6 +1,6 @@
-const P = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, 'aria-hidden': true } as const;
-export const IUser = () => <svg {...P}><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" /></svg>;
-export const ISearch = () => <svg {...P}><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>;
+const P = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+export const IUser = () => <svg {...P}><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c.6-3.7 3.8-5.7 7.5-5.7s6.9 2 7.5 5.7" /></svg>;
+export const ISearch = () => <svg {...P}><circle cx="10.8" cy="10.8" r="6.8" /><path d="m20.2 20.2-4.5-4.5" /></svg>;
 export const IBag = () => <svg {...P}><path d="M5.5 8.5h13l-.9 10.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5.5 8.5Z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /><path d="M9.5 14.5a2.5 2.5 0 0 0 5 0" /></svg>;
 export const IHome = () => <svg {...P}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /></svg>;
 export const IGrid = () => <svg {...P}><rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" /><rect x="4" y="13" width="7" height="7" rx="1" /><rect x="13" y="13" width="7" height="7" rx="1" /></svg>;

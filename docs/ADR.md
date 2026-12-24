@@ -591,3 +591,9 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
 - Change: a soft front crosses the bottle inside the mist; the old bottle leaves only where the new one is already whole. Mist: torn wisps of vapour on two canvases, behind and in front of the bottle, with fine droplets that show light and dark against the pale wall.
 - Words are dark brown (#2b190b) and heavier. Only the spray exists here; the ingredients modes show the spray.
 - Still held back from the store editor. Previews: `?spray=dukhni`, `?spray=osma`. The bottles come from the houses' own pictures: the owner needs their permission before publishing.
+
+## ADR-109 — Glass icons in the spirit of a phone's home screen
+- Owner: «اريد موقعي يكون بايقونات شبه ايقونات ايفون» then «وزجاجية». One set, `src/components/Glass.tsx` + `Glass.css`: rounded glass tiles (sheen, bright rim, two-layer symbol) in ARZEN's emerald, gold, burgundy, amber and onyx. Every symbol is drawn for ARZEN; no Apple artwork or SF Symbols.
+- Used in: phone bottom bar (now a floating glass bar), the «اسألنا» button, product types on the shop page, decant steps, loyalty steps, gift cards. Search, account and cart are round glass buttons with rounded line icons. The bottle chat icon with its gold spray and the cart with the smile fold are kept.
+- Two looks were shown: tinted (default) and clear (`data-glass=clear` on a parent). Remove the one the owner does not choose.
+- Tiles are gradients, no blur. Real `backdrop-filter` (8 px) is only on the fixed bottom bar, the desktop chat button and the header buttons while they sit over a hero.
