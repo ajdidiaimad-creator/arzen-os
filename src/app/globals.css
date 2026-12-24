@@ -3645,3 +3645,45 @@ body:has(.consent) .chat-fab { display: none; }
   .bm-go{width:26px;height:26px;font-size:12px}
   .bm-soon{font-size:10px;padding:3px 8px}
 }
+
+/* ADR-098 · hero lettering previews (?hero=carve|callig|thread) */
+.hl h1 .hl-l{display:block}
+.hl .hp-dot{display:none}
+/* the logo as a mask: shared by carve and callig */
+.hl-carve-logo{position:relative;width:100%;aspect-ratio:1200/330}
+.hl-carve-logo i{position:absolute;inset:0;-webkit-mask:url(/brand/arzen-logo.png) center/contain no-repeat;mask:url(/brand/arzen-logo.png) center/contain no-repeat}
+/* engraved: a dark lip above, a light lip below, gold inside, a slow band of sun passing over */
+.hl-cl-lo{background:rgba(70,45,20,.55);transform:translateY(-1.5px)}
+.hl-cl-hi{background:rgba(255,250,240,.95);transform:translateY(1.5px)}
+.hl-cl-gold{background:linear-gradient(180deg,#5d421c 0%,#8f6a31 22%,#c9a15c 55%,#a27a3b 80%,#6e4f22 100%)}
+.hl-cl-sun{background:linear-gradient(105deg,transparent 35%,rgba(255,244,214,.85) 48%,transparent 60%) 0 0/250% 100% no-repeat;mix-blend-mode:screen;animation:hl-sun 7s ease-in-out infinite}
+@keyframes hl-sun{0%,15%{background-position:120% 0}70%,100%{background-position:-60% 0}}
+/* carve: headline cut into the wall in Kufic, gold in the cut */
+.hl-carve h1{font-weight:800;letter-spacing:0;line-height:1.08;
+  background:linear-gradient(180deg,#5d421c 0%,#8f6a31 25%,#c9a15c 58%,#7a5a2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 -1.5px 0 rgba(70,45,20,.5)) drop-shadow(0 1.5px 0 rgba(255,250,240,.95))}
+.hl-carve h1 .hl-l2{font-size:.6em;font-weight:700;margin-top:.1em}
+/* callig: logo small and calm, the headline one gold calligraphy piece, written right to left */
+.hl-callig .hp-art-top{width:min(100%,250px)!important}
+.hl-callig .hl-cl-lo,.hl-callig .hl-cl-hi{display:none}
+.hl-callig .hl-cl-gold{background:#8C6C3A}
+.hl-callig h1{font-family:var(--font-ruqaa),serif;font-weight:700;line-height:1.05;margin-top:10px!important;font-size:clamp(84px,9.4vw,150px)!important;letter-spacing:0;
+  background:linear-gradient(170deg,#3f2c12 0%,#7a5828 35%,#b8914f 52%,#7a5828 70%,#3f2c12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  clip-path:inset(0 0 0 0);animation:hl-write 2.6s cubic-bezier(.5,.1,.2,1) both}
+.hl-callig h1 .hl-l1{display:inline}.hl-callig h1 .hl-l2{display:inline;margin-inline-start:.22em}
+@keyframes hl-write{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+/* thread: a gold thread comes from the silk, the real logo appears behind it */
+.hl-tw{position:relative;width:100%;aspect-ratio:1200/330}
+.hl-tw-logo{position:absolute;inset:0;-webkit-mask:url(/brand/arzen-logo.png) center/contain no-repeat;mask:url(/brand/arzen-logo.png) center/contain no-repeat;
+  background:linear-gradient(180deg,#5d421c 0%,#8f6a31 22%,#c9a15c 55%,#a27a3b 80%,#6e4f22 100%);clip-path:inset(0 100% 0 0);animation:hl-reveal 1.8s cubic-bezier(.6,0,.3,1) 1s forwards}
+.hl-tsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hl-t-line{fill:none;stroke:url(#hl-g);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:hl-draw 2.4s cubic-bezier(.6,0,.3,1) .1s forwards,hl-calm 1s ease 3.2s forwards}
+@keyframes hl-draw{to{stroke-dashoffset:0}}
+@keyframes hl-calm{to{opacity:.55}}
+@keyframes hl-reveal{to{clip-path:inset(0 0 0 0)}}
+.hl.hl-thread h1 .hl-l1{font-size:.62em;font-weight:500;color:#8C6C3A}
+@media (prefers-reduced-motion:reduce){.hl-cl-sun{animation:none;opacity:0}.hl-callig h1{animation:none}.hl-t-line{animation:none;stroke-dashoffset:0;opacity:.55}.hl-tw-logo{animation:none;clip-path:none}}
+@media (max-width:760px){
+  .hl-callig .hp-art-top{width:min(52%,170px)!important}
+  .hl-callig h1{font-size:clamp(60px,17vw,84px)!important}
+}

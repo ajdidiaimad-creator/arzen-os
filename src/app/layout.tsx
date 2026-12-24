@@ -1,6 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Tajawal, Cormorant_Garamond, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { Tajawal, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Aref_Ruqaa } from 'next/font/google';
 import { getSql } from '@/server/core/db';
 import { getTheme } from '@/server/cms/service';
 import { getConfig } from '@/server/core/config';
@@ -11,6 +11,8 @@ import { LangProvider } from '@/components/LLink';
 
 const tajawal = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700', '800'], variable: '--font-ar-fallback', display: 'swap' });
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-hero', display: 'swap' });
+// hero lettering preview (ADR-098): calligraphy, not preloaded
+const ruqaa = Aref_Ruqaa({ subsets: ['arabic'], weight: ['700'], variable: '--font-ruqaa', display: 'swap', preload: false });
 const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-lat-fallback', display: 'swap' });
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   const theme = await getTheme(getSql());
   return (
-    <html lang={lang} dir={dir(lang)} suppressHydrationWarning className={`${tajawal.variable} ${cormorant.variable} ${plex.variable}`}>
+    <html lang={lang} dir={dir(lang)} suppressHydrationWarning className={`${tajawal.variable} ${cormorant.variable} ${plex.variable} ${ruqaa.variable}`}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
         {/* Palette preview for the owner: ?pal=sable|noir-or|nuit|rose (remembered on this device), ?pal=off to reset. Allow-listed values only. */}

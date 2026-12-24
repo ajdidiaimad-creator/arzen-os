@@ -108,7 +108,29 @@ function Slides({ list }: { list: string[] }) {
   );
 }
 
-export function HeroLux({ lang, bg, slides = [], text = {} }: { lang: Lang; bg?: 'gallery'; slides?: string[]; text?: HeroText }) {
+/** Hero lettering previews (ADR-098). carve: logo and headline engraved in the palace stone, gold inside, a slow light passing;
+ *  callig: the headline as one gold calligraphy piece written right to left, the logo small above;
+ *  thread: a gold thread comes in from the silk and writes ARZEN, then the headline. */
+export type HeroLook = 'carve' | 'callig' | 'thread';
+const LOOK_TITLE: Record<HeroLook, [string, string]> = { carve: ['ريحتك', 'كتبقى من بعدك'], callig: ['عطرك', 'بصمتك'], thread: ['قبل ما تهضر،', 'ريحتك هضرات'] };
+
+function CarvedLogo() {
+  return <div className="hl-carve-logo" aria-hidden><i className="hl-cl-lo" /><i className="hl-cl-hi" /><i className="hl-cl-gold" /><i className="hl-cl-sun" /></div>;
+}
+function ThreadLogo() {
+  // the thread enters from the silk (left), loops once and runs along the logo; the real logo is revealed in gold behind it
+  return (
+    <div className="hl-tw" aria-hidden>
+      <i className="hl-tw-logo" />
+      <svg className="hl-tsvg" viewBox="0 0 1200 330" aria-hidden>
+        <defs><linearGradient id="hl-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#6B4C22" /><stop offset=".5" stopColor="#D9B871" /><stop offset="1" stopColor="#8A6530" /></linearGradient></defs>
+        <path className="hl-t-line" d="M-260 420 C -120 390, -60 240, 40 250 C 120 258, 90 330, 30 312 C -10 300, 10 236, 120 236 L 1200 236" pathLength={1} />
+      </svg>
+    </div>
+  );
+}
+
+export function HeroLux({ lang, bg, slides = [], text = {}, look }: { lang: Lang; bg?: 'gallery'; slides?: string[]; text?: HeroText; look?: HeroLook }) {
   const ar = lang === 'ar';
   const notes = ar ? NOTES_AR : lang === 'en' ? NOTES_EN : NOTES_FR;
   const [w, setW] = useState(0);
@@ -131,13 +153,13 @@ export function HeroLux({ lang, bg, slides = [], text = {} }: { lang: Lang; bg?:
   }, []);
 
   return (
-    <section className={`hp${bg === 'gallery' ? ' hp-gal' : ''}`}>
+    <section className={`hp${bg === 'gallery' ? ' hp-gal' : ''}${look ? ` hl hl-${look}` : ''}`}>
       {bg === 'gallery' && <Slides list={slides} />}
       <div className="container hp-grid">
         <div className="hp-copy">
-          {bg === 'gallery' && <div className="hp-art hp-art-top" role="img" aria-label="ARZEN Parfums"><Mist strong /></div>}
+          {bg === 'gallery' && <div className="hp-art hp-art-top" role="img" aria-label="ARZEN Parfums">{look === 'carve' ? <CarvedLogo /> : look === 'thread' ? <ThreadLogo /> : look === 'callig' ? <CarvedLogo /> : <Mist strong />}</div>}
           <span className="hp-kick">{text.kick ? text.kick : <>{ar ? 'دار العطور الخليجية' : (lang === 'en' ? 'House of Gulf perfumes' : 'Maison de parfums du Golfe')}<i aria-hidden>·</i>{ar ? 'المغرب' : (lang === 'en' ? 'Morocco' : 'Maroc')}</>}</span>
-          <h1>{text.title ? <>{text.title.split('\n').map((l, k, all) => <span key={k}>{l}{k < all.length - 1 && <br />}</span>)}<span className="hp-dot">.</span></> : ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : lang === 'en' ? <>Your perfume,<br />your signature<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
+          <h1>{look && ar ? <>{LOOK_TITLE[look].map((l, k) => <span key={k} className={`hl-l hl-l${k + 1}`}>{l}</span>)}</> : text.title ? <>{text.title.split('\n').map((l, k, all) => <span key={k}>{l}{k < all.length - 1 && <br />}</span>)}<span className="hp-dot">.</span></> : ar ? <>عطرك<br />بصمتك<span className="hp-dot">.</span></> : lang === 'en' ? <>Your perfume,<br />your signature<span className="hp-dot">.</span></> : <>Votre parfum,<br />votre empreinte<span className="hp-dot">.</span></>}</h1>
           <p className="hp-line">{ar ? 'فيه ريحة' : (lang === 'en' ? 'A hint of' : 'Il sent')} <b key={w}>{notes[w % notes.length]}</b></p>
           <div className="hp-ctas">
             <Link href="/shop" className="hp-btn">{text.cta || (ar ? 'اكتشف المجموعة' : (lang === 'en' ? 'Discover the collection' : 'Découvrir la collection'))}<span aria-hidden>←</span></Link>

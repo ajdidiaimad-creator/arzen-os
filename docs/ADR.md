@@ -516,3 +516,11 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
 - Context: the owner rejected the bottle stand and asked for «فكرة اخرى بدون عطور».
 - Decision: the six houses as touching colour panels of different sizes (IBRAQ largest), each a rich house colour with a CSS texture (silk sheen, gold leaf, linen), its official logo very large, and one tap straight to /brand/<slug>. No products, no photos, no motion except a slow texture drift on hover. All six fit the first phone screen (2-column, 4 rows of 104px). Reef and Gissah carry «قريبًا».
 - A marble texture was tried and dropped (read as camouflage). Default page unchanged until approved.
+
+## ADR-098 — Home hero lettering previews (?hero=carve|callig|thread)
+- Context: owner asked for more creative writing and logo in the home hero («ابدع لي في هذا المكان اكثر من ناحية الكتابة وحتى الشعار»).
+- Decision: three previews over the same palace pictures, buttons unchanged, the real ARZEN logo always (as a CSS mask, never redrawn):
+  carve — logo engraved in the stone (dark lip above, light lip below, gold inside, a slow sun band passing), headline «ريحتك / كتبقى من بعدك» engraved the same way;
+  callig — «عطرك بصمتك» as one gold Aref Ruqaa piece written right to left once, logo small above;
+  thread — a gold thread comes in from the silk side, loops and runs along the logo while the logo is revealed behind it; headline «قبل ما تهضر، / ريحتك هضرات».
+- Arabic only for the new wording; FR/EN keep their titles. A Kufic carved headline was tried and dropped (hard to read). Current hero unchanged until chosen.
