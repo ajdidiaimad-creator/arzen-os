@@ -77,6 +77,8 @@ jobs:
         run: npx tsx scripts/import-brand-logos.ts
       - name: Official notes from the houses' own pages
         run: npx tsx scripts/import-official-notes.ts
+      - name: Gender from the houses' own descriptions (fills only what they state)
+        run: npx tsx scripts/product-gender.ts
       - name: Demo references for the scent twin (staging only, labelled)
         run: npx tsx scripts/demo-scent-references.ts
       - name: Demo bundle offer (staging only, labelled)
