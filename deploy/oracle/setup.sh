@@ -2,6 +2,8 @@
 # Installs or updates the ARZEN store on one Ubuntu 24.04 server (made for Oracle Cloud, Ampere A1).
 #   first time:  sudo bash setup.sh <domain> <owner email>
 #   update:      sudo arzen-update
+#   replacing a site that runs on the same server: ARZEN_STAGE=1 installs everything beside it without touching ports 80/443;
+#   after the old site is stopped, "sudo arzen-setup golive" puts this store on the domain within seconds.
 # Safe to re-run. Secrets are generated on the server, once, in /etc/arzen/env, and never leave it.
 # Everything runs from main() so a half-downloaded script does nothing.
 set -Eeuo pipefail
@@ -19,7 +21,8 @@ as_arzen() { local dir=$1; shift; runuser -u arzen -- bash -c 'set -a; . /etc/ar
 main() {
   [ "$(id -u)" = 0 ] || die "run it with sudo"
   . /etc/os-release; [ "${ID:-}" = ubuntu ] && [ "${VERSION_ID:-}" = 24.04 ] || die "this server is not Ubuntu 24.04"
-  local domain=${1:-} email=${2:-}
+  if [ "${1:-}" = golive ]; then golive; return; fi
+  local domain=${1:-} email=${2:-} stage=${ARZEN_STAGE:-}
   if [ -f "$ENV" ]; then
     domain=$(sed -n 's/^APP_URL=https:\/\///p' "$ENV")
   else
@@ -31,7 +34,9 @@ main() {
   # never take over a server that already runs another site: its web settings and ports would be replaced.
   # /etc/arzen marks a server this script already started on, so a stopped install can be run again
   if [ ! -d /etc/arzen ]; then
-    local busy; busy=$(ss -Hltnp '( sport = :80 or sport = :443 or sport = :3000 )' 2>/dev/null | awk '{print $4, $6}')
+    local busy ports='sport = :80 or sport = :443 or sport = :3000 or sport = :5432'
+    [ -z "$stage" ] || ports='sport = :3000 or sport = :5432'
+    busy=$(ss -Hltnp "( $ports )" 2>/dev/null | awk '{print $4, $6}')
     [ -z "$busy" ] || die "another site is already running on this server, nothing was changed: $busy"
     [ ! -s /etc/caddy/Caddyfile ] || die "Caddy is already set up on this server for another site, nothing was changed"
     mkdir -m 750 /etc/arzen
@@ -48,11 +53,12 @@ main() {
   systemctl enable --now postgresql >/dev/null
 
   say "Firewall: open ports 80 and 443"
-  local p
+  # rules are saved only when one was missing: a save would also store Docker's own port rules on a server that runs containers
+  local p opened=
   for p in 443 80; do
-    iptables -C INPUT -p tcp --dport "$p" -m conntrack --ctstate NEW -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -p tcp --dport "$p" -m conntrack --ctstate NEW -j ACCEPT
+    iptables -S INPUT | grep -Eq -- "^-A INPUT -p tcp .*--dport $p .*-j ACCEPT" || { iptables -I INPUT 1 -p tcp --dport "$p" -m conntrack --ctstate NEW -j ACCEPT; opened=1; }
   done
-  netfilter-persistent save >/dev/null 2>&1
+  [ -z "$opened" ] || netfilter-persistent save >/dev/null 2>&1
 
   say "Node.js $NODE_MAJOR"
   local arch; case $(uname -m) in aarch64) arch=arm64;; x86_64) arch=x64;; *) die "unsupported processor";; esac
@@ -70,7 +76,10 @@ main() {
     curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
     curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt -o /etc/apt/sources.list.d/caddy-stable.list
     chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
+    # masked while installing beside another site, so its first start does not ask for the busy ports
+    [ -z "$stage" ] || systemctl mask caddy >/dev/null 2>&1
     apt-get update -q; apt-get install -yq caddy
+    [ -z "$stage" ] || { systemctl unmask caddy >/dev/null 2>&1; systemctl disable -q caddy; }
   fi
 
   say "Database and settings"
@@ -119,7 +128,7 @@ EOF
 
   say "Services"
   units
-  caddyfile "$domain"
+  [ -n "$stage" ] || caddyfile "$domain"
   ln -sfn "$rel" "$BASE/current.new"; mv -T "$BASE/current.new" "$BASE/current"
   install -m 755 "$rel/deploy/oracle/setup.sh" /usr/local/sbin/arzen-setup
   printf '#!/bin/bash\n# fetch the newest installer first, then update the store\nset -e\nt=$(mktemp -d); trap "rm -rf $t" EXIT\ngit clone -q --depth 1 --branch %q %q "$t/src"\nARZEN_REPO=%q ARZEN_BRANCH=%q bash "$t/src/deploy/oracle/setup.sh"\n' "$BRANCH" "$REPO" "$REPO" "$BRANCH" > /usr/local/sbin/arzen-update
@@ -127,7 +136,7 @@ EOF
   systemctl daemon-reload
   systemctl enable -q arzen-web arzen-worker arzen-backup.timer
   systemctl restart arzen-web arzen-worker; systemctl start arzen-backup.timer
-  systemctl enable -q caddy; systemctl reload-or-restart caddy
+  [ -n "$stage" ] || { systemctl enable -q caddy; systemctl reload-or-restart caddy; }
   local i; for i in $(seq 1 60); do curl -fsS -o /dev/null -H "Host: $domain" -H "X-Forwarded-Proto: https" http://localhost:3000/fr 2>/dev/null && break; [ "$i" = 60 ] && die "the store did not start: journalctl -u arzen-web -n 50"; sleep 2; done
 
   # keep the three newest versions
@@ -137,6 +146,22 @@ EOF
     say "Owner account: write this password down, it is shown once"
     as_arzen "$rel" npm run -s create-owner -- "$email" "Owner"
   fi
+  if [ -n "$stage" ]; then say "Installed beside the running site. After stopping that site: sudo arzen-setup golive"; return; fi
+  online "$domain"
+}
+
+golive() {
+  [ -L "$BASE/current" ] && [ -f "$ENV" ] || die "install the store first"
+  local domain busy; domain=$(sed -n 's/^APP_URL=https:\/\///p' "$ENV")
+  busy=$(ss -Hltnp '( sport = :80 or sport = :443 )' 2>/dev/null | awk '!/"caddy"/{print $4, $6}')
+  [ -z "$busy" ] || die "ports 80/443 are still used by the other site: $busy"
+  caddyfile "$domain"
+  systemctl enable -q caddy; systemctl restart caddy
+  online "$domain"
+}
+
+online() {
+  local domain=$1
   say "The store is running"
   if curl -fsS -m 40 -o /dev/null "https://$domain/" 2>/dev/null; then echo "https://$domain answers with HTTPS."; else
     echo "https://$domain does not answer yet. Point the domain's A record to this server's public IP and open ports 80 and 443 in Oracle;"

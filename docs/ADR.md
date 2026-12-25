@@ -626,3 +626,9 @@ Owner: the store goes on Oracle, on its domain. `deploy/oracle/setup.sh` install
 - Secrets are generated on the server in `/etc/arzen/env`. Losing `BACKUP_ENCRYPTION_KEY` makes the backups unreadable, so the owner keeps a copy elsewhere.
 - `scripts/production-catalog.ts` fills the empty store once with the same perfumes, photos and official texts as the preview, without the `demo-*` scripts: no trial stock (`--no-stock`), no trial prices. Only perfumes with an owner price and an Arabic text are published; the rest are drafts.
 - `scripts/price-sheet.ts` exports one row per bottle and applies the owner's real prices, opening quantities and unit costs in one go. A quantity needs its cost, otherwise the profit reports would be wrong.
+
+## ADR-114 — Replacing the owner's previous store on the same server
+The server already ran the owner's previous store (Docker, with its own catalogue, stock and till). `ARZEN_STAGE=1` installs this store beside it without touching ports 80/443, so the old one keeps selling until the switch; `sudo arzen-setup golive` then puts this store on the domain. `scripts/import-old-store.ts` moves brands, perfumes, texts, notes, photos, prices, stock and delivery prices in one transaction, once.
+- Orders, customers and staff accounts are not moved; they stay in the old store's backup, which is kept.
+- Stock enters the online branch, which also gets a till: the old store sold online and at the counter from one stock. The owner can move bottles to a store branch later.
+- A bottle whose cost the old store did not know enters at cost 0 and is counted in the report, so profit on it is overstated until the owner records the cost.
