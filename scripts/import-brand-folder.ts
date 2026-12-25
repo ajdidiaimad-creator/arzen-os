@@ -4,7 +4,7 @@
  *   The owner completes price + Arabic description in the admin, then publishes (publish rules are enforced by the catalog).
  * - Opening stock is received into the manifest's branch (sellable) at unit cost 0 until the owner records the real cost.
  * - Idempotent: a SKU code that already exists is skipped, so the script can run on every start.
- * Usage: DATABASE_URL=… npx tsx scripts/import-brand-folder.ts imports/ibraq [--demo-prices]   (demo prices: staging only)
+ * Usage: DATABASE_URL=… npx tsx scripts/import-brand-folder.ts imports/ibraq [--demo-prices] [--no-stock]   (demo prices: staging only)
  */
 import { readFile, mkdir, copyFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -31,8 +31,9 @@ interface Manifest {
 // staging only: the store shows one «نسخة تجريبية» ribbon, so the placeholder text stays customer-neutral
 const DEMO_DESC = 'الوصف الكامل لهاد العطر غادي يتزاد قريبا.';
 
-/** demoPrices: staging only. Activates DEMO prices from the manifest, a labelled placeholder description, and publishes. */
-export async function importFolder(dir: string, opts: { demoPrices?: boolean } = {}) {
+/** noStock: record no opening stock (production: the manifests' quantities are trial values, the owner enters the real count).
+ * demoPrices: staging only. Activates DEMO prices from the manifest, a labelled placeholder description, and publishes. */
+export async function importFolder(dir: string, opts: { demoPrices?: boolean; noStock?: boolean } = {}) {
   if (opts.demoPrices && (process.env.APP_ENV ?? 'development') === 'production') throw new Error('demo prices are refused in production');
   const m: Manifest = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'));
   const sql = getSql();
@@ -119,11 +120,12 @@ export async function importFolder(dir: string, opts: { demoPrices?: boolean } =
       const skuId = await catalog.upsertSku(t, sys, { productId, code: p.code, kind: p.kind, sizeMl: p.sizeMl ?? null, priceMinor: null, status: 'draft' });
       await attachImages(productId, p);
       // qty 0 = the owner has not given a count yet: no opening stock is recorded (nothing invented)
-      if (m.qty > 0) await inv.receive(t, sys, { skuId, branchId: Number(branch.id), qty: m.qty, unitCostMinor: 0, refType: 'opening_stock', refId: `import:${m.brand}`,
+      const qty = opts.noStock ? 0 : m.qty;
+      if (qty > 0) await inv.receive(t, sys, { skuId, branchId: Number(branch.id), qty, unitCostMinor: 0, refType: 'opening_stock', refId: `import:${m.brand}`,
         reason: `رصيد افتتاحي من المالك — ${m.source}`, idempotencyKey: `import:${p.code}`, locationKind: 'sellable' });
       if (p.priceMinor) await applyOwnerPrice(t, skuId, productId, p);
       else if (opts.demoPrices && p.demoPriceMinor) await applyDemo(t, skuId, productId, p.demoPriceMinor);
-      done.push(`${p.code}  ${p.nameAr}  qty ${m.qty}${p.priceMinor ? `  ${p.priceMinor / 100} MAD` : opts.demoPrices && p.demoPriceMinor ? `  DEMO ${p.demoPriceMinor / 100} MAD` : ''}`);
+      done.push(`${p.code}  ${p.nameAr}  qty ${qty}${p.priceMinor ? `  ${p.priceMinor / 100} MAD` : opts.demoPrices && p.demoPriceMinor ? `  DEMO ${p.demoPriceMinor / 100} MAD` : ''}`);
     }
     // Staging demo: once real products are shown for a brand, hide that brand's [TEST] placeholders from the store.
     if (opts.demoPrices) await t`UPDATE products SET status = 'archived' WHERE brand_id = ${brand.id} AND is_test_fixture AND status = 'published'`;
@@ -135,6 +137,6 @@ if (process.argv[1]?.includes('import-brand-folder')) {
   const dir = process.argv[2];
   const demoPrices = process.argv.includes('--demo-prices');
   if (!dir) { console.error('usage: import-brand-folder <dir>'); process.exit(1); }
-  importFolder(dir, { demoPrices }).then(async (d) => { console.log(d.length ? `Imported ${d.length} products:\n  ` + d.join('\n  ') : 'Nothing new to import.'); await getSql().end(); })
+  importFolder(dir, { demoPrices, noStock: process.argv.includes('--no-stock') }).then(async (d) => { console.log(d.length ? `Imported ${d.length} products:\n  ` + d.join('\n  ') : 'Nothing new to import.'); await getSql().end(); })
     .catch(async (e) => { console.error(e.message ?? e); process.exit(1); });
 }

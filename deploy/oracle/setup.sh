@@ -1,0 +1,212 @@
+#!/usr/bin/env bash
+# Installs or updates the ARZEN store on one Ubuntu 24.04 server (made for Oracle Cloud, Ampere A1).
+#   first time:  sudo bash setup.sh <domain> <owner email>
+#   update:      sudo arzen-update
+# Safe to re-run. Secrets are generated on the server, once, in /etc/arzen/env, and never leave it.
+# Everything runs from main() so a half-downloaded script does nothing.
+set -Eeuo pipefail
+
+REPO=${ARZEN_REPO:-https://github.com/ajdidiaimad-creator/arzen-os.git}
+BRANCH=${ARZEN_BRANCH:-main}
+BASE=/opt/arzen; DATA=/var/lib/arzen; ENV=/etc/arzen/env; NODE_MAJOR=22
+
+say() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
+die() { printf '\n\033[1;31mSTOPPED: %s\033[0m\n' "$*" >&2; exit 1; }
+trap 'printf "\n\033[1;31mSTOPPED at line %s. The running store was not switched. Send the lines above to Claude.\033[0m\n" "$LINENO" >&2' ERR
+# run a command as the arzen user, in the given folder, with the store's settings
+as_arzen() { local dir=$1; shift; runuser -u arzen -- bash -c 'set -a; . /etc/arzen/env; set +a; export HOME=/var/lib/arzen; cd "$1"; shift; exec "$@"' _ "$dir" "$@"; }
+
+main() {
+  [ "$(id -u)" = 0 ] || die "run it with sudo"
+  . /etc/os-release; [ "${ID:-}" = ubuntu ] && [ "${VERSION_ID:-}" = 24.04 ] || die "this server is not Ubuntu 24.04"
+  local domain=${1:-} email=${2:-}
+  if [ -f "$ENV" ]; then
+    domain=$(sed -n 's/^APP_URL=https:\/\///p' "$ENV")
+  else
+    domain=${domain#https://}; domain=${domain#www.}; domain=${domain%/}; domain=${domain,,}
+    [[ $domain =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || die "usage: sudo bash setup.sh <domain> <owner email>"
+    [[ $email =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || die "usage: sudo bash setup.sh <domain> <owner email>"
+  fi
+
+  say "Memory"
+  local mem; mem=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
+  [ "$mem" -ge 3500 ] || die "this server has ${mem} MB of memory; choose VM.Standard.A1.Flex with 12 GB"
+
+  say "System packages"
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -q
+  apt-get install -yq ca-certificates curl git gnupg xz-utils openssl postgresql-16 iptables-persistent unattended-upgrades
+  systemctl enable --now postgresql >/dev/null
+
+  say "Firewall: open ports 80 and 443"
+  local p
+  for p in 443 80; do
+    iptables -C INPUT -p tcp --dport "$p" -m conntrack --ctstate NEW -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -p tcp --dport "$p" -m conntrack --ctstate NEW -j ACCEPT
+  done
+  netfilter-persistent save >/dev/null 2>&1
+
+  say "Node.js $NODE_MAJOR"
+  local arch; case $(uname -m) in aarch64) arch=arm64;; x86_64) arch=x64;; *) die "unsupported processor";; esac
+  if ! /opt/node/bin/node -v 2>/dev/null | grep -q "^v$NODE_MAJOR\."; then
+    local url=https://nodejs.org/dist/latest-v$NODE_MAJOR.x tmp name; tmp=$(mktemp -d)
+    curl -fsSL "$url/SHASUMS256.txt" -o "$tmp/sums"
+    name=$(awk -v s="linux-$arch.tar.xz" 'index($2,s){print $2}' "$tmp/sums")
+    curl -fsSL "$url/$name" -o "$tmp/$name"
+    (cd "$tmp" && grep " $name\$" sums | sha256sum -c -)
+    rm -rf /opt/node; mkdir -p /opt/node; tar -xJf "$tmp/$name" -C /opt/node --strip-components=1; rm -rf "$tmp"
+  fi
+
+  say "Caddy (HTTPS)"
+  if ! command -v caddy >/dev/null; then
+    curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt -o /etc/apt/sources.list.d/caddy-stable.list
+    chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
+    apt-get update -q; apt-get install -yq caddy
+  fi
+
+  say "Database and settings"
+  id arzen >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin arzen
+  install -d -o arzen -g arzen -m 750 "$DATA" "$DATA/storage" "$DATA/backups"
+  install -d -m 755 "$BASE" "$BASE/releases"; install -d -m 750 -g arzen /etc/arzen
+  if [ ! -f "$ENV" ]; then
+    local pw; pw=$(openssl rand -hex 24)
+    (cd / && runuser -u postgres -- psql -qtAc "SELECT 1 FROM pg_roles WHERE rolname='arzen'" | grep -q 1 || runuser -u postgres -- createuser arzen)
+    printf "ALTER ROLE arzen LOGIN PASSWORD '%s';\n" "$pw" | (cd / && runuser -u postgres -- psql -q -v ON_ERROR_STOP=1)
+    (cd / && runuser -u postgres -- psql -qtAc "SELECT 1 FROM pg_database WHERE datname='arzen'" | grep -q 1 || runuser -u postgres -- createdb -O arzen arzen)
+    (umask 027; cat > "$ENV.new" <<EOF
+APP_ENV=production
+NODE_ENV=production
+NEXT_TELEMETRY_DISABLED=1
+PATH=/opt/node/bin:/usr/local/bin:/usr/bin:/bin
+DATABASE_URL=postgresql://arzen:$pw@127.0.0.1:5432/arzen
+DB_POOL_MAX=10
+APP_URL=https://$domain
+APP_ENCRYPTION_KEY=$(openssl rand -hex 32)
+WEBHOOK_SECRET_PAYMENT=$(openssl rand -hex 32)
+WEBHOOK_SECRET_CARRIER=$(openssl rand -hex 32)
+STORAGE_DIR=$DATA/storage
+BACKUP_DIR=$DATA/backups
+BACKUP_ENCRYPTION_KEY=$(openssl rand -hex 32)
+WORKER_INTERVAL_SECONDS=30
+EOF
+    ); chgrp arzen "$ENV.new"; mv "$ENV.new" "$ENV"
+  fi
+
+  say "Download the store"
+  local rel; rel=$BASE/releases/$(date -u +%Y%m%d-%H%M%S)
+  git clone -q --depth 1 --branch "$BRANCH" "$REPO" "$rel"
+  echo "version $(git -C "$rel" rev-parse --short HEAD)"
+  chown -R arzen:arzen "$rel"
+
+  say "Build the store (a few minutes)"
+  as_arzen "$rel" npm ci --include=dev --no-audit --no-fund
+  as_arzen "$rel" npm run build
+
+  if [ -e "$BASE/current" ]; then say "Backup before the update"; backup; fi
+  say "Database tables"
+  as_arzen "$rel" npm run migrate
+  say "Perfumes, photos and notes (no trial stock, no trial prices)"
+  as_arzen "$rel" npx tsx scripts/production-catalog.ts
+
+  say "Services"
+  units
+  caddyfile "$domain"
+  ln -sfn "$rel" "$BASE/current.new"; mv -T "$BASE/current.new" "$BASE/current"
+  install -m 755 "$rel/deploy/oracle/setup.sh" /usr/local/sbin/arzen-setup
+  printf '#!/bin/bash\n# fetch the newest installer first, then update the store\nset -e\nt=$(mktemp -d); trap "rm -rf $t" EXIT\ngit clone -q --depth 1 --branch %q %q "$t/src"\nARZEN_REPO=%q ARZEN_BRANCH=%q bash "$t/src/deploy/oracle/setup.sh"\n' "$BRANCH" "$REPO" "$REPO" "$BRANCH" > /usr/local/sbin/arzen-update
+  chmod 755 /usr/local/sbin/arzen-update
+  systemctl daemon-reload
+  systemctl enable -q arzen-web arzen-worker arzen-backup.timer
+  systemctl restart arzen-web arzen-worker; systemctl start arzen-backup.timer
+  systemctl enable -q caddy; systemctl reload-or-restart caddy
+  local i; for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:3000/admin/login 2>/dev/null && break; [ "$i" = 60 ] && die "the store did not start: journalctl -u arzen-web -n 50"; sleep 2; done
+
+  # keep the three newest versions
+  ls -1d "$BASE"/releases/*/ | sort | head -n -3 | xargs -r rm -rf
+
+  if [ -n "$email" ] && [ "$(cd / && runuser -u postgres -- psql -d arzen -tAc "SELECT COUNT(*) FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE r.code='owner'")" = 0 ]; then
+    say "Owner account: write this password down, it is shown once"
+    as_arzen "$rel" npm run -s create-owner -- "$email" "Owner"
+  fi
+  say "The store is running"
+  if curl -fsS -m 40 -o /dev/null "https://$domain/" 2>/dev/null; then echo "https://$domain answers with HTTPS."; else
+    echo "https://$domain does not answer yet. Point the domain's A record to this server's public IP and open ports 80 and 443 in Oracle;"
+    echo "the HTTPS certificate then arrives by itself. If it was already done, run: sudo systemctl restart caddy"; fi
+}
+
+backup() { systemctl start arzen-backup.service; }
+
+units() {
+  local common="User=arzen
+Group=arzen
+WorkingDirectory=$BASE/current
+EnvironmentFile=$ENV
+Environment=HOME=$DATA
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true"
+  cat > /etc/systemd/system/arzen-web.service <<EOF
+[Unit]
+Description=ARZEN store
+After=network-online.target postgresql.service
+Wants=network-online.target
+[Service]
+$common
+ExecStart=/opt/node/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
+EOF
+  cat > /etc/systemd/system/arzen-worker.service <<EOF
+[Unit]
+Description=ARZEN background jobs
+After=arzen-web.service
+[Service]
+$common
+ExecStart=/opt/node/bin/node node_modules/tsx/dist/cli.mjs scripts/worker.ts
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=multi-user.target
+EOF
+  # database dump (encrypted by the app) + photos, 14 days kept on the server
+  cat > /etc/systemd/system/arzen-backup.service <<EOF
+[Unit]
+Description=ARZEN daily backup
+[Service]
+Type=oneshot
+$common
+ExecStart=/opt/node/bin/node node_modules/tsx/dist/cli.mjs scripts/backup.ts
+ExecStart=/bin/tar -C $DATA -czf $DATA/backups/photos.tar.gz.new storage
+ExecStart=/bin/mv $DATA/backups/photos.tar.gz.new $DATA/backups/photos.tar.gz
+ExecStart=/usr/bin/find $DATA/backups -name 'arzen-*' -type f -mtime +14 -delete
+EOF
+  cat > /etc/systemd/system/arzen-backup.timer <<EOF
+[Unit]
+Description=ARZEN daily backup at 04:00
+[Timer]
+OnCalendar=*-*-* 04:00:00 Africa/Casablanca
+Persistent=true
+[Install]
+WantedBy=timers.target
+EOF
+}
+
+caddyfile() {
+  cat > /etc/caddy/Caddyfile <<EOF
+$1 {
+	encode gzip
+	request_body {
+		max_size 60MB
+	}
+	reverse_proxy 127.0.0.1:3000
+}
+www.$1 {
+	redir https://$1{uri} permanent
+}
+EOF
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || die "Caddy settings are not valid"
+}
+
+main "$@"

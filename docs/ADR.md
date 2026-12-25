@@ -620,3 +620,9 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
 - `priceMinor` in a manifest is a price the owner decided: it goes in the price history with its reason and applies in every environment. `demoPriceMinor` stays staging-only.
 - Text is Laverne's own Arabic. Left out: Laverne's free-sample and return promises, a shipping date and «داخل السعودية», which are not true of ARZEN. Icon has no Arabic on its page, so its text is translated from the English one. The French is a shorter translation. Notes and gender only as the pages state them (Memory Swan states no gender).
 - The three sets (Little Garden, Miss Laverne's Garden, Crazy Musk) are gift sets, so they get no decants. Lador Santorini and Bouquet Bakhur keep their old addresses, so the hero cut-outs and the winter scene still find them.
+
+## ADR-113 — Production on one Oracle Cloud server
+Owner: the store goes on Oracle, on its domain. `deploy/oracle/setup.sh` installs everything on one Ubuntu 24.04 server: PostgreSQL 16, Node 22, Caddy (HTTPS certificate by itself), the store, the worker and a daily encrypted backup. `sudo arzen-update` backs up, builds the newest `main` next to the running version and switches only when the build and the migrations succeeded.
+- Secrets are generated on the server in `/etc/arzen/env`. Losing `BACKUP_ENCRYPTION_KEY` makes the backups unreadable, so the owner keeps a copy elsewhere.
+- `scripts/production-catalog.ts` fills the empty store once with the same perfumes, photos and official texts as the preview, without the `demo-*` scripts: no trial stock (`--no-stock`), no trial prices. Only perfumes with an owner price and an Arabic text are published; the rest are drafts.
+- `scripts/price-sheet.ts` exports one row per bottle and applies the owner's real prices, opening quantities and unit costs in one go. A quantity needs its cost, otherwise the profit reports would be wrong.
