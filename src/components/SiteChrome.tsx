@@ -81,7 +81,7 @@ export function Footer({ lang, store, pages = [], hasArticles = false }: { lang:
           {wa && <a href={`https://wa.me/${wa}`} rel="noopener noreferrer" target="_blank">{ar ? 'واتساب' : 'WhatsApp'} <span className="latin" dir="ltr">+{wa}</span></a>}
           {c.phone && <a href={`tel:${String(c.phone).replace(/\s/g, '')}`}><span dir="ltr">{c.phone}</span></a>}
           {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
-          {pages.includes('shipping') && <Link href="/page/shipping">{d.shippingInfo}</Link>}{pages.includes('returns') && <Link href="/page/returns">{d.returns}</Link>}
+          {pages.includes('delivery') && <Link href="/page/delivery">{d.shippingInfo}</Link>}{pages.includes('returns') && <Link href="/page/returns">{d.returns}</Link>}
           {pages.includes('terms') && <Link href="/page/terms">{ar ? 'شروط البيع' : (lang === 'en' ? 'Terms of sale' : 'CGV')}</Link>}{pages.includes('privacy') && <Link href="/page/privacy">{d.privacy}</Link>}{pages.includes('contact') && <Link href="/page/contact">{d.contact}</Link>}
         </div>
         <div><h4>{d.followUs}</h4>

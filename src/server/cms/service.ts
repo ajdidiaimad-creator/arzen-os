@@ -73,7 +73,9 @@ export async function themeHistory(sql: Sql, actor: Actor) {
 }
 
 // ===== Page builder =====
-const bilingual = z.object({ ar: z.string().max(400), fr: z.string().max(400).optional().default('') });
+const words = (max: number) => z.object({ ar: z.string().max(max), fr: z.string().max(max).optional().default(''), en: z.string().max(max).optional() });
+const bilingual = words(400);
+const richText = words(20_000); // policy pages are long
 const link = z.string().max(500).transform((v, ctx) => { const s = safeLink(v); if (!s) { ctx.addIssue({ code: 'custom', message: 'رابط غير آمن (https أو مسار داخلي فقط)' }); return z.NEVER; } return s; });
 const blockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hero'), title: bilingual, subtitle: bilingual.optional(), mediaId: z.number().int(), ctaLabel: bilingual.optional(), ctaLink: link.optional(), secondaryLabel: bilingual.optional(), secondaryLink: link.optional() }),
@@ -83,7 +85,7 @@ const blockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('product_grid'), title: bilingual.optional(), filter: z.object({ mood: z.string().optional(), family: z.string().optional(), isNew: z.boolean().optional(), sort: z.enum(['best', 'new', 'price_asc', 'price_desc']).optional() }).default({}), limit: z.number().int().min(2).max(24).default(8) }),
   z.object({ type: z.literal('discovery_cta'), title: bilingual, text: bilingual.optional(), mediaId: z.number().int().nullable().optional() }),
   z.object({ type: z.literal('banner'), mediaId: z.number().int(), alt: bilingual, link: link.optional() }),
-  z.object({ type: z.literal('text'), html: bilingual }),
+  z.object({ type: z.literal('text'), html: richText }),
   z.object({ type: z.literal('trust'), items: z.array(z.object({ icon: z.enum(['truck', 'cod', 'shield', 'return', 'gift', 'support']), label: bilingual })).min(1).max(6) }),
   z.object({ type: z.literal('stories') }),
   z.object({ type: z.literal('faq'), items: z.array(z.object({ q: bilingual, a: bilingual })).min(1).max(30) }),
@@ -100,7 +102,7 @@ async function checkMedia(sql: Sql, ids: number[]) {
 }
 
 function cleanPage(d: PageData): PageData {
-  return { ...d, blocks: d.blocks.map((b) => (b.type === 'text' ? { ...b, html: { ar: sanitizeRich(b.html.ar), fr: sanitizeRich(b.html.fr ?? '') } } : b)) };
+  return { ...d, blocks: d.blocks.map((b) => (b.type === 'text' ? { ...b, html: { ar: sanitizeRich(b.html.ar), fr: sanitizeRich(b.html.fr ?? ''), ...(b.html.en ? { en: sanitizeRich(b.html.en) } : {}) } } : b)) };
 }
 
 async function revisionTarget(sql: Sql, entity: 'page' | 'article', key: string | number) {

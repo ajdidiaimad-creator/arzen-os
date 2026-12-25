@@ -4,6 +4,8 @@ import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { importOldStore } from '../scripts/import-old-store';
+import { importOldPages } from '../scripts/import-old-pages';
+import * as cms from '@/server/cms/service';
 import * as inv from '@/server/inventory/service';
 import * as pos from '@/server/pos/service';
 import { resetData, makeBranch, makeUser, sql } from './helpers';
@@ -49,5 +51,18 @@ describe('previous store import', () => {
     const u = await makeUser('till@test.local', [{ role: 'owner' }]);
     const shift: any = await pos.openShift(sql(), u, web.registerId, 0);
     expect(shift).toBeTruthy();
+  });
+});
+
+describe('previous store pages', () => {
+  it('publishes long texts in three languages, safely, and never over the owner\'s own page', async () => {
+    await sql()`INSERT INTO pages (slug, kind) VALUES ('returns', 'static') ON CONFLICT DO NOTHING`;
+    const long = 'سطر طويل '.repeat(300);
+    const page = (ar: string) => [{ slug: 'returns', title: { ar: 'الإرجاع', fr: 'Retours', en: 'Returns' }, sections: [{ heading: { ar: 'المدة', en: 'Period' }, text: { ar, en: 'A\n\n- one\n- two <b>' } }] }];
+    expect(await importOldPages(page(long))).toEqual({ done: ['returns'], kept: [] });
+    const r: any = await cms.renderPage(sql(), 'returns');
+    expect(r.published).toBe(true); expect(r.blocks[0].html.ar.length).toBeGreaterThan(2000);
+    expect(r.blocks[0].html.en).toBe('<h2>Period</h2><p>A</p><ul><li>one</li><li>two &lt;b&gt;</li></ul>');
+    expect(await importOldPages(page('آخر'))).toEqual({ done: [], kept: ['returns'] });
   });
 });
