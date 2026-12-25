@@ -607,3 +607,9 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
 - The perfumes come from *declared* notes only (`src/lib/scent-quiz.ts`), in stock, never one declared for the other gender; the notes that made the match are named. A bottle with a cut-out (`public/hero`) leads when it scores at least 75 % of the best match. With fewer than three documented perfumes in stock the plain invitation to `/match` returns.
 - The print is grown, not copied from anyone (`scripts/home-quiz/print.py`). `QuizPrint.tsx` draws it with one WebGL2 shader, only while on screen; without WebGL the still print shows; reduced motion: no drift, immediate changes.
 - `/match` is unchanged. It still scores on catalogue families, which most products do not have yet, so its answers are weaker than this section's.
+
+## ADR-111 — The winter scene shares the first screen with the hero
+- Owner: «عطور كتفي الشتا خلي ميكس مع الصفحة الاولى لانه صارت زحمة». The winter section no longer takes its own place under the hero: `HeroMix` puts both in the same first screen, at the hero's own height, and the page is one section shorter.
+- They take turns (12 s hero, 10.5 s winter) and two words on the lower edge choose one. The rotation runs only while on screen, stops for good once the visitor chooses or touches the snow scene, and never starts with reduced motion. The part that is not showing is `inert`, and the hero's own animation pauses.
+- `HeroMotion` is untouched; `HeroMix` wraps whichever hero the owner chose. On low heroes (classic, palace) the brand and notes lines give way; on wide ones the title is only read aloud.
+- Store editor: hiding شتا أرزن leaves the hero alone; hiding the hero gives the winter scene its own section back (ADR-109). The position of the winter row has no effect while the hero is shown. Preview: `?scene=winter` opens on the snow.

@@ -32,7 +32,8 @@ import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
-import { ShopNotes, WinterScene, ShopGenders } from '@/components/HomeSections';
+import { HeroMix } from '@/components/HeroMix';
+import { ShopNotes, WinterScene, WinterHero, ShopGenders } from '@/components/HomeSections';
 import { shopFacets, winterTrio } from '@/server/storefront/home-sections';
 import { ScentQuiz } from '@/components/ScentQuiz';
 import { quizPool } from '@/server/match/home-quiz';
@@ -56,8 +57,8 @@ async function homeLd(lang: 'ar' | 'fr' | 'en') {
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string; spray?: string; fx?: string; season?: string }> }) {
-  const { preview, bg, draft, brands: brandsV, dec: decV, hero: heroV, spray: sprayQ0, fx: fxQ, season: seasonQ } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string; spray?: string; fx?: string; season?: string; scene?: string }> }) {
+  const { preview, bg, draft, brands: brandsV, dec: decV, hero: heroV, spray: sprayQ0, fx: fxQ, season: seasonQ, scene } = await searchParams;
   const heroLook = heroV === 'carve' || heroV === 'callig' || heroV === 'thread' || heroV === 'monument' || heroV === 'print' || heroV === 'smoke' || heroV === 'amber' || heroV === 'door' || heroV === 'dunes' || heroV === 'magazine' || heroV === 'word' || heroV === 'stars' || heroV === 'seal' ? heroV : undefined; // ADR-098 previews
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
@@ -99,6 +100,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const sprayV = ((SPRAY_KEYS as readonly string[]).includes(sprayQ) ? sprayQ : layout.hero.spray) as SprayKey;
   const fxV = ((SPRAY_FX as readonly string[]).includes(fxQ ?? '') ? fxQ : layout.hero.fx) as SprayFxKey;
   const motion = !heroV && (SPRAY_FX as readonly string[]).includes(fxQ ?? '') ? 'spray' : !heroV && (SPRAY_KEYS as readonly string[]).includes(sprayQ) ? 'spray' : motion0;
+  const mix = on('hero') && trio.length === 3; // ADR-111: the winter scene shares the first screen; it stands alone only when the hero is hidden
   const refined = !heroLook && heroV !== 'classic' && heroV !== 'now' && (heroV === 'palace' || layout.hero.look === 'palace');
   const parts: Record<string, React.ReactNode> = {
     hero: motion === 'spray' && isPale(sprayV) ? <HeroPale lang={lang} set={sprayV} /> : motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} /> : (<>
@@ -226,6 +228,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </section>
       )),
   };
+  if (mix) { parts.hero = <HeroMix lang={lang} main={parts.hero} winter={<WinterHero items={trio} lang={lang} />} start={scene === 'winter' ? 1 : 0} />; parts.winter = null; }
   return (
     <div className="atelier">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(await homeLd(lang)).replace(/</g, '\\u003c') }} />

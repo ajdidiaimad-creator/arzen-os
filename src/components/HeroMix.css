@@ -1,0 +1,52 @@
+/* ADR-111: hero and winter scene in one first screen */
+.hmix{position:relative;margin-top:calc(-1 * var(--hdr-h,0px))}
+.hmix-clip{position:relative;overflow:hidden}
+.hmix-main>*{margin-top:0!important}
+.hmix-main.is-away{transform:translate3d(0,-200%,0)}
+.hmix-winter{position:absolute;inset:0;z-index:3;display:none;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}
+.is-ready .hmix-winter{display:block}
+.is-winter .hmix-winter{opacity:1;visibility:visible;transition:opacity 1.2s ease}
+.hmix-tabs{position:absolute;z-index:5;left:50%;bottom:0;transform:translate(-50%,50%);display:flex;gap:2px;padding:4px;border-radius:999px;background:#fffdf9;border:1px solid #e3d8c4;box-shadow:0 12px 26px -14px rgba(40,28,12,.6)}
+.hmix-tabs button{min-height:34px;padding:4px 18px;border:0;border-radius:999px;background:none;color:#6b5a41;font:inherit;font-size:14.5px;font-weight:700;line-height:1.3;white-space:nowrap;cursor:pointer;transition:background .3s,color .3s}
+.hmix-tabs button[aria-pressed=true]{background:#1b1815;color:#fff}
+.hmix-tabs button:focus-visible{outline:2px solid #b38a45;outline-offset:2px}
+.hmix+*{margin-top:22px}
+
+/* the scene: the wide picture hangs from the bottles' feet, so the words below them always have the same snow */
+.wh{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#e4e5e6 0,#d3d9df 45%,#eceef1 78%,#f0f0f1 100%);color:#1b1815;--low:242px;--w:max(min(100cqw,2620px),min(1800px,125cqw,(100cqh - var(--low) - var(--hdr-h,0px) - 104px) * 5.22));--h:calc(var(--w) * 1102 / 2560)}
+.hmix-winter{container-type:size}
+.wh-scene,.wh-row{position:absolute;left:50%;top:calc(100% - var(--low) - var(--h) * .772);width:var(--w);height:var(--h);transform:translateX(-50%)}
+.wh-row{list-style:none;margin:0;padding:0;z-index:2}
+.wh-bg{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(transparent 0,#000 26%,#000 88%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 26%,#000 88%,transparent 100%)}
+.wh-head{position:absolute;z-index:3;inset-inline:0;top:calc(var(--hdr-h,0px) + 14px);padding:0 20px;text-align:center}
+.wh-head span{display:block;color:#7d5d2a;font-size:15px;font-weight:700}
+.wh-head h2{margin:8px 0 0;font-size:clamp(28px,3.1vw,48px);line-height:1.15;font-weight:800;color:#1b1815;text-wrap:balance}
+.wh-i{position:absolute;left:var(--x);top:calc(77.2% + max(26px,var(--h) * .036));transform:translateX(-50%);width:min(24cqw,330px)}
+.wh-near{display:none}
+.wh .wn-t{padding:0}
+.wh .wn-name h3{font-size:clamp(19px,1.6vw,26px)}
+.wh .wn-notes{font-size:14.5px;margin-top:2px;color:#4f493f}
+.wh .wn-price{margin:3px 0 8px;font-size:19px}
+@media (min-width:2200px){.wh-head{top:calc(var(--hdr-h,0px) + 2px)} .wh-head h2{margin-top:4px;font-size:38px}}
+@media (min-width:2621px){.wh-scene{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
+/* short laptop screens: the price and the button stay, the smaller lines go */
+@media (max-height:800px) and (min-width:761px){.wh{--low:178px} .wh .wn-brand,.wh .wn-notes{display:none} .wh-head{top:calc(var(--hdr-h,0px) + 4px)} .wh-head h2{margin-top:4px;font-size:clamp(26px,2.5vw,36px)}}
+/* the classic and palace heroes are lower: same words, a little less picture */
+@container (max-height:720px) and (min-width:761px){.wh{--low:178px} .wh .wn-brand,.wh .wn-notes{display:none} .wh-head{top:calc(var(--hdr-h,0px) + 4px)} .wh-head h2{margin-top:4px;font-size:clamp(26px,2.5vw,36px)}}
+/* low hero on a wide screen: the caps reach the header, so the title is only read aloud */
+@container (max-height:720px) and (min-width:1560px){.wh .wh-head{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+@media (max-width:760px){
+  .hmix+*{margin-top:18px}
+  .hmix-tabs button{min-height:32px;padding:3px 15px;font-size:13.5px}
+  .wh{--low:198px}
+  .wh-scene{display:none}
+  .wh-head{top:calc(var(--hdr-h,0px) + 6px);pointer-events:none} .wh-head span{font-size:13px} .wh-head h2{margin-top:4px;font-size:25px}
+  .wh-row{inset:0;width:100%;height:100%;transform:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .wh-row::-webkit-scrollbar{display:none}
+  .wh-i{position:relative;left:auto;top:auto;transform:none;flex:0 0 100%;width:100%;height:100%;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+  .wh-near{--nh:max(118cqw,calc(100cqh - var(--low) + 24px));display:block;position:absolute;left:50%;transform:translateX(-50%);height:var(--nh);width:calc(var(--nh) * 900 / 1026);top:calc(100% - var(--low) - var(--nh) * .764)}
+  .wh-near .wn-bg{-webkit-mask-image:linear-gradient(transparent 0,#000 24%,#000 82%,transparent 99%);mask-image:linear-gradient(transparent 0,#000 24%,#000 82%,transparent 99%)}
+  .wh .wn-t{position:absolute;inset-inline:0;bottom:34px}
+  .wh .wn-name h3{font-size:20px} .wh .wn-notes{font-size:14px} .wh .wn-price{margin:2px 0 7px;font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){.hmix-winter,.is-winter .hmix-winter{transition:none}}

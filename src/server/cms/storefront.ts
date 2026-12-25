@@ -9,7 +9,7 @@ import { getConfig, CONFIG_DEFAULTS } from '../core/config';
 export const HOME_SECTIONS = [
   // ADR-103 order (owner's plan): cinematic hero, scent worlds, best sellers, 60 s quiz, perfume of the day, shop by house, gifts, reviews, the ARZEN story; then the rest
   { key: 'hero', label: 'الواجهة', hint: 'الواجهة المتحركة أو القصر', icon: 'site', manage: 'edit' },
-  { key: 'winter', label: 'شتا أرزن', hint: 'مشهد ثلج الأطلس بـ3 عطور، والجو الشتوي', icon: 'flash', manage: 'edit' }, // ADR-109
+  { key: 'winter', label: 'شتا أرزن', hint: 'كيبان وسط الواجهة وكيتبدل معاها، بـ3 عطور', icon: 'flash', manage: 'edit' }, // ADR-109, part of the first screen since ADR-111
   { key: 'moods', label: 'اكتشف عالمك العطري', hint: 'جاذبية، هيبة، انتعاش بالصور', icon: 'lab', manage: 'edit' },
   { key: 'best', label: 'الأكثر طلبا', hint: 'كيتحسبو من المبيعات الحقيقية', icon: 'trend', manage: '/admin/catalog' },
   { key: 'notes', label: 'تسوق حسب النوتة', hint: 'زهور، فانيلا، عنبر، مسك… من النوتات المسجلة', icon: 'lab', manage: '/admin/catalog' },

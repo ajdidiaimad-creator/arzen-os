@@ -83,12 +83,26 @@ function Drift({ x, foot, w, flip }: { x: number; foot: number; w: number; flip:
 }
 const WINTER_NEAR = [{ foot: 0.7598, cap: 0.2575 }, { foot: 0.7741, cap: 0.2719 }, { foot: 0.7561, cap: 0.2537 }];
 
-export function WinterScene({ items, lang }: { items: { card: any; url: string; notes: { ar: string; fr: string }[] }[]; lang: Lang }) {
-  if (items.length < 3) return null;
-  const d = t(lang);
-  const spot = (i: number) => (lang === 'ar' ? 2 - i : i); // reading order: the first perfume is on the right in Arabic
+type WinterItem = { card: any; url: string; notes: { ar: string; fr: string }[] };
+/** Name, notes, price and basket button of one winter perfume. */
+function WinterWords({ x, lang }: { x: WinterItem; lang: Lang }) {
+  const d = t(lang), p = x.card, sku = p.primary;
   const name = (p: any) => String(p.nameLatin ?? p.nameFr ?? '').replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '').replace(/\s*-?\s*\d+\s*ml$/i, '');
   const noteWord = (n: { ar: string; fr: string }) => (lang === 'ar' ? n.ar : lang === 'fr' ? n.fr : tr(lang, n.fr));
+  return (
+    <div className="wn-t">
+      <span className="wn-brand latin">{p.brandLatin}</span>
+      <Link href={`/p/${p.slug}`} className="wn-name"><h3 className="latin">{name(p)}</h3></Link>
+      <p className="wn-notes">{x.notes.map(noteWord).join(L(lang, '، ', ', ', ', '))}{x.notes.length > 0 && sku.sizeMl ? ' · ' : ''}{sku.sizeMl ? <bdi>{sku.sizeMl} ml</bdi> : null}</p>
+      <p className="wn-price">{sku.compareAtMinor > sku.priceMinor && <s>{money(sku.compareAtMinor, lang)}</s>}<b>{money(sku.priceMinor, lang)}</b></p>
+      <AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} />
+    </div>
+  );
+}
+
+export function WinterScene({ items, lang }: { items: WinterItem[]; lang: Lang }) {
+  if (items.length < 3) return null;
+  const spot = (i: number) => (lang === 'ar' ? 2 - i : i); // reading order: the first perfume is on the right in Arabic
   return (
     <section className="wn" aria-labelledby="wn-h">
       <div className="wn-head" data-reveal>
@@ -102,7 +116,7 @@ export function WinterScene({ items, lang }: { items: { card: any; url: string; 
       </div>
       <ul className="wn-row">
         {items.map((x, i) => {
-          const p = x.card; const sku = p.primary; const s = WINTER_NEAR[spot(i)];
+          const p = x.card; const s = WINTER_NEAR[spot(i)];
           return (
             <li key={p.slug} className="wn-i">
               <Link href={`/p/${p.slug}`} className="wn-near" tabIndex={-1} aria-hidden="true">
@@ -111,13 +125,38 @@ export function WinterScene({ items, lang }: { items: { card: any; url: string; 
                 <Drift x={0.5} foot={s.foot} w={0.36} flip={i === 1} />
                 <span className="wn-snow" />
               </Link>
-              <div className="wn-t">
-                <span className="wn-brand latin">{p.brandLatin}</span>
-                <Link href={`/p/${p.slug}`} className="wn-name"><h3 className="latin">{name(p)}</h3></Link>
-                <p className="wn-notes">{x.notes.map(noteWord).join(L(lang, '، ', ', ', ', '))}{x.notes.length > 0 && sku.sizeMl ? ' · ' : ''}{sku.sizeMl ? <bdi>{sku.sizeMl} ml</bdi> : null}</p>
-                <p className="wn-price">{sku.compareAtMinor > sku.priceMinor && <s>{money(sku.compareAtMinor, lang)}</s>}<b>{money(sku.priceMinor, lang)}</b></p>
-                <AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} />
-              </div>
+              <WinterWords x={x} lang={lang} />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** The same three perfumes as part of the first screen (ADR-111, inside HeroMix): words and price stand on the snow. */
+export function WinterHero({ items, lang }: { items: WinterItem[]; lang: Lang }) {
+  const spot = (i: number) => (lang === 'ar' ? 2 - i : i);
+  return (
+    <section className="wh" aria-labelledby="wh-h">
+      <div className="wh-head"><span>{L(lang, 'شتا أرزن', 'L’hiver ARZEN', 'ARZEN winter')}</span><h2 id="wh-h">{L(lang, 'عطور كتدفّي الشتا', 'Des parfums qui réchauffent l’hiver', 'Perfumes that warm the winter')}</h2></div>
+      <div className="wh-scene" aria-hidden="true">
+        <img className="wh-bg" src="/home-winter/wide.webp" srcSet="/home-winter/wide-1440.webp 1440w, /home-winter/wide.webp 2560w" sizes="max(100vw, min(1800px, 125vw))" alt="" width={2560} height={1102} loading="lazy" decoding="async" />
+        {items.map((x, i) => { const s = SPOT[spot(i)]; return <Fragment key={x.card.slug}><img className="wn-b" src={x.url} alt="" loading="lazy" decoding="async" draggable={false} style={{ left: pct(s.x), top: pct(s.cap), height: pct(s.foot + SINK - s.cap) }} /><Drift x={s.x} foot={s.foot} w={0.125} flip={i === 1} /></Fragment>; })}
+        <span className="wn-snow" /><span className="wn-snow far" />
+      </div>
+      <ul className="wh-row">
+        {items.map((x, i) => {
+          const s = WINTER_NEAR[spot(i)], w = SPOT[spot(i)];
+          return (
+            <li key={x.card.slug} className="wh-i" style={{ '--x': pct(w.x) } as CSSProperties}>
+              <Link href={`/p/${x.card.slug}`} className="wh-near" tabIndex={-1} aria-hidden="true">
+                <img className="wn-bg" src={`/home-winter/near-${spot(i)}.webp`} alt="" width={900} height={1026} loading="lazy" decoding="async" />
+                <img className="wn-b" src={x.url} alt="" loading="lazy" decoding="async" style={{ left: '50%', top: pct(s.cap), height: pct(s.foot + SINK - s.cap) }} />
+                <Drift x={0.5} foot={s.foot} w={0.36} flip={i === 1} />
+                <span className="wn-snow" />
+              </Link>
+              <WinterWords x={x} lang={lang} />
             </li>
           );
         })}
