@@ -1,0 +1,34 @@
+# Old addresses of the owner's previous store -> this store (ADR-114). Copied to /etc/caddy/extra/ on the server.
+# Temporary (302) on purpose: browsers remember a 301, which would trap visitors if the old store had to come back.
+# Once the new store has settled, change 302 to 301 at the bottom so search engines carry the ranking over.
+map {path} {old_lang} {
+	~^/(fr|en)/ "/${1}"
+	default ""
+}
+map {path} {old_to} {
+	/ar "/"
+	/ar/ "/"
+	~^/(?:ar|fr|en)/products/([^/]+)/?$ "/p/${1}"
+	~^/(?:ar|fr|en)/brands/gissah/?$ "/brand/qissa"
+	~^/(?:ar|fr|en)/brands/dkhoon/?$ "/brand/dukhni"
+	~^/(?:ar|fr|en)/brands/al-ezz/?$ "/brand/alizz"
+	~^/(?:ar|fr|en)/brands/([^/]+)/?$ "/brand/${1}"
+	~^/(?:ar|fr|en)/collections/(women|men|unisex)/?$ "/shop?gender=${1}"
+	~^/(?:ar|fr|en)/collections/new-in/?$ "/shop?sort=new"
+	~^/(?:ar|fr|en)/collections/best-sellers/?$ "/shop?sort=best"
+	~^/(?:ar|fr|en)/collections/sets/?$ "/shop?type=coffret"
+	~^/(?:ar|fr|en)/(?:collections(?:/.*)?|search|wishlist|products)/?$ "/shop"
+	~^/(?:ar|fr|en)/shipping/?$ "/page/delivery"
+	~^/(?:ar|fr|en)/(about|authenticity|contact|privacy|returns|terms)/?$ "/page/${1}"
+	~^/(?:ar|fr|en)/faq/?$ "/page/delivery"
+	~^/(?:ar|fr|en)/feedback/?$ "/page/contact"
+	~^/(?:ar|fr|en)/(?:discover|guide|alternatives)(?:/.*)?$ "/match"
+	~^/(?:ar|fr|en)/checkout/?$ "/cart"
+	~^/(?:ar|fr|en)/(?:order|invoice|review)/.*$ "/track"
+	~^/(?:ar|fr|en)/blog(?:/.*)$ "/blog"
+	/pos/login "/pos"
+	~^/ar/(.+)$ "/${1}"
+	default ""
+}
+@old_store expression `{old_to} != ""`
+redir @old_store {old_lang}{old_to} 302

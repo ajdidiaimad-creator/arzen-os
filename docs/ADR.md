@@ -632,3 +632,4 @@ The server already ran the owner's previous store (Docker, with its own catalogu
 - Orders, customers and staff accounts are not moved; they stay in the old store's backup, which is kept.
 - Stock enters the online branch, which also gets a till: the old store sold online and at the counter from one stock. The owner can move bottles to a store branch later.
 - A bottle whose cost the old store did not know enters at cost 0 and is counted in the report, so profit on it is overstated until the owner records the cost.
+- Old addresses (`/ar/products/…`, `/fr/brands/…`) are redirected by `deploy/oracle/old-store-redirects.caddy`, placed in `/etc/caddy/extra/`, which updates keep. The redirects are temporary (302) until the switch has settled, so going back to the old store stays possible.

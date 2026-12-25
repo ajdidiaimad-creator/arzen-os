@@ -229,9 +229,12 @@ EOF
 }
 
 caddyfile() {
+  # the server's own additions (such as redirects from an earlier site) survive updates in /etc/caddy/extra
+  install -d -m 755 /etc/caddy/extra
   cat > /etc/caddy/Caddyfile <<EOF
 $1 {
 	encode gzip
+	import /etc/caddy/extra/*.caddy
 	request_body {
 		max_size 70MB
 	}
