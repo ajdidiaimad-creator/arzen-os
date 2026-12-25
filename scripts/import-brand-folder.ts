@@ -19,7 +19,13 @@ interface Manifest {
   replace?: boolean;
   collections?: { slug: string; nameAr: string; nameFr: string }[];
   products: { slug: string; nameAr: string; nameLatin: string; collection: string | null; kind: string; code: string;
-    images: { file: string; width: number; height: number; kind: string }[]; demoPriceMinor?: number; sizeMl?: number | null; description?: string | null; sourceUrl?: string }[];
+    images: { file: string; width: number; height: number; kind: string }[]; demoPriceMinor?: number; sizeMl?: number | null; description?: string | null; sourceUrl?: string;
+    /** the owner's own price in centimes and why (kept in the price history); unlike demoPriceMinor it applies in every environment */
+    priceMinor?: number; priceReason?: string;
+    /** the house's text when its page has it in both languages (instead of `description`) */
+    descriptionAr?: string | null; descriptionFr?: string | null;
+    /** only when the house's page states it */
+    gender?: 'men' | 'women' | 'unisex'; productType?: 'perfume' | 'oil' | 'musk' | 'coffret' }[];
 }
 
 // staging only: the store shows one «نسخة تجريبية» ribbon, so the placeholder text stays customer-neutral
@@ -37,6 +43,12 @@ export async function importFolder(dir: string, opts: { demoPrices?: boolean } =
     await catalog.changePrice(t, sys, skuId, price, null, 'سعر تجريبي (DEMO) — ليس سعرًا نهائيًا');
     await t`UPDATE skus SET status = 'active' WHERE id = ${skuId}`;
     await t`UPDATE products SET description_ar = COALESCE(description_ar, ${DEMO_DESC}), description_fr = COALESCE(description_fr, ${'Prix et description de démonstration — à remplacer avant la vente.'}) WHERE id = ${productId}`;
+    await catalog.rebuildSearchDoc(t, productId);
+    await catalog.setProductStatus(t, sys, productId, 'published');
+  };
+  const applyOwnerPrice = async (t: any, skuId: number, productId: number, p: Manifest['products'][number]) => {
+    await catalog.changePrice(t, sys, skuId, p.priceMinor!, null, p.priceReason ?? 'ثمن حدده المالك');
+    await t`UPDATE skus SET status = 'active' WHERE id = ${skuId}`;
     await catalog.rebuildSearchDoc(t, productId);
     await catalog.setProductStatus(t, sys, productId, 'published');
   };
@@ -101,15 +113,17 @@ export async function importFolder(dir: string, opts: { demoPrices?: boolean } =
       const [col] = p.collection ? await t`SELECT id FROM collections WHERE brand_id = ${brand.id} AND slug = ${p.collection}` : [];
       const productId = await catalog.upsertProduct(t, sys, { brandId: Number(brand.id), collectionId: col ? Number(col.id) : null, slug: p.slug,
         nameAr: p.nameAr, nameFr: p.nameLatin, nameLatin: p.nameLatin, synonyms: [p.nameLatin.replace(/^\S+ /, '')],
+        ...(p.gender ? { gender: p.gender } : {}), ...(p.productType ? { productType: p.productType } : {}),
         // official text from the brand's own store (source kept in media license notes and the manifest)
-        ...(p.description ? (/[\u0600-\u06FF]/.test(p.description) ? { descriptionAr: p.description } : { descriptionFr: p.description }) : {}) });
+        ...(p.descriptionAr || p.descriptionFr ? { descriptionAr: p.descriptionAr ?? undefined, descriptionFr: p.descriptionFr ?? undefined } : p.description ? (/[\u0600-\u06FF]/.test(p.description) ? { descriptionAr: p.description } : { descriptionFr: p.description }) : {}) });
       const skuId = await catalog.upsertSku(t, sys, { productId, code: p.code, kind: p.kind, sizeMl: p.sizeMl ?? null, priceMinor: null, status: 'draft' });
       await attachImages(productId, p);
       // qty 0 = the owner has not given a count yet: no opening stock is recorded (nothing invented)
       if (m.qty > 0) await inv.receive(t, sys, { skuId, branchId: Number(branch.id), qty: m.qty, unitCostMinor: 0, refType: 'opening_stock', refId: `import:${m.brand}`,
         reason: `رصيد افتتاحي من المالك — ${m.source}`, idempotencyKey: `import:${p.code}`, locationKind: 'sellable' });
-      if (opts.demoPrices && p.demoPriceMinor) await applyDemo(t, skuId, productId, p.demoPriceMinor);
-      done.push(`${p.code}  ${p.nameAr}  qty ${m.qty}${opts.demoPrices && p.demoPriceMinor ? `  DEMO ${p.demoPriceMinor / 100} MAD` : ''}`);
+      if (p.priceMinor) await applyOwnerPrice(t, skuId, productId, p);
+      else if (opts.demoPrices && p.demoPriceMinor) await applyDemo(t, skuId, productId, p.demoPriceMinor);
+      done.push(`${p.code}  ${p.nameAr}  qty ${m.qty}${p.priceMinor ? `  ${p.priceMinor / 100} MAD` : opts.demoPrices && p.demoPriceMinor ? `  DEMO ${p.demoPriceMinor / 100} MAD` : ''}`);
     }
     // Staging demo: once real products are shown for a brand, hide that brand's [TEST] placeholders from the store.
     if (opts.demoPrices) await t`UPDATE products SET status = 'archived' WHERE brand_id = ${brand.id} AND is_test_fixture AND status = 'published'`;

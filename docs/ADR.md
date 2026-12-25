@@ -613,3 +613,10 @@ Component: `src/components/BrandStand.tsx` (the home page's `BrandShelf` is a di
 - They take turns (12 s hero, 10.5 s winter) and two words on the lower edge choose one. The rotation runs only while on screen, stops for good once the visitor chooses or touches the snow scene, and never starts with reduced motion. The part that is not showing is `inert`, and the hero's own animation pauses.
 - `HeroMotion` is untouched; `HeroMix` wraps whichever hero the owner chose. On low heroes (classic, palace) the brand and notes lines give way; on wide ones the title is only read aloud.
 - Store editor: hiding شتا أرزن leaves the hero alone; hiding the hero gives the winter scene its own section back (ADR-109). The position of the winter row has no effect while the hero is shown. Preview: `?scene=winter` opens on the snow.
+
+## ADR-112 — The Laverne shelf is the owner's own list, priced from laverne.com
+- Owner: 18 links from laverne.com, «حطهم مكان الموجودين والثمن حول ثمنه من الريال الى الدهم في 2 حافض على نفس معلومات العطر». The 19 earlier Laverne products (mostly sets) leave the store; `replace: true` archives them, it never deletes.
+- Price: what a customer pays on laverne.com today in SAR × 2 = MAD (159 → 318, 125 → 250). Most pages also show a struck-through regular price; it is kept as `sarRegular` but not shown, because a struck-out price here must be one ARZEN really charged.
+- `priceMinor` in a manifest is a price the owner decided: it goes in the price history with its reason and applies in every environment. `demoPriceMinor` stays staging-only.
+- Text is Laverne's own Arabic. Left out: Laverne's free-sample and return promises, a shipping date and «داخل السعودية», which are not true of ARZEN. Icon has no Arabic on its page, so its text is translated from the English one. The French is a shorter translation. Notes and gender only as the pages state them (Memory Swan states no gender).
+- The three sets (Little Garden, Miss Laverne's Garden, Crazy Musk) are gift sets, so they get no decants. Lador Santorini and Bouquet Bakhur keep their old addresses, so the hero cut-outs and the winter scene still find them.

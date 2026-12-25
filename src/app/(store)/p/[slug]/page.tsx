@@ -111,7 +111,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <div className="pyr-row">{notes[k].map(chip)}</div></div> : null)}</div>
             {profile.length > 0 && <div className="accords"><h2>{ar ? 'الطابع' : (lang === 'en' ? 'Character' : 'Caractère')} <span className="src">{ar ? 'محسوب من النوتات المعلنة' : (lang === 'en' ? 'calculated from the declared notes' : 'calculé à partir des notes déclarées')}</span></h2>
               {profile.map((f) => <div key={f.family} className="accord"><span>{tr(lang, FAMILIES[f.family][ar ? 'ar' : 'fr'])}</span><span className="accord-bar"><b style={{ width: `${Math.round(f.share * 100 / profile[0].share)}%`, ['--c' as any]: FAMILIES[f.family].color }} /></span><em>{Math.round(f.share * 100)}%</em></div>)}</div>}
-            {(perf.longevity_h || perf.sillage || perf.wear?.length || p.seasons?.length) && <div>
+            {(perf.longevity_h || perf.sillage || perf.wear?.length > 0 || p.seasons?.length > 0) && <div>
               <h2 style={{ marginBottom: 10 }}>{ar ? 'الأداء والوقت' : (lang === 'en' ? 'Longevity and moment' : 'Tenue et moment')} <span className="src">{perfLabel}</span></h2>
               <div className="perf">
                 {perf.longevity_h && <div><small>{ar ? 'الثبات' : (lang === 'en' ? 'Longevity' : 'Tenue')}</small><b>{ar ? `حتى ${perf.longevity_h} ساعة` : (lang === 'en' ? `up to ${perf.longevity_h} h` : `jusqu’à ${perf.longevity_h} h`)}</b><span className="meter">{[4, 8, 12, 24].map((h) => <i key={h} className={perf.longevity_h >= h ? 'on' : ''} />)}</span></div>}

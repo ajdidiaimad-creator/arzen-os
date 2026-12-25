@@ -1,389 +1,570 @@
 {
  "brand": "laverne",
- "source": "Official store https://laverne.co (fetched 2026-12-20)",
+ "replace": true,
+ "source": "Official store https://laverne.com (owner's list, fetched 2026-12-25)",
  "qty": 10,
  "branch": "WEB",
- "demoPricesNote": "DEMO prices for staging only — official stores sell in SAR/AED; owner sets MAD prices",
+ "pricesNote": "Owner's rule (2026-12-25): the price customers pay on laverne.com in SAR × 2 = MAD. sar = that price, sarRegular = the struck-through one.",
  "products": [
   {
-   "slug": "laverne-wanted-magnetic",
-   "nameAr": "Wanted Magnetic",
-   "nameLatin": "LAVERNE Wanted Magnetic",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-WANTED-MAGNETIC",
-   "sizeMl": null,
-   "description": "Special Price for 5000 Customers Wanted Magnetic A pull that breaks from the usual A new release from Wanted Wanted Magnetic carries the Wanted story forward with a new spirit and a different composition, for those who choose to leave their mark their own way. The Composition Top: Grapefruit, mimosa, saffron, nutmeg Heart: Violet leaf, orange blossom, lily of the valley, jasmine Base: Oakmoss, musk, amber, vetiver Saffron and Amber, in a New Rhythm A fresh opening with a spiced touch, then a softer floral heart, before the scent settles on a warm, woody base close to the skin. Fragrance Details Name: Wanted Magnetic Category: Men's Size: 100 ml Type: Eau de Parfum",
-   "sourceUrl": "https://laverne.co/products/wanted-magnetic",
-   "images": [
-    {
-     "file": "wanted-magnetic-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-soir-caramel-edit",
-   "nameAr": "Her Winter",
-   "nameLatin": "LAVERNE Her Winter",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-SOIR-CARAMEL-EDIT",
-   "sizeMl": null,
-   "description": "Loyard and Miss Laverne offer two floral directions, while SOIR adds the comforting warmth of fig, caramel, and woods. Three fragrances for choosing how you want the moment to feel. What’s Inside 01 | Loyard — 125 ml 02 | Miss Laverne — 100 ml 03 | SOIR — 100 ml Loyard — 125 ml Bergamot and orange blossom introduce geranium, rose, and jasmine, followed by musk, vanilla, and amber. Miss Laverne — 100 ml Orange blossom and raspberry meet a floral heart, with musk and tonka bean shaping the finish. SOIR — 100 ml Fig and caramel unfold into tonka bean and woods before vanilla, amber, and cardamom complete the composition. Perfumer: Jordi Fernandez. Collection Details: Three bottles · 325 ml · Everyday wear, evenings, and gifting.",
-   "sourceUrl": "https://laverne.co/products/soir-caramel-edit",
-   "images": [
-    {
-     "file": "soir-caramel-edit-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-miss-laverne-story",
-   "nameAr": "Miss Laverne Story",
-   "nameLatin": "LAVERNE Miss Laverne Story",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-MISS-LAVERNE-STORY",
-   "sizeMl": null,
-   "description": "Miss Laverne, Miss Laverne Bloom, and Musk Garden bring different floral personalities to your fragrance collection. Choose softer florals, a warmer finish, or refreshing fruit and musk. What’s Inside 01 | Miss Laverne — 100 ml 02 | Miss Laverne Bloom — 100 ml 03 | Musk Garden — 200 ml Miss Laverne — 100 ml Orange blossom, raspberry, rose, jasmine, iris, and cashmeran over musk and tonka bean. Miss Laverne Bloom — 100 ml Rose, orange blossom, blackberry, iris, and peach with a warm caramel, amber, and musky finish. Musk Garden — 200 ml Apple, rhubarb, berries, and peach unfold into rose, violet, and lily of the valley, followed by musk, sandalwood, and vanilla. Collection Details: Three bottles · 400 ml · Everyday wear, gatherings, and gifting",
-   "sourceUrl": "https://laverne.co/products/miss-laverne-story",
-   "images": [
-    {
-     "file": "miss-laverne-story-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-a-musk-world",
-   "nameAr": "Marshmallow Softness",
-   "nameLatin": "LAVERNE Marshmallow Softness",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-A-MUSK-WORLD",
-   "sizeMl": null,
-   "description": "Musk Sugar, Musk Garden, and Miss Laverne Bloom give you three ways to change the mood: floral praline, fruity musk, and fuller flowers with a warm caramel finish. What’s Inside 01 | Musk Sugar — 100 ml 02 | Musk Garden — 200 ml 03 | Miss Laverne Bloom — 100 ml Musk Sugar — 100 ml Bergamot and mandarin introduce peony, freesia, tiare flower, jasmine, green leaves, and praline. Ambrox, ambrette, soft musks, and cashmeran complete the fragrance. Perfumer: Carmita Magalhães. Musk Garden — 200 ml Apple, rhubarb, berries, and peach meet Damask rose, violet, lily of the valley, and musk, followed by sandalwood and vanilla Miss Laverne Bloom — 100 ml Rose, orange blossom, blackberry, iris, and peach develop into a warmer finish featuring caramel, amber, and musk. Collection Details: Three bottles · 400 ml · Daily rotation, outings, and gifting. How to Use: Choose one fragrance for the moment, s",
-   "sourceUrl": "https://laverne.co/products/a-musk-world",
-   "images": [
-    {
-     "file": "a-musk-world-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-soir-and-moon",
-   "nameAr": "Bakhur Winter",
-   "nameLatin": "LAVERNE Bakhur Winter",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-SOIR-AND-MOON",
-   "sizeMl": null,
-   "description": "Three fragrances that move between bright freshness and comforting warmth. Icon brings citrus, tea, and ginger; LA’DOR Bakhur explores aromatic spices and coffee; SOIR offers fig, caramel, and woods. What’s Inside 01 | SOIR — 100 ml 02 | LA’DOR Bakhur — 200 ml 03 | Icon — 100 ml SOIR — 100 ml Fig and caramel lead into tonka bean and woods, followed by vanilla, amber, and cardamom. Perfumer: Jordi Fernandez. LA’DOR Bakhur — 200 ml Cardamom, citrus, pink pepper, and pear introduce a heart featuring juniper, jasmine, and coffee. Leathery woods, cedarwood, patchouli, guaiac wood, and musk shape the base. Icon — 100 ml Bergamot, mandarin, grapefruit, and pepper unfold into green tea, neroli, and ginger before settling into amber, tonka bean, and musk.",
-   "sourceUrl": "https://laverne.co/products/soir-and-moon",
-   "images": [
-    {
-     "file": "soir-and-moon-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-bakhur-and-elegance",
-   "nameAr": "Bakhur and Elegance",
-   "nameLatin": "LAVERNE Bakhur and Elegance",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-BAKHUR-AND-ELEGANCE",
-   "sizeMl": null,
-   "description": "Freshness for the day, resinous warmth for the evening, and five smaller fragrances to explore. Atlantis Homme and Blue Laverne Bakhur offer two contrasting directions, with Little Garden for Him adding more choice. What’s Inside 01 | Atlantis Homme — 200 ml 02 | Blue Laverne Bakhur — 100 ml 03 | Little Garden for Him — 5 × 5 ml Atlantis Homme — 200 ml Bergamot, grapefruit, and pink pepper open into blackberry and green tea, followed by white musk and Ambroxan. A fresh, green fragrance for everyday wear. Blue Laverne Bakhur — 100 ml Bergamot, violet leaves, and raspberry introduce jasmine, orange blossom, and geranium. Patchouli, benzoin, and labdanum create a warm, resinous finish. Little Garden for Him — 5 × 5 ml Atlantis, Fearless, Icon, Into the Sea, and Midnight Ocean in compact sizes for discovery and travel. Collection Details: Seven bottles · 325 ml · Daily wear, evenings, discov",
-   "sourceUrl": "https://laverne.co/products/bakhur-and-elegance",
-   "images": [
-    {
-     "file": "bakhur-and-elegance-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-fearless-trio",
-   "nameAr": "Morning Trio",
-   "nameLatin": "LAVERNE Morning Trio",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-FEARLESS-TRIO",
-   "sizeMl": null,
-   "description": "Three fragrances for the different moments of your day. Atlantis offers citrus and green tea, Fearless brings sandalwood and amber, and Dare 7:00AM Summer introduces bright fruit, flowers, and soft woods. What’s Inside 01 | Atlantis — 100 ml 02 | Fearless — 200 ml 03 | Dare 7:00AM Summer — 100 ml Atlantis — 100 ml A refreshing composition that moves from bergamot, grapefruit, and pink pepper into blackberry and green tea, before settling into white musk and Ambroxan. Perfumer: Jordi Fernández. Fearless — 200 ml Bergamot and mandarin introduce sandalwood and jasmine, followed by amber and musk. A warmer woody choice for everyday wear. Dare 7:00AM Summer — 100 ml Lemon, apple, bergamot, peach, and ozonic notes lead into a floral heart, followed by cedarwood, sandalwood, and musk. Collection Details: Three bottles · 400 ml · Everyday wear, outings, and gifting.",
-   "sourceUrl": "https://laverne.co/products/fearless-trio",
-   "images": [
-    {
-     "file": "fearless-trio-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-bakhur-nights-1",
-   "nameAr": "Bakhur Nights",
-   "nameLatin": "LAVERNE Bakhur Nights",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-BAKHUR-NIGHTS-1",
-   "sizeMl": null,
-   "description": "Two expressions of Bakhur warmth. Heritage Bakhur brings saffron, florals and leather, while Blue LAVERNE Bakhur moves from fruit and flowers into rich resins. Together, they offer a choice between spiced depth and a softer floral trail. What's Inside Heritage Bakhur: 150 ml Blue LAVERNE Bakhur: 100 ml Heritage Bakhur Mandarin and saffron introduce a floral heart. Musk, vanilla and leather give the dry-down a warm, rounded character. Top notes: Mandarin, white flowers, saffron Heart notes: Osmanthus, magnolia, narcissus Base notes: Patchouli, musk, vanilla, leather Blue LAVERNE Bakhur Bright bergamot and raspberry lead into jasmine, orange blossom and geranium. Benzoin and labdanum add a resinous finish. Top notes: Bergamot, violet leaves, raspberry Heart notes: Jasmine, orange blossom, geranium Base notes: Patchouli, benzoin, labdanum Perfumer Signature Blue LAVERNE Bakhur: Christian Pr",
-   "sourceUrl": "https://laverne.co/products/bakhur-nights-1",
-   "images": [
-    {
-     "file": "bakhur-nights-1-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-incense-bouquet-200-ml",
-   "nameAr": "Bouquet Bakhur - 200 ml",
-   "nameLatin": "LAVERNE Bouquet Bakhur - 200 ml",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-INCENSE-BOUQUET-200-ML",
-   "sizeMl": 200,
-   "description": "Bouquet Bakhur - 200 ml A joyful scent, like a bouquet of roses under the moonlight, where the world of gardens blends with the secrets of incense, to give you a bouquet that holds the gardens of the whole world. Notes: Top: Orange, bergamot, pink pepper, peach Heart: Lily of the valley, sandalwood Base: Amber, vanilla, musk, cedarwood Size: 200 ml Category: Women's perfume Concentration: Eau de Parfum Best worn: Evening",
-   "sourceUrl": "https://laverne.co/products/incense-bouquet-200-ml",
-   "images": [
-    {
-     "file": "incense-bouquet-200-ml-1.webp",
-     "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
    "slug": "laverne-lador-santorini-200ml",
-   "nameAr": "LADOR SANTORINI 200ML",
-   "nameLatin": "LAVERNE LADOR SANTORINI 200ML",
+   "nameAr": "لادور سانتوريني",
+   "nameLatin": "LAVERNE Lador Santorini",
    "collection": null,
    "kind": "full",
-   "code": "LAV-LADOR-SANTORINI-200ML",
+   "code": "LAV-LDS-200-SF-0128",
    "sizeMl": 200,
-   "description": "When the sea turns… the story begins. A tropical opening… followed by a warm creamy trail. Lador Santorini by LAVERNE moves between tropical fruits, a creamy heart and a warmer base. It opens with pineapple and mango, moves into piña colada and yogurt, then settles into vanilla sugar and amber wood. Fragrance Notes Top: Pineapple, Mango. Heart: Piña Colada, Yogurt. Base: Vanilla Sugar, Amber Wood. Scent Journey The fragrance begins with a bright tropical impression of pineapple and mango, then becomes softer through a creamy heart of piña colada and yogurt. The final stage reveals vanilla sugar and amber wood, adding warmth and depth. From light to warmth… the fragrance changes with every layer. Fragrance Character Tropical Fruity × Creamy × Warm Lador Santorini combines tropical fruit energy, creamy softness and a warm vanilla amber finish. Notes Harmony Pineapple and mango create the f",
-   "sourceUrl": "https://laverne.co/products/lador-santorini-200ml",
+   "sourceUrl": "https://laverne.com/ar/rRnaGGr",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "لادور سانتوريني\nعطر استوائي كريمي دافئ\nحين ينقلب البحر… تبدأ الحكاية.\nيبدأ بإشراقة استوائية، ثم يأخذك إلى عمق أكثر دفئًا.\nلادور سانتوريني من لافيرن عطر يتحرك بين الفاكهة الاستوائية والقلب الكريمي والقاعدة الدافئة.\nيبدأ بالأناناس والمانجو، ثم ينتقل إلى البينا كوالدا والزبادي، قبل أن يستقر على سكر الفانيليا وخشب العنبر.\nرائحة مشرقة في بدايتها… وأكثر دفئًا كلما اقتربت من القاعدة.\n\nمكونات العطر\nالافتتاحية: الأناناس، المانجو.\nالقلب: البينا كوالدا، الزبادي.\nالقاعدة: سكر الفانيليا، خشب العنبر.\n\nرحلة الرائحة\nتحت السطح\nفي أعماق البحر، تستقر سفينة مقلوبة بعيدًا عن الضوء.\nكل شيء حولها ساكن، لكن شيئًا فيها ما زال يقودك إلى الداخل.\nبين أخشاب غارقة وأثر رحلة لم تنتهِ، تظهر رائحة استوائية في مكان لا تتوقعها فيه.\nهنا يبدأ عالم لادور سانتوريني.\nتبدأ الرحلة بالأناناس والمانجو في مساحة مشرقة واستوائية.\nثم يظهر قلب كريمي من البينا كوالدا والزبادي، قبل أن يهدأ العطر على سكر الفانيليا وخشب العنبر.\nمن الضوء إلى الأعماق… تتغير الرائحة مع كل طبقة.\n\nشخصية العطر\nاستوائي فاكهي × كريمي × دافئ\nيجمع لادور سانتوريني بين حيوية الفاكهة في البداية، ونعومة القلب الكريمي، ثم دفء الفانيليا وخشب العنبر عند الاستقرار.\n\nانسجام النوتات\nالأناناس والمانجو يفتحان الرائحة بإشراقة واضحة، ثم تجعل البينا كوالدا والزبادي القلب أكثر نعومة، بينما يمنح سكر الفانيليا وخشب العنبر القاعدة عمقها ودفئها.\nإشراقة في البداية… وأثر أدفأ في النهاية.\n\nتوقيع المصمم\nويسلي بيرومال\nيصوغ لادور سانتوريني كرحلة تبدأ بالفاكهة الاستوائية\n\nتفاصيل العطر\nالاسم: لادور سانتوريني\nالطابع: استوائي، فاكهي، كريمي، دافئ\nالعطار: ويسلي بيرومال\nبعض الأسرار لا تطفو إلى السطح.\nاكتشف لادور سانتوريني… ودع الأعماق تكشف الباقي.",
+   "descriptionFr": "Un parfum tropical, crémeux et chaud.\nIl s’ouvre sur l’ananas et la mangue, passe à un cœur crémeux de piña colada et de yaourt, puis se pose sur le sucre vanillé et le bois ambré.\nTête : ananas, mangue.\nCœur : piña colada, yaourt.\nFond : sucre vanillé, bois ambré.\nCaractère : tropical, fruité, crémeux, chaud.\nParfumeur : Wesley Perumal.",
    "images": [
     {
      "file": "lador-santorini-200ml-1.webp",
      "width": 1000,
      "height": 1250,
      "kind": "bottle"
+    },
+    {
+     "file": "lador-santorini-200ml-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "men"
   },
   {
-   "slug": "laverne-her-secret-garden",
-   "nameAr": "Her Secret Garden",
-   "nameLatin": "LAVERNE Her Secret Garden",
+   "slug": "laverne-musk-sugar",
+   "nameAr": "مسك شوقر",
+   "nameLatin": "LAVERNE Musk Sugar",
    "collection": null,
    "kind": "full",
-   "code": "LAV-HER-SECRET-GARDEN",
-   "sizeMl": null,
-   "description": "A garden of delicate flowers, soft fruits, and warm musk. Glamour, Miss Laverne, and Musk Garden bring together three full-size fragrances, each with its own floral character. The Little Garden for Her adds five miniature bottles for discovery, travel, and finding your next favorite. What’s Inside 01 | Miss Laverne — 100 ml 02 | Musk Garden — 200 ml 03 | Glamour — 75 ml 04 | Little Garden for Her — 5 × 10 ml Miss Laverne — 100 ml Orange blossom and raspberry lead into rose, jasmine, iris, and cashmeran, before musk and tonka bean leave a warm finish. Musk Garden — 200 ml Apple, rhubarb, berries, and peach introduce Damask rose, violet, lily of the valley, and musk. Sandalwood, vanilla, and musk form the base. Glamour — 75 ml Freesia, ivy leaves, and jasmine open into geranium and wild rose, followed by vanilla, musk, and amber. Little Garden for Her — 5 × 10 ml Last Chance — 10 ml In Lov",
-   "sourceUrl": "https://laverne.co/products/her-secret-garden",
+   "code": "LAV-MSG-100-SF-0124",
+   "sizeMl": 100,
+   "sourceUrl": "https://laverne.com/ar/oZbKnKb",
+   "sar": 125.0,
+   "sarRegular": 225.0,
+   "priceMinor": 25000,
+   "priceReason": "ثمن المالك: 125 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "مسك شوقر\nعطر زهري مسكي بلمسة حلوة\nيبدأ بإشراقة خفيفة…\nثم ينساب المسك ليترك أثرًا أكثر قربًا.\nيتنقّل مسك شوكر من لافيرن بين إشراقة البرغموت الإيطالي واليوسفي، ثم يكشف عن قلب زهري يجمع الفاوانيا والفريزيا وزهرة التياري وأكورد ياسمين مدغشقر، مع أوراق خضراء ولمسة من البرالين.\nومع استقرار العطر، يظهر الأمبروكس والأمبريت فوق مزيج مسكي صُمّم ضمن التركيبة، لينتقل بالعطر من إشراقة الأزهار إلى إحساس أكثر نعومة ودفئًا.\n\nالنوتات العطرية\nالمقدمة: البرغموت الإيطالي، اليوسفي.\nالقلب: الفاوانيا، الفريزيا، زهرة التياري، أكورد ياسمين مدغشقر، أوراق خضراء عطرية، البرالين.\nالقاعدة: الأمبروكس، الأمبريت، ومزيج من المسك الناعم والكشميران.\n\nشخصية العطر\nإشراقة زهرية × خضرة ناعمة × حلاوة مسكية\nتمنح الحمضيات البداية خفّة واضحة، ثم تتفتّح الأزهار في القلب، بينما يضيف البرالين لمسة حلوة وناعمة. وفي القاعدة، يصبح المسك محور الرائحة، يرافقه دفء الأمبروكس والأمبريت.\n\nتناغم النوتات\nإشراقة حمضية تفتح الطريق للأزهار… ثم يتقارب البرالين والمسك، لتصبح الرائحة أكثر نعومة ودفئًا.\n\nتوقيع العطّار\nحين تصبح الحلاوة أقرب إلى الهمس.\nكارميتا ماغالهايس\nتركيبة تجمع الأزهار المشرقة وطبقات المسك، فيما يترك البرالين مساحة صغيرة من الدفء دون أن يطغى على القلب الزهري.\n\nتفاصيل المنتج\nالاسم: مسك شوكر\nالفئة: عطر نسائي\nالحجم: 100 مل\nالعطّار: كارميتا ماغالهايس\nالطابع: زهري، مسكي، ناعم، حلو\nتظهر الأزهار أولًا… ويحتفظ المسك ببقية الحكاية.",
+   "descriptionFr": "Un parfum floral musqué à la touche sucrée.\nBergamote italienne et mandarine, puis un cœur de pivoine, freesia, fleur de tiaré et accord jasmin de Madagascar, avec des feuilles vertes et une touche de praliné. Le fond réunit ambrox, ambrette, muscs doux et cashmeran.\nTête : bergamote italienne, mandarine.\nCœur : pivoine, freesia, fleur de tiaré, accord jasmin de Madagascar, feuilles vertes, praliné.\nFond : ambrox, ambrette, muscs doux, cashmeran.\nParfum féminin · 100 ml.\nParfumeuse : Carmita Magalhães.",
    "images": [
     {
-     "file": "her-secret-garden-1.webp",
+     "file": "musk-sugar-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "musk-sugar-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "musk-sugar-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ],
+   "gender": "women"
+  },
+  {
+   "slug": "laverne-icon",
+   "nameAr": "ايكون",
+   "nameLatin": "LAVERNE Icon",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-ICON-100-SF-0132",
+   "sizeMl": 100,
+   "sourceUrl": "https://laverne.com/ar/ZqmdEny",
+   "sar": 125.0,
+   "sarRegular": 225.0,
+   "priceMinor": 25000,
+   "priceReason": "ثمن المالك: 125 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "يمر كنسمة باردة… ويبقى كدفءٍ لا يُنسى.\nعطر رجالي حمضي منعش\nإشراقة واضحة… ثم أثر أهدأ وأدفأ.\nايكون من لافيرن عطر رجالي بحجم 100 مل، يبدأ بالبرغموت واليوسفي والجريب فروت مع لمسة من الفلفل، ثم ينتقل إلى قلب أخضر من الشاي الأخضر والنيرولي والزنجبيل، قبل أن يستقر على العنبر وحبوب التونكا والمسك.\nرائحة تنتقل من انتعاش حمضي إلى قاعدة أدفأ وأقرب.\n\nالنوتات العطرية\nالافتتاحية: البرغموت، اليوسفي، الجريب فروت، الفلفل.\nالقلب: الشاي الأخضر، النيرولي، الزنجبيل.\nالقاعدة: العنبر، حبوب التونكا، المسك.\n\nشخصية العطر\nحمضي منعش × أخضر عطري × عنبري مسكي\nتبدأ الحمضيات بإشراقة واضحة، ثم يهدّئ الشاي الأخضر والنيرولي القلب، قبل أن يمنح العنبر والتونكا والمسك الرائحة نهاية أدفأ.\n\nتوقيع المصمم\nحين يتحول الضوء إلى أثر أهدأ.\nويسلي بيرومال\nيُبنى ايكون من حمضيات حيوية، ثم يترك للشاي الأخضر والزنجبيل تغيير الإيقاع قبل أن يستقر على العنبر والمسك.\n\nتفاصيل العطر\nالاسم: ايكون\nالفئة: عطر رجالي\nالحجم: 100 مل\nالطابع: حمضي، منعش، أخضر، عنبري، مسكي\nالعطار: ويسلي بيرومال",
+   "descriptionFr": "Comme un air frais qui passe… et reste comme une chaleur.\nIcon est un parfum masculin hespéridé et frais : bergamote, mandarine et pamplemousse avec une pointe de poivre, puis un cœur vert de thé vert, néroli et gingembre, avant l’ambre, la fève tonka et le musc.\nTête : bergamote, mandarine, pamplemousse, poivre.\nCœur : thé vert, néroli, gingembre.\nFond : ambre, fève tonka, musc.\nParfum masculin · 100 ml.\nParfumeur : Wesley Perumal.",
+   "images": [
+    {
+     "file": "icon-1.webp",
      "width": 1000,
      "height": 1250,
      "kind": "bottle"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "men"
   },
   {
-   "slug": "laverne-everyday-garden",
-   "nameAr": "Everyday Garden",
-   "nameLatin": "LAVERNE Everyday Garden",
+   "slug": "laverne-miss-laverne",
+   "nameAr": "مس لافيرن",
+   "nameLatin": "LAVERNE Miss Laverne",
    "collection": null,
    "kind": "full",
-   "code": "LAV-EVERYDAY-GARDEN",
-   "sizeMl": null,
-   "description": "A fresh beginning… followed by flowers and warm musk. Dare 7:00AM Summer brings a bright citrus opening, Glamour offers delicate green florals, and Musk Garden adds fruit and soft musk. Five miniature perfumes complete a collection made for everyday variety. What’s Inside 01 | Glamour — 75 ml 02 | Musk Garden — 200 ml 03 | Dare 7:00AM Summer — 100 ml 04 | Little Garden for Her — 5 × 10 ml Glamour — 75 ml Freesia, ivy leaves, and jasmine give way to geranium and wild rose, followed by vanilla, musk, and amber. Musk Garden — 200 ml Apple, rhubarb, berries, and peach meet Damask rose, violet, lily of the valley, and musk, before settling into musk, sandalwood, and vanilla. Dare 7:00AM Summer — 100 ml Italian lemon, apple, bergamot, peach, and ozonic notes introduce Damask rose, Egyptian jasmine, ylang-ylang, and orange blossom. Virginia cedarwood, Australian sandalwood, Cedramber, ambrettol",
-   "sourceUrl": "https://laverne.co/products/everyday-garden",
+   "code": "LAV-MSL-100-SF-1100",
+   "sizeMl": 100,
+   "sourceUrl": "https://laverne.com/ar/gZQqbXv",
+   "sar": 125.0,
+   "sarRegular": 225.0,
+   "priceMinor": 25000,
+   "priceReason": "ثمن المالك: 125 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "مس لافيرن\nحديقة من الورد في كل يوم.\nحضور يزهر بهدوء، ثم يبقى قريبًا.\nيمر زهر البرتقال والتوت كضوء صباحي فوق البشرة، ثم يتسع المشهد للورد والياسمين والسوسن قبل أن يهدأ على المسك والتونكا. مس لافيرن هو عطر نسائي زهري يتحرك بخفة بين الإشراق والدفء، كزهرة تتفتح دون أن تغيّر سكون المكان.\n\nالنوتات العطرية\nالافتتاحية: زهر البرتقال، التوت.\nالقلب: الورد، السوسن، الكشميران.\nالقاعدة: المسك، التونكا.\n\nتناغم النوتات\nيمنح التوت زهر البرتقال بداية مضيئة وناعمة، ثم يأخذ الورد والياسمين المسار إلى قلب أكثر امتلاءً. ويضيف السوسن والكشميران ملمسًا هادئًا يربط الزهور بقاعدة المسك والتونكا، حيث تستقر الرائحة بالقرب من البشرة.\n\nرحلة مس لافيرن\nتبدأ الرائحة كنسمة تمر فوق حديقة في أول النهار؛ إشراقة فاكهية خفيفة، ثم ورود تتفتح تدريجيًا دون حدة. ومع مرور الوقت، تصبح التفاصيل أكثر قربًا ودفئًا، حتى يبقى المسك والتونكا كأثر ناعم على الجلد والقماش.\nمس لافيرن لا يضع باقة زهور حولكِ؛ بل يترك وردة واحدة ترافق اليوم من أوله إلى آخره.\n\nتوقيع المصممين\nحين تتحول الزهور إلى حضور يومي.\nداليا إيزم × لويز تيرنر\nدعي مس لافيرن يزهر مع يومكِ… على مهل.",
+   "descriptionFr": "Un jardin de roses chaque jour.\nLa fleur d’oranger et les baies ouvrent le parfum comme une lumière du matin, puis viennent la rose, le jasmin et l’iris, avant un fond calme de musc et de tonka. Un floral féminin léger, entre éclat et chaleur.\nTête : fleur d’oranger, baies.\nCœur : rose, jasmin, iris, cashmeran.\nFond : musc, fève tonka.\nParfum féminin · 100 ml.\nParfumeuses : Dalia Izem et Louise Turner.",
    "images": [
     {
-     "file": "everyday-garden-1.webp",
+     "file": "miss-laverne-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "miss-laverne-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ],
+   "gender": "women"
+  },
+  {
+   "slug": "laverne-bella-200ml",
+   "nameAr": "بيلا - 200 مل",
+   "nameLatin": "LAVERNE Bella",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BLA-200-SF-4600",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/lGVeDyg",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "بيلا – 200 مل\nتبدأ كلمسة ضوء… ثم تبقى كأثرٍ لا يغيب.\nعطر زهري فاكهي للاستخدام اليومي\nعطر بيلا من لافيرن عطر نسائي يجمع بين الفواكه والزهور بقاعدة دافئة، يمنح حضورًا واضحًا يناسب الاستخدام اليومي، ويمتد بهدوء بين النهار والمساء.\n\nالتركيبة العطرية\nفواكه مشرقة تلتقي بزهور ناعمة… وتستقر على دفء هادئ.\nالافتتاحية: المندرين، الخوخ، البرغموت، الكمثرى، الفلفل الوردي\nالقلب: مسك الروم، زهرة البرتقال، الورد\nالقاعدة: الباتشولي، المسك، خشب الصندل، الفانيليا\nتبدأ بيلا بإشراقة فاكهية واضحة من المندرين والخوخ، ثم تتدرج إلى قلب زهري أكثر نعومة. وفي النهاية، تستقر على قاعدة دافئة من المسك وخشب الصندل والفانيليا، تترك أثرًا ثابتًا ومناسبًا للاستخدام اليومي.\n\nتوقيع العطار\nيبدأ من تصميم… ثم يتحول إلى حضور لا يحتاج تفسيرًا.\nناتالي لورسون\nتصوغ الزهور بخفة… وتتركها تقترب دون ضجيج.\nفي أسلوبها، لا تكون الرائحة واضحة منذ البداية،\nبل تتكشف بهدوء… كأنها تعرف طريقها مسبقًا.\nاختاريه… واتركي الأثر يتكوّن.",
+   "descriptionFr": "Un parfum floral fruité pour tous les jours.\nBella réunit fruits et fleurs sur une base chaude, du jour jusqu’au soir.\nTête : mandarine, pêche, bergamote, poire, baies roses.\nCœur : tubéreuse, fleur d’oranger, rose.\nFond : patchouli, musc, santal, vanille.\nParfum féminin · 200 ml.\nParfumeuse : Nathalie Lorson.",
+   "images": [
+    {
+     "file": "bella-200ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "bella-200ml-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "bella-200ml-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ],
+   "gender": "women"
+  },
+  {
+   "slug": "laverne-dare-700am-summer-200ml",
+   "nameAr": "دير - 7:00AM - للصيف - 200 مل",
+   "nameLatin": "LAVERNE Dare 7:00AM Summer",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-D7S-200-SF-0145",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/WzqVKOW",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "دير 7:00AM للصيف - 200 مل\nعطر صيفي منعش من لافيرن\nيبدأ الصباح بضوءٍ بارد…\nثم تتفتح الزهور مع أول حركة لليوم.\nانتعاش يتحرك من الحمضيات إلى المسك\nدير 7:00AM للصيف من لافيرن عطر صيفي يبدأ بالليمون الإيطالي والبرغموت، مع التفاح والخوخ ولمسة أوزونية تمنح الافتتاحية إحساسًا مشرقًا ومفتوحًا.\nفي القلب، تتفتح طبقات من الورد الدمشقي والياسمين المصري والإيلانغ إيلانغ وزهر البرتقال، قبل أن تستقر الرائحة على خشب الأرز الفيرجيني وخشب الصندل الأسترالي والسيدرامبر والأمبريتوليد والمسك.\nرائحة تلتقط لحظة الصباح الأولى… حين يكون الهواء أخف، واليوم ما زال في بدايته.\n\nمكونات عطر دير 7:00AM للصيف\nالافتتاحية\nالليمون الإيطالي، التفاح، البرغموت، الخوخ، النوتات الأوزونية.\nتبدأ الرائحة بإشراقة حمضية واضحة، يخففها التفاح والخوخ، بينما تضيف النوتات الأوزونية إحساسًا بالهواء المفتوح.\nالقلب\nالورد الدمشقي، الياسمين المصري، الإيلانغ إيلانغ، زهر البرتقال.\nتتحرك الرائحة نحو قلب زهري أكثر نعومة؛ الورد والياسمين يمنحانها وضوحًا، بينما يضيف الإيلانغ وزهر البرتقال دفئًا خفيفًا.\nالقاعدة\nخشب الأرز الفيرجيني، خشب الصندل الأسترالي، سيدرامبر، أمبريتوليد، المسك.\nتستقر التركيبة على قاعدة خشبية مسكية نظيفة، تمنح الانتعاش بنية أكثر هدوءًا وقربًا.\n\nرحلة الرائحة\nيبدأ دير 7:00AM للصيف بحركة سريعة من الليمون الإيطالي والبرغموت. يمر التفاح والخوخ بين الحمضيات ليمنحا الافتتاحية ملمسًا أكثر نعومة، بينما تترك النوتات الأوزونية شعورًا يشبه نافذة فُتحت مع بداية الصباح.\nبعد ذلك، تظهر الزهور دون أن تفصل الرائحة عن طابعها المنعش. يتقدم الورد الدمشقي والياسمين المصري، ثم يضيف زهر البرتقال والإيلانغ إيلانغ طبقة أكثر انسيابًا.\nعند الاستقرار، تهدأ الحمضيات فوق خشب الأرز والصندل، بينما يجمع السيدرامبر والأمبريتوليد والمسك الرائحة في أثر خشبي مسكي متزن.\n\nشخصية دير 7:00AM للصيف\nحمضي أوزوني × زهري خشبي مسكي\nلا يبقى العطر داخل الانتعاش الحمضي فقط؛ بل ينتقل من بداية مشرقة ومفتوحة إلى قلب زهري، ثم يستقر على أخشاب ومسك يضيفان للرائحة هدوءًا وثباتًا في الشخصية.\n\nتناغم النوتات\nيفتح الليمون والبرغموت الرائحة بضوء واضح، ثم تمنحها الفاكهة والنوتات الأوزونية إحساسًا أكثر مرونة، قبل أن تتفتح الزهور وتستقر فوق الأخشاب والمسك.\n\nالصباح\nتجعل الحمضيات والنوتات الأوزونية الرائحة مناسبة لبداية اليوم.\n\nالعمل والخروج اليومي\nيمنح القلب الزهري والقاعدة الخشبية العطر توازنًا بين الانتعاش والحضور.\n\nالأيام الدافئة\nتدعم البداية الحمضية والأوزونية إحساسًا أخف خلال أجواء الصيف.\n\nتوقيع المصممين\nحين يصبح الصباح مسارًا للرائحة.\nفلوريان غالو\nفابريس بيليغرين\nحمضيات مضيئة فوق زهور وخشب نظيف.\nيجمع المصصمان في دير 7:00AM للصيف بين إشراقة الليمون والبرغموت، ونعومة الورد والياسمين، قبل أن تستقر التركيبة على الأرز والصندل والمسك.\nبصمتان التقتا لتصوغا صباحًا لا يتوقف عند الانتعاش… بل يترك أثره بهدوء.\n\nتفاصيل العطر\nالاسم: دير 7:00AM للصيف - 200 مل\nنوع المنتج: عطر صيفي\nفئه العطر : محايد\nاتجاه الرائحة: حمضي، أوزوني، زهري، خشبي، مسكي\nالحجم : 200 مل\nاختر دير 7:00AM للصيف…\nودع الصباح يبدأ برائحته.",
+   "descriptionFr": "Un parfum d’été frais, comme la première lumière du matin.\nCitron d’Italie, bergamote, pomme, pêche et notes ozoniques ; puis rose de Damas, jasmin d’Égypte, ylang-ylang et fleur d’oranger ; enfin un fond boisé et musqué, propre et posé.\nTête : citron d’Italie, pomme, bergamote, pêche, notes ozoniques.\nCœur : rose de Damas, jasmin d’Égypte, ylang-ylang, fleur d’oranger.\nFond : cèdre de Virginie, santal d’Australie, cedramber, ambrettolide, musc.\nMixte · 200 ml.\nParfumeurs : Florian Gallo et Fabrice Pellegrin.",
+   "images": [
+    {
+     "file": "dare-700am-summer-200ml-1.webp",
      "width": 1000,
      "height": 1250,
      "kind": "bottle"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "unisex"
   },
   {
-   "slug": "laverne-between-musk-and-powder",
-   "nameAr": "Between Musk and Powder",
-   "nameLatin": "LAVERNE Between Musk and Powder",
+   "slug": "laverne-blue-laverne-bakhur-jaguar-200ml",
+   "nameAr": "بلو لافيرن بخور جاغوار",
+   "nameLatin": "LAVERNE Blue Laverne Bakhur Jaguar",
    "collection": null,
    "kind": "full",
-   "code": "LAV-BETWEEN-MUSK-AND-POWDER",
-   "sizeMl": null,
-   "description": "Flowers on the skin… a different fragrance for tomorrow. Miss Laverne and Musk Sugar bring together fruity florals, praline, and warm musk. Sense Body Powder adds a softly scented finish, while five miniature perfumes offer more choices for your day. What’s Inside 01 | Miss Laverne — 100 ml 02 | Sense Scented Body Powder — 65 g 03 | Musk Sugar — 100 ml 04 | Little Garden for Her — 5 × 10 ml Miss Laverne — 100 ml Orange blossom and raspberry open into rose, jasmine, iris, and cashmeran. Musk and tonka bean create a soft, warm finish. Sense Powder — 65 g A scented body powder with blackcurrant and mandarin, followed by jasmine, iris, cashmere, and orange blossom over musk. Adds a lightly velvety feel to your body-care routine. Musk Sugar — 100 ml Citrus leads into peony, freesia, tiare flower, jasmine, green leaves, and praline, followed by ambrox, ambrette, soft musks, and cashmeran. Perf",
-   "sourceUrl": "https://laverne.co/products/between-musk-and-powder",
+   "code": "LAV-BLJ-200-SF-0147",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/vAaPmjG",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "بلو لافيرن بخور جاغوار — 200 مل\nحدّة تضيء… وعمق يتكشف\nيبدأ بنفَس بارد…ثم يميل إلى دفء الجلد والأخشاب.\nعطر جلدي خشبي زهري للجنسين.\nمن برودة النعناع إلى دفء الجلد\nبلو لافيرن بخور جاغوار عطر يبدأ بإشراقة الجريب فروت والبرغموت، يمر خلالها النعناع ببرودته، بينما يضيف الزعفران والفلفل الوردي توهجًا متبلًا.\nفي القلب، يظهر الجلد بين زهر البرتقال وزنبق الوادي والمسك. ثم تستقر الرائحة على الباتشولي واللابدانوم وطحلب السنديان والعنبر وخشب العنبر، في انتقال من الانتعاش إلى ملمس أكثر دفئًا وعمقًا.\nرائحة تتكشف على مهل… وتترك لكل طبقة مساحتها.\n\nمكونات عطر بلو لافيرن جاغوار\nالافتتاحية: الجريب فروت، الزعفران، النعناع، البرغموت، الفلفل الوردي.\nالقلب: الجلد، زهر البرتقال، زنبق الوادي، المسك.\nالقاعدة: الباتشولي، اللابدانوم، طحلب السنديان، العنبر، خشب العنبر.\n\nبين الإشراقة والظل\nتظهر الحمضيات أولًا، واضحة ومشرقة. يمنحها النعناع إحساسًا باردًا، بينما يتحرك الزعفران والفلفل الوردي داخل الافتتاحية بدفء خفيف.\nمع تطور الرائحة، يتقدم الجلد. يحيط به زهر البرتقال وزنبق الوادي، ويضيف المسك نعومة تصل بين القلب والقاعدة.\nوعند الاستقرار، يتداخل الباتشولي وطحلب السنديان مع اللابدانوم والعنبر وخشب العنبر، لتصبح الرائحة أكثر امتلاءً، وتحتفظ بظل من إشراقتها الأولى.\n\nشخصية بلو لافيرن بخور جاغوار\nحمضي متبل · جلدي زهري · خشبي عنبري\nبرودة في البداية، ودفء يتسع مع الوقت.\n\nتناغم النوتات\nيجمع النعناع والحمضيات إحساسًا بالإشراقة والهواء، ويضيف الزعفران والفلفل الوردي بُعدًا متبلًا. يتوسط الجلد التركيبة، وتلين حدوده بالزهور والمسك، قبل أن تجمع القاعدة الأخشاب والراتنجات والطحلب في نهاية دافئة وعميقة.\n\nتوقيع العطر\nحضور يتشكل بين البرودة والدفء.\nتقوم شخصية جاغوار على هذا الانتقال: من حمضيات يمر بها النعناع، إلى جلد تحيط به الزهور، ثم قاعدة خشبية عنبرية تمنح الرائحة عمقها.\nكل طبقة تقود إلى التالية… حتى تتضح الشخصية كاملة.\n\nمتى تختاره\nللمساء واللقاءات والمناسبات، حين تميل إلى رائحة جلدية خشبية تبدأ بانتعاش واضح.\nجرّبه في الأجواء المعتدلة أو الأيام الأبرد، واتركه يتطور على بشرتك لتكتشف انتقاله من البرودة إلى الدفء.\n\nتفاصيل العطر\nالاسم: بلو لافيرن بخور جاغوار.\nالفئة: للجنسين.\nالحجم: 200 مل.\nالتركيز: أو دو برفيوم EDP.\nالعائلة العطرية: جلدي، خشبي، زهري.\nاتجاه الرائحة: حمضي متبل، زهري مسكي، خشبي عنبري.\nاختر جاغوار...\nواترك حضوره يتكشف على مهل.",
+   "descriptionFr": "Un parfum cuiré, boisé et floral, mixte.\nIl commence par la fraîcheur du pamplemousse, de la bergamote et de la menthe, relevée de safran et de baies roses, puis va vers le cuir, les fleurs et un fond chaud et profond.\nTête : pamplemousse, safran, menthe, bergamote, baies roses.\nCœur : cuir, fleur d’oranger, muguet, musc.\nFond : patchouli, labdanum, mousse de chêne, ambre, bois ambré.\nMixte · 200 ml · Eau de Parfum.\nPour le soir, les rencontres et les occasions.",
    "images": [
     {
-     "file": "between-musk-and-powder-1.webp",
+     "file": "blue-laverne-bakhur-jaguar-200ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "blue-laverne-bakhur-jaguar-200ml-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "blue-laverne-bakhur-jaguar-200ml-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ],
+   "gender": "unisex"
+  },
+  {
+   "slug": "laverne-fearless-200ml",
+   "nameAr": "فيرليس - 200 مل",
+   "nameLatin": "LAVERNE Fearless",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-FRLS-200-SF-0081",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/KRNVZln",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "فيرليس 200 مل\nحضور يومي… يترك أثره بهدوء\nرائحة تمر بثبات… وتبقى في المكان بهدوء.\nفيرليس من لافيرن عطر رجالي للاستخدام اليومي، يبدأ بالبرغموت والمندرين كبداية حمضية واضحة، ثم يتحرك نحو قلب من خشب الصندل والياسمين، قبل أن يستقر على العنبر والمسك.\nعطر رجالي مناسب لكل الفصول، لمن يفضّل رائحة نظيفة، خشبية، وقريبة من الذاكرة دون مبالغة.\n\nمكونات العطر\nالافتتاحية: البرغموت، المندرين.\nالقلب: خشب الصندل، الياسمين.\nالقاعدة: العنبر، المسك.\n\nتوقيع المصمم\nيصوغ فيرليس بين إشراقة الحمضيات وهدوء الخشب والمسك.\nوقت الاستخدام : يومي\nفصول الإستخدام : مناسب لكل الفصول\nجنس العطر : لهُ\nحجم العطر : 200 مل",
+   "descriptionFr": "Une présence de tous les jours, qui laisse sa trace en douceur.\nFearless est un parfum masculin : bergamote et mandarine, puis santal et jasmin, avant l’ambre et le musc. Une odeur propre et boisée, pour toutes les saisons.\nTête : bergamote, mandarine.\nCœur : santal, jasmin.\nFond : ambre, musc.\nParfum masculin · 200 ml · usage quotidien, toutes saisons.",
+   "images": [
+    {
+     "file": "fearless-200ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "fearless-200ml-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ],
+   "gender": "men"
+  },
+  {
+   "slug": "laverne-into-the-sea-200ml",
+   "nameAr": "إنتو ذا سي - 200 مل",
+   "nameLatin": "LAVERNE Into the Sea",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-ITS-200-SF-0086",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/xvvZRnK",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "حين يصبح الموج…\nأثرًا هادئًا.\nإنتو ذا سي\nعطر رجالي منعش وخشبي\nإنتو ذا سي من لافيرن عطر رجالي مستوحى من حركة البحر؛ يبدأ بالبرغموت الإيطالي وزهرة البرتقال واليوسفي كافتتاحية منعشة ومضيئة، ثم يتحرك نحو قلب أروماتي من أوراق البنفسج والشاي الأسود والمريمية الإسبانية والعرعر.\nفي القاعدة، تهدأ الحركة فوق خشب الصندل ونورليمبانول والأمبروكس وخشب الأرز من فرجينيا وخشب الغاياك ونجيل الهند من هايتي، لتترك الرائحة حضورًا خشبيًا متزنًا.\nعطر رجالي منعش بحجم 200 مل، مناسب للاستخدام اليومي، ولمن يفضّل رائحة تبدأ بخفة ثم تستقر على عمق خشبي هادئ.\nرائحة تشبه موجة تمر… وتترك سرّها قريبًا.\n\nمكونات عطر إنتو ذا سي\nالافتتاحية:\nالبرغموت الإيطالي، زهرة البرتقال، اليوسفي.\nالقلب:\nأوراق البنفسج، الشاي الأسود، المريمية من إسبانيا، العرعر.\nالقاعدة:\nخشب الصندل، نورليمبانول، أمبروكس، خشب الأرز من فرجينيا، خشب الغاياك، نجيل الهند من هايتي.\n\nانسجام النوتات\nيفتح البرغموت الإيطالي واليوسفي الرائحة بإشراقة حمضية، بينما تمنح زهرة البرتقال البداية ملمسًا أكثر نعومة. بعد ذلك، يظهر الشاي الأسود وسط أوراق البنفسج والمريمية والعرعر، قبل أن تقود الأخشاب والأمبروكس ونجيل الهند الرائحة إلى استقرار جاف وهادئ.\n\nالعائلة العطرية\nالعائلة الأساسية: منعشة\nالاتجاه الثاني: أروماتية\nالاتجاه الثالث: خشبية\nتظهر البداية المنعشة من خلال البرغموت واليوسفي وزهرة البرتقال، بينما يتشكل القلب الأروماتي من الشاي الأسود والمريمية والعرعر. وفي القاعدة، تتسع الأخشاب مع الأمبروكس ونجيل الهند لتمنح الرائحة استقرارها.\n\nشخصية إنتو ذا سي\nعطر رجالي منعش وخشبي لا يعتمد على النوتات البحرية المباشرة، بل يترجم إحساس البحر من خلال الضوء والحركة والهواء والأخشاب.\nيبدأ بحضور مشرق، ثم يصبح أكثر هدوءًا مع الشاي الأسود والأعشاب، قبل أن يستقر على قاعدة خشبية متزنة. شخصيته مناسبة لمن يبحث عن عطر يومي واضح دون أن يكون صاخبًا.\n\nتفاصيل المنتج\nاسم المنتج: إنتو ذا سي\nالحجم: 200 مل\nالفئة: رجالي\nالطابع العطري: منعش، أروماتي، خشبي\nالاستخدام المناسب: الاستخدام اليومي، العمل، اللقاءات النهارية واللحظات الهادئة\n\nتوقيع المصمم\nحين يُترجم البحر إلى رائحة.\nإلياس إرمينيدس\nيصوغ إنتو ذا سي بين إشراقة الحمضيات، هدوء الشاي، وعمق الأخشاب.\nبنى إلياس إرمينيدس الرائحة حول حركة متدرجة؛ تبدأ بالبرغموت الإيطالي واليوسفي، ثم تهدأ مع الشاي الأسود والمريمية، قبل أن تستقر على الأمبروكس ونجيل الهند وطبقات متعددة من الأخشاب.",
+   "descriptionFr": "Un parfum masculin frais et boisé, inspiré du mouvement de la mer.\nBergamote d’Italie, fleur d’oranger et mandarine ; puis un cœur aromatique de feuilles de violette, thé noir, sauge d’Espagne et genièvre ; enfin des bois et de l’ambrox.\nTête : bergamote d’Italie, fleur d’oranger, mandarine.\nCœur : feuilles de violette, thé noir, sauge d’Espagne, genièvre.\nFond : santal, norlimbanol, ambrox, cèdre de Virginie, gaïac, vétiver d’Haïti.\nParfum masculin · 200 ml · usage quotidien, travail, rencontres de jour.\nParfumeur : Ilias Ermenidis.",
+   "images": [
+    {
+     "file": "into-the-sea-200ml-1.webp",
      "width": 1000,
      "height": 1250,
      "kind": "bottle"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "men"
   },
   {
-   "slug": "laverne-musk-and-her-little-garden",
-   "nameAr": "Musk and Her Little Garden",
-   "nameLatin": "LAVERNE Musk and Her Little Garden",
+   "slug": "laverne-memory-swan",
+   "nameAr": "ميموري سوان",
+   "nameLatin": "LAVERNE Memory Swan",
    "collection": null,
    "kind": "full",
-   "code": "LAV-MUSK-AND-HER-LITTLE-GARDEN",
-   "sizeMl": null,
-   "description": "Bright fruits and delicate flowers, brought together by soft musk. Musk Garden, Musk Sugar, and Glamour offer three fragrance directions: fruity freshness, florals with praline, and the warmth of vanilla and amber. Five miniature perfumes leave room for further discovery. What’s Inside 01 | Musk Garden — 200 ml 02 | Musk Sugar — 100 ml 03 | Glamour — 75 ml 04 | Little Garden for Her — 5 × 10 ml Musk Garden — 200 ml Apple, rhubarb, berries, and peach unfold into Damask rose, violet, lily of the valley, and musk. Sandalwood, vanilla, and musk create the warmer finish. A unisex fragrance for everyday wear. Musk Sugar — 100 ml Italian bergamot and mandarin introduce peony, freesia, tiare flower, jasmine, green leaves, and praline. Ambrox, ambrette, soft musks, and cashmeran complete the composition. Perfumer: Carmita Magalhães. Glamour — 75 ml Freesia, ivy leaves, and jasmine lead into geran",
-   "sourceUrl": "https://laverne.co/products/musk-and-her-little-garden",
+   "code": "LAV-PRF-SF-100-0108",
+   "sizeMl": 100,
+   "sourceUrl": "https://laverne.com/ar/BpYNDKV",
+   "sar": 125.0,
+   "sarRegular": 250.0,
+   "priceMinor": 25000,
+   "priceReason": "ثمن المالك: 125 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "ميموري سوان\nغيوم ذهبية في حلم ساحر\nيكشف عن نفسه تدريجيا كمعزوفة تتصاعد\nمن حرارة الفلفل الأسود والهيل إلى دفء الفانيليا وأخشاب الكشمير\nصمم ليعبر عن اللحظات التي تبقى في الذاكرة، بكاريزما خاصة تبرز الجانب العصري من شخصيتك.\n\nالتركيبة العطرية\nالافتتاحية: الفلفل الأسود، النسمة المنعشة، الكزبرة، الهيل، الأناناس\nالقلب: الخزامى، المريمية، حبوب التونكا، اللابدانوم، البخور\nالقاعدة: البلسم الدافئ، الفانيليا، الباتشولي، نجيل الهند، أخشاب الكشمير\n\nتفاصيل العطر\nالحجم: 100 مل\nالعائلة العطرية: أروماتيك · شرقي · خشبي",
+   "descriptionFr": "Des nuages dorés dans un rêve enchanté.\nIl se dévoile peu à peu comme une mélodie qui monte, de la chaleur du poivre noir et de la cardamome à celle de la vanille et du bois de cachemire.\nTête : poivre noir, brise fraîche, coriandre, cardamome, ananas.\nCœur : lavande, sauge, fève tonka, labdanum, encens.\nFond : baume chaud, vanille, patchouli, vétiver, bois de cachemire.\n100 ml · Aromatique, oriental, boisé.",
    "images": [
     {
-     "file": "musk-and-her-little-garden-1.webp",
+     "file": "memory-swan-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    }
+   ]
+  },
+  {
+   "slug": "laverne-blue-laverne-bakhur-200ml",
+   "nameAr": "بلو لافيرن بخور- 200 مل",
+   "nameLatin": "LAVERNE Blue Laverne Bakhur",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-BLB-200-SF-5200",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/ZYrDDwx",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "بلو لافيرن بخور – 200 مل\nالبخور حين يمرّ أولًا عبر الضوء.\nثم يعود أكثر دفئًا في المساء.\nينفتح البرغموت بين أوراق البنفسج وتوت العليق، كهواء بارد يمرّ عبر ستارة قبل حلول الليل. ثم يظهر الياسمين وزهر البرتقال، قبل أن يستقر الباتشولي والبنزوين واللابدانوم في الظل. عطر بخوري محايد يعيد تقديم البخور بخطوط زهرية وراتنجية متدرجة.\n\nالنوتات العطرية\nالافتتاحية: البرغموت، أوراق البنفسج، توت العليق.\nالقلب: الياسمين، زهر البرتقال، إبرة الراعي.\nالقاعدة: الباتشولي، البنزوين، اللابدانوم.\n\nتناغم النوتات\nيمنح البرغموت وتوت العليق البداية حركة مضيئة، بينما تضيف أوراق البنفسج ملمسًا أخضر أكثر هدوءًا. وتتولى الزهور نقل العطر نحو القاعدة دون انتقال حاد، حيث يلتقي الباتشولي بالبنزوين واللابدانوم في أثر دافئ ومظلل.\n\nرحلة بلو لافيرن بخور\nيبدأ العطر بإشراقة لا تشبه الصورة التقليدية للبخور؛ حمضيات وفاكهة تمران أولًا، ثم تنسحب الحركة تدريجيًا لصالح الياسمين وزهر البرتقال وإبرة الراعي.\nومع استقرار الرائحة، تتراجع الزهور لتظهر الراتنجات والباتشولي. يصبح الأثر أكثر بطئًا وقربًا، كضوء ينطفئ في الغرفة بينما تبقى حرارة المكان.\nبلو لافيرن بخور لا يضع البخور في مقدمة المشهد؛ بل يجعله النهاية التي تعيد تفسير كل ما سبقها.\n\nتوقيع العطار\nيُبنى الظل من طبقات مضيئة.\nحين تصبح الطبيعة أكثر صفاءً.\nكريستيان بروفينزانو\nيصوغ بلو لافيرن كمسار منعش يبدأ بالضوء، ثم يستقر على بخور هادئ.\nحضور يتكشف على مهل… ولا يشرح نفسه دفعة واحدة.\nالتركيز: Eau de Parfum\nالحجم: 200 مل\nالجنس: محايد\nوقت الاستخدام: مسائي\nاكتشف البخور حين يصل متأخرًا… ويغيّر معنى الرحلة.",
+   "descriptionFr": "L’encens quand il passe d’abord par la lumière, puis revient plus chaud le soir.\nBergamote, feuilles de violette et framboise ; jasmin et fleur d’oranger ; puis patchouli, benjoin et labdanum.\nTête : bergamote, feuilles de violette, framboise.\nCœur : jasmin, fleur d’oranger, géranium.\nFond : patchouli, benjoin, labdanum.\nMixte · 200 ml · Eau de Parfum · pour le soir.\nParfumeur : Christian Provenzano.",
+   "images": [
+    {
+     "file": "blue-laverne-bakhur-200ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "blue-laverne-bakhur-200ml-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "blue-laverne-bakhur-200ml-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ],
+   "gender": "unisex"
+  },
+  {
+   "slug": "laverne-king-tobacco-200ml",
+   "nameAr": "كينق - 200 مل",
+   "nameLatin": "LAVERNE King Tobacco",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-KTBC-200-SF-2900",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/qQKgDQK",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "كينق — 200 مل\nعطر توباكو محايد للمساء\nلا يدخل المكان بصوتٍ مرتفع…\nلكن الأشياء تلتفت حين يصل.\nفي كينق، يمر البرغموت الإيطالي فوق الخزامى كضوء أخير يسبق المساء، ثم يظهر التوباكو محاطًا بالعسل قبل أن يستقر فوق الفانيليا والمسك وحبوب التونكا. عطر توباكو محايد من لافيرن، بحجم 200 مل، يبني حضوره بتدرج لا يحتاج إلى استعجال.\n\nمكونات عطر كينق\nالافتتاحية: البرغموت الإيطالي، الخزامى.\nالقلب: التوباكو، العسل.\nالقاعدة: الفانيليا، المسك، حبوب التونكا.\n\nتوقيع العطار\nيبدأ الحضور قبل أن يُلاحظ.\nتم تطوير كينق داخل لافيرن حول توازن بين إشراقة البرغموت ودفء التوباكو والعسل، ثم قاعدة من الفانيليا والمسك والتونكا.\nلا يطلب الانتباه… بل يتركه يتبعه.\nاختر كينق… ودع التوباكو يحدّد إيقاع المساء.\nجنس العطر : محايد\nحجم العطر : 200 مل",
+   "descriptionFr": "Un parfum de tabac mixte, pour le soir.\nLa bergamote d’Italie passe sur la lavande comme une dernière lumière, puis le tabac apparaît entouré de miel, avant la vanille, le musc et la fève tonka.\nTête : bergamote d’Italie, lavande.\nCœur : tabac, miel.\nFond : vanille, musc, fève tonka.\nMixte · 200 ml.",
+   "images": [
+    {
+     "file": "king-tobacco-200ml-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "king-tobacco-200ml-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "king-tobacco-200ml-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ],
+   "gender": "unisex"
+  },
+  {
+   "slug": "laverne-sense",
+   "nameAr": "سينس",
+   "nameLatin": "LAVERNE Sense",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-SNS-75-SF-9100",
+   "sizeMl": 75,
+   "sourceUrl": "https://laverne.com/ar/pQDwGyr",
+   "sar": 115.0,
+   "sarRegular": 150.0,
+   "priceMinor": 23000,
+   "priceReason": "ثمن المالك: 115 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "سينس\nالأنوثة في زجاجة..\nلا يأتي مع حقيبة وباودر\nمن وحي زهرةٍ تمايلت كراقصة باليه\nومن أسرار الأنوثة التي عجز الشعراء عن كشفها!\nصُمم سينس ليجعل للأنوثة ملامح تبتسم وتقول : أنا أشعر إذن أنا موجودة!\nهو كلمة \"أحبك\" التي توجهينها لنفسك اولاً ثم للعالم..\n\nرحلة تصميم العطر :\nسينس لم يكن صدفة!\nبل كان نتيجة رحلة من التخطيط والعمل تجاوزت عاماً بأكمله..\nابتكرت خلالها داليا ايزم بالتعاون مع جورجينا رودريغيز أكثر من ٧٤٠ عينة!\nلتختار اخيراً جورجينا التركيبة المثالية التي تجسد كل مشاعرها في زجاجة عطر..\nليكون سينس جامعًا لكل أسرار الأنوثة في زجاجة.\n\nالتركيبة :\nالافتتاحية : الكشمش الأسود، اليوسفي\nالقلب : الياسمين، السوسن، الكشمير، زهر البرتقال\nالقاعدة : المسك\nجنس العطر : لها\nحجم العطر : 75 مل",
+   "descriptionFr": "La féminité dans un flacon.\nInspiré d’une fleur qui se balance comme une ballerine, Sense a été créé par Dalia Izem avec Georgina Rodríguez, après plus de 740 essais.\nNe comprend pas le sac ni la poudre.\nTête : cassis, mandarine.\nCœur : jasmin, iris, cachemire, fleur d’oranger.\nFond : musc.\nParfum féminin · 75 ml.",
+   "images": [
+    {
+     "file": "sense-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "bottle"
+    },
+    {
+     "file": "sense-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
+    }
+   ],
+   "gender": "women"
+  },
+  {
+   "slug": "laverne-atlantis-200ml",
+   "nameAr": "اتلانتس 200 مل",
+   "nameLatin": "LAVERNE Atlantis Homme",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-ATHM-SF-200-0113",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/dbgEryd",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "اتلانتس — 200 مل\nعطر رجالي صيفي منعش\nيبدأ كنسمة… ثم يترك أثر ماء.\nاتلانتس من لافيرن عطر رجالي صيفي يبدأ بالبرغموت والجريب فروت والفلفل الوردي، ثم ينتقل إلى التوت الأسود والشاي الأخضر، قبل أن يستقر على المسك الأبيض والأمبروكسان.\nرائحة منعشة ونظيفة تناسب الأيام الدافئة والخروج اليومي.\n\nمكونات العطر\nالافتتاحية: البرغموت، الجريب فروت، الفلفل الوردي.\nالقلب: التوت الأسود، الشاي الأخضر.\nالقاعدة: المسك الأبيض، الأمبروكسان.\n\nشخصية العطر\nحمضي منعش × أخضر هادئ × مسكي نظيف\nتبدأ الحمضيات بإشراقة واضحة، ثم يهدأ الشاي الأخضر في القلب، قبل أن يستقر المسك الأبيض والأمبروكسان قريبين من الجلد.\n\nتوقيع العطار\nحين يحمل الماء ذاكرة خفيفة.\nجوردي فيرناندز\nيبني اتلانتس من بداية حمضية منعشة وقلب هادئ وأثر مسكي نظيف.\n\nتفاصيل العطر\nالفئة: عطر رجالي\nالحجم: 200 مل\nالاستخدام: الأيام الدافئة / الخروج اليومي\nالطابع: منعش، حمضي، مائي، نظيف\nالعطار: جوردي فيرناندز",
+   "descriptionFr": "Un parfum masculin d’été, frais et propre.\nBergamote, pamplemousse et baies roses, puis mûre et thé vert, avant le musc blanc et l’ambroxan. Pour les journées chaudes et les sorties.\nTête : bergamote, pamplemousse, baies roses.\nCœur : mûre, thé vert.\nFond : musc blanc, ambroxan.\nParfum masculin · 200 ml.\nParfumeur : Jordi Fernández.",
+   "images": [
+    {
+     "file": "atlantis-200ml-1.webp",
      "width": 1000,
      "height": 1250,
      "kind": "bottle"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "men"
   },
   {
-   "slug": "laverne-bakhur-and-his-daily-box",
-   "nameAr": "Bakhur and Warmth",
-   "nameLatin": "LAVERNE Bakhur and Warmth",
+   "slug": "laverne-incense-bouquet-200-ml",
+   "nameAr": "بوكيه بخور - 200 مل",
+   "nameLatin": "LAVERNE Bouquet Bakhur",
    "collection": null,
    "kind": "full",
-   "code": "LAV-BAKHUR-AND-HIS-DAILY-BOX",
-   "sizeMl": null,
-   "description": "Three full-size fragrances… five more ways to find your scent. The brightness of Blue Laverne meets the resinous florals of Blue Laverne Bakhur and the warm fig-and-caramel character of SOIR. Little Garden for Him adds five miniature fragrances for discovery, travel, and changing your scent throughout the week. What’s Inside 01 | Blue Laverne Bakhur — 100 ml 02 | Blue Laverne — 100 ml 03 | SOIR — 100 ml 04 | Little Garden for Him — 5 × 5 ml Blue Laverne Bakhur — 100 ml A floral composition that moves from bergamot and raspberry into jasmine and orange blossom, before a resinous finish. Top: Bergamot, Violet Leaves, Raspberry. Heart: Jasmine, Orange Blossom, Geranium. Base: Patchouli, Benzoin, Labdanum. Blue Laverne — 100 ml Fresh citrus gives way to leather, jasmine, and patchouli, followed by mandarin and incense. Key Notes: Lemon, Bergamot, Patchouli, Leather, Jasmine, Mandarin, Incens",
-   "sourceUrl": "https://laverne.co/products/bakhur-and-his-daily-box",
+   "code": "LAV-BBKR-200-SF-0159",
+   "sizeMl": 200,
+   "sourceUrl": "https://laverne.com/ar/YgYpDrW",
+   "sar": 159.0,
+   "sarRegular": 275.0,
+   "priceMinor": 31800,
+   "priceReason": "ثمن المالك: 159 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "بوكيه بخور - 200 مل\nعطر مبهج مثل باقة ورد تحت ضوء القمر\nامتزجت فيه دنيا الحدائق بأسرار البخور\nلتمنحك باقة عطر تكثفت فيها حدائق العالم أجمع\n\nالتركيبة :\nالافتتاحية : البرتقال، البرغموت، الفلفل الوردي، الخوخ.\nالقلب : زنبق الوادي، خشب الصندل.\nالقاعدة : العنبر، الفانيليا، المسك، خشب الأرز.\nالحجم: 200 مل\nالفئة: عطر نسائي\nالتركيز: أو دو بارفان\nالطابع: مبهج\nوقت الاستخدام: مناسب للمساء",
+   "descriptionFr": "Un parfum joyeux, comme un bouquet de roses sous la lune, où les jardins rencontrent les secrets de l’encens.\nTête : orange, bergamote, baies roses, pêche.\nCœur : muguet, santal.\nFond : ambre, vanille, musc, cèdre.\nParfum féminin · 200 ml · Eau de Parfum · pour le soir.",
    "images": [
     {
-     "file": "bakhur-and-his-daily-box-1.webp",
+     "file": "incense-bouquet-200-ml-1.webp",
      "width": 1000,
      "height": 1250,
      "kind": "bottle"
+    },
+    {
+     "file": "incense-bouquet-200-ml-2.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "women"
   },
   {
-   "slug": "laverne-blue-laverne-trio",
-   "nameAr": "Blue Laverne Trio",
-   "nameLatin": "LAVERNE Blue Laverne Trio",
+   "slug": "laverne-little-garden-for-her",
+   "nameAr": "الحديقة الصغيرة لها",
+   "nameLatin": "LAVERNE Little Garden for Her",
    "collection": null,
    "kind": "full",
-   "code": "LAV-BLUE-LAVERNE-TRIO",
+   "code": "LAV-PKG-LGM-SF-0140",
    "sizeMl": null,
-   "description": "A fresh beginning… a warmer story after dark. Blue Laverne, Blue Laverne Bakhur, and SOIR offer three distinct fragrance directions, moving from bright citrus to floral resins and the comforting warmth of fig, caramel, and woods. What’s Inside 01 | Blue Laverne Bakhur — 100 ml 02 | SOIR — 100 ml 03 | Blue Laverne — 100 ml Blue Laverne Bakhur — 100 ml Flowers unfold over a warm, resinous base, creating a fragrance for evenings and gatherings. Character: Floral · Resinous · Warm. SOIR — 100 ml Fig and caramel introduce a warmer fragrance, with tonka bean and woods leading into vanilla, amber, and cardamom. Character: Sweet · Woody · Warm Spicy. Perfumer: Jordi Fernandez. Blue Laverne — 100 ml Lemon and bergamot bring brightness before patchouli, leather, and jasmine reveal a deeper character. Mandarin and incense shape the finish. Key Notes: Lemon, Bergamot, Patchouli, Leather, Jasmine, Ma",
-   "sourceUrl": "https://laverne.co/products/blue-laverne-trio",
+   "sourceUrl": "https://laverne.com/ar/OypDXaK",
+   "sar": 85.0,
+   "sarRegular": 185.0,
+   "priceMinor": 17000,
+   "priceReason": "ثمن المالك: 85 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "حديقة لافيرن المتكاملة\nبتلات من حرير\nتفتحين الصندوق… وتبدأ الحكاية.\nتختارين زجاجة، تجرّبينها، وتتركين للرائحة وقتًا لتتفتح. فاكهة تقود إلى الزهور، ومسك يلتقي بدفء الأخشاب… خمس روائح، لكل منها تفاصيل تستحق الاكتشاف.\nومع كل تجربة، تقتربين من المفضّل لديكِ. تحملينه في حقيبتكِ، وتتركين في الصندوق حكاية أخرى للغد.\n\nتحتوي المجموعة على\n01 | لاست تشانس — 10 مل\n02 | إن لوف — 10 مل\n03 | مس لافيرن — 10 مل\n04 | مس لافيرن قاردن — 10 مل\n05 | مسك قاردن — 10 مل\n\nتفاصيل المجموعة\nخمسة عطور مصغّرة في صندوق بنقوش زهرية، للاكتشاف والتنقل والسفر والإهداء.\nتبدأ بخمس روائح… وتكملها اختياراتكِ.\nاكتشفي حديقتكِ.",
+   "descriptionFr": "Cinq parfums miniatures dans un coffret à motifs fleuris, pour découvrir, voyager ou offrir.\nLe coffret contient :\n01 | Last Chance — 10 ml\n02 | In Love — 10 ml\n03 | Miss Laverne — 10 ml\n04 | Miss Laverne Garden — 10 ml\n05 | Musk Garden — 10 ml",
    "images": [
     {
-     "file": "blue-laverne-trio-1.webp",
+     "file": "little-garden-for-her-1.webp",
      "width": 1000,
      "height": 1250,
-     "kind": "bottle"
+     "kind": "box"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "women",
+   "productType": "coffret"
   },
   {
-   "slug": "laverne-bakhur-trio",
-   "nameAr": "Bakhur Trio",
-   "nameLatin": "LAVERNE Bakhur Trio",
+   "slug": "laverne-miss-laverne-garden-set",
+   "nameAr": "حديقة مس لافيرن",
+   "nameLatin": "LAVERNE Miss Laverne’s Garden",
    "collection": null,
    "kind": "full",
-   "code": "LAV-BAKHUR-TRIO",
+   "code": "LAV-PKG-MLC-SF-0142",
    "sizeMl": null,
-   "description": "Woods & Warmth Three expressions of bakhur… each with a depth of its own. The Bakhur Chapter by LAVERNE brings together Heritage Bakhur, Blue Laverne Bakhur, and LA'DOR Bakhur. From the saffron and warm leather of Heritage Bakhur to the floral and resinous richness of Blue Laverne Bakhur, and the aromatic spices and coffee of LA'DOR Bakhur, the collection explores different expressions of oriental warmth. What's Inside 01 | Heritage Bakhur — 150 ml 02 | Blue Laverne Bakhur — 100 ml 03 | LA'DOR Bakhur — 200 ml Heritage Bakhur — 150 ml Warm Spices, Rich Leather Heritage Bakhur combines mandarin, white flowers, and saffron with a floral heart of osmanthus, magnolia, and narcissus. Patchouli, musk, vanilla, and leather create a warm, layered finish. When to Wear: Evening gatherings and special occasions. Blue Laverne Bakhur —100 ml Florals with Resinous Depth Blue Laverne Bakhur opens with b",
-   "sourceUrl": "https://laverne.co/products/bakhur-trio",
+   "sourceUrl": "https://laverne.com/ar/WzKmmGn",
+   "sar": 95.0,
+   "sarRegular": 225.0,
+   "priceMinor": 19000,
+   "priceReason": "ثمن المالك: 95 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "حديقة مس لافيرن\nخمس روائح… وحقيبة ترافقك.\nخمسة عطور من عالم مس لافيرن بحجم 10 مل لكل عطر، مع حقيبة صغيرة تجمع اختياراتك للتجربة والتنقل. روائح تتنوع بين الزهور والفاكهة والمسك والأخشاب؛ لتختاري ما يناسب يومك ولقاءاتك.\n\nتحتوي المجموعة على\n01 | مس لافيرن روز — 10 مل\n02 | مس لافيرن — 10 مل\n03 | مس لافيرن بلوم — 10 مل\n04 | مس لافيرن إكستريم — 10 مل\n05 | مس لافيرن قاردن — 10 مل\n06 | حقيبة صغيرة\n\nاختياراتك العطرية\nمس لافيرن روز: زهور خضراء وورد بري، بنهاية من الفانيليا والمسك والعنبر.\nمس لافيرن: زهر البرتقال والتوت، مع قلب زهري ونهاية ناعمة من المسك والتونكا.\nمس لافيرن بلوم: ورد وياسمين وفاكهة، بقاعدة دافئة من الكراميل والعنبر والمسك.\nمس لافيرن إكستريم: كمثرى وبرغموت وورد، مع خشب الصندل والمسك والفانيليا.\nمس لافيرن قاردن: كمثرى وفواكه حمراء، تتفتح على الورد والأوركيد قبل نهاية مسكية خشبية.\n\nتفاصيل المجموعة\nالفئة: مجموعة عطور نسائية.\nالملحقات: حقيبة صغيرة.\nالاستخدام: تجربة، تنويع، تنقل، سفر، إهداء.",
+   "descriptionFr": "Cinq parfums de l’univers Miss Laverne en 10 ml, avec un petit sac pour les emporter.\nLe coffret contient :\n01 | Miss Laverne Rose — 10 ml : fleurs vertes et rose sauvage, fond de vanille, musc et ambre\n02 | Miss Laverne — 10 ml : fleur d’oranger et baies, fond de musc et de tonka\n03 | Miss Laverne Bloom — 10 ml : rose, jasmin et fruits, fond de caramel, ambre et musc\n04 | Miss Laverne Extreme — 10 ml : poire, bergamote et rose, avec santal, musc et vanille\n05 | Miss Laverne Garden — 10 ml : poire et fruits rouges, rose et orchidée, fond musqué boisé\n06 | Petit sac",
    "images": [
     {
-     "file": "bakhur-trio-1.webp",
+     "file": "miss-laverne-garden-set-1.webp",
      "width": 1000,
      "height": 1250,
-     "kind": "bottle"
+     "kind": "box"
+    },
+    {
+     "file": "miss-laverne-garden-set-2.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "box"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "women",
+   "productType": "coffret"
   },
   {
-   "slug": "laverne-night-winter-and-bakhur",
-   "nameAr": "Winter Bakhur",
-   "nameLatin": "LAVERNE Winter Bakhur",
+   "slug": "laverne-crazy-musk-garden-set",
+   "nameAr": "حديقة كريزي مسك",
+   "nameLatin": "LAVERNE Crazy Musk Garden",
    "collection": null,
    "kind": "full",
-   "code": "LAV-NIGHT-WINTER-AND-BAKHUR",
+   "code": "LAV-PKG-MSK7-SF-0143",
    "sizeMl": null,
-   "description": "Sea & Bakhur The freshness of the sea meets the warmth of bakhur. Beyond the Tide by LAVERNE brings together Heritage Bakhur, Tyrant Marine, Blue Laverne Bakhur, and Little Garden for Him. From the warm, leathery character of Heritage Bakhur to the marine freshness of Tyrant Marine and the floral, resinous depth of Blue Laverne Bakhur, the collection offers a balance between freshness and warmth. Little Garden for Him completes the collection with five miniature fragrances for discovery, travel, and everyday variety. What's Inside 01 | Heritage Bakhur — 150 ml 02 | Tyrant Marine — 200 ml 03 | Blue Laverne Bakhur — 100 ml 04 | Little Garden for Him — 5 × 5 ml Heritage Bakhur — 150 ml Warm Spices, Rich Leather Heritage Bakhur opens with mandarin, white flowers, and saffron, revealing a floral heart of osmanthus, magnolia, and narcissus. Patchouli, musk, vanilla, and leather complete its wa",
-   "sourceUrl": "https://laverne.co/products/night-winter-and-bakhur",
+   "sourceUrl": "https://laverne.com/ar/qGlXVqD",
+   "sar": 227.0,
+   "sarRegular": 450.0,
+   "priceMinor": 45400,
+   "priceReason": "ثمن المالك: 227 ريال (ثمن موقع لافيرن 2026-12-25) × 2",
+   "descriptionAr": "دعي المسك يأخذكِ إلى نعومة لم تعرفيها\nمن الورد والزهور البودرية إلى المانجو والعسل ونكهة الكيك والشوكولاتة، تجمع كريزي مسك سبعة عطور بحجم 20 مل لكل منها. اختيارات صغيرة تحمل تفاصيل كثيرة، تتنقلين بينها بحسب مزاجك، وتحملين المفضّل منها في حقيبتك.\nويكمل المجموعة كريم لليدين برائحة مسك روز باودر، ليضيف إلى يومك لمسة من الورد والفواكه والمسك.\n\nتحتوي المجموعة على\n01 | مسك روز باودر — 20 مل\n02 | مسك قلوس — 20 مل\n03 | مسك شيري — 20 مل\n04 | مسك كيك — 20 مل\n05 | مسك شوكليت — 20 مل\n06 | مسك هوني — 20 مل\n07 | مسك مانجو — 20 مل\n08 | كريم لليدين برائحة مسك روز باودر — 30 مل\n\nمسك روز باودر\nورد مخملي ... تلتقي الفراولة والخوخ مع الورد، ثم تزداد التركيبة عمقًا بنعومة السوسن والجلد السويدي والمسك.\n\nمسك قلوس\nغيمة فانيليا\nزهور تلتف حول الفانيليا والتونكا، وتستقر على المسك الأبيض والهليوتروب بلمسة بودرية.\n\nمسك شيري\nتوت يتفتح ...\nإشراقة من توت العليق والحمضيات، يتبعها قلب زهري وقاعدة حلوة من الفانيليا والمسك والتونكا.\n\nمسك كيك\nدفء البرالين\nفاكهة ناضجة تلتقي بحليب جوز الهند والياسمين والكاكاو، قبل نهاية غنية بالفانيليا والبرالين والتونكا.\n\nمسك شوكليت\nفانيليا مخفوقة\nتركيبة مستوحاة من الحلوى، تبدأ بالكاكاو والزبدة، وتكشف عن البسكويت والحليب والسكر، ثم تحتضنها الفانيليا والكريمة المخفوقة وخشب الصندل.\n\nمسك هوني\nرحيق مخملي ...\nدفء البندق والعنبر يلتقي بالعسل وزهرة العسلة والأوركيد، فوق قاعدة من المسك والفانيليا والأخشاب العنبرية والبنزوين.\n\nمسك مانجو\nمانجو حريرية\nمانجو وخوخ وبرتقال في افتتاحية فاكهية، تليها زهور اللوتس وزنبق الماء وتوت العليق، وصولًا إلى قاعدة من المسك الأبيض وجوز الهند والأخشاب.\n\nكريم لليدين — مسك روز باودر\nلمسة عطرية تكمل المجموعة برائحة مسك روز باودر؛ تتناغم فيها الفراولة والخوخ والورد مع السوسن والجلد السويدي والمسك. استخدميه مع العطر الموافق له لتكرار الرائحة في تفاصيل يومك.\n\nسبع روائح في متناولك\nزهور وبودرة، فاكهة وحلوى… مجموعة تمنحك مساحة للاكتشاف، بأحجام مناسبة للحقيبة والتنقل، لكِ أو للإهداء.",
+   "descriptionFr": "Sept parfums Crazy Musk en 20 ml et une crème pour les mains, des roses poudrées à la mangue, au miel, au gâteau et au chocolat.\nLe coffret contient :\n01 | Musk Rose Powder — 20 ml\n02 | Musk Gloss — 20 ml\n03 | Musk Cherry — 20 ml\n04 | Musk Cake — 20 ml\n05 | Musk Chocolate — 20 ml\n06 | Musk Honey — 20 ml\n07 | Musk Mango — 20 ml\n08 | Crème pour les mains Musk Rose Powder — 30 ml",
    "images": [
     {
-     "file": "night-winter-and-bakhur-1.webp",
+     "file": "crazy-musk-garden-set-1.webp",
      "width": 1000,
      "height": 1250,
-     "kind": "bottle"
-    }
-   ],
-   "demoPriceMinor": 59000
-  },
-  {
-   "slug": "laverne-bukhur-trio",
-   "nameAr": "Bukhur Duo and The Box",
-   "nameLatin": "LAVERNE Bukhur Duo and The Box",
-   "collection": null,
-   "kind": "full",
-   "code": "LAV-BUKHUR-TRIO",
-   "sizeMl": null,
-   "description": "Warmth Meets Freshness The depth of bakhur, the warmth of woods, and a refreshing escape. The Bakhur Journey by LAVERNE brings together LA'DOR Bakhur 200 ml, Blue Laverne Bakhur 100 ml, and six miniature summer fragrances. From the aromatic spices and coffee of LA'DOR Bakhur to the floral and resinous depth of Blue Laverne Bakhur, the collection explores two distinct expressions of bakhur. Six miniature fragrances complete the collection, offering additional choices for everyday wear, travel, and discovery. What's Inside 01 | LA'DOR Bakhur — 200 ml 02 | Blue Laverne Bakhur — 100 ml 03 | Summer Fragrance Collection — 6 × 10 ml LA'DOR Bakhur — 200 ml Aromatic Spices, Coffee & Woods LA'DOR Bakhur opens with a combination of citrus, pear, and aromatic spices, revealing a heart of juniper, jasmine, orange rose, and coffee. Leathery woods, cedarwood, patchouli, guaiac wood, and musk create a w",
-   "sourceUrl": "https://laverne.co/products/bukhur-trio",
-   "images": [
+     "kind": "box"
+    },
     {
-     "file": "bukhur-trio-1.webp",
+     "file": "crazy-musk-garden-set-2.webp",
      "width": 1000,
-     "height": 1250,
-     "kind": "bottle"
+     "height": 1000,
+     "kind": "lifestyle"
+    },
+    {
+     "file": "crazy-musk-garden-set-3.webp",
+     "width": 1000,
+     "height": 1000,
+     "kind": "lifestyle"
     }
    ],
-   "demoPriceMinor": 59000
+   "gender": "women",
+   "productType": "coffret"
   }
  ]
 }
