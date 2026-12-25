@@ -345,3 +345,25 @@ export async function returnToLot(sql: Sql, actor: Actor, i: { skuId: number; lo
   await writeMovement(sql, actor, { type: 'return', skuId: i.skuId, lotId: i.lotId, qty: i.qty, toLocationId: await locationId(sql, i.branchId, i.locationCode),
     unitCostMinor: i.unitCostMinor, refType: i.refType, refId: i.refId, branchId: i.branchId, reason: i.reason });
 }
+
+/** Stock on hand whose purchase cost is unknown (entered at 0, as from the previous store): it shows as pure profit when sold. */
+export async function missingCosts(sql: Sql, actor: Actor) {
+  requirePerm(actor, 'catalog.cost.view');
+  const rows = await sql`SELECT s.id, s.code, s.size_ml, s.price_minor, COALESCE(p.name_latin, s.name_fr, s.code) AS name, br.name_ar AS brand, SUM(b.qty) AS qty
+    FROM stock_balances b JOIN inventory_lots l ON l.id = b.lot_id JOIN skus s ON s.id = b.sku_id LEFT JOIN products p ON p.id = s.product_id LEFT JOIN brands br ON br.id = p.brand_id
+    WHERE b.qty > 0 AND l.unit_cost_minor = 0 AND NOT s.is_test_fixture GROUP BY s.id, p.name_latin, br.name_ar, br.sort ORDER BY br.sort, name, s.id`;
+  return rows.map((r) => ({ id: Number(r.id), code: r.code as string, name: r.name as string, brand: r.brand as string | null, sizeMl: r.size_ml == null ? null : Number(r.size_ml), priceMinor: r.price_minor == null ? null : n(r.price_minor), qty: Number(r.qty) }));
+}
+
+/** Give that stock its real purchase cost. Only lots with no cost are touched; past sales and movements are never rewritten. */
+export async function setMissingCost(sql: Sql, actor: Actor, i: { skuId: number; unitCostMinor: number }) {
+  requirePerm(actor, 'catalog.cost.view'); requirePerm(actor, 'inventory.receive');
+  if (!(i.unitCostMinor > 0)) throw invalid('bad_cost', 'أدخل ثمن شراء أكبر من صفر');
+  const lots = await sql`UPDATE inventory_lots l SET unit_cost_minor = ${i.unitCostMinor} WHERE l.sku_id = ${i.skuId} AND l.unit_cost_minor = 0
+    AND EXISTS (SELECT 1 FROM stock_balances b WHERE b.lot_id = l.id AND b.qty > 0) RETURNING l.id`;
+  if (!lots.length) throw conflict('cost_known', 'ثمن الشراء ديال هاد الستوك مسجل من قبل');
+  const [avg] = await sql`SELECT ROUND(SUM(b.qty * l.unit_cost_minor) / NULLIF(SUM(b.qty), 0)) AS c FROM stock_balances b JOIN inventory_lots l ON l.id = b.lot_id WHERE b.sku_id = ${i.skuId} AND b.qty > 0`;
+  await sql`UPDATE skus SET cost_minor = ${n(avg.c)}, updated_at = now() WHERE id = ${i.skuId}`;
+  await audit(sql, actor, 'inventory.set_missing_cost', 'sku', i.skuId, { before: { unitCostMinor: 0 }, after: { unitCostMinor: i.unitCostMinor, lots: lots.map((l) => Number(l.id)) } });
+  return { lots: lots.length };
+}

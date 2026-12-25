@@ -22,7 +22,7 @@ async function main() {
     await t`INSERT INTO user_roles (user_id, role_id, branch_id) SELECT ${u.id}, id, NULL FROM roles WHERE code = 'owner'`;
     await audit(t, systemActor(), 'user.create_owner', 'user', Number(u.id), { after: { email: email.toLowerCase() } });
   });
-  console.log(`Owner created: ${email.toLowerCase()}\nTemporary password (shown once, change it after first sign-in): ${password}\nSign in at /admin/login — two-step verification will be set up on first sign-in.`);
+  console.log(`Owner created: ${email.toLowerCase()}\nTemporary password (shown once, change it after first sign-in): ${password}\nSign in at /admin/login.`);
   await sql.end();
 }
 main().catch((e) => { console.error(e.message); process.exit(1); });

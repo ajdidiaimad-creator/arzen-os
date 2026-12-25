@@ -255,6 +255,7 @@ export const ROUTES: Record<string, Route> = {
   // ======================= inventory =======================
   'POST admin/inventory/receive': { who: 'staff', schema: z.object({ skuId: id, branchId: id, qty: z.coerce.number().positive(), unitCostMinor: minor, reason: z.string().min(3).max(200) }),
     run: (c, b) => inv.receive(c.sql, c.staff, { skuId: b.skuId, branchId: b.branchId, qty: b.qty, unitCostMinor: b.unitCostMinor, refType: 'manual_receipt', refId: b.reason, locationKind: 'sellable' }) },
+  'POST admin/inventory/cost': { who: 'staff', schema: z.object({ skuId: id, unitCostMinor: minor }), run: (c, b) => inv.setMissingCost(c.sql, c.staff, b) },
   'POST admin/inventory/transfer': { who: 'staff', schema: z.object({ fromBranchId: id, toBranchId: id, lines: z.array(z.object({ skuId: id, qty: z.coerce.number().int().positive() })).min(1) }), run: (c, b) => inv.createTransfer(c.sql, c.staff, b) },
   'POST admin/inventory/count/open': { who: 'staff', schema: z.object({ branchId: id }), run: (c, b) => inv.openCount(c.sql, c.staff, b.branchId) },
 

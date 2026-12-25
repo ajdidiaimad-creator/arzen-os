@@ -146,11 +146,12 @@ export async function codReceivableReport(sql: Sql, actor: Actor) {
 /** What the storefront tells shoppers up front: cheapest delivery fee, the free-delivery threshold and delivery time, all from the
  * active zones the owner set in the back-office (nothing hard-coded). */
 export async function publicDeliveryInfo(sql: Sql) {
-  const [r] = await sql`SELECT MIN(price_minor) AS from_minor, MIN(free_threshold_minor) AS free_over, MAX(free_threshold_minor) AS free_over_max,
+  const [r] = await sql`SELECT MIN(price_minor) AS from_minor, MIN(free_threshold_minor) AS free_over, MAX(free_threshold_minor) AS free_over_max, COUNT(free_threshold_minor)::int AS free_zones,
       MIN(eta_days_min) AS eta_min, MAX(eta_days_max) AS eta_max, COUNT(*)::int AS zones, bool_or(cod_available) AS cod
     FROM delivery_zones WHERE active AND method = 'standard'`;
   if (!r || !r.zones) return null;
   return { fromMinor: r.from_minor != null ? Number(r.from_minor) : null,
-    freeOverMinor: r.free_over != null && Number(r.free_over) === Number(r.free_over_max) ? Number(r.free_over) : null,
+    // promised only when every city has it, with the same amount
+    freeOverMinor: r.free_over != null && r.free_zones === r.zones && Number(r.free_over) === Number(r.free_over_max) ? Number(r.free_over) : null,
     etaMin: r.eta_min != null ? Number(r.eta_min) : null, etaMax: r.eta_max != null ? Number(r.eta_max) : null, cod: !!r.cod };
 }

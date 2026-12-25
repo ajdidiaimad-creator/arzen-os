@@ -7,7 +7,7 @@ import * as OTPAuth from 'otpauth';
 import QRCode from 'qrcode';
 import { timingSafeEqual } from 'node:crypto';
 import type { Sql } from '../core/db';
-import { getSql } from '../core/db';
+import { durableSql } from '../core/db';
 import type { Actor } from '../core/actor';
 import { loadStaffActor, customerActor, guestActor, requirePerm } from '../core/actor';
 import { audit } from '../core/audit';
@@ -61,7 +61,7 @@ export async function staffLogin(sql: Sql, i: { email: string; password: string;
   if (!ok) {
     const fails = Number(u.failed_logins) + 1;
     const lock = fails >= sec.login_max_attempts ? new Date(clock.now().getTime() + 15 * 60000) : null;
-    const durable = getSql(); // persists although this request fails
+    const durable = durableSql(); // persists although this request fails
     await durable`UPDATE users SET failed_logins = ${lock ? 0 : fails}, locked_until = ${lock} WHERE id = ${u.id}`;
     await durable`INSERT INTO audit_logs (actor_user_id, actor_kind, action, entity, entity_id, ip, after) VALUES (${u.id}, 'staff', 'auth.login_failed', 'user', ${String(u.id)}, ${i.ip ?? null}, ${durable.json({ attempts: fails })})`;
     if (lock) await durable`INSERT INTO security_alerts (kind, subject_user_id, evidence) VALUES ('account_locked', ${u.id}, ${durable.json({ ip: i.ip ?? null, attempts: fails })})`;
@@ -123,7 +123,7 @@ export async function mfaVerify(sql: Sql, token: string, code: string, ip?: stri
   if (!u.mfa_secret_enc) throw conflict('mfa_not_setup', 'فعّل المصادقة الثنائية أولًا');
   const delta = totp(decryptSecret(u.mfa_secret_enc), u.email).validate({ token: String(code ?? '').replace(/\s/g, ''), window: 1, timestamp: clock.now().getTime() });
   if (delta === null) {
-    await audit(getSql(), { kind: 'staff', userId: Number(s.user_id), permissions: new Set(), branchScope: new Map(), ip }, 'auth.mfa_failed', 'user', Number(s.user_id), {});
+    await audit(durableSql(), { kind: 'staff', userId: Number(s.user_id), permissions: new Set(), branchScope: new Map(), ip }, 'auth.mfa_failed', 'user', Number(s.user_id), {});
     throw new AppError('bad_mfa', 'رمز التحقق غير صحيح', 401);
   }
   await sql`UPDATE users SET mfa_enabled = true WHERE id = ${s.user_id}`;

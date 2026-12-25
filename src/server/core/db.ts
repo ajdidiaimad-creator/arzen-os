@@ -5,6 +5,8 @@ export type Sql = postgres.Sql<Record<string, unknown>> | postgres.TransactionSq
 declare global {
   // eslint-disable-next-line no-var
   var __arzenSql: postgres.Sql | undefined;
+  // eslint-disable-next-line no-var
+  var __arzenDurable: postgres.Sql | undefined;
 }
 
 export function getSql(): postgres.Sql {
@@ -20,6 +22,20 @@ export function getSql(): postgres.Sql {
     });
   }
   return globalThis.__arzenSql;
+}
+
+/**
+ * A small separate pool for writes that must survive a rolled-back request (rate limits, failed sign-ins, OTP attempts).
+ * They run while the request already holds a connection of the main pool: taking a second one from the same pool freezes the
+ * whole store as soon as enough of these requests arrive together, each waiting for a connection the others hold.
+ */
+export function durableSql(): postgres.Sql {
+  if (!globalThis.__arzenDurable) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error('DATABASE_URL is not configured');
+    globalThis.__arzenDurable = postgres(url, { max: 3, idle_timeout: 20, onnotice: () => {}, transform: { undefined: null } });
+  }
+  return globalThis.__arzenDurable;
 }
 
 /** Run fn in a transaction (or reuse the given transaction). Retries serialization failures/deadlocks. */

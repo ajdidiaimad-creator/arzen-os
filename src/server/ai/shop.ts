@@ -56,9 +56,33 @@ async function searchTool(sql: Sql, input: any) {
   return cards.filter((c) => c.inStock).slice(0, 8);
 }
 
-/** Fallback without AI: catalog search on the message text. */
+const MEN = /(رجال|راجل|للرجل|\bhommes?\b|\bmen\b|\bman\b|\bhim\b)/i;
+const WOMEN = /(نسائ|نسوي|للنسا|للمرأ|مراتي|لمرتي|زوجتي|\bfemmes?\b|\bwom[ae]n\b|\bher\b|\belle\b)/i;
+/** A budget needs a word or a currency next to the number, so «100ml» or a perfume named with a number is not read as one. */
+const BUDGET = /(?:تحت|أقل من|اقل من|حتى ل?|ماكس|moins de|sous|under|below|max|<)\s*(\d{2,5})|(\d{2,5})\s*(?:درهم|دراهم|dhs?\b|mad\b)/i;
+
+/** What a sentence says in plain words: for whom, the budget, the houses named. */
+export async function readWish(sql: Sql, message: string) {
+  const m = BUDGET.exec(message), budget = m ? Number(m[1] ?? m[2]) : null;
+  const text = catalog.normalizeText(message);
+  const brands = (await sql`SELECT slug, name_ar, name_latin, name_fr, synonyms FROM brands WHERE published ORDER BY sort, id`)
+    .filter((b) => [b.name_ar, b.name_latin, b.name_fr, ...(b.synonyms ?? [])].map((x) => catalog.normalizeText(String(x ?? ''))).some((x) => x.length > 2 && (' ' + text).match(new RegExp(`(^|[\\s,،؟?!.])[وبلف]?(ال)?${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[\\s,،؟?!.])`)))).map((b) => b.slug as string);
+  return { gender: WOMEN.test(message) ? 'women' : MEN.test(message) ? 'men' : undefined, maxPrice: budget ? budget * 100 : undefined, brands };
+}
+
+/** Fallback without AI: the wish read from the sentence (for whom, budget, house), otherwise a catalog search on its text. */
 async function fallback(sql: Sql, message: string, lang: 'ar' | 'fr' | 'en'): Promise<ShopReply> {
-  const cards = (await catalog.search(sql, message, { limit: 6 })).products.filter((c: any) => c.inStock) as Card[];
+  const w = await readWish(sql, message);
+  let cards: Card[] = [];
+  if (w.gender || w.maxPrice || w.brands.length) {
+    const pick = async (gender?: string, brand?: string) => (await catalog.listProducts(sql, { gender, brand, maxPrice: w.maxPrice, inStock: true, sort: 'best' } as any)).items as Card[];
+    const per = w.brands.length > 1 ? Math.ceil(6 / w.brands.length) : 6;
+    for (const b of w.brands.length ? w.brands.slice(0, 3) : [undefined]) {
+      // perfumes made for them first, then the ones made for everyone
+      const found = w.gender ? [...(await pick(w.gender, b)), ...(await pick('unisex', b))] : await pick(undefined, b);
+      cards.push(...found.slice(0, per));
+    }
+  } else cards = (await catalog.search(sql, message, { limit: 6 })).products.filter((c: any) => c.inStock) as Card[];
   const answer = cards.length
     ? (lang === 'en' ? 'Here are the available perfumes that match your search:' : lang === 'fr' ? 'Voici les parfums disponibles qui correspondent à votre recherche :' : 'هذه العطور المتوفرة التي تطابق بحثك:')
     : (lang === 'en' ? 'I could not find a matching perfume. Try the “Discover your taste” quiz or talk to our team.' : lang === 'fr' ? "Je n'ai pas trouvé de parfum correspondant. Essayez le quiz « Découvrez votre goût » ou parlez à notre équipe." : 'ما لقيتش عطر مطابق. جرّب «اكتشف ذوقك» أو تواصل مع فريقنا.');

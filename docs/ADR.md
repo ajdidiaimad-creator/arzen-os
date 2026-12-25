@@ -634,3 +634,11 @@ The server already ran the owner's previous store (Docker, with its own catalogu
 - A bottle whose cost the old store did not know enters at cost 0 and is counted in the report, so profit on it is overstated until the owner records the cost.
 - Old addresses (`/ar/products/…`, `/fr/brands/…`) are redirected by `deploy/oracle/old-store-redirects.caddy`, placed in `/etc/caddy/extra/`, which updates keep. The redirects are temporary (302) until the switch has settled, so going back to the old store stays possible.
 - `scripts/import-old-pages.ts` publishes the owner's own delivery, returns, privacy, terms, about, contact, authenticity and FAQ texts word for word, and never over a page already published here. Page text blocks now hold up to 20,000 characters and an English version; the footer's delivery link points to `/page/delivery`.
+
+## ADR-115 — First check of the live store
+- Counters that must survive a refused request (rate limits, failed sign-ins, codes) use their own small database pool. They shared the main one while the request already held a connection, so about ten sign-ins at the same moment froze the whole store until a restart.
+- The till also lists registers of the online branch. After ADR-114 the only register is there, and the till could not be opened.
+- Free delivery is promised on the site only when every active city has it, with the same amount.
+- «المخزون › ثمن الشراء الناقص» gives stock that arrived at cost 0 its real purchase cost, once, with an audit line. Past sales are not rewritten. The finance page says how many bottles still lack one.
+- Without an AI key, «اسألنا» reads for whom, the budget and the houses named in the sentence instead of searching the sentence as a name.
+- Phone-code sign-in says it is not available yet when no SMS/WhatsApp provider is connected, instead of asking for a code that never arrives.

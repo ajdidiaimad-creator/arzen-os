@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireStaff } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
 import { moroccoDay } from '@/server/core/clock';
+import { missingCosts } from '@/server/inventory/service';
 import * as finance from '@/server/finance/service';
 import { Act, Btn, ExportCsv } from '@/components/admin/Act';
 import { Table, Section, Tabs, mad, day, dt } from '@/components/admin/ui';
@@ -36,8 +37,10 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
 }
 async function PL({ actor, sql, from, to }: any) {
   const pl = await finance.profitAndLoss(sql, actor, { from, to });
+  const noCost = can(actor, 'catalog.cost.view') ? (await missingCosts(sql, actor)).reduce((s, r) => s + r.qty, 0) : 0;
   return (
     <Section title={`الأرباح والخسائر ${from} → ${to}`} actions={<form className="row"><input type="hidden" name="tab" value="pl" /><input className="input" type="date" name="from" defaultValue={from} /><input className="input" type="date" name="to" defaultValue={to} /><button className="btn btn-outline btn-sm">عرض</button></form>}>
+      {noCost > 0 && <div className="alert alert-warn">{noCost} قطعة فالستوك بلا ثمن الشراء، وملي كتتباع كيبان ثمنها كامل كأنه ربح. <Link href="/admin/inventory?tab=cost">دخل ثمن الشراء ←</Link></div>}
       <div className="kpis">
         {[['صافي المبيعات', pl.netSalesMinor], ['تكلفة البضاعة', pl.cogsMinor], ['الربح الإجمالي', pl.grossProfitMinor], ['المصاريف التشغيلية', pl.operatingExpensesMinor], ['صافي الربح', pl.netProfitMinor]].map(([l, v]) => <div key={l as string} className="kpi"><div className="l">{l}</div><div className="v" style={{ color: Number(v) < 0 ? 'var(--danger)' : undefined }}>{mad(v as number)}</div></div>)}
       </div>

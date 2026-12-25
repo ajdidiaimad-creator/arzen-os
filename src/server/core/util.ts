@@ -37,6 +37,6 @@ export async function saveIdempotentResponse(sql: import('./db').Sql, scope: str
  * because the request fails. They are written on a separate autocommitted connection.
  */
 export async function rateLimitDurable(bucket: string, limit: number, windowSeconds: number): Promise<boolean> {
-  const { getSql } = await import('./db');
-  return rateLimit(getSql(), bucket, limit, windowSeconds);
+  const { durableSql } = await import('./db');
+  return rateLimit(durableSql(), bucket, limit, windowSeconds);
 }

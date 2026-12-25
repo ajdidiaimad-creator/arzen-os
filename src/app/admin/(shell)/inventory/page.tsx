@@ -17,7 +17,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1>المخزون والفروع</h1>
-      <Tabs base="/admin/inventory" current={tab} tabs={[['stock', 'الرصيد'], ['receive', 'استلام'], ['transfers', 'التحويلات'], ['counts', 'الجرد'], ['moves', 'الحركات'], ['value', 'قيمة المخزون']]} />
+      <Tabs base="/admin/inventory" current={tab} tabs={[['stock', 'الرصيد'], ['receive', 'استلام'], ['transfers', 'التحويلات'], ['counts', 'الجرد'], ['moves', 'الحركات'], ['value', 'قيمة المخزون'], ...(can(actor, 'catalog.cost.view') ? [['cost', 'ثمن الشراء الناقص'] as [string, string]] : [])]} />
       {tab === 'stock' && <StockTab actor={actor} sql={sql} q={sp.q} low={!!sp.low} />}
       {tab === 'receive' && can(actor, 'inventory.receive') && <Section title="استلام يدوي (بدون أمر شراء)">
         <p className="muted" style={{ fontSize: 13 }}>للبضاعة المستوردة استعمل «الموردون والاستيراد» لتوزيع تكاليف الشحن والجمارك على التكلفة الحقيقية.</p>
@@ -28,6 +28,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
       {tab === 'moves' && <Section title="سجل حركات SKU" actions={<form className="row"><input type="hidden" name="tab" value="moves" /><select className="input" name="sku" defaultValue={sp.sku ?? ''}>{sOpts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><button className="btn btn-outline btn-sm">عرض</button></form>}>
         {sp.sku ? <Table rows={(await inv.history(sql, Number(sp.sku))) as any[]} cols={[['الوقت', (m) => dt(m.created_at ?? m.at)], 'type', ['الكمية', (m) => Number(m.qty)], ['من', (m) => m.from_code ?? '—'], ['إلى', (m) => m.to_code ?? '—'], ['الدفعة', (m) => m.lot_code ?? '—'], ['المرجع', (m) => `${m.ref_type ?? ''} ${m.ref_id ?? ''}`], ['السبب', (m) => m.reason ?? '']]} /> : <p className="muted">اختر SKU</p>}
       </Section>}
+      {tab === 'cost' && can(actor, 'catalog.cost.view') && <CostTab actor={actor} sql={sql} />}
       {tab === 'value' && can(actor, 'catalog.cost.view') && <Section title="قيمة المخزون بالتكلفة (FIFO)">
         {await Promise.all(branches.map(async (b) => { const v = await inv.valuation(sql, Number(b.id)); return <div key={b.id}><b>{b.name_ar}</b><Table rows={Object.entries(v).map(([kind, x]) => ({ kind, ...x }))} cols={[['الموقع', (r) => r.kind], ['الكمية', (r) => Number(r.qty)], ['القيمة', (r) => mad(r.valueMinor)]]} /></div>; }))}
       </Section>}
@@ -40,6 +41,16 @@ async function StockTab({ actor, sql, q, low }: any) {
   return (
     <Section title={low ? 'مخزون منخفض' : 'الرصيد حسب الفرع'} actions={<form className="row"><input className="input" name="q" defaultValue={q} placeholder="SKU أو اسم" /><label className="check"><input type="checkbox" name="low" value="1" defaultChecked={low} /> المنخفض فقط</label><button className="btn btn-outline btn-sm">عرض</button></form>}>
       <Table rows={rows} cols={[['SKU', (r) => <Link href={`/admin/inventory?tab=moves&sku=${r.id}`}>{r.code}</Link>], 'name', 'branch', ['قابل للبيع', (r) => Number(r.sellable)], ['محجوز', (r) => r.reserved], ['متاح', (r) => <b style={{ color: r.low ? 'var(--danger)' : undefined }}>{r.available}</b>], ['مواقع أخرى', (r) => Number(r.other)]]} empty="لا يوجد مخزون مسجل بعد" />
+    </Section>
+  );
+}
+async function CostTab({ actor, sql }: any) {
+  const rows = await inv.missingCosts(sql, actor);
+  return (
+    <Section title={`ستوك بلا ثمن الشراء: ${rows.reduce((s, r) => s + r.qty, 0)} قطعة`}>
+      <p className="muted" style={{ fontSize: 13 }}>دخل بشحال شريتي القطعة الوحدة. من بعد، الربح ديال المبيعات الجاية كيتحسب صحيح. المبيعات اللي دازت ما كيتبدلوش.</p>
+      <Table empty="كل الستوك عندو ثمن الشراء ✓" rows={rows} cols={[['العطر', (r) => <><b>{r.name}</b>{r.sizeMl ? ` · ${r.sizeMl}ml` : ''} <small className="muted">{r.code}</small></>], ['الدار', (r) => r.brand ?? '—'], ['القطع', (r) => r.qty], ['ثمن البيع', (r) => mad(r.priceMinor)],
+        ['ثمن الشراء للقطعة (درهم)', (r) => can(actor, 'inventory.receive') ? <Act key={r.id} route="admin/inventory/cost" fixed={{ skuId: r.id }} label="حفظ" kind="outline" inline fields={[{ name: 'unitCostMinor', label: `ثمن الشراء ديال ${r.name}`, type: 'money', required: true }]} /> : '—']]} />
     </Section>
   );
 }

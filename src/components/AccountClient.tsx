@@ -16,6 +16,8 @@ export function OtpLogin({ lang, devVisible }: { lang: Lang; devVisible: boolean
     e.preventDefault(); setErr(null); setBusy(true);
     try {
       const r = await api('POST', 'auth/otp/start', { phone });
+      // no SMS/WhatsApp provider connected yet: no code can arrive, so do not ask for one
+      if (!r.sent && !(devVisible && r.devCode)) { setErr(lang === 'ar' ? 'الدخول برمز الهاتف مازال ما تفعلش. تقدر تطلب بلا حساب، وتتبع طلبك من «تتبع الطلب».' : lang === 'en' ? 'Sign-in by phone code is not available yet. You can order without an account and follow your order from “Track order”.' : 'La connexion par code n’est pas encore disponible. Vous pouvez commander sans compte et suivre votre commande depuis « Suivi de commande ».'); return; }
       setStep('code');
       setInfo(r.sent ? (lang === 'ar' ? 'أرسلنا لك رمزًا' : (lang === 'en' ? 'Code sent' : 'Code envoyé')) : `${r.provider}${devVisible && r.devCode ? ` — ${lang === 'ar' ? 'رمز بيئة الاختبار' : (lang === 'en' ? 'code (test)' : 'code (test)')}: ${r.devCode}` : ''}`);
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }

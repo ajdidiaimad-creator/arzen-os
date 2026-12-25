@@ -129,8 +129,8 @@ export async function verifyOtp(sql: Sql, phone: string, code: string, purpose: 
   const [o] = await sql`SELECT * FROM otp_codes WHERE phone_e164 = ${e164} AND purpose = ${purpose} AND consumed_at IS NULL AND expires_at > ${clock.now()} ORDER BY id DESC LIMIT 1`;
   if (!o || o.attempts >= 5) return false;
   if (o.code_hash !== sha256(e164 + code)) {
-    const { getSql } = await import('../core/db');
-    await getSql()`UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ${o.id}`; // durable: survives the failed request
+    const { durableSql } = await import('../core/db');
+    await durableSql()`UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ${o.id}`; // durable: survives the failed request
     return false;
   }
   const used = await sql`UPDATE otp_codes SET consumed_at = ${clock.now()} WHERE id = ${o.id} AND consumed_at IS NULL AND attempts < 5 RETURNING id`;

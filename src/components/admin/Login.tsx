@@ -1,17 +1,20 @@
 'use client';
 /** Staff sign-in with mandatory TOTP for privileged roles (R31). */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../api';
 import { useStaffApi } from './Act';
 
-export function StaffLogin({ mfaInitially, pendingCsrf }: { mfaInitially: boolean; pendingCsrf: string | null }) {
+export function StaffLogin({ mfaInitially, enrolled = true, pendingCsrf }: { mfaInitially: boolean; enrolled?: boolean; pendingCsrf: string | null }) {
   const router = useRouter();
-  const [step, setStep] = useState<'login' | 'mfa' | 'setup'>(mfaInitially ? 'mfa' : 'login');
+  const [step, setStep] = useState<'login' | 'mfa' | 'setup'>(mfaInitially ? (enrolled ? 'mfa' : 'setup') : 'login');
   const [qr, setQr] = useState<{ qrDataUrl?: string; secret?: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [csrf, setCsrf] = useState<string | null>(pendingCsrf);
+  const [show, setShow] = useState(false);
+  // the page was reloaded before the QR code was scanned: show it again instead of asking for a code nobody can have yet
+  useEffect(() => { if (mfaInitially && !enrolled) api('POST', 'auth/mfa/setup', {}, pendingCsrf).then(setQr, (x) => setErr(x.message)); }, [mfaInitially, enrolled, pendingCsrf]);
   async function login(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setErr(null);
     const f = new FormData(e.currentTarget);
@@ -36,7 +39,8 @@ export function StaffLogin({ mfaInitially, pendingCsrf }: { mfaInitially: boolea
       {step === 'login' ? (
         <form className="stack" onSubmit={login}>
           <label className="field">البريد الإلكتروني<input className="input" name="email" type="email" required autoComplete="username" dir="ltr" /></label>
-          <label className="field">كلمة المرور<input className="input" name="password" type="password" required autoComplete="current-password" dir="ltr" /></label>
+          <label className="field">كلمة المرور<input className="input" name="password" type={show ? 'text' : 'password'} required autoComplete="current-password" dir="ltr" /></label>
+          <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> بيّن كلمة المرور</label>
           <button className="btn btn-gold" disabled={busy}>{busy ? '…' : 'دخول'}</button>
         </form>
       ) : (

@@ -4,14 +4,14 @@ import { PosApp } from '@/components/pos/PosApp';
 export const metadata = { title: 'ARZEN POS', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
-/** Point of sale. Registers are limited to the branches where this user may sell; one open shift per user. */
+/** Point of sale. A register may belong to a shop or to the online branch (one stock sold both ways, as after ADR-114). Registers are limited to the branches where this user may sell; one open shift per user. */
 export default async function Pos() {
   const { actor, csrf, sql } = await requireStaff('pos.sell');
   const scope = actor.branchScope.get('pos.sell') ?? actor.branchScope.get('*') ?? null;
   const [open] = await sql`SELECT s.id, s.opened_at, r.name AS register, b.name_ar AS branch FROM shifts s JOIN registers r ON r.id = s.register_id JOIN branches b ON b.id = s.branch_id
     WHERE s.user_id = ${actor.userId ?? 0} AND s.status = 'open' ORDER BY s.id DESC LIMIT 1`;
   const registers = await sql`SELECT r.id, r.name, b.name_ar AS branch FROM registers r JOIN branches b ON b.id = r.branch_id
-    WHERE r.active AND b.active AND b.kind = 'store' ${scope ? sql`AND b.id = ANY(${scope})` : sql``}
+    WHERE r.active AND b.active AND b.kind IN ('store', 'online') ${scope ? sql`AND b.id = ANY(${scope})` : sql``}
       AND NOT EXISTS (SELECT 1 FROM shifts s WHERE s.register_id = r.id AND s.status = 'open') ORDER BY b.id, r.id`;
   const brands = await sql`SELECT b.slug, b.name_ar, b.name_latin, m.storage_key AS logo FROM brands b LEFT JOIN media m ON m.id = b.logo_media_id
     WHERE b.published AND EXISTS (SELECT 1 FROM products p JOIN skus s ON s.product_id = p.id WHERE p.brand_id = b.id AND p.status = 'published' AND s.status = 'active' AND s.channel_pos) ORDER BY b.sort, b.id`;
