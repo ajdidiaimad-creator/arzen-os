@@ -13,7 +13,7 @@ export const HOME_SECTIONS = [
   { key: 'moods', label: 'اكتشف عالمك العطري', hint: 'جاذبية، هيبة، انتعاش بالصور', icon: 'lab', manage: 'edit' },
   { key: 'best', label: 'الأكثر طلبا', hint: 'كيتحسبو من المبيعات الحقيقية', icon: 'trend', manage: '/admin/catalog' },
   { key: 'notes', label: 'تسوق حسب النوتة', hint: 'زهور، فانيلا، عنبر، مسك… من النوتات المسجلة', icon: 'lab', manage: '/admin/catalog' },
-  { key: 'quiz', label: 'الشخصية العطرية ف60 ثانية', hint: 'دعوة لاختبار الذوق', icon: 'lab', manage: null },
+  { key: 'quiz', label: 'شنو هي شخصيتك العطرية؟', hint: 'اختبار 4 أسئلة فوق بصمة كتلوّن، والنتيجة من النوتات المسجلة', icon: 'lab', manage: null },
   { key: 'day', label: 'عطر النهار', hint: 'عطر كيتبدل كل نهار', icon: 'flash', manage: '/admin/promotions' },
   { key: 'genders', label: 'تسوق حسب الفئة', hint: 'نسائي، للجنسين، رجالي', icon: 'catalog', manage: '/admin/catalog' },
   { key: 'brands', label: 'تسوق حسب الدار', hint: 'لوغوهات الديور', icon: 'catalog', manage: '/admin/catalog?tab=brands' },

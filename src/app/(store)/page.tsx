@@ -34,6 +34,8 @@ import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
 import { ShopNotes, WinterScene, ShopGenders } from '@/components/HomeSections';
 import { shopFacets, winterTrio } from '@/server/storefront/home-sections';
+import { ScentQuiz } from '@/components/ScentQuiz';
+import { quizPool } from '@/server/match/home-quiz';
 import { tr } from '@/lib/en';
 import { alternatesFor, withLang } from '@/lib/seo';
 
@@ -76,6 +78,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const [delivery, reviews, scenes] = await Promise.all([publicDeliveryInfo(sql), latestReviews(sql), heroScenes(sql)]);
   const on = (k: string) => layout.sections.some((x) => x.key === k && x.on);
   const facets = on('notes') || on('genders') ? await shopFacets(sql) : null;
+  const pool = on('quiz') ? await quizPool(sql) : [];
   const trio = on('winter') ? await winterTrio(sql, layout.winter) : [];
   const season = seasonQ === 'all' || seasonQ === 'winter' ? seasonQ : layout.season; // ?season= previews the other look
   const mad = (m: number) => (m / 100).toLocaleString('en-US');
@@ -172,7 +175,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
     </>),
     // ADR-103: three quiet editorial sections from the owner's plan; only facts the store really offers
-    quiz: (
+    // ADR-110: the test itself on a fingerprint; with too few documented perfumes to answer with, the plain invitation to /match stays
+    quiz: pool.length >= 3 ? <ScentQuiz pool={pool} lang={lang} /> : (
       <section className="container a-sec hz">
         <div className="hz-in" data-reveal>
           <span className="hz-k">{ar ? '60 ثانية' : (lang === 'en' ? '60 seconds' : '60 secondes')}</span>
