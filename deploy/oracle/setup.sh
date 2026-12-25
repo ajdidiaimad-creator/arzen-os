@@ -119,7 +119,7 @@ EOF
   systemctl enable -q arzen-web arzen-worker arzen-backup.timer
   systemctl restart arzen-web arzen-worker; systemctl start arzen-backup.timer
   systemctl enable -q caddy; systemctl reload-or-restart caddy
-  local i; for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:3000/admin/login 2>/dev/null && break; [ "$i" = 60 ] && die "the store did not start: journalctl -u arzen-web -n 50"; sleep 2; done
+  local i; for i in $(seq 1 60); do curl -fsS -o /dev/null -H "Host: $domain" -H "X-Forwarded-Proto: https" http://localhost:3000/fr 2>/dev/null && break; [ "$i" = 60 ] && die "the store did not start: journalctl -u arzen-web -n 50"; sleep 2; done
 
   # keep the three newest versions
   ls -1d "$BASE"/releases/*/ | sort | head -n -3 | xargs -r rm -rf
@@ -152,7 +152,8 @@ After=network-online.target postgresql.service
 Wants=network-online.target
 [Service]
 $common
-ExecStart=/opt/node/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+# "localhost", not 127.0.0.1: behind HTTPS, Next treats the /fr and /en rewrites as another host otherwise (500)
+ExecStart=/opt/node/bin/node node_modules/next/dist/bin/next start -H localhost -p 3000
 Restart=always
 RestartSec=3
 [Install]
@@ -200,7 +201,7 @@ $1 {
 	request_body {
 		max_size 70MB
 	}
-	reverse_proxy 127.0.0.1:3000
+	reverse_proxy localhost:3000
 }
 www.$1 {
 	redir https://$1{uri} permanent
