@@ -29,7 +29,7 @@ export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number
           const arName = lang === 'ar' && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) ? p.nameAr : null;
           const size = sku?.sizeMl ? `${sku.sizeMl}ml` : '';
           return arName
-            ? <><Link href={`/p/${p.slug}`}><h3 className="name">{arName}</h3></Link><div className="card-sub"><span className="latin">{latin}</span>{size ? ` · ${size}` : ''}</div></>
+            ? <><Link href={`/p/${p.slug}`}><h3 className="name">{arName}</h3></Link><div className="card-sub"><bdi className="latin">{latin}</bdi>{size && <> · <bdi>{size}</bdi></>}</div></>
             : <><Link href={`/p/${p.slug}`}><h3 className="name latin">{latin}</h3></Link>{size && <div className="card-sub">{size}</div>}</>;
         })()}
         <div className="card-price">

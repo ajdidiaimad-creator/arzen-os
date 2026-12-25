@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from '@/components/LLink';
 import { api } from './api';
+import { countPerfumes } from '@/lib/i18n';
 import { track } from './Tracker';
 
 type Size = { sizeMl: number; skuId: number | null; priceMinor: number | null; available: number };
@@ -92,7 +93,7 @@ export function DecantShop({ lang, products, brands, sizes, initialBrand }: { la
         </div>
       </div>
 
-      <p className="ds-count" aria-live="polite">{L(`${list.length} عطر`, `${list.length} parfums`, `${list.length} perfumes`)}</p>
+      <p className="ds-count" aria-live="polite">{countPerfumes(list.length, lang)}</p>
       <ul className="ds-grid">
         {list.map((p) => { const f = from(p); const im = img(p); return (
           <li key={p.productId}><button type="button" className="ds-tile" onClick={() => pick(p)} aria-label={`${p.name}: ${L('اختار الحجم', 'choisir la taille', 'pick a size')}`}>

@@ -30,7 +30,7 @@ const D: Partial<Record<keyof typeof T, readonly [string, string, string]>> = {
   gift: ['لقا هدية عطر مناسبة حسب المناسبة والميزانية.', 'Trouvez un parfum à offrir selon l’occasion et le budget.', 'Find a perfume gift by occasion and budget.'],
   match: ['جاوب على أسئلة قصيرة ولقا العطور الخليجية اللي كتناسب ذوقك.', 'Répondez à quelques questions et trouvez les parfums du Golfe qui vous ressemblent.', 'Answer a few questions and find the Gulf perfumes that suit you.'],
   twin: ['كتب اسم عطر عالمي كيعجبك ولقا العطور الخليجية اللي نوتاتها قريبة منو.', 'Écrivez un parfum que vous aimez et trouvez les parfums du Golfe aux notes proches.', 'Type a perfume you love and find Gulf perfumes with similar notes.'],
-  flash: ['كل نهار عطر واحد بثمن خاص حتى نص الليل.', 'Chaque jour, un parfum à prix spécial jusqu’à minuit.', 'Every day, one perfume at a special price until midnight.'],
+  flash: ['كل نهار عطر واحد مختار، كيتبدل مع نص الليل.', 'Chaque jour, un parfum choisi, jusqu’à minuit.', 'Every day, one chosen perfume, until midnight.'],
 };
 
 export async function metaFor(key: keyof typeof T, extra: Metadata = {}): Promise<Metadata> {

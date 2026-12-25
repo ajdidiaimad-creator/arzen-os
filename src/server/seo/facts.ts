@@ -1,4 +1,5 @@
 /** Facts for search engines and AI assistants, read only from the live catalogue and delivery settings (nothing typed by hand). */
+import { countPerfumes } from '../../lib/i18n';
 import type { Sql } from 'postgres';
 import { publicDeliveryInfo } from '../shipping/service';
 
@@ -33,7 +34,7 @@ export function brandIntro(f: BrandFacts, b: { ar: string; latin: string }, cols
   if (!f.count || f.minMinor == null || f.maxMinor == null) return null;
   const A = lang === 'ar', F = lang === 'fr';
   const c = cols.length ? (A ? ` المجموعات: ${cols.join('، ')}.` : F ? ` Collections : ${cols.join(', ')}.` : ` Collections: ${cols.join(', ')}.`) : '';
-  return A ? `عطور ${b.ar} (${b.latin}) الأصلية بالمغرب: ${f.count} عطر فـ ARZEN، ${range(f, lang)}.${c}`
+  return A ? `عطور ${b.ar} (${b.latin}) الأصلية بالمغرب: ${countPerfumes(f.count, 'ar')} فـ ARZEN، ${range(f, lang)}.${c}`
     : F ? `Parfums ${b.latin} authentiques au Maroc : ${f.count} parfums chez ARZEN, ${range(f, lang)}.${c}`
     : `Authentic ${b.latin} perfumes in Morocco: ${f.count} perfumes at ARZEN, ${range(f, lang)}.${c}`;
 }
@@ -44,12 +45,12 @@ export function brandFaq(f: BrandFacts, b: { ar: string; latin: string }, lang: 
   const out: { q: string; a: string }[] = [];
   if (f.count && f.minMinor != null && f.maxMinor != null)
     out.push({ q: A ? `شحال ثمن عطور ${name} فالمغرب؟` : F ? `Quel est le prix des parfums ${name} au Maroc ?` : `How much do ${name} perfumes cost in Morocco?`,
-      a: A ? `فـ ARZEN كاين ${f.count} عطر من ${name}، القنينة ${range(f, lang)}.` : F ? `ARZEN propose ${f.count} parfums ${name}, le flacon ${range(f, lang)}.` : `ARZEN offers ${f.count} ${name} perfumes, ${range(f, lang)} per bottle.` });
+      a: A ? `فـ ARZEN كاين ${countPerfumes(f.count, 'ar')} من ${name}، القنينة ${range(f, lang)}.` : F ? `ARZEN propose ${f.count} parfums ${name}, le flacon ${range(f, lang)}.` : `ARZEN offers ${f.count} ${name} perfumes, ${range(f, lang)} per bottle.` });
   out.push({ q: A ? `فين نشري عطور ${name} الأصلية فالمغرب؟` : F ? `Où acheter les parfums ${name} originaux au Maroc ?` : `Where can I buy original ${name} perfumes in Morocco?`,
     a: A ? `فـ ARZEN PARFUMS، متجر العطور الخليجية الأصلية بالمغرب، أونلاين مع التوصيل لكل المدن.` : F ? `Chez ARZEN PARFUMS, la boutique de parfums du Golfe authentiques au Maroc, en ligne avec livraison partout.` : `At ARZEN PARFUMS, the authentic Gulf perfume shop in Morocco, online with delivery everywhere.` });
   if (f.decants && f.decantFromMinor != null)
     out.push({ q: A ? `واش نقدر نجرب عطر ${name} قبل ما نشري القنينة؟` : F ? `Puis-je essayer un parfum ${name} avant d’acheter le flacon ?` : `Can I try a ${name} perfume before buying the bottle?`,
-      a: A ? `إيه، ${f.decants} عطر من ${name} كاين بالتقسيمات (حجم صغير من القنينة الأصلية) ابتداءً من ${mad(f.decantFromMinor)} درهم.` : F ? `Oui, ${f.decants} parfums ${name} existent en décant (petit format prélevé du flacon d’origine) dès ${mad(f.decantFromMinor)} MAD.` : `Yes, ${f.decants} ${name} perfumes come as decants (a small size from the original bottle) from ${mad(f.decantFromMinor)} MAD.` });
+      a: A ? `إيه، ${countPerfumes(f.decants, 'ar')} من ${name} كاينين بالتقسيمات (حجم صغير من القنينة الأصلية) ابتداءً من ${mad(f.decantFromMinor)} درهم.` : F ? `Oui, ${f.decants} parfums ${name} existent en décant (petit format prélevé du flacon d’origine) dès ${mad(f.decantFromMinor)} MAD.` : `Yes, ${f.decants} ${name} perfumes come as decants (a small size from the original bottle) from ${mad(f.decantFromMinor)} MAD.` });
   if (f.delivery) {
     const d = f.delivery;
     const parts = A ? [`التوصيل لمدن المغرب`, d.etaMin != null && d.etaMax != null ? `فـ ${d.etaMin}–${d.etaMax} أيام` : '', d.cod ? `والدفع عند الاستلام` : '', d.freeOverMinor ? `ومجاني فوق ${mad(d.freeOverMinor)} درهم` : '']

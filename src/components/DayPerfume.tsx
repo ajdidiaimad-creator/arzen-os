@@ -1,6 +1,7 @@
 import Link from '@/components/LLink';
 import { money, t, type Lang } from '@/lib/i18n';
 import { mediaUrl } from './ProductImage';
+import { tr } from '@/lib/en';
 import { AddToCart } from './AddToCart';
 import { Countdown } from './Countdown';
 import { DayBar } from './DayBar';
@@ -14,11 +15,11 @@ import { DayCountdown } from './DayCountdown';
  * «عطر اليوم» (ADR-041, owner's pick): a tear-off day sheet — big date, the day's perfume, the owner's discount (or none),
  * a gold line counting down to midnight on the tear line, and tomorrow's hint. When an ARZEN FLASH is live it shows that offer.
  */
-export function DayPerfume({ p, flash, lang }: { p: any; flash?: any; lang: Lang }) {
+export function DayPerfume({ p, flash, lang, page = false }: { p: any; flash?: any; lang: Lang; /** on its own page the title is the page's main heading */ page?: boolean }) {
   if (!p) return null;
   const live = flash && flash.status === 'live' && flash.slug === p.slug ? flash : null;
   if (live) return <FlashDay p={p} live={live} lang={lang} />;
-  return <DaySheet p={p} lang={lang} />;
+  return <DaySheet p={p} lang={lang} page={page} />;
 }
 
 /** Live ARZEN FLASH on the same spot (/flash): real reference price, flash price, server countdown, quota. */
@@ -47,7 +48,8 @@ function FlashDay({ p, live, lang }: { p: any; live: any; lang: Lang }) {
   );
 }
 
-function DaySheet({ p, lang }: { p: any; lang: Lang }) {
+function DaySheet({ p, lang, page }: { p: any; lang: Lang; page: boolean }) {
+  const Title = page ? 'h1' : 'h2';
   const d = t(lang);
   const ar = lang === 'ar';
   const sku = p.primary;
@@ -61,7 +63,7 @@ function DaySheet({ p, lang }: { p: any; lang: Lang }) {
   const strip = (x: string) => String(x ?? '').replace(/^\S+\s+/, '');
   return (
     <section className="container a-sec dd-wrap dx dx-cal" id="today" aria-labelledby="dd-h">
-      <div className="a-head dx-head"><span className="a-idx">✦</span><h2 id="dd-h">{ar ? 'عطر اليوم' : (lang === 'en' ? 'Perfume of the day' : 'Parfum du jour')}</h2><p>{fmt({ weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
+      <div className="a-head dx-head"><Title id="dd-h">{ar ? 'عطر اليوم' : (lang === 'en' ? 'Perfume of the day' : 'Parfum du jour')}</Title><p>{fmt({ weekday: 'long', day: 'numeric', month: 'long' })}</p></div>
       <div className="dx-pad" data-reveal>
         <span className="dx-sheet dx-sheet-back" aria-hidden />
         <span className="dx-sheet dx-sheet-mid" aria-hidden />
@@ -78,7 +80,7 @@ function DaySheet({ p, lang }: { p: any; lang: Lang }) {
             {p.brandLogo ? <span className="dx-brand"><img src={p.brandLogo} alt={p.brandLatin ?? ''} /></span> : <span className="dx-brand-t latin">{p.brandLatin}</span>}
             <h3 className="dx-name latin">{name}</h3>
             {ar && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) && <div className="dx-sub">{p.nameAr}{sku?.sizeMl ? ` · ${sku.sizeMl}ml` : ''}</div>}
-            {notes.length > 0 && <p className="dx-notes-line">{notes.map((n: any) => ar ? n.ar : n.fr).join(' · ')}</p>}
+            {notes.length > 0 && <p className="dx-notes-line">{notes.map((n: any) => ar ? n.ar : tr(lang, n.fr)).join(' · ')}</p>}
             {pct ? <div className="dx-offer">
               <div className="dx-offer-prices">
                 <span className="dx-was"><small>{ar ? 'الثمن العادي' : (lang === 'en' ? 'Regular price' : 'Prix habituel')}</small><s>{money(sku?.priceMinor, lang)}</s></span>

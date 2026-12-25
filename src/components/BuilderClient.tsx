@@ -11,7 +11,7 @@ import { tr } from '@/lib/en';
 const FORMATS = { decant: ['تقسيمة', 'Décant'], mini: ['ميني', 'Mini'], official_sample: ['عينة رسمية', 'Échantillon'], full: ['قارورة كاملة', 'Flacon'] } as const;
 type Format = keyof typeof FORMATS;
 
-export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: string[] }) {
+export function BuilderClient({ lang, occasions, formats }: { lang: Lang; occasions: string[]; /** formats with something in stock */ formats: string[] }) {
   const ar = lang === 'ar';
   const router = useRouter();
   const [format, setFormat] = useState<Format>('full');
@@ -43,9 +43,9 @@ export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: stri
   return (
     <div className="stack">
       <div className="panel stack">
-        <div className="field">{ar ? 'الحجم' : 'Format'}
-          <div className="chips">{(Object.keys(FORMATS) as Format[]).map((k) => <button key={k} type="button" className="chip" aria-pressed={format === k} onClick={() => setFormat(k)}>{tr(lang, FORMATS[k][ar ? 0 : 1])}</button>)}</div>
-        </div>
+        {formats.length > 1 && <div className="field">{ar ? 'الحجم' : 'Format'}
+          <div className="chips">{(Object.keys(FORMATS) as Format[]).filter((k) => formats.includes(k)).map((k) => <button key={k} type="button" className="chip" aria-pressed={format === k} onClick={() => setFormat(k)}>{tr(lang, FORMATS[k][ar ? 0 : 1])}</button>)}</div>
+        </div>}
         {occasions.length > 0 && <div className="field">{ar ? 'المناسبة' : 'Occasion'}
           <div className="chips"><button type="button" className="chip" aria-pressed={!occasion} onClick={() => setOccasion(null)}>{ar ? 'الكل' : (lang === 'en' ? 'All' : 'Toutes')}</button>
             {occasions.map((o) => <button key={o} type="button" className="chip" aria-pressed={occasion === o} onClick={() => setOccasion(o)}>{o}</button>)}</div>

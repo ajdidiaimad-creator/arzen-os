@@ -4,7 +4,7 @@ import { withLang } from '@/lib/seo';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
 import { LangMenu, SearchOverlay, HeaderAutoHide } from './HeaderClient';
 
-export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; cartCount: number; demo?: boolean; store: { socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
+export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; cartCount: number; demo?: boolean; store: { /** false hides the decants links until one has a price */ decants?: boolean; socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
   const ar = lang === 'ar';
   const free = store.delivery?.freeOverMinor ? (store.delivery.freeOverMinor / 100).toLocaleString('en-US') : null;
@@ -30,7 +30,7 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
               <Link href="/brands" className="m-dd-t" aria-haspopup="true">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>
               <div className="m-dd-p" role="menu">{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل العلامات' : (lang === 'en' ? 'All brands' : 'Toutes les marques')}</Link></div>
             </div>
-            <Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>
+            {store.decants !== false && <Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>}
             <div className="m-dd">
               <Link href="/gift" className="m-dd-t" aria-haspopup="true">{d.gifts}</Link>
               <div className="m-dd-p" role="menu"><Link role="menuitem" href="/gift">{d.gifts}</Link><Link role="menuitem" href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link></div>
@@ -73,7 +73,7 @@ export function Footer({ lang, store, pages = [], hasArticles = false }: { lang:
           </ul>
         </div>
         <div><h4>{ar ? 'المتجر' : (lang === 'en' ? 'Shop' : 'Boutique')}</h4>
-          <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link><Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>
+          <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>{store?.decants !== false && <Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>}
           <Link href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link><Link href="/gift">{d.gifts}</Link><Link href="/flash">{d.flash}</Link>
         </div>
         <div><h4>{ar ? 'خدمة الزبناء' : (lang === 'en' ? 'Customer service' : 'Service client')}</h4>

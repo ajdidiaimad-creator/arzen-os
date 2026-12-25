@@ -11,21 +11,22 @@ type P = any;
 function photoOf(p: P) { const m = (p.media ?? []).find((x: any) => x?.key && !String(x.key).startsWith('public/test/')); return m ? mediaUrl(m) : null; }
 function nameOf(p: P) { return String(p.nameLatin ?? '').replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), ''); }
 
-function Pick({ p, lang, k }: { p: P; lang: Lang; k: number }) {
+function Pick({ p, lang }: { p: P; lang: Lang }) {
   const d = t(lang);
   const sku = p.primary;
   const img = photoOf(p);
+  // same rule as every other card: the Arabic store leads with the Arabic name
+  const arName = lang === 'ar' && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) ? p.nameAr : null;
   const soldOut = !(sku && sku.available > 0);
   return (
     <article className="ap">
       <Link href={`/p/${p.slug}`} className="ap-media" aria-label={nameOf(p)}>
         {img ? <img src={img} alt={nameOf(p)} loading="lazy" width={500} height={500} /> : <span className="ap-ph" />}
-        <span className="ap-n latin" aria-hidden>{String(k + 1).padStart(2, '0')}</span>
       </Link>
       <div className="ap-body">
         <div className="ap-txt">
           {p.brandLatin && <small className="ap-brand">{p.brandLatin}</small>}
-          <Link href={`/p/${p.slug}`} className="ap-name latin">{nameOf(p)}</Link>
+          <Link href={`/p/${p.slug}`} className={`ap-name${arName ? '' : ' latin'}`}>{arName ?? nameOf(p)}</Link>
           <span className="ap-price">{sku?.compareAtMinor && <s>{money(sku.compareAtMinor, lang)}</s>}{money(sku?.priceMinor, lang)}</span>
         </div>
         {!soldOut ? <span className="ap-add"><AddToCart icon skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} /></span> : <small className="ap-out">{d.outOfStock}</small>}
@@ -44,5 +45,5 @@ export function AtelierPicks({ items: all, lang }: { items: P[]; lang: Lang }) {
   if (withPhoto.some((p) => p.sold > 0)) mixed.push(...withPhoto);
   else for (let i = 0; mixed.length < withPhoto.length; i++) for (const g of groups.values()) if (g[i]) mixed.push(g[i]);
   const items = [...mixed, ...all.filter((p) => !photoOf(p))].slice(0, 8);
-  return <div className="container ap-frames">{items.map((p, k) => <Pick key={p.id} p={p} lang={lang} k={k} />)}</div>;
+  return <div className="container ap-frames">{items.map((p) => <Pick key={p.id} p={p} lang={lang} />)}</div>;
 }

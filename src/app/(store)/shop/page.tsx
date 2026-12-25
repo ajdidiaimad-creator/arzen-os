@@ -4,14 +4,15 @@ import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
 import * as catalog from '@/server/catalog/service';
 import { lang as getLang } from '@/server/http/context';
-import { t } from '@/lib/i18n';
+import { t, countResults } from '@/lib/i18n';
 import { ProductCard } from '@/components/ProductCard';
 import { tr } from '@/lib/en';
 import { shopFacets } from '@/server/storefront/home-sections';
 import { NOTE_GROUPS, GENDERS, pick } from '@/lib/home-sections';
 
 export async function generateMetadata() { return metaFor('shop'); }
-const MOODS = ['fresh', 'prestige', 'seduction', 'oud', 'musk', 'sweet'] as const;
+/** oud and musk are in the note filter just below; their old links keep working */
+const MOODS = ['fresh', 'prestige', 'seduction', 'sweet'] as const;
 const MOOD_LABEL: Record<string, [string, string]> = { fresh: ['انتعاش', 'Fraîcheur'], prestige: ['هيبة', 'Prestige'], seduction: ['جاذبية', 'Séduction'], oud: ['عود', 'Oud'], musk: ['مسك', 'Musc'], sweet: ['حلو', 'Gourmand'] };
 
 export default async function Shop({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -75,15 +76,15 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
         </aside>
         <div>
           <div className="m-shop-head">
-            <h1>{activeBrand ? (ar ? activeBrand.name_ar : activeBrand.name_latin) : sp.q ? `${d.search}: ${sp.q}` : type ? typeLabel(type) : note ? (ar ? `عطور فيها ${note.t[0]}` : pick(note.t, lang)) : gender ? (ar ? `عطور ${gender.t[0] === 'للجنسين' ? 'للجنسين' : gender.t[0] + 'ة'}` : pick(gender.t, lang)) : d.allPerfumes}</h1>
+            <h1>{activeBrand ? (ar ? activeBrand.name_ar : activeBrand.name_latin) : sp.q ? `${d.search}: ${sp.q}` : type ? typeLabel(type) : note ? (ar ? `عطور فيها ${note.t[0]}` : pick(note.t, lang)) : sp.mood && MOOD_LABEL[sp.mood] ? tr(lang, MOOD_LABEL[sp.mood][ar ? 0 : 1]) : gender ? (ar ? `عطور ${gender.t[0] === 'للجنسين' ? 'للجنسين' : gender.t[0] + 'ة'}` : pick(gender.t, lang)) : d.allPerfumes}</h1>
             <div className="m-shop-bar">
-              <span className="muted">{res.total} {d.results}</span>
+              <span className="muted">{countResults(res.total, lang)}</span>
               <div className="m-sort" role="group" aria-label={d.sort}>
                 {sortOpts.map(([k, l]) => <Link key={k} className={sort === k ? 'on' : ''} href={href({ sort: k })}>{l}</Link>)}
               </div>
             </div>
           </div>
-          {res.items.length ? <div className="grid m-grid m-grid-4">{res.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div> : <div className="panel soft" style={{ textAlign: 'center' }}>{d.noResults}</div>}
+          {res.items.length ? <div className="grid m-grid m-grid-4">{res.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div> : <div className="panel soft pg-empty"><p>{d.noResults}</p><Link className="btn btn-outline" href="/shop">{ar ? 'شوف جميع العطور' : (lang === 'en' ? 'See all perfumes' : 'Voir tous les parfums')}</Link></div>}
           {res.pages > 1 && <nav className="m-pages" aria-label="pages">
             {Array.from({ length: res.pages }, (_, i) => <Link key={i} className={res.page === i + 1 ? 'on' : ''} href={href({ page: String(i + 1) })}>{i + 1}</Link>)}
           </nav>}

@@ -21,3 +21,11 @@ export function noteGroupOf(n: { key?: string; family?: string } | null | undefi
   const g = NOTE_GROUPS.find((x) => x.k === k);
   return !!g && !!n && ((g.families as readonly string[]).includes(n.family ?? '') || (g.keys as readonly string[]).includes(n.key ?? ''));
 }
+
+/** Moods read from declared notes: the families that make each one, and the share of the perfume they must reach. */
+export const MOOD_FAMILIES: Record<string, { families: readonly string[]; min: number }> = {
+  fresh: { families: ['citrus', 'aquatic', 'green', 'aromatic'], min: 0.35 },
+  prestige: { families: ['oud', 'leather', 'amber', 'woody', 'resin', 'tobacco', 'spicy'], min: 0.45 },
+  seduction: { families: ['floral', 'white_floral', 'fruity', 'gourmand'], min: 0.4 },
+  oud: { families: ['oud'], min: 0.01 }, musk: { families: ['musk'], min: 0.01 }, sweet: { families: ['gourmand'], min: 0.1 },
+};

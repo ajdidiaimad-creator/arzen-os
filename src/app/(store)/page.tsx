@@ -37,6 +37,7 @@ import { ShopNotes, WinterScene, WinterHero, ShopGenders } from '@/components/Ho
 import { shopFacets, winterTrio } from '@/server/storefront/home-sections';
 import { ScentQuiz } from '@/components/ScentQuiz';
 import { quizPool } from '@/server/match/home-quiz';
+import { decantsOnSale } from '@/server/discovery/service';
 import { tr } from '@/lib/en';
 import { alternatesFor, withLang } from '@/lib/seo';
 
@@ -75,7 +76,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const liveFlash = flashData?.today?.status === 'live' ? flashData.today : null;
   const [dayPick, tiles, best, ibraq, newest] = await Promise.all([dayOffer(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
     catalog.listProducts(sql, { brand: 'ibraq' }), catalog.listProducts(sql, { sort: 'new' })]);
-  const total = tiles.reduce((a, b) => a + b.count, 0);
+  // the shelf is called «best sellers» only when most of it has really been sold
+  const bestReal = best.items.slice(0, 8).filter((p: any) => p.sold > 0).length >= 4;
+  const hasDecants = await decantsOnSale(sql);
   const [delivery, reviews, scenes] = await Promise.all([publicDeliveryInfo(sql), latestReviews(sql), heroScenes(sql)]);
   const on = (k: string) => layout.sections.some((x) => x.key === k && x.on);
   const facets = on('notes') || on('genders') ? await shopFacets(sql) : null;
@@ -133,10 +136,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     moods: (<>
 <section className="container a-sec">
-        <div className="a-head" data-reveal><span className="a-idx">01</span><h2>{ar ? 'اكتشف عالمك العطري' : (lang === 'en' ? 'Your scent world' : 'Votre univers olfactif')}</h2><p>{d.tasteQ}</p></div>
+        <div className="a-head" data-reveal><h2>{ar ? 'اكتشف عالمك العطري' : (lang === 'en' ? 'Your scent world' : 'Votre univers olfactif')}</h2><p>{d.tasteQ}</p></div>
         <div className="a-moods" data-v="notes">
           {moods.map((m, k) => (
-            <Link key={m.k} href={`/shop?mood=${m.k}`} className={`a-mood a-mood-${m.k}`} data-reveal style={{ transitionDelay: `${k * 90}ms` }}>
+            <Link key={m.k} href={`/shop?mood=${m.k}`} className={`a-mood a-mood-${m.k}${(moodSet[m.k] ?? []).length ? '' : ' no-bottle'}`} data-reveal style={{ transitionDelay: `${k * 90}ms` }}>
               <span className="a-mood-aura" aria-hidden />
               {<span className="mv-art" aria-hidden>
                 <span className="mv-ring" />
@@ -145,7 +148,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               </span>}
               <span className="a-mood-t">{tr(lang, m.t[ar ? 0 : 1])}</span>
               <span className="a-mood-s">{tr(lang, m.s[ar ? 0 : 1])}</span>
-              <span className="a-mood-go">{ar ? 'تسوق' : (lang === 'en' ? 'View' : 'Voir')} ←</span>
+              <span className="a-mood-go">{ar ? 'تسوق' : (lang === 'en' ? 'View' : 'Voir')} {ar ? '←' : '→'}</span>
             </Link>
           ))}
         </div>
@@ -153,18 +156,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     best: (<>
 <section className="a-sec a-picks-wrap">
-        <div className="container"><div className="a-head" data-reveal><span className="a-idx">02</span><h2>{ar ? 'اختياراتنا الأكثر مبيعا' : (lang === 'en' ? 'Our best sellers' : 'Nos meilleures ventes')}</h2>{!best.items.some((p: any) => p.sold > 0) && <p className="a-note">{ar ? 'حتى تبدا المبيعات، هادو مختارات الأتولييه' : (lang === 'en' ? 'Until the first sales: the atelier selection' : 'En attendant les premières ventes : la sélection de l’atelier')}</p>}<Link href="/shop?sort=best" className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div></div>
+        <div className="container"><div className="a-head" data-reveal><h2>{bestReal ? (ar ? 'اختياراتنا الأكثر مبيعا' : (lang === 'en' ? 'Our best sellers' : 'Nos meilleures ventes')) : (ar ? 'مختارات أرزن' : (lang === 'en' ? 'ARZEN selection' : 'La sélection ARZEN'))}</h2><Link href={bestReal ? '/shop?sort=best' : '/shop'} className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div></div>
         <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
       </section>
     </>),
-    decants: ['last-ivory', 'last-dial', 'last-cal'].includes(decV ?? '') ? <DecantLast2 look={(decV as string).slice(5) as LastLook} lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'last' ? <DecantLast lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (DREAMS as readonly string[]).includes(decV ?? '') ? <DecantDreams v={decV as Dream} lang={lang} bottle={{ url: '/decants/ibraq-balas-rose.webp', name: 'IBRAQ Balas Rose', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'pour' ? <DecantPour lang={lang} bottle={{ slug: 'ibraq-balas-rose', name: 'IBRAQ Balas Rose', url: '/decants/ibraq-balas-rose.webp', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV !== 'old' ? <DecantLast2 look="ivory" lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (<>
+    // the section promises small sizes: it waits until the owner has priced at least one (?dec= still previews it)
+    decants: !hasDecants && !decV ? null : ['last-ivory', 'last-dial', 'last-cal'].includes(decV ?? '') ? <DecantLast2 look={(decV as string).slice(5) as LastLook} lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'last' ? <DecantLast lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (DREAMS as readonly string[]).includes(decV ?? '') ? <DecantDreams v={decV as Dream} lang={lang} bottle={{ url: '/decants/ibraq-balas-rose.webp', name: 'IBRAQ Balas Rose', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'pour' ? <DecantPour lang={lang} bottle={{ slug: 'ibraq-balas-rose', name: 'IBRAQ Balas Rose', url: '/decants/ibraq-balas-rose.webp', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV !== 'old' ? <DecantLast2 look="ivory" lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (<>
 <section className="container a-sec">
         <div className="a-story a-decants" data-reveal>
           <div className="a-story-copy">
             <span className="a-kicker">{ar ? 'تقسيمات لكل العطور' : (lang === 'en' ? 'Decants of every perfume' : 'Décants de chaque parfum')}</span>
             <h2>{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Les décants')}</h2>
             <p>{ar ? 'كل عطر فالمجموعة كاين حتى بحجم صغير مقسّم من القنينة الأصلية، باش تجربو وتعيش معاه قبل ما تشري القنينة الكاملة.' : (lang === 'en' ? 'Every perfume also comes in a small size, decanted from the original bottle, so you can live with it before the full bottle.' : 'Chaque parfum existe aussi en petit format, décanté du flacon d’origine, pour le vivre avant le flacon entier.')}</p>
-            <Link href="/discovery" className="a-btn">{ar ? 'اكتشف التقسيمات' : (lang === 'en' ? 'See the decants' : 'Voir les décants')}<span aria-hidden>←</span></Link>
+            <Link href="/discovery" className="a-btn">{ar ? 'اكتشف التقسيمات' : (lang === 'en' ? 'See the decants' : 'Voir les décants')}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
           </div>
           <DiscoveryArt items={allCut} />
         </div>
@@ -172,7 +176,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     new: (<>
 <section className="container a-sec">
-        <div className="a-head" data-reveal><span className="a-idx">03</span><h2>{ar ? 'وصل حديثاً' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div>
+        <div className="a-head" data-reveal><h2>{ar ? 'وصل حديثاً' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div>
         <div className="grid m-grid">{newest.items.slice(0, 10).map((p, i) => <div key={p.id} data-reveal style={{ transitionDelay: `${(i % 5) * 50}ms` }}><ProductCard p={p} lang={lang} i={i} /></div>)}</div>
       </section>
     </>),
@@ -197,7 +201,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             ['/build', ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets'), ar ? 'جمع عطور فباقة وحدة' : (lang === 'en' ? 'Put several perfumes together in one set' : 'Réunissez plusieurs parfums en un coffret')],
             ['/cart', ar ? 'تغليف ورسالة' : (lang === 'en' ? 'Wrap and message' : 'Emballage et message'), ar ? 'تغليف هدية، رسالة باسمك، وإخفاء الثمن، كتختارهم فالسلة' : (lang === 'en' ? 'Gift wrap, your message and hidden prices, chosen in the cart' : 'Emballage cadeau, votre message et prix masqués, au panier')],
           ].map(([href, t1, t2], k) => (
-            <Link key={href} href={href} className="hg-card" data-reveal style={{ transitionDelay: `${k * 90}ms` }}><span className="hg-n">{`0${k + 1}`}</span><b>{t1}</b><span>{t2}</span><i aria-hidden>{ar ? '←' : '→'}</i></Link>
+            <Link key={href} href={href} className="hg-card" data-reveal style={{ transitionDelay: `${k * 90}ms` }}><b>{t1}</b><span>{t2}</span><i aria-hidden>{ar ? '←' : '→'}</i></Link>
           ))}
         </div>
       </section>
@@ -208,7 +212,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <div className="container hst-in" data-reveal>
           <span className="hst-k">{ar ? 'قصة أرزن' : (lang === 'en' ? 'The ARZEN story' : 'L’histoire d’ARZEN')}</span>
           <h2>{ar ? 'دار مغربية، بروح الخليج' : (lang === 'en' ? 'A Moroccan house with a Gulf soul' : 'Une maison marocaine à l’âme du Golfe')}</h2>
-          <p>{ar ? `أرزن كتجمع ليك عطور ${tiles.length} ديال الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب. كل عطر كاين بالقنينة الكاملة وبالتقسيمات، باش تجربو قبل ما تختار.` : (lang === 'en' ? `ARZEN brings together the perfumes of ${tiles.length} authentic Gulf houses in one place and delivers them to your door in Morocco. Every perfume comes as a full bottle and as a decant, so you can try before you choose.` : `ARZEN réunit les parfums de ${tiles.length} maisons authentiques du Golfe et les livre chez vous au Maroc. Chaque parfum existe en flacon et en décant, pour essayer avant de choisir.`)}</p>
+          <p>{ar ? `أرزن كتجمع ليك عطور ${tiles.length} ديال الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب.${hasDecants ? ' وبزاف ديال العطور كاينين حتى بالتقسيمات، باش تجرب قبل ما تختار.' : ''}` : (lang === 'en' ? `ARZEN brings together the perfumes of ${tiles.length} authentic Gulf houses in one place and delivers them to your door in Morocco.${hasDecants ? ' Many perfumes also come as decants, so you can try before you choose.' : ''}` : `ARZEN réunit les parfums de ${tiles.length} maisons authentiques du Golfe et les livre chez vous au Maroc.${hasDecants ? ' Beaucoup existent aussi en décant, pour essayer avant de choisir.' : ''}`)}</p>
           <Link href="/brands" className="hz-btn">{ar ? 'تعرّف على الدور' : (lang === 'en' ? 'Meet the houses' : 'Découvrir les maisons')}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
         </div>
       </section>

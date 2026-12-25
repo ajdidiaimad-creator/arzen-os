@@ -1,4 +1,6 @@
 /** Catalog center (R04, R11.01): brands → collections → products → SKUs; publication workflow; price history; search; CSV import. */
+import { familyProfile, hasNotes } from '../../lib/scent';
+import { MOOD_FAMILIES } from '../../lib/home-sections';
 import type { Sql } from '../core/db';
 import { n } from '../core/db';
 import type { Actor } from '../core/actor';
@@ -300,13 +302,24 @@ export async function typeCounts(sql: Sql) {
   return r.map((x) => ({ type: x.type as string, n: Number(x.n) }));
 }
 
+/** A mood is the owner's own tag when a perfume has any; otherwise it is read from the declared notes, strongest first. */
+function byMood<T extends Record<string, any>>(rows: T[], mood: string): T[] {
+  const rule = MOOD_FAMILIES[mood];
+  const score = (r: T) => {
+    if (r.moods?.length) return r.moods.includes(mood) ? 1 : 0;
+    if (!rule || !hasNotes(r.notes)) return 0;
+    const share = familyProfile(r.notes).reduce((a, x) => a + (rule.families.includes(x.family) ? x.share : 0), 0);
+    return share >= rule.min ? share : 0;
+  };
+  return rows.map((r) => ({ r, s: score(r) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.r);
+}
+
 /** Catalog listing with multi-filters reflected in URL; sorting from real data. */
 export async function listProducts(sql: Sql, f: ListFilters) {
-  const rows = await sql`SELECT p.id FROM products p JOIN brands b ON b.id = p.brand_id LEFT JOIN collections c ON c.id = p.collection_id
+  const found = await sql`SELECT p.id, p.moods, p.notes FROM products p JOIN brands b ON b.id = p.brand_id LEFT JOIN collections c ON c.id = p.collection_id
     WHERE p.status = 'published' AND b.published AND (NOT p.is_test_fixture OR ${showTestFixtures()})
       AND (${f.brand ?? null}::text IS NULL OR b.slug = ${f.brand ?? null})
       AND (${f.collection ?? null}::text IS NULL OR c.slug = ${f.collection ?? null})
-      AND (${f.mood ?? null}::text IS NULL OR ${f.mood ?? null} = ANY(p.moods))
       AND (${f.family ?? null}::text IS NULL OR ${f.family ?? null} = ANY(p.families))
       AND (${f.occasion ?? null}::text IS NULL OR ${f.occasion ?? null} = ANY(p.occasions))
       AND (${f.season ?? null}::text IS NULL OR ${f.season ?? null} = ANY(p.seasons))
@@ -321,6 +334,7 @@ export async function listProducts(sql: Sql, f: ListFilters) {
       AND (${!!f.isNew} = false OR p.published_at > now() - interval '45 days')
       AND (${f.q ?? null}::text IS NULL OR p.search_doc LIKE ${'%' + normalizeText(f.q ?? '') + '%'})
     ORDER BY b.sort, COALESCE(c.sort, 99), p.id`;
+  const rows = f.mood ? byMood(found, f.mood) : found;
   let cards = await cardsFor(sql, rows.map((r) => Number(r.id)));
   if (f.inStock) cards = cards.filter((c) => c.inStock);
   const price = (c: any) => c.primary?.priceMinor ?? 0;

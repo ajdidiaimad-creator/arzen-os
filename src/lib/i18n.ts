@@ -78,3 +78,16 @@ export function money(minor: number | null | undefined, lang: Lang) {
   const v = (minor / 100).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 });
   return lang === 'ar' ? `${v} درهم` : lang === 'en' ? `${v} MAD` : `${v} DH`;
 }
+
+/** «1 عطر · 9 عطور · 19 عطر»: Arabic uses the plural from 3 to 10 only. */
+export function countPerfumes(n: number, lang: Lang): string {
+  if (lang === 'en') return `${n} ${n === 1 ? 'perfume' : 'perfumes'}`;
+  if (lang === 'fr') return `${n} ${n < 2 ? 'parfum' : 'parfums'}`;
+  if (n === 1) return 'عطر واحد';
+  if (n === 2) return 'عطران';
+  return `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'عطور' : 'عطر'}`;
+}
+export function countResults(n: number, lang: Lang): string {
+  if (lang !== 'ar') return `${n} ${lang === 'en' ? (n === 1 ? 'result' : 'results') : n < 2 ? 'résultat' : 'résultats'}`;
+  return `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'نتائج' : 'نتيجة'}`;
+}

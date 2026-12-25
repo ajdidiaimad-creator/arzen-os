@@ -8,7 +8,7 @@ import { api, newKey } from './api';
 import { t, money, type Lang } from '@/lib/i18n';
 import { Bottle } from './Bottle';
 
-export function CartClient({ lang, initial, cities, webBranchId, stores, profile, freeOverMinor = null }: { lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any; freeOverMinor?: number | null }) {
+export function CartClient({ lang, initial, cities, webBranchId, stores, profile, freeOverMinor = null, decants = true }: { decants?: boolean; lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any; freeOverMinor?: number | null }) {
   const d = t(lang);
   const router = useRouter();
   const [cart, setCart] = useState<any>(initial);
@@ -59,7 +59,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
       {/* three clear next steps instead of an empty page */}
       <div className="cart-empty-ways">
         <Link href="/shop?sort=best"><b>{lang === 'ar' ? 'الأكثر مبيعا' : (lang === 'en' ? 'Best sellers' : 'Meilleures ventes')}</b><span>{lang === 'ar' ? 'العطور اللي كيختارو الزبناء' : (lang === 'en' ? 'What customers pick most' : 'Les préférés de nos clients')}</span></Link>
-        <Link href="/discovery"><b>{lang === 'ar' ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</b><span>{lang === 'ar' ? 'جرب العطر بحجم صغير' : (lang === 'en' ? 'Try a perfume in a small size' : 'Essayez en petit format')}</span></Link>
+        {decants && <Link href="/discovery"><b>{lang === 'ar' ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</b><span>{lang === 'ar' ? 'جرب العطر بحجم صغير' : (lang === 'en' ? 'Try a perfume in a small size' : 'Essayez en petit format')}</span></Link>}
         <Link href="/match"><b>{lang === 'ar' ? 'اكتشف ذوقك' : (lang === 'en' ? 'Find your scent' : 'Trouvez votre parfum')}</b><span>{lang === 'ar' ? 'جاوب على أسئلة قصيرة' : (lang === 'en' ? 'Answer a few short questions' : 'Quelques questions rapides')}</span></Link>
       </div>
     </div>

@@ -18,7 +18,7 @@ export function FlashCard({ data, lang }: { data: any; lang: Lang }) {
         <div className="stack" style={{ textAlign: 'center', padding: '20px 0' }}>
           <p className="muted">{d.noFlash}</p>
           {data?.tomorrow?.hint && <p><b>{d.tomorrowHint}:</b> {data.tomorrow.hint}</p>}
-          <Link href="/flash" className="btn btn-outline btn-sm">{d.flash}</Link>
+          <Link href="/shop" className="btn btn-outline btn-sm">{d.allPerfumes}</Link>
         </div>
       ) : (
         <>

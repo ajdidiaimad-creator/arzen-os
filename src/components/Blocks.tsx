@@ -5,6 +5,13 @@ import { ProductCard } from './ProductCard';
 import { Bottle } from './Bottle';
 import { IArrow } from './Icons';
 
+/** The owner types an e-mail or «Instagram: @name» as plain text; visitors get a link. Text already inside a link or tag is left alone. */
+export function linkContacts(html: string): string {
+  if (/<a\s/i.test(html)) return html;
+  return html.replace(/(<[^>]*>)|([\w.+-]+@[\w-]+\.[\w.-]*\w)|\b(Instagram|TikTok)(\s*:\s*)@([\w.]*\w)/g, (m, tag, mail, net, sep, name) => (tag ? tag
+    : mail ? `<a href="mailto:${mail}" dir="ltr">${mail}</a>`
+      : `${net}${sep}<a href="https://www.${net === 'TikTok' ? 'tiktok.com/@' : 'instagram.com/'}${name}" target="_blank" rel="noopener noreferrer" dir="ltr">@${name}</a>`));
+}
 const L = (v: any, lang: Lang) => (v ? v[lang] || v.ar || v.fr || '' : '');
 
 /** Renders published CMS blocks (owner-editable home page). Text blocks were sanitized at save time. */
@@ -62,7 +69,7 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
           </section>
         );
         if (b.type === 'discovery_cta') return <DiscoveryBanner key={i} lang={lang} title={L(b.title, lang)} sub={L(b.text, lang)} />;
-        if (b.type === 'text') return <section className="container section" key={i}><div className="panel" dangerouslySetInnerHTML={{ __html: L(b.html, lang) }} /></section>;
+        if (b.type === 'text') return <section className="container section" key={i}><div className="panel" dangerouslySetInnerHTML={{ __html: linkContacts(L(b.html, lang)) }} /></section>;
         if (b.type === 'banner') { const m = page.media?.[b.mediaId]; return m ? <section className="container section" key={i}><Link href={b.link || '/'} style={{ display: 'block' }}><img src={m.url} alt={L(b.alt, lang)} style={{ width: '100%', borderRadius: 'var(--radius)' }} loading="lazy" /></Link></section> : null; }
         if (b.type === 'faq') return (
           <section className="container section" key={i}><h2 className="section-title">{lang === 'ar' ? 'أسئلة شائعة' : (lang === 'en' ? 'Frequently asked questions' : 'Questions fréquentes')}</h2>

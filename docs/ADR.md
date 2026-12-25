@@ -642,3 +642,12 @@ The server already ran the owner's previous store (Docker, with its own catalogu
 - «المخزون › ثمن الشراء الناقص» gives stock that arrived at cost 0 its real purchase cost, once, with an audit line. Past sales are not rewritten. The finance page says how many bottles still lack one.
 - Without an AI key, «اسألنا» reads for whom, the budget and the houses named in the sentence instead of searching the sentence as a name.
 - Phone-code sign-in says it is not available yet when no SMS/WhatsApp provider is connected, instead of asking for a code that never arrives.
+
+## ADR-116 — Storefront clean-up: nothing random, nothing promised that cannot be bought
+Owner: «راجع الموقع وعدل على الاشياء العشوائية والاشياء التي لا حاجة لها وصصح اي خطا». Checked on the live store, computer and phone.
+- «جاذبية / هيبة / انتعاش» opened empty pages: the perfumes moved in ADR-114 carry no mood tag. A mood is now read from the declared notes (`MOOD_FAMILIES`); an owner's tag still wins. Oud and musk left the «الذوق» filter because the note filter has them; old links work.
+- Decants: no size has a price, yet the menu, the home page and 161 tiles offered them. The menu, footer, home section, story text, cart, sitemap and llms.txt mention them only once one decant is priced (`decantsOnSale`); they return by themselves. `/discovery` lists only priced perfumes.
+- Migration 0015 types the moved gift sets and oils from their names, so «عطور» no longer counts boxes.
+- «الأكثر مبيعا» is used only when at least four of the eight shown were sold; until then «مختارات أرزن».
+- Removed: the 01/02/03/✦ marks beside headings and cards, the empty cell of the houses band, the second «عطر اليوم» with an empty flash card, formats with no stock in the set builder.
+- One heading style, Arabic names on the home shelf, Arabic plurals, English note names on English pages, tappable e-mail and social handles on text pages, smaller cookie notice and gift cards on phones.

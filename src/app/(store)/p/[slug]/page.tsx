@@ -66,7 +66,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const offers = await bundleOffers(getSql(), Number(p.id));
   const srcLabel = notes.source === 'official' ? (ar ? 'حسب الصفحة الرسمية للدار' : (lang === 'en' ? 'Per the official page' : 'Selon la page officielle')) : notes.source === 'supplier' ? (ar ? 'حسب المورد' : (lang === 'en' ? 'Per the supplier' : 'Selon le fournisseur')) : (ar ? 'رأي ARZEN' : (lang === 'en' ? 'ARZEN opinion' : 'Avis ARZEN'));
   const perfLabel = perf.kind === 'opinion' ? (ar ? 'رأي ARZEN' : (lang === 'en' ? 'ARZEN opinion' : 'Avis ARZEN')) : (ar ? 'حسب الدار' : (lang === 'en' ? 'Per the house' : 'Selon la maison'));
-  const chip = (x: any) => { const f = x.family ?? noteByKey(x.key)?.family; return <span key={x.key} className="note-chip"><i style={{ ['--c' as any]: f ? FAMILIES[f as keyof typeof FAMILIES].color : undefined }} />{ar ? x.ar : x.fr}</span>; };
+  const chip = (x: any) => { const f = x.family ?? noteByKey(x.key)?.family; return <span key={x.key} className="note-chip"><i style={{ ['--c' as any]: f ? FAMILIES[f as keyof typeof FAMILIES].color : undefined }} />{ar ? x.ar : tr(lang, x.fr)}</span>; };
   const base = process.env.APP_URL ?? '';
   // structured data only from real catalog values (price/availability synced with the page)
   const url = `${base}${withLang(`/p/${p.slug}`, lang)}`;

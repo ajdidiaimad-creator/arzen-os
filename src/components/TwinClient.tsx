@@ -37,14 +37,14 @@ export function TwinClient({ lang, notes, examples }: { lang: Lang; notes: { key
     setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
   const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : p.length >= 6 ? p : [...p, k]));
-  const nm = (n: { ar: string; fr: string }) => (ar ? n.ar : n.fr);
+  const nm = (n: { ar: string; fr: string }) => (ar ? n.ar : tr(lang, n.fr));
 
   return (
     <div className="twin">
       <form className="twin-search" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim().length >= 2) find({ q }, q); }}>
         <label htmlFor="twin-q" className="sr-only">{ar ? 'اسم العطر العالمي' : (lang === 'en' ? 'Perfume name' : 'Nom du parfum')}</label>
         <input id="twin-q" className="input twin-input" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off"
-          placeholder={ar ? 'كتب اسم عطر عالمي كيعجبك… مثلًا Sauvage' : (lang === 'en' ? 'A perfume you love… e.g. Sauvage' : 'Un parfum que vous aimez… ex. Sauvage')} />
+          placeholder={ar ? 'مثلا: Sauvage' : (lang === 'en' ? 'A perfume you love… e.g. Sauvage' : 'Un parfum que vous aimez… ex. Sauvage')} />
         <button className="btn btn-gold" disabled={busy || q.trim().length < 2}>{ar ? 'لقا التوأم' : (lang === 'en' ? 'Find' : 'Trouver')}</button>
         {sug.length > 0 && <ul className="twin-sug" role="listbox">{sug.map((s) => <li key={s.id}><button type="button" onClick={() => { setQ(`${s.house} ${s.name}`); find({ referenceId: s.id, q: `${s.house} ${s.name}` }, `${s.house} ${s.name}`); }}>
           <b className="latin">{s.name}</b> <span className="muted">{s.house}</span>{s.demo && <span className="pill">{ar ? 'تجريبي' : (lang === 'en' ? 'demo' : 'démo')}</span>}</button></li>)}</ul>}

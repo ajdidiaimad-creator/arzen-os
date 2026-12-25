@@ -1,5 +1,6 @@
 import { getSql } from '@/server/core/db';
 import { getConfig } from '@/server/core/config';
+import { decantsOnSale } from '@/server/discovery/service';
 import { brandFacts } from '@/server/seo/facts';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ export async function GET() {
   const d = f0?.delivery;
   lines.push('## Shop facts', `- Country: Morocco. Currency: MAD (Moroccan dirham).`);
   if (d) lines.push(`- Delivery: all Moroccan cities${d.etaMin != null && d.etaMax != null ? `, ${d.etaMin}–${d.etaMax} days` : ''}${d.freeOverMinor ? `, free over ${mad(d.freeOverMinor)}` : ''}.${d.cod ? ' Cash on delivery available.' : ''}`);
-  lines.push(`- Languages: Arabic ${base}/ · French ${base}/fr · English ${base}/en`, `- All perfumes: ${base}/shop · Decants (small sizes from the original bottle): ${base}/discovery`, '');
+  lines.push(`- Languages: Arabic ${base}/ · French ${base}/fr · English ${base}/en`, `- All perfumes: ${base}/shop${await decantsOnSale(sql) ? ` · Decants (small sizes from the original bottle): ${base}/discovery` : ''}`, '');
   lines.push('## Perfume houses');
   for (const b of brands) {
     const f = await brandFacts(sql, String(b.slug));

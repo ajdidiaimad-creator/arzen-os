@@ -2,7 +2,7 @@ import { metaFor } from '@/lib/titles';
 import Link from '@/components/LLink';
 import { getSql } from '@/server/core/db';
 import { lang as getLang } from '@/server/http/context';
-import { t } from '@/lib/i18n';
+import { t, countPerfumes } from '@/lib/i18n';
 import { brandShelfImages, brandCutouts, brandProducts } from '@/server/cms/service';
 import BrandIdeas, { type IdeaLook } from '@/components/BrandIdeas';
 import BrandFilm from '@/components/BrandFilm';
@@ -21,7 +21,7 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
     (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id AND p.status = 'published') AS n FROM brands b WHERE b.published ORDER BY b.sort, b.id`;
   const L = (a: string, f: string, e: string) => (lang === 'ar' ? a : lang === 'fr' ? f : e);
   const logo = (b: any) => (b.logo_key ? '/media/' + String(b.logo_key).replace(/^public\//, '') : null);
-  const count = (b: any) => `${Number(b.n)} ${L('عطر', 'parfums', 'perfumes')}`;
+  const count = (b: any) => countPerfumes(Number(b.n), lang);
   const nm = (b: any) => (lang === 'ar' ? b.name_ar : b.name_latin);
   if (v === 'mosaic') {
     // ADR-096b: a mosaic of colour — the houses themselves, no perfumes. Panel order/sizes follow the brands' sort.
@@ -135,10 +135,10 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
         {brands.map((b) => (
           <Link key={b.slug} href={`/brand/${b.slug}`} className="panel brand-panel" style={{ display: 'grid', gap: 6 }}>
             {b.logo_key ? <span className="brand-logo-box"><img src={'/media/' + String(b.logo_key).replace(/^public\//, '')} alt={b.name_latin} /></span>
-              : <span className="latin" style={{ fontSize: 26, fontWeight: 700, letterSpacing: '.15em' }}>{String(b.name_latin).toUpperCase()}</span>}
+              : <span className="brand-logo-box"><span className="latin brand-word">{String(b.name_latin).toUpperCase()}</span></span>}
             <span>{lang === 'ar' ? b.name_ar : b.name_latin}</span>
             <span className="muted" style={{ fontSize: 14 }}>{(lang === 'ar' ? b.description_ar : b.description_fr) ?? ''}</span>
-            <span className="pill pill-gold" style={{ justifySelf: 'start' }}>{Number(b.n)} {lang === 'ar' ? 'عطر' : (lang === 'en' ? 'perfumes' : 'parfums')}</span>
+            <span className="pill pill-gold" style={{ justifySelf: 'start' }}>{countPerfumes(Number(b.n), lang)}</span>
           </Link>
         ))}
       </div>

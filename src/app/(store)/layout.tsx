@@ -12,6 +12,7 @@ import { ShopChat } from '@/components/ShopChat';
 import { Reveal } from '@/components/Reveal';
 import { showTestFixtures } from '@/server/catalog/service';
 import { listArticles } from '@/server/cms/service';
+import { decantsOnSale } from '@/server/discovery/service';
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const sql = getSql();
@@ -35,6 +36,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   store.brands = (await sql`SELECT b.slug, b.name_ar, b.name_latin FROM brands b WHERE b.published
       AND EXISTS (SELECT 1 FROM products p WHERE p.brand_id = b.id AND p.status = 'published') ORDER BY b.sort, b.id`)
     .map((b) => ({ slug: b.slug as string, ar: b.name_ar as string, latin: b.name_latin as string }));
+  store.decants = await decantsOnSale(sql);
   const hasArticles = (await listArticles(sql)).length > 0;
   const d = t(lang);
   return (

@@ -24,7 +24,7 @@ export function DecantPour({ bottle, sizes, lang }: { bottle: Item | null; sizes
           <h2>{L('جرب العطر قبل ما تشري القنينة', 'Essayez le parfum avant le flacon', 'Try the perfume before the bottle')}</h2>
           <p>{L('كناخدو من القنينة الأصلية ونعمرو ليك قنينة صغيرة بالحجم اللي بغيتي.', 'Nous prélevons du flacon d’origine et remplissons un petit flacon à la taille de votre choix.', 'We take it from the original bottle and fill a small vial in the size you choose.')}</p>
           <ol className="dp-steps">{steps.map(([t, s], i) => <li key={i}><b>{i + 1}</b><span><strong>{t}</strong>{s && <small>{s}</small>}</span></li>)}</ol>
-          <Link href="/discovery" className="a-btn">{L('اختار عطر وجربو', 'Choisir un parfum à essayer', 'Choose a perfume to try')}<span aria-hidden>←</span></Link>
+          <Link href="/discovery" className="a-btn">{L('اختار عطر وجربو', 'Choisir un parfum à essayer', 'Choose a perfume to try')}<span aria-hidden>{L('←', '→', '→')}</span></Link>
         </div>
         <div className="dp-art" aria-hidden>
           <div className="dp-bottle" style={{ ['--dp-tint' as any]: bottle?.tint ?? TINT }}>{bottle && <img src={bottle.url} alt="" />}<span className="dp-pour" /></div>

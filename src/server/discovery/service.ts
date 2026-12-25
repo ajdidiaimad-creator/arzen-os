@@ -23,6 +23,14 @@ export async function builder(sql: Sql) {
   return { enabled: !!(cfg.enabled && box), slots: cfg.slots, box: box ? { skuId: Number(box.id), priceMinor: n(box.price_minor) } : null, credit: cfg.credit, samples: out };
 }
 
+/** Is at least one decant priced and offered on the web store? Until then the store does not promise decants anywhere. */
+export async function decantsOnSale(sql: Sql): Promise<boolean> {
+  const [r] = await sql`SELECT EXISTS (SELECT 1 FROM skus s JOIN products p ON p.id = s.product_id
+    WHERE s.kind = 'decant' AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL AND p.status = 'published' AND p.product_type <> 'coffret'
+      AND (NOT p.is_test_fixture OR ${process.env.APP_ENV !== 'production'})) AS ok`;
+  return !!r.ok;
+}
+
 /**
  * The «التقسيمات» page: every published perfume with an active full bottle, each with the owner's decant sizes.
  * A size is orderable only when its decant SKU is active and priced; otherwise it is shown without a price

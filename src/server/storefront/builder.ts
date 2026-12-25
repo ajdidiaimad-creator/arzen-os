@@ -5,6 +5,7 @@
 import type { Sql } from '../core/db';
 import { invalid } from '../core/errors';
 import * as catalog from '../catalog/service';
+import * as inv from '../inventory/service';
 import { priceCart } from '../pricing/service';
 
 export const BUILDER_FORMATS = ['decant', 'mini', 'official_sample', 'full'] as const;
@@ -23,6 +24,15 @@ export async function options(sql: Sql, f: { format: BuilderFormat; occasion?: s
       families: c.families, media: c.media.slice(0, 1), skuId: Number(sku.id), sizeMl: sku.sizeMl, priceMinor: sku.priceMinor, available: sku.available });
   }
   return out;
+}
+
+/** The formats a visitor can really pick now, so the builder never offers a button that opens an empty list. */
+export async function availableFormats(sql: Sql): Promise<BuilderFormat[]> {
+  const rows = await sql`SELECT s.id, s.kind FROM skus s JOIN products p ON p.id = s.product_id JOIN brands b ON b.id = p.brand_id
+    WHERE p.status = 'published' AND b.published AND (NOT p.is_test_fixture OR ${catalog.showTestFixtures()})
+      AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL AND s.kind = ANY(${[...BUILDER_FORMATS]})`;
+  const stock = await inv.availableMap(sql, rows.map((r) => Number(r.id)));
+  return BUILDER_FORMATS.filter((k) => rows.some((r) => r.kind === k && (stock.get(Number(r.id)) ?? 0) > 0));
 }
 
 export async function quote(sql: Sql, skuIds: number[]) {
