@@ -10,6 +10,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { getSql, tx } from '../src/server/core/db';
 import { systemActor } from '../src/server/core/actor';
+import { getConfig } from '../src/server/core/config';
 import * as catalog from '../src/server/catalog/service';
 import * as inv from '../src/server/inventory/service';
 
@@ -59,6 +60,7 @@ async function main() {
       if (p.desc) await t`UPDATE products SET description_ar = ${p.desc}, updated_at = now() WHERE id = ${p.productId} AND description_ar IS DISTINCT FROM ${p.desc}`;
       const [s] = await t`SELECT price_minor FROM skus WHERE id = ${p.id}`;
       if (p.price != null && Number(s.price_minor ?? -1) !== Math.round(p.price * 100)) { await catalog.changePrice(t, sys, p.id, Math.round(p.price * 100), null, 'ثمن حدده المالك (ورقة الإطلاق)'); out.prices++; }
+      if (p.price != null) await t`UPDATE skus SET status = 'active', updated_at = now() WHERE id = ${p.id} AND status = 'draft'`;
       if (p.qty) {
         const r: any = await inv.receive(t, sys, { skuId: p.id, branchId: Number(web.id), qty: p.qty, unitCostMinor: Math.round(p.cost! * 100), refType: 'opening_stock', refId: 'launch-sheet',
           reason: 'رصيد افتتاحي من المالك (ورقة الإطلاق)', idempotencyKey: `launch:${p.code}`, locationKind: 'sellable' });
@@ -72,6 +74,9 @@ async function main() {
       else drafts.push(`${p.code}: ${[!pr.priced && 'price', !pr.description_ar && 'Arabic text', !pr.imgs && 'photo'].filter(Boolean).join(', ')} missing`);
     }
   });
+  // newly priced perfumes get the owner's decant sizes (drafts, no price) like the others
+  const cfg = await getConfig<{ sizes_ml: number[] }>(sql, 'decants');
+  await sql.begin((t) => catalog.addDecantSizes(t as any, sys, { sizesMl: cfg.sizes_ml }));
   console.log(JSON.stringify(out)); if (drafts.length) console.log(`still drafts (${drafts.length}):\n  ` + drafts.join('\n  '));
   await sql.end();
 }
