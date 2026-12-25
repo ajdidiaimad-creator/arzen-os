@@ -28,6 +28,15 @@ main() {
     [[ $email =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || die "usage: sudo bash setup.sh <domain> <owner email>"
   fi
 
+  # never take over a server that already runs another site: its web settings and ports would be replaced.
+  # /etc/arzen marks a server this script already started on, so a stopped install can be run again
+  if [ ! -d /etc/arzen ]; then
+    local busy; busy=$(ss -Hltnp '( sport = :80 or sport = :443 or sport = :3000 )' 2>/dev/null | awk '{print $4, $6}')
+    [ -z "$busy" ] || die "another site is already running on this server, nothing was changed: $busy"
+    [ ! -s /etc/caddy/Caddyfile ] || die "Caddy is already set up on this server for another site, nothing was changed"
+    mkdir -m 750 /etc/arzen
+  fi
+
   say "Memory"
   local mem; mem=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
   [ "$mem" -ge 3500 ] || die "this server has ${mem} MB of memory; choose VM.Standard.A1.Flex with 12 GB"
