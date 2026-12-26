@@ -35,6 +35,7 @@ describe('the studio', () => {
   });
   it('leaves a scene, a collage and a broken file alone', async () => {
     expect(await whiteStudio(await photo('#d8b48c'))).toBeNull();
+    expect(await whiteStudio(await photo('#f7efe6'))).toBeNull(); // cream
     expect(await whiteStudio(await photo('#ffffff', { left: 3, top: 3, width: 394, height: 394 }))).toBeNull();
     expect(await whiteStudio(Buffer.from('not a picture at all'))).toBeNull();
   });
@@ -71,6 +72,7 @@ describe('the products', () => {
   });
   it('the whole catalogue: white copies, a white first photo, scenes kept behind it; running twice adds nothing; undo restores all', async () => {
     const a = await product(await add('a1', white), await add('a2', scene)), b = await product(await add('b1', scene), await add('b2', white)), c = await product(await add('c1', scene)), d = await product(await add('d1', null));
+    const hidden = await product(await add('h1', white)); await sql()`UPDATE products SET status = 'draft' WHERE id = ${hidden}`;
     const [{ slug }] = await sql()`SELECT slug FROM products WHERE id = ${c}`;
     const file = join(dir, 'c.webp'); await writeFile(file, (await whiteStudio(white))!.buffer);
     const ids = [a, b, c, d], was = await Promise.all(ids.map(photos)), extra = new Map([[slug as string, file]]);
@@ -78,6 +80,7 @@ describe('the products', () => {
     expect(await Promise.all(ids.map(photos))).toEqual(was);
     const r = await whitenAll(sql(), SYS, { extra });
     expect(r).toEqual(dry); expect([r.copies, r.newMain.length, r.added, r.stillScene.length]).toEqual([2, 1, [slug], 1]);
+    expect((await photos(hidden))[0].key).toBe('public/t/h1.png');
     const now = await Promise.all(ids.map(photos));
     expect(now.map((x) => x.length)).toEqual([2, 2, 2, 1]);
     for (const x of now.slice(0, 3)) { expect(x[0].key).toContain('products/studio/'); expect(x[1].key).toContain('public/t/'); }

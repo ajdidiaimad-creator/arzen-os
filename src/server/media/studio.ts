@@ -7,7 +7,7 @@ import sharp from 'sharp';
 
 const SIDE = 1200;          // the largest size the store shows
 const FILL_H = 0.86, FILL_W = 0.9; // share of the square the product may take
-const LIGHT = 225;          // a background darker than this is not «white»
+const LIGHT = 244;          // darker or creamier than this is not «white»: lifting it would leave a stained edge around the shadow
 const NEAR = 14;            // how far from the background a pixel may be and still belong to it
 const SHADOW = 80;         // how dark a shadow may be where it leaves the frame
 
