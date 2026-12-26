@@ -8,7 +8,7 @@
 .di-stage{position:relative;width:100%;max-width:620px;aspect-ratio:1/.94;margin-inline:auto}
 .di-ring,.di-disc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;aspect-ratio:1}
 .di-ring{height:92%;border:1px solid #cfb27c}
-.di-disc{height:62%;background:#f7efe1}
+.di-disc{height:62%;background:#fff}
 .di-bottle{position:absolute;inset:4% 20%;display:block;mix-blend-mode:multiply}
 .di-bottle img{width:100%;height:100%;object-fit:contain;border-radius:22px;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
 .di-stage:not(.alone) .di-bottle:not(.cut) img{transform:scale(1.24)}

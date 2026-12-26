@@ -732,3 +732,11 @@ Owner: the store should come up when someone asks about the perfumes it sells, a
 - Sold-out perfumes keep their page: OutOfStock in the structured data and feeds, «(sold out)» in llms.txt, and the house's answers say how many are in stock today.
 - Notes saved in English («rosemary», «cherry»…) are shown in the page's language.
 - Google Merchant Center does not list Morocco for free listings (checked 2026-12), so the feeds wait; they also fit Meta's catalogue.
+
+## ADR-127 — Product photos on pure white
+Owner: «خلي صور العطور كلها بخلفية بيضاء فالواجهات». Most photos were already on white; the cards tinted them beige by multiplying them over a cream frame. Four main photos showed a scene, bottles had different sizes, and sold-out cards showed two photos on top of each other on computers.
+- `whiteStudio` (`src/server/media/studio.ts`) makes a square WebP: the empty background pure white, the product centred, 86% of the height or 90% of the width. It never touches the product's own pixels, and gives up on a scene, because cutting one out needs a person to check it.
+- The uploaded file is kept. The product points at the copy, `public/products/studio/<original media id>-<hash>.webp`. A photo added in the back office goes through the same step; the message says when its background is not white.
+- `scripts/white-photos.ts` does it for the catalogue; without `--apply` it only reports, `--undo` puts the earlier photos back except where the owner changed them since. A scene in first place gives way to the product's own white photo, or to the picture in `imports/studio/<address>.webp`, cut from the product's own photo and checked by eye. Scenes stay in the gallery of the product page.
+- Cards show one photo; the second one on hover is gone, so nothing extra is downloaded. Sold-out photos are no longer faded: the label, now above the photo, says it.
+- Not changed: the moving hero and the scent quiz, which use cut-outs.

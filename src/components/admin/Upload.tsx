@@ -15,8 +15,8 @@ export function Upload({ productId, csrf, label = 'رفع صورة' }: { product
       const res = await fetch('/api/upload', { method: 'POST', body: new FormData(e.currentTarget), headers: { 'x-csrf': csrf ?? '' }, credentials: 'same-origin' });
       const j = await res.json();
       if (!j.ok) throw new Error(j.error?.message ?? 'خطأ');
-      if (productId) await call('POST', 'admin/products/media', { productId, mediaId: j.data.id });
-      setMsg({ ok: true, t: `تم الرفع (#${j.data.id}) ${j.data.width ? `${j.data.width}×${j.data.height}` : ''}` }); (e.target as HTMLFormElement).reset(); router.refresh();
+      const put: any = productId ? await call('POST', 'admin/products/media', { productId, mediaId: j.data.id }) : null;
+      setMsg({ ok: true, t: `تم الرفع (#${j.data.id}) ${j.data.width ? `${j.data.width}×${j.data.height}` : ''}${put?.white === true ? ' · تقادات على خلفية بيضاء بحال باقي العطور' : put?.white === false ? ' · الخلفية ديال هاد الصورة ماشي بيضاء، تزادت كيفما هي. للصورة الرئيسية استعمل صورة بخلفية بيضاء' : ''}` }); (e.target as HTMLFormElement).reset(); router.refresh();
     } catch (x: any) { setMsg({ ok: false, t: x.message }); }
     setBusy(false);
   }
