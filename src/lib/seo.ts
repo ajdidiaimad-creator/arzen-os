@@ -25,6 +25,9 @@ export function hreflangs(path: string, base = ''): Record<string, string> {
   return { [HREFLANG.fr]: at('fr'), [HREFLANG.ar]: at('ar'), [HREFLANG.en]: at('en'), 'x-default': at('fr') };
 }
 
+/** Texts that exist in French and Arabic only (articles): their /en address shows the French one and names it as the original. */
+export const withoutEnglish = ({ en: _, ...rest }: Record<string, string>): Record<string, string> => rest;
+
 /** canonical + hreflang for a page path ("/p/slug"). */
 export function alternatesFor(path: string, lang: SeoLang) {
   return { canonical: withLang(path, lang), languages: hreflangs(path) };
@@ -35,13 +38,13 @@ const OG_LOCALE: Record<SeoLang, string> = { fr: 'fr_MA', ar: 'ar_MA', en: 'en_U
  * Everything a public page needs in <head>: title, description, canonical, hreflang, Open Graph and Twitter.
  * Next replaces the whole openGraph object of the layout, so the shared fields are repeated here.
  */
-export function pageMeta(o: { path: string; lang: SeoLang; title: string; description?: string; image?: { url: string; alt?: string; width?: number; height?: number }; type?: 'website' | 'article'; absoluteTitle?: boolean; index?: boolean; publishedTime?: string }) {
+export function pageMeta(o: { path: string; lang: SeoLang; title: string; description?: string; image?: { url: string; alt?: string; width?: number; height?: number }; type?: 'website' | 'article'; absoluteTitle?: boolean; index?: boolean; publishedTime?: string; noEnglish?: boolean }) {
   const image = o.image ?? { url: '/brand/hero-s1.jpg', width: 1600, height: 900, alt: 'ARZEN PARFUMS' };
   const shared = { title: o.title, ...(o.description ? { description: o.description } : {}) };
   return {
     title: o.absoluteTitle ? { absolute: o.title } : o.title,
     ...(o.description ? { description: o.description } : {}),
-    alternates: alternatesFor(o.path, o.lang),
+    alternates: o.noEnglish ? { canonical: withLang(o.path, o.lang === 'en' ? 'fr' : o.lang), languages: withoutEnglish(hreflangs(o.path)) } : alternatesFor(o.path, o.lang),
     ...(o.index === false ? { robots: { index: false, follow: true } } : {}),
     openGraph: { siteName: 'ARZEN PARFUMS', type: o.type ?? 'website', url: withLang(o.path, o.lang), locale: OG_LOCALE[o.lang], alternateLocale: (['fr', 'ar', 'en'] as SeoLang[]).filter((l) => l !== o.lang).map((l) => OG_LOCALE[l]), images: [image], ...(o.publishedTime ? { publishedTime: o.publishedTime } : {}), ...shared },
     twitter: { card: 'summary_large_image' as const, images: [image.url], ...shared },
@@ -59,5 +62,5 @@ export function clip(s: string, max = 155): string {
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 25)).replace(/[\s،,;:.–-]+$/, '') + '…';
 }
 
-/** Links typed in a page or article (« /shop ») follow the language it is read in. */
-export const localLinks = (html: string, lang: SeoLang) => html.replace(/(<a\s[^>]*?href=")(\/[^"]*)"/gi, (_, a, href) => `${a}${withLang(href.replace(/^\/fr(?=\/|$)/, '') || '/', lang)}"`);
+/** Links typed in a page or article (« /shop ») follow the language it is read in; the shop's own links count for search engines. */
+export const localLinks = (html: string, lang: SeoLang) => html.replace(/<a\s[^>]*href="\/(?!\/)[^>]*>/gi, (a) => a.replace(/\srel="[^"]*"/i, '')).replace(/(<a\s[^>]*?href=")(\/[^"]*)"/gi, (_, a, href) => `${a}${withLang(href.replace(/^\/fr(?=\/|$)/, '') || '/', lang)}"`);

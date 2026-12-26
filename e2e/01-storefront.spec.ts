@@ -5,6 +5,7 @@ test('visitor buys a product with cash on delivery', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('header')).toBeVisible();
   await page.goto('/shop');
   const card = page.locator('a[href^="/p/"]').first();
@@ -31,8 +32,20 @@ test('visitor buys a product with cash on delivery', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
+test('the language menu opens the same page and nothing else changes it', async ({ page }) => {
+  await page.goto('/shop'); // an Arabic browser still gets French at the root (ADR-120)
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await page.locator('.lang-menu-t').click();
+  await page.locator('.lang-menu-p a[lang=ar]').click();
+  await page.waitForURL(/\/ar\/shop$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('a[href^="/ar/p/"]').first()).toBeVisible();
+  await page.goto('/fr/shop');
+  await expect(page).toHaveURL(/\/shop$/);
+});
+
 test('MATCH quiz returns in-stock suggestions with reasons', async ({ page }) => {
-  await page.goto('/match');
+  await page.goto('/ar/match');
   await expect(page.locator('main')).toBeVisible();
   for (let i = 0; i < 8; i++) {
     const skip = page.getByRole('button', { name: /تجاوز|Passer/ });

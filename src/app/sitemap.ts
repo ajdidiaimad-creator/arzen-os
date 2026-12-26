@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getSql } from '@/server/core/db';
 import { decantsOnSale } from '@/server/discovery/service';
 import { liveCategories } from '@/server/seo/categories';
-import { hreflangs, type SeoLang } from '@/lib/seo';
+import { hreflangs, withoutEnglish, type SeoLang } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 /** Regenerated on each request from published data (categories, products with their photos, brands, pages, articles). */
@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...u('/'), ...u('/shop'), ...cats.flatMap((c) => u(`/${c.slug}`)), ...u('/brands'), ...u('/flash'), ...(decants ? u('/discovery') : []), ...u('/match'), ...u('/gift'), ...u('/build'), ...u('/twin'),
     ...brands.flatMap((b) => u(`/brand/${b.slug}`)),
     ...products.flatMap((p) => u(`/p/${p.slug}`, p.updated_at, ((p.photos ?? []) as string[]).filter((k) => !k.startsWith('public/test/')).slice(0, 5).map(photo))),
-    ...(articles.length ? u('/blog') : []), ...articles.flatMap((a) => u(`/blog/${a.slug}`, a.published_at)),
+    ...(articles.length ? u('/blog') : []), ...articles.flatMap((a) => u(`/blog/${a.slug}`, a.published_at).filter((x) => x.url !== `${base}/en/blog/${a.slug}`).map((x) => ({ ...x, alternates: { languages: withoutEnglish(hreflangs(`/blog/${a.slug}`, base)) } }))),
     ...pages.flatMap((p) => u(`/page/${p.slug}`, p.published_at)), ...u('/wholesale'), ...u('/partners/apply'),
   ];
 }

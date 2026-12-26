@@ -77,7 +77,7 @@ phone or payment data) and the sale is sent with the same idempotency key when t
 ## ADR-014 Storefront rendering
 Server components render catalogue pages from the database on each request (prices and stock always current; no customer data cached).
 Client components are limited to interactive parts (cart, MATCH, set builder, gallery, assistant). Arabic RTL first, French via
-`?lang=fr`; separate `/fr/` URLs are an open item in the matrix (R28.01).
+`?lang=fr`; replaced by one address per language in ADR-120.
 
 ## ADR-015 — Storefront restyled to a deeper luxury palette (owner request, 2026-12-20)
 - **Context:** after seeing the online demo, the owner asked to change the overall design and colours to something "beautiful and luxurious".
@@ -632,7 +632,7 @@ The server already ran the owner's previous store (Docker, with its own catalogu
 - Orders, customers and staff accounts are not moved; they stay in the old store's backup, which is kept.
 - Stock enters the online branch, which also gets a till: the old store sold online and at the counter from one stock. The owner can move bottles to a store branch later.
 - A bottle whose cost the old store did not know enters at cost 0 and is counted in the report, so profit on it is overstated until the owner records the cost.
-- Old addresses (`/ar/products/…`, `/fr/brands/…`) are redirected by `deploy/oracle/old-store-redirects.caddy`, placed in `/etc/caddy/extra/`, which updates keep. The redirects are temporary (302) until the switch has settled, so going back to the old store stays possible.
+- Old addresses (`/ar/products/…`, `/fr/brands/…`) were redirected by a Caddy file, temporarily (302). Since ADR-120 the store does it itself, permanently (301).
 - `scripts/import-old-pages.ts` publishes the owner's own delivery, returns, privacy, terms, about, contact, authenticity and FAQ texts word for word, and never over a page already published here. Page text blocks now hold up to 20,000 characters and an English version; the footer's delivery link points to `/page/delivery`.
 
 ## ADR-115 — First check of the live store
@@ -675,3 +675,15 @@ With the 20% on, the cart charged the day price while the perfume's own page and
 - `cardsFor` puts `dayPriceMinor` on the web SKUs of today's perfume (`dayPrices`, same % and same cost floor as the engine). `nowPrice` and `wasPrice` in `src/lib/price.ts` are what a page shows; `priceMinor` stays the regular price.
 - Used by the product page (with a line saying the price returns to normal at midnight), shop and search cards, home shelves, hero, set builder, quiz, comparison, decants, the shopping assistant, and the structured data for search engines. Price filters, «sale» and price sorting use it too.
 - `baseCards` is the version without the day price: choosing the day's perfume needs it, and `cardsFor` needs that choice.
+
+## ADR-120 — French at the root, Arabic under /ar, and the search foundations
+Owner: French is the store's main language, Arabic the second. English existed already and stays under `/en`.
+- Addresses: `/shop` French, `/ar/shop` Arabic, `/en/shop` English. The address alone decides the language; neither the browser, the country nor a cookie redirects anyone. hreflang `fr-MA`, `ar-MA`, `en`, `x-default` = French, and every page is its own canonical.
+- `src/proxy.ts` sends every old address to its final one in a single step: `/fr/…`, the previous store's `/products`, `/collections` and `/brands` addresses, simple filters that now have a page, renamed products, and the admin's own redirects table (which was stored but never applied). The map is `src/lib/old-urls.ts`.
+- Caddy no longer redirects old addresses. Its file claimed `/ar/…`, so `setup.sh` renames it (`….replaced-by-the-store`) in `/etc/caddy/extra/`. Going back to a release before this one needs that file renamed back.
+- Eight category pages (`src/lib/categories.ts`), each shown and listed only while it has perfumes. Their texts promise nothing the catalogue does not hold. There is no page for «Dubai», «inspiré de» or «longue tenue»: the store has no data that proves them.
+- Filtered, sorted and searched lists are `noindex, follow`. Cart, order and account are `noindex`, and not blocked in robots.txt, because a blocked page cannot show its noindex.
+- Structured data: Organization, WebSite, Product with Offer and delivery, BreadcrumbList, ItemList, FAQ, BlogPosting. No LocalBusiness (no published address), no ratings without real reviews, no return policy (it lives in Merchant Center, so that it is written once).
+- `/feeds/google-fr.xml` and `/feeds/google-ar.xml` are for Google Merchant Center.
+- Articles exist in French and Arabic only; `/en/blog/…` shows the French one and names it as canonical. `scripts/blog-drafts.ts` adds six articles as drafts. Article bodies were capped at 400 characters, now 20,000.
+- Speed: `HeroEarly` puts the hero and header in place while the page is read, the first bottle no longer waits for the others, and photos and logos come in the size shown.

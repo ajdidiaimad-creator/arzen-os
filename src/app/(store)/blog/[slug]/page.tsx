@@ -9,13 +9,13 @@ import { publicArticle } from '@/server/cms/service';
 import { lang as getLang } from '@/server/http/context';
 import { ProductCard } from '@/components/ProductCard';
 
-const L = (v: any, lang: 'ar' | 'fr' | 'en') => (v ? v[lang] || v.ar : '');
+const L = (v: any, lang: 'ar' | 'fr' | 'en') => (v ? v[lang] || (lang === 'en' ? v.fr : '') || v.ar : '');
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const lang = await getLang();
   const a = await publicArticle(getSql(), slug);
   if (!a) return { robots: { index: false } };
-  return pageMeta({ path: `/blog/${slug}`, lang, type: 'article', title: L(a.seo?.title, lang) || L(a.title, lang), description: L(a.seo?.description, lang) || L(a.excerpt, lang) || undefined, publishedTime: a.publishedAt ? new Date(a.publishedAt).toISOString() : undefined });
+  return pageMeta({ path: `/blog/${slug}`, lang, type: 'article', noEnglish: true, title: L(a.seo?.title, lang) || L(a.title, lang), description: L(a.seo?.description, lang) || L(a.excerpt, lang) || undefined, publishedTime: a.publishedAt ? new Date(a.publishedAt).toISOString() : undefined });
 }
 export default async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -24,7 +24,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
   if (!a) { await redirectIfMoved(getSql(), `/blog/${slug}`, lang); redirect(withLang('/blog', lang)); }
   const base = process.env.APP_URL ?? '', d = t(lang), blog = lang === 'ar' ? 'المجلة' : lang === 'en' ? 'Journal' : 'Journal';
   const url = base + withLang(`/blog/${slug}`, lang), org = { '@type': 'Organization', name: 'ARZEN PARFUMS', url: base + '/', logo: { '@type': 'ImageObject', url: `${base}/brand/arzen-logo.png` } };
-  const ld = [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: L(a.title, lang), description: L(a.excerpt, lang) || undefined, datePublished: a.publishedAt, inLanguage: lang, mainEntityOfPage: url, image: `${base}/brand/hero-s1.jpg`, author: org, publisher: org },
+  const ld = [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: L(a.title, lang), description: L(a.excerpt, lang) || undefined, datePublished: a.publishedAt, inLanguage: lang === 'en' ? 'fr' : lang, mainEntityOfPage: url, image: `${base}/brand/hero-s1.jpg`, author: org, publisher: org },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[d.home, '/'], [blog, '/blog'], [L(a.title, lang), `/blog/${slug}`]].map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + withLang(at, lang) })) }];
   return (
     <article className="container page" style={{ maxWidth: 820 }}>

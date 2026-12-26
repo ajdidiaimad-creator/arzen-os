@@ -9,7 +9,7 @@ export async function generateMetadata() { return metaFor('blog', { index: (awai
 export default async function Blog() {
   const lang = await getLang();
   const items = await listArticles(getSql());
-  const L = (v: any) => (v ? v[lang] || v.ar : '');
+  const L = (v: any) => (v ? v[lang] || (lang === 'en' ? v.fr : '') || v.ar : '');
   return (
     <div className="container page stack">
       <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'دليل العطور' : (lang === 'en' ? 'Perfume guide' : 'Guide du parfum')}</span><h1>{lang === 'ar' ? 'مجلة ARZEN' : (lang === 'en' ? 'The ARZEN magazine' : 'Le magazine ARZEN')}</h1><p>{lang === 'ar' ? 'نصائح على اختيار العطر، النوتات، وكيفاش تخلي ريحتك تدوم.' : (lang === 'en' ? 'Tips to choose, understand notes and make your perfume last.' : 'Conseils pour choisir, comprendre les notes et faire durer son parfum.')}</p></header>

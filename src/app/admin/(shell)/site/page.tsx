@@ -103,21 +103,26 @@ async function Theme({ actor, sql }: any) {
 }
 
 async function Articles({ actor, sql }: any) {
-  const rows = await sql`SELECT a.id, a.slug, a.category, a.status, a.published_at, (SELECT data->'title'->>'ar' FROM content_revisions r WHERE r.entity = 'article' AND r.entity_id = a.id ORDER BY version DESC LIMIT 1) AS title,
+  const rows = await sql`SELECT a.id, a.slug, a.category, a.status, a.published_at, (SELECT data FROM content_revisions r WHERE r.entity = 'article' AND r.entity_id = a.id ORDER BY version DESC LIMIT 1) AS data,
       (SELECT version FROM content_revisions r WHERE r.entity = 'article' AND r.entity_id = a.id AND r.status = 'draft') AS draft
     FROM articles a ORDER BY a.id DESC`;
   const fields = [
     { name: 'data.title.ar', label: 'العنوان (عربي)', required: true }, { name: 'data.title.fr', label: 'Titre (FR)' },
     { name: 'data.excerpt.ar', label: 'الملخص (عربي)' }, { name: 'data.excerpt.fr', label: 'Résumé (FR)' },
     { name: 'data.body.ar', label: 'النص (عربي)', type: 'textarea' as const, required: true }, { name: 'data.body.fr', label: 'Texte (FR)', type: 'textarea' as const },
+    { name: 'data.seo.title.ar', label: 'العنوان فـ Google (عربي)' }, { name: 'data.seo.title.fr', label: 'Titre Google (FR)' },
+    { name: 'data.seo.description.ar', label: 'الوصف فـ Google (عربي)' }, { name: 'data.seo.description.fr', label: 'Description Google (FR)' },
     { name: 'data.coverMediaId', label: 'رقم صورة الغلاف', type: 'number' as const },
   ];
+  // a new version starts from the last one, so changing one line never empties the rest
+  const filled = (data: any) => fields.map((f) => ({ ...f, def: f.name.split('.').slice(1).reduce((v: any, k) => v?.[k], data) ?? undefined }));
   return (
     <>
       <Section title="المقالات">
-        <Table rows={rows} cols={['title', ['الرابط', (a) => <a href={`/blog/${a.slug}`} target="_blank" rel="noopener" dir="ltr">{a.slug}</a>], 'category', 'status', ['نُشر', (a) => dt(a.published_at)],
+        <Table rows={rows} cols={[['العنوان', (a) => a.data?.title?.ar], ['الرابط', (a) => <a href={`/blog/${a.slug}`} target="_blank" rel="noopener" dir="ltr">{a.slug}</a>], 'category', 'status', ['نُشر', (a) => dt(a.published_at)],
           ['', (a) => <div className="row">{a.draft && can(actor, 'cms.publish') && <Btn route="admin/articles/publish" fixed={{ id: Number(a.id) }} label={`نشر v${a.draft}`} confirm="نشر المقال" />}
-            <details><summary className="btn btn-ghost btn-sm">نسخة جديدة</summary><Act route="admin/articles/draft" fixed={{ id: Number(a.id) }} label="حفظ مسودة" fields={fields} /></details></div>]]} empty="لا مقالات بعد." />
+            <details><summary className="btn btn-ghost btn-sm">قراءة</summary><div className="prose">{/* sanitized on save by the CMS service */}<div dangerouslySetInnerHTML={{ __html: a.data?.body?.ar ?? '' }} />{a.data?.body?.fr && <div dir="ltr" lang="fr" dangerouslySetInnerHTML={{ __html: a.data.body.fr }} />}</div></details>
+            <details><summary className="btn btn-ghost btn-sm">نسخة جديدة</summary><Act route="admin/articles/draft" fixed={{ id: Number(a.id) }} label="حفظ مسودة" fields={filled(a.data)} /></details></div>]]} empty="لا مقالات بعد." />
       </Section>
       <Section title="مقال جديد"><Act route="admin/articles" label="إنشاء كمسودة" fields={[...fields, { name: 'slug', label: 'الرابط (اختياري، لاتيني)' }, { name: 'category', label: 'التصنيف' }, { name: 'tags', label: 'وسوم (مفصولة بفواصل)', type: 'list' as const }, { name: 'relatedProductIds', label: 'أرقام منتجات مرتبطة', type: 'idlist' as const }]} /></Section>
     </>

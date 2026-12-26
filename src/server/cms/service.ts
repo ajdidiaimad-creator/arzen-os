@@ -310,7 +310,7 @@ export async function renderPage(sql: Sql, slug: string, opts: { actor?: Actor; 
 }
 
 // ===== Articles =====
-const articleSchema = z.object({ title: bilingual, excerpt: bilingual.optional(), body: bilingual, coverMediaId: z.number().int().nullable().optional(), seo: z.object({ title: bilingual.optional(), description: bilingual.optional() }).optional() });
+const articleSchema = z.object({ title: bilingual, excerpt: bilingual.optional(), body: richText, coverMediaId: z.number().int().nullable().optional(), seo: z.object({ title: bilingual.optional(), description: bilingual.optional() }).optional() });
 
 export async function createArticle(sql: Sql, actor: Actor, a: { slug?: string; category?: string; tags?: string[]; relatedProductIds?: number[]; data: unknown }) {
   requirePerm(actor, 'cms.edit');

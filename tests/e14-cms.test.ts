@@ -81,6 +81,17 @@ describe('E14 CMS & storefront state', () => {
     expect((await cms.pageHistory(sql(), owner, 'home')).length).toBe(3);
   });
 
+  it('the blog drafts are valid, long enough to be real articles, and wait for the owner', async () => {
+    const { ARTICLES } = await import('../scripts/articles');
+    for (const a of ARTICLES) {
+      const r = await tx((t) => cms.createArticle(t, marketing, { slug: a.slug, data: { title: a.title, excerpt: a.excerpt, body: a.body, seo: a.seo } }));
+      const [saved] = await sql()`SELECT data FROM content_revisions WHERE entity = 'article' AND entity_id = ${r.id}`;
+      expect(saved.data.body.fr.length).toBeGreaterThan(1200);
+      expect(saved.data.body.ar.length).toBeGreaterThan(1000);
+      expect(a.seo.description.fr.length).toBeLessThanOrEqual(165);
+      expect(await cms.publicArticle(sql(), a.slug)).toBeNull();
+    }
+  });
   it('article revision: publish, edit, rollback; body sanitized', async () => {
     const a = await tx((t) => cms.createArticle(t, marketing, { slug: 'kayf-takhtar-oud', category: 'دليل', relatedProductIds: [productId],
       data: { title: { ar: 'كيف تختار عطر العود', fr: 'Choisir un oud' }, body: { ar: '<h2>مقدمة</h2><p onclick="x()">العود…</p><iframe src="https://evil"></iframe>', fr: '' } } }));

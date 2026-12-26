@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { splitLang, withLang } from '@/lib/seo';
+import { splitLang, HREFLANG, withLang } from '@/lib/seo';
 import { useLang } from './LLink';
 import { api } from './api';
 import { ISearch } from './Icons';
@@ -58,10 +58,11 @@ export function LangMenu({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
   const cur = LANGS.find((x) => x[0] === lang)!;
   return (
     <div className="lang-menu" ref={box}>
-      <button type="button" className="lang-menu-t" aria-haspopup="listbox" aria-expanded={open} aria-label={lang === 'ar' ? 'اللغة' : lang === 'en' ? 'Language' : 'Langue'} lang={lang} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="lang-menu-t" aria-expanded={open} aria-label={lang === 'ar' ? 'اللغة' : lang === 'en' ? 'Language' : 'Langue'} lang={lang} onClick={() => setOpen((o) => !o)}>
         {cur[1]}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
       </button>
-      {open && <ul className="lang-menu-p" role="listbox">{LANGS.map(([l, , full]) => <li key={l}><button type="button" role="option" aria-selected={l === lang} lang={l} className={l === lang ? 'on' : ''} onClick={() => set(l)}>{full}</button></li>)}</ul>}
+      {/* real links, in the page even while the menu is closed: search engines and "open in a new tab" need them */}
+      <ul className="lang-menu-p" hidden={!open}>{LANGS.map(([l, , full]) => <li key={l}><a href={withLang(splitLang(pathname).path, l)} hrefLang={HREFLANG[l]} lang={l} aria-current={l === lang ? 'true' : undefined} className={l === lang ? 'on' : ''} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); set(l); }}>{full}</a></li>)}</ul>
     </div>
   );
 }

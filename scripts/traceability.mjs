@@ -86,7 +86,7 @@ const R = {
   'R25.03': { st: 'BLOCKED', gap: 'Live marketing writing needs the AI key; plans built from real data are tested.', ev: 'e13 "marketing plan…"' },
   'R25.04': { st: 'BLOCKED', gap: 'Live summaries need the AI key; tools are tested.', ev: 'e13' },
   'R26.05': { st: 'IN_PROGRESS', gap: 'CSV export (same records as the screen) and print-to-PDF work. Saved/scheduled reports and AI summaries of reports are not built.', ev: 'e16 "export equals the screen"' },
-  'R28.01': { st: 'IN_PROGRESS', gap: 'Sitemap, robots, canonical and redirects are done; French uses ?lang=fr instead of separate /fr/ URLs.', ev: 'src/app/sitemap.ts, robots.ts' },
+  'R28.01': { st: 'PASS', gap: 'Done (ADR-120): one address per language (French at the root, /ar, /en), hreflang, canonical, sitemap, robots, redirects, category pages, Merchant feeds.', ev: 'src/proxy.ts, src/lib/seo.ts, tests/seo.test.ts, tests/old-urls.test.ts' },
   'R28.04': { st: 'IN_PROGRESS', gap: 'LCP/INP/CLS are collected from real visits and shown in reports; no field sample exists until the site is hosted, so the targets are not claimed.', ev: 'web_vitals table, /admin/reports' },
   'R29.01': { st: 'BLOCKED', gap: 'Physical packaging design/printing is the owner\'s supplier work. The system tracks packaging SKUs and consumes them at packing.', ev: 'e02 pack step' },
   'R29.02': { st: 'IN_PROGRESS', gap: 'Printable membership and share-with-a-friend QR cards are on the account; per-order thank-you cards are not printed by the system.', ev: '/account' },
