@@ -20,7 +20,7 @@ export const HOME_SECTIONS = [
   { key: 'gifts', label: 'هدايا أرزن', hint: 'باحث الهدايا، الباقات، التغليف والرسالة', icon: 'loyalty', manage: null },
   { key: 'reviews', label: 'تجارب الزبناء', hint: 'غير التقييمات المنشورة ديال مشتريات مؤكدة (كتختفي إلا ما كاينينش)', icon: 'chat', manage: '/admin/catalog?tab=reviews' },
   { key: 'story', label: 'قصة أرزن', hint: 'الدار المغربية والدور الستة', icon: 'site', manage: null },
-  { key: 'loyalty', label: 'نادي الولاء', hint: 'النقاط، المكافآت والإحالة', icon: 'loyalty', manage: '/admin/loyalty' },
+  { key: 'loyalty', label: 'قسم الهدية', hint: 'بطاقة الأختام، النقاط والإحالة', icon: 'gift', manage: '/admin/gift' },
   { key: 'decants', label: 'التقسيمات', hint: 'تعريف بالأحجام الصغار', icon: 'lab', manage: '/admin/catalog?tab=decants' },
   { key: 'new', label: 'وصل حديثا', hint: 'آخر العطور اللي تزادو', icon: 'box', manage: '/admin/catalog' },
 ] as const;

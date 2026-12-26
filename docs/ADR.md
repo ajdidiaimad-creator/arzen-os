@@ -696,3 +696,13 @@ Owner: «الوجهة الرئيسية اريد ان احط فيها عطور ا
 - Weight: a set of more than five bottles loads only the picture on show and the next one, or the one picked.
 - Phones: the slogan is on one line, under the bottle.
 - Pictures come from `scripts/hero-scenes.py` (photo, phone copy, thumb, far-side plates). The staging demo gets the names, prices and availability of the public shop from `scripts/demo-ibraq-hero.ts`.
+
+## ADR-122 — The gift section: a stamp card, and its own page in the back office
+Owner: «طور لي هذا القسم وافتح لو قسم خاص اتحكم فيه من لوحة التحكم». It replaces the three circles of ADR-044.
+- `GiftClub` shows the stamp card itself (one star per order, then the gift), three steps, and one tile per other reward. A signed-in customer sees their own stamps. The arrows that pointed the wrong way in French are gone.
+- «سجّل برقمك» became «طلب عطرك»: stamps and points follow the phone number of the order, no account is needed, and sign-in by code does not work until SMS or WhatsApp is connected. For the same reason the button opens the shop by default instead of the account page.
+- `/admin/gift`: words in three languages, two looks, what shows, where the button leads, section on or off, and the rewards. The preview is the store's component fed with the values being typed. One «نشر» lists what changes and publishes everything together (`admin/gift/publish`).
+- Sentences with an amount are never typed: `giftCopy` builds them from the loyalty and referral settings, with their minimum amounts when set. Hiding a reward in the section does not switch it off; emptying its fields does.
+- The page warns when no gift of that size is in stock, and when customers cannot sign in.
+- Words and look live in `gift_section`, with history. Showing or hiding edits `storefront_home` and keeps an unfinished draft of it.
+- Lowering the number of stamps now gives the gift to cards that already hold enough; before, such a card could never fill. A gift taken back by a return comes back once the card is full again.

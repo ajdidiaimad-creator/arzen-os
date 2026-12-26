@@ -11,11 +11,12 @@ import { publicDeliveryInfo } from '@/server/shipping/service';
 import { latestReviews } from '@/server/storefront/service';
 import * as flash from '@/server/flash/service';
 import * as catalog from '@/server/catalog/service';
-import { lang as getLang, staffContext } from '@/server/http/context';
+import { customerContext, lang as getLang, staffContext } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { Blocks, DiscoveryBanner } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
-import { LoyaltyClub } from '@/components/LoyaltyClub';
+import { GiftClub } from '@/components/GiftClub';
+import { giftForStore } from '@/server/cms/gift';
 import { getConfig } from '@/server/core/config';
 import Link from '@/components/LLink';
 import { Fragment } from 'react';
@@ -123,9 +124,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     winter: <WinterScene items={trio} lang={lang} />,
     notes: facets && <ShopNotes counts={facets.notes} season={season} lang={lang} />,
     genders: facets && <ShopGenders counts={facets.genders} season={season} lang={lang} />,
-    loyalty: (<>
-<LoyaltyClub loyalty={await getConfig(sql, 'loyalty')} referral={await getConfig(sql, 'referral')} lang={lang} />
-    </>),
+    loyalty: on('loyalty') && <GiftClub {...await giftForStore(sql, (await customerContext()).actor.customerId ?? null)} lang={lang} />, // ADR-122
     brands: (!brandsV || brandsV === 'noir') ? <BrandNoir tiles={tiles} lang={lang} /> : brandsV === 'shelf' ? <BrandShelf tiles={tiles} photos={await brandShelfImages(sql)} lang={lang} /> : brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
 <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : (lang === 'en' ? 'The houses' : 'Les maisons')}>
         {[0, 1].map((row) => (

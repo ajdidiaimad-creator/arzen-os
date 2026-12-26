@@ -75,6 +75,7 @@ async function Rewards({ sql }: any) {
   return (
     <div className="panel">
       <h3 style={{ marginTop: 0 }}>المكافآت اللي كيشوفها الزبون</h3>
+      <p><Link href="/admin/gift" className="btn btn-outline btn-sm">قسم الهدية فالصفحة الرئيسية: الكلام والشكل والمعاينة</Link></p>
       <p className="muted">خلي الخانة خاوية باش توقف داك المكافأة. الصفحة الرئيسية والسلة والطلبات كيتبعو هاد القيم مباشرة بعد الحفظ، وكل تعديل كيتسجل فسجل النسخ (تقدر ترجع لأي نسخة من تبويب «القواعد»).</p>
       <Act route="admin/loyalty/rewards" label="حفظ ونشر المكافآت" confirm="غادي يتطبق دابا على المتجر ونقطة البيع. متأكد؟" fields={[
         { name: 'stampsRequired', label: '1 · بطاقة الأختام: شحال من طلب (ختم) قبل الهدية', type: 'number', def: v(f.stampsRequired) },

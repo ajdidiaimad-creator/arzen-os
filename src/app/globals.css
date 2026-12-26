@@ -1629,45 +1629,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 130px; }
 .a-head .a-note { grid-column: 1 / -1; justify-self: start; text-align: start; font-size: 13px; color: var(--c-muted); max-width: none; margin-top: -2px; }
 
 
-/* ===== «كيفاش تربح هديتك»: three big steps to the reward (ADR-044) ===== */
-.lw { padding: 60px 0 10px; text-align: center; }
-.lw-h { font-size: clamp(30px, 3.6vw, 46px); margin: 0 0 34px; color: #121110; }
-.lw-h b { color: #A8854B; font-weight: inherit; }
-.lw-steps { list-style: none; margin: 0 auto; padding: 0; max-width: 1040px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: s; }
-.lw-steps > li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 22px; }
-.lw-steps > li + li::before { content: ''; position: absolute; top: 62px; inset-inline-end: calc(50% + 78px); width: calc(100% - 156px); border-top: 2px dashed #D6BA80; }
-.lw-steps > li + li::after { content: ''; position: absolute; top: 56px; inset-inline-end: calc(50% + 72px); width: 12px; height: 12px; border-top: 2px solid #C3A16A; border-inline-start: 2px solid #C3A16A; transform: rotate(-45deg); }
-[dir=rtl] .lw-steps > li + li::after { transform: rotate(-45deg) scaleX(-1); }
-.lw-n { position: absolute; top: -4px; inset-inline-start: calc(50% + 34px); z-index: 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #121110; color: #F4EFE6; font-size: 14px; }
-.lw-ic { width: 124px; height: 124px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1.5px solid #E6DAC4; box-shadow: 0 18px 34px -24px rgba(60, 44, 20, .45); }
-.lw-ic svg { width: 56px; height: 56px; fill: none; stroke: #121110; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.lw-gift .lw-ic { background: radial-gradient(circle at 35% 30%, #F7EBC9, #D6BA80 60%, #B8955A); border: 0; animation: lw-pulse 2.6s ease-in-out infinite; }
-.lw-gift .lw-ic svg { stroke: #2B2113; }
-@keyframes lw-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(214, 186, 128, .55), 0 18px 34px -24px rgba(60, 44, 20, .45); } 50% { box-shadow: 0 0 0 14px rgba(214, 186, 128, 0), 0 18px 34px -24px rgba(60, 44, 20, .45); } }
-.lw-steps strong { font-size: 21px; color: #121110; margin-top: 6px; }
-.lw-steps small { font-size: 15px; color: #6E655A; line-height: 1.5; }
-.lw-steps small.lw-soon { color: #8A6A30; background: #FBF4E4; padding: 3px 12px; border-radius: 99px; font-size: 13.5px; }
-.lw-ref { margin: 22px 0 0; color: #6E655A; font-size: 14.5px; }
-.lw-go { margin-top: 30px; }
-.lw-cta { display: inline-flex; gap: 10px; align-items: center; padding: 14px 40px; border-radius: 99px; background: #121110; color: #F4EFE6; font-weight: 600; font-size: 16px; box-shadow: 0 12px 24px -14px rgba(18, 17, 16, .6); transition: transform .2s; }
-.lw-cta:hover { color: #F4EFE6; transform: translateY(-2px); }
-@media (max-width: 760px) {
-  .lw { padding: 40px 0 6px; } .lw-h { margin-bottom: 24px; }
-  .lw-steps { grid-template-columns: 1fr; gap: 0; max-width: 360px; }
-  .lw-steps > li { display: grid; grid-template-columns: 84px 1fr; grid-template-rows: auto auto; column-gap: 16px; row-gap: 2px; align-items: center; text-align: start; padding: 0 0 26px; }
-  .lw-steps > li + li::before { top: -26px; inset-inline-end: auto; inset-inline-start: 41px; width: 0; height: 26px; border-top: 0; border-inline-start: 2px dashed #D6BA80; }
-  .lw-steps > li + li::after { display: none; }
-  .lw-ic { grid-row: 1 / 3; width: 84px; height: 84px; } .lw-ic svg { width: 40px; height: 40px; }
-  .lw-n { top: -4px; inset-inline-start: 58px; width: 26px; height: 26px; font-size: 12.5px; }
-  .lw-steps strong { margin: 0; font-size: 19px; align-self: end; } .lw-steps small { align-self: start; justify-self: start; }
-  .lw-cta { width: 100%; justify-content: center; }
-}
-@media (prefers-reduced-motion: reduce) { .lw-gift .lw-ic { animation: none; } }
 .rw-box { border: 1px solid #E6DAC4; border-radius: 12px; padding: 12px; background: #FBF7EF; } .rw-box legend { font-weight: 700; font-size: 14px; color: #A8854B; padding: 0 6px; }
-.lw-gifts { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 6px; }
-.lw-gifts li { width: fit-content; justify-self: center; font-size: 15px; color: #121110; background: #FBF4E4; border: 1px solid #EADBB8; padding: 5px 14px; border-radius: 99px; white-space: nowrap; }
-.lw-ref { font-size: 15.5px !important; } .lw-ref b { color: #A8854B; }
-@media (max-width: 760px) { .lw-gifts { justify-items: start; } .lw-gifts li { font-size: 14px; justify-self: start; } }
 .hs-gold { padding-bottom: .14em; margin-bottom: -.14em; } /* keeps the descenders of the gold line from being clipped */
 /* ===== hero without perfumes (spray-mist logo, ADR-046): the owner's reference layout, black and gold, the logo moves ===== */
 .hp { --gold: linear-gradient(115deg, #7E5E32 0%, #B8914F 28%, #EAD7A6 48%, #B8914F 66%, #7A5A2E 100%); position: relative; overflow: hidden; background: radial-gradient(90% 120% at 25% 50%, #FFFFFF 0%, #FBF8F2 60%, #F5EFE4 100%); }
@@ -2486,7 +2448,7 @@ button.ps-w:hover { border-color: var(--g); }
 }
 .lang-seg button[lang=ar]{font-family:var(--font-ar-fallback), sans-serif;font-size:13px;line-height:1;padding-block:5px 7px}
 /* arrows written for RTL point forward again in LTR */
-[dir=ltr] .hp-btn > span[aria-hidden], [dir=ltr] .lw-cta > span[aria-hidden], [dir=ltr] .pr-go > span[aria-hidden], [dir=ltr] .a-link-arrow { display: inline-block; transform: scaleX(-1); }
+[dir=ltr] .hp-btn > span[aria-hidden], [dir=ltr] .pr-go > span[aria-hidden], [dir=ltr] .a-link-arrow { display: inline-block; transform: scaleX(-1); }
 .lang-seg button{height:28px;padding:0 9px;line-height:28px}
 .lang-seg button[lang=ar]{padding:0 9px;line-height:24px}
 [dir=ltr] .a-btn > span[aria-hidden] { display: inline-block; transform: scaleX(-1); }
