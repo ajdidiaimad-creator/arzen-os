@@ -711,3 +711,6 @@ Owner: «طور لي هذا القسم وافتح لو قسم خاص اتحكم 
 - The page warns when no gift of that size is in stock, and when customers cannot sign in.
 - Words and look live in `gift_section`, with history. Showing or hiding edits `storefront_home` and keeps an unfinished draft of it.
 - Lowering the number of stamps now gives the gift to cards that already hold enough; before, such a card could never fill. A gift taken back by a return comes back once the card is full again.
+
+## ADR-124 — The perfume of the day is always a published one
+After most of the catalogue was unpublished in one day, the stored picks for the next two days were drafts and «عطر البارح» linked to a missing page. An automatic pick for a coming day is now checked like today's and replaced. A choice of the owner stays stored; while its perfume is a draft the hint for tomorrow is hidden, and on the day itself an automatic pick replaces it. Yesterday's perfume is named only while it is published.
