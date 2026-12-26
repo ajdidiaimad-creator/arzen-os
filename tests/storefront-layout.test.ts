@@ -28,13 +28,14 @@ describe('store hero and moods', () => {
 describe('hero look (ADR-102)', () => {
   it('defaults to the short film and keeps only known looks', () => {
     expect(normalizeLayout({}).hero.look).toBe('spray');
-    expect(normalizeLayout({}).hero.spray).toBe('amber');
+    expect(normalizeLayout({}).hero.spray).toBe('ibraq');
     expect(normalizeLayout({}).hero.fx).toBe('spray');
     expect(normalizeLayout({ hero: { fx: 'both' } }).hero.fx).toBe('both');
     expect(normalizeLayout({ hero: { fx: 'x' } }).hero.fx).toBe('spray');
     expect(normalizeLayout({ hero: { spray: 'night' } }).hero.spray).toBe('night');
-    expect(normalizeLayout({ hero: { spray: 'osma' } }).hero.spray).toBe('amber');
-    expect(normalizeLayout({ hero: { spray: 'x' } }).hero.spray).toBe('amber');
+    expect(normalizeLayout({ hero: { spray: 'osma' } }).hero.spray).toBe('ibraq');
+    expect(normalizeLayout({ hero: { spray: 'amber' } }).hero.spray).toBe('ibraq'); // the old default (ADR-121)
+    expect(normalizeLayout({ hero: { spray: 'x' } }).hero.spray).toBe('ibraq');
     expect(normalizeLayout({ hero: { look: 'worlds' } }).hero.look).toBe('worlds');
     expect(normalizeLayout({ hero: { look: 'classic' } }).hero.look).toBe('classic');
     expect(normalizeLayout({ hero: { look: '<script>' } }).hero.look).toBe('spray');

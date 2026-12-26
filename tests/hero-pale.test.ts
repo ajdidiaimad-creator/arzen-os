@@ -9,5 +9,5 @@ describe('pale spray heroes (ADR-108)', () => {
     expect(missing).toEqual([]);
   });
   it('knows its own sets only', () => { expect(isPale('dukhni')).toBe(true); expect(isPale('amber')).toBe(false); });
-  it('stays held back: a saved layout cannot publish a pale set', () => { for (const k of Object.keys(PALE_SETS)) expect(normalizeLayout({ hero: { spray: k } }).hero.spray).toBe('amber'); });
+  it('stays held back: a saved layout cannot publish a pale set', () => { for (const k of Object.keys(PALE_SETS)) expect(normalizeLayout({ hero: { spray: k } }).hero.spray).toBe('ibraq'); });
 });

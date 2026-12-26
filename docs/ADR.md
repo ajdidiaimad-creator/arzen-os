@@ -687,3 +687,12 @@ Owner: French is the store's main language, Arabic the second. English existed a
 - `/feeds/google-fr.xml` and `/feeds/google-ar.xml` are for Google Merchant Center.
 - Articles exist in French and Arabic only; `/en/blog/…` shows the French one and names it as canonical. `scripts/blog-drafts.ts` adds six articles as drafts. Article bodies were capped at 400 characters, now 20,000.
 - Speed: `HeroEarly` puts the hero and header in place while the page is read, the first bottle no longer waits for the others, and photos and logos come in the size shown.
+
+## ADR-121 — The first screen shows every Ibraq bottle in stock
+Owner: «الوجهة الرئيسية اريد ان احط فيها عطور ابراق المتوفرة». The tobacco trio of the hero had sold out or left the shop, so the live hero had no price and no button at all.
+- New spray set `ibraq`: the 31 single Ibraq bottles that have a hero photo from the house. Only those in stock take part (16 on 26 December 2026). A bottle that sells out leaves by itself and comes back with its stock; nothing to edit. Oils and gift sets are not in it: the picture is one full bottle.
+- It is the default. The old default key `amber` is now `tobacco`, so a layout saved with the old default opens on the new set; the trio can still be chosen in the store editor. With fewer than two Ibraq bottles in stock, the trio stands in.
+- The choice is one sliding row of small pictures, with the number in stock and two arrows on wide screens. The row follows the bottle on show. A picked bottle comes straight out of the one on show.
+- Weight: a set of more than five bottles loads only the picture on show and the next one, or the one picked.
+- Phones: the slogan is on one line, under the bottle.
+- Pictures come from `scripts/hero-scenes.py` (photo, phone copy, thumb, far-side plates). The staging demo gets the names, prices and availability of the public shop from `scripts/demo-ibraq-hero.ts`.

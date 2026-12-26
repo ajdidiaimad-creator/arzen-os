@@ -30,7 +30,7 @@ export const MOOD_KEYS = ['seduction', 'prestige', 'fresh'] as const;
 export const HERO_LOOKS = ['film', 'spray', 'worlds', 'palace', 'classic'] as const;
 export type HeroLookKey = (typeof HERO_LOOKS)[number];
 /** spray sets (ADR-104), same keys as SPRAY_SETS in HeroMotion */
-export const SPRAY_KEYS = ['amber', 'jewels', 'night', 'dukhni', 'osma'] as const;
+export const SPRAY_KEYS = ['ibraq', 'tobacco', 'jewels', 'night', 'dukhni', 'osma'] as const;
 export type SprayKey = (typeof SPRAY_KEYS)[number];
 /** what moves around the bottle (ADR-106): the mist, the perfume's ingredients, or both */
 export const SPRAY_FX = ['spray', 'notes', 'both'] as const;
@@ -61,7 +61,7 @@ export function normalizeLayout(raw: any): HomeLayout {
   const a = raw?.announcement ?? {};
   const h = raw?.hero ?? {};
   const slides = (Array.isArray(h.slides) ? h.slides.filter(okSlide) : []).slice(0, 8);
-  const hero: HeroCopy = { look: (HERO_LOOKS as readonly string[]).includes(h.look) ? h.look : 'spray', spray: (SPRAY_KEYS as readonly string[]).includes(h.spray) && h.spray !== 'dukhni' && h.spray !== 'osma' ? h.spray : 'amber', /* pale sets held back (ADR-106) */ fx: (SPRAY_FX as readonly string[]).includes(h.fx) ? h.fx : 'spray', slides: slides.length ? slides : [...DEFAULT_SLIDES], kickAr: txt(h.kickAr, 80), kickFr: txt(h.kickFr, 80), titleAr: txt(h.titleAr, 90), titleFr: txt(h.titleFr, 90),
+  const hero: HeroCopy = { look: (HERO_LOOKS as readonly string[]).includes(h.look) ? h.look : 'spray', spray: (SPRAY_KEYS as readonly string[]).includes(h.spray) && h.spray !== 'dukhni' && h.spray !== 'osma' ? h.spray : 'ibraq', /* pale sets held back (ADR-106) */ fx: (SPRAY_FX as readonly string[]).includes(h.fx) ? h.fx : 'spray', slides: slides.length ? slides : [...DEFAULT_SLIDES], kickAr: txt(h.kickAr, 80), kickFr: txt(h.kickFr, 80), titleAr: txt(h.titleAr, 90), titleFr: txt(h.titleFr, 90),
     ctaAr: txt(h.ctaAr, 40), ctaFr: txt(h.ctaFr, 40), linkAr: txt(h.linkAr, 60), linkFr: txt(h.linkFr, 60) };
   const mm = Array.isArray(raw?.moods) ? raw.moods : [];
   const moods = MOOD_KEYS.map((k) => { const m = mm.find((x: any) => x?.k === k) ?? {}; return { k, titleAr: txt(m.titleAr, 30), titleFr: txt(m.titleFr, 30), subAr: txt(m.subAr, 80), subFr: txt(m.subFr, 80) }; });

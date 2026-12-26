@@ -107,10 +107,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   // ADR-102: the owner's chosen hero (store editor); ?hero=film|spray|worlds|classic previews one without publishing
   const motion0 = heroV === 'film' || heroV === 'spray' || heroV === 'worlds' ? heroV : heroLook || heroV === 'classic' || heroV === 'now' || heroV === 'palace' || layout.hero.look === 'classic' || layout.hero.look === 'palace' ? null : layout.hero.look;
   const sprayQ = typeof sprayQ0 === 'string' ? sprayQ0 : '';
-  const sprayV = ((SPRAY_KEYS as readonly string[]).includes(sprayQ) ? sprayQ : layout.hero.spray) as SprayKey;
+  let sprayV = ((SPRAY_KEYS as readonly string[]).includes(sprayQ) ? sprayQ : layout.hero.spray) as SprayKey;
   const fxV = ((SPRAY_FX as readonly string[]).includes(fxQ ?? '') ? fxQ : layout.hero.fx) as SprayFxKey;
   const motion = !heroV && (SPRAY_FX as readonly string[]).includes(fxQ ?? '') ? 'spray' : !heroV && (SPRAY_KEYS as readonly string[]).includes(sprayQ) ? 'spray' : motion0;
-  const offers = motion === 'spray' && !isPale(sprayV) ? await heroOffers(sql, sprayV, lang) : undefined; // ADR-117
+  let offers = motion === 'spray' && !isPale(sprayV) ? await heroOffers(sql, sprayV, lang) : undefined; // ADR-117
+  // ADR-121: a moving scene needs two bottles; with fewer Ibraq in stock the tobacco trio stands in, with «out of stock» where it is so
+  if (sprayV === 'ibraq' && offers && Object.values(offers).filter((o) => o.available).length < 2) { sprayV = 'tobacco'; offers = await heroOffers(sql, sprayV, lang); }
   const mix = on('hero') && trio.length === 3; // ADR-111: the winter scene shares the first screen; it stands alone only when the hero is hidden
   const refined = !heroLook && heroV !== 'classic' && heroV !== 'now' && (heroV === 'palace' || layout.hero.look === 'palace');
   const parts: Record<string, React.ReactNode> = {

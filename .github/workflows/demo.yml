@@ -59,6 +59,8 @@ jobs:
           npm run seed:staging
       - name: Import owner products (staging demo, labelled DEMO prices)
         run: for d in imports/*/; do if [ -f "$d/manifest.json" ]; then npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; fi; done
+      - name: Ibraq bottles with the shop's own public names, prices and availability (staging only)
+        run: npx tsx scripts/demo-ibraq-hero.ts
       - name: Sort products into perfumes, oils, musks and gift sets (from the catalogue's own words)
         run: npx tsx scripts/product-types.ts
       - name: Decant sizes for every perfume (owner's sizes, no prices until the owner sets them)

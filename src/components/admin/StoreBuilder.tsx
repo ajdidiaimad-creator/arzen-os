@@ -132,7 +132,8 @@ const LOOKS: [HomeLayout['hero']['look'], string, string, string][] = [
   ['classic', 'الكلاسيكية', 'صور القصر والشعار الكبير (القديمة)', '/brand/hero-s1.jpg'],
 ];
 const SPRAYS: [HomeLayout['hero']['spray'], string, string, string][] = [
-  ['amber', 'كهرمان التبغ', 'إبراق: Jamaican، Mexican، Cuban Tobacco', '/hero-motion/jamaican-tobacco-m.webp'],
+  ['ibraq', 'إبراق المتوفرة', 'كل عطور إبراق اللي فالستوك دابا، كتزاد وكتحيد بوحدها', '/hero-motion/pink-diamond-sakura-m.webp'],
+  ['tobacco', 'كهرمان التبغ', 'إبراق: Jamaican، Mexican، Cuban Tobacco', '/hero-motion/jamaican-tobacco-m.webp'],
   ['jewels', 'جواهر', 'إبراق: Emerald، Sapphire، Balas Rose، Purple Heart', '/hero-motion/emerald-soul-diamond-m.webp'],
   ['night', 'ليل البحر', 'إبراق: Spanish، Brazilian، Black Diamond Incense', '/hero-motion/spanish-tobacco-m.webp'],
 ];

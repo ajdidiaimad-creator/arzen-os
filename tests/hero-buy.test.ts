@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { sql, resetData } from './helpers';
 import { heroOffers, plainName } from '@/server/storefront/hero-buy';
 import { SPRAY_SETS } from '@/lib/spray-sets';
+import { SPRAY_KEYS } from '@/server/cms/storefront';
 
 describe('the moving hero sells the bottle it shows (ADR-117)', () => {
   beforeAll(async () => {
@@ -27,15 +28,27 @@ describe('the moving hero sells the bottle it shows (ADR-117)', () => {
     expect(plainName('Mexican Tobacco - Perfume Oil', 'ibraq')).not.toBe(plainName('Mexican Tobacco', 'ibraq'));
   });
   it('gives live price and stock, never a draft or an oil', async () => {
-    const o = await heroOffers(sql(), 'amber', 'ar');
+    const o = await heroOffers(sql(), 'tobacco', 'ar');
     expect(Object.keys(o)).toEqual(['jamaican-tobacco']);
     expect(o['jamaican-tobacco']).toMatchObject({ slug: 'ibraq-jamaican-tobacco-100ml', priceMinor: 35000, available: false, name: 'عطر ibraq-jamaican-tobacco-100ml' });
-    expect((await heroOffers(sql(), 'amber', 'fr'))['jamaican-tobacco'].name).toBe('Jamaican Tobacco');
+    expect((await heroOffers(sql(), 'tobacco', 'fr'))['jamaican-tobacco'].name).toBe('Jamaican Tobacco');
   });
   it('never sells a decant under the picture of the full bottle', async () => {
     expect(Object.keys(await heroOffers(sql(), 'night', 'ar'))).toEqual(['black-diamond-incense']);
   });
-  it('has a small picture for every bottle of the dark sets', () => {
-    for (const set of Object.values(SPRAY_SETS)) if (!set.light) for (const s of set.shots) expect(existsSync(join(process.cwd(), 'public/hero-motion', `${s.img}-t.webp`)), s.img).toBe(true);
+  it('has every picture for every bottle of the dark sets', () => {
+    for (const set of Object.values(SPRAY_SETS)) if (!set.light) for (const s of set.shots) for (const x of ['', '-m', '-t', '-pr', '-pl']) expect(existsSync(join(process.cwd(), 'public/hero-motion', `${s.img}${x}.webp`)), s.img + x).toBe(true);
+  });
+  it('knows every single Ibraq bottle once, and says which can be bought now (ADR-121)', async () => {
+    const all = SPRAY_SETS.ibraq.shots.map((s) => s.img);
+    expect(new Set(all).size).toBe(all.length);
+    expect([...SPRAY_KEYS].sort()).toEqual(Object.keys(SPRAY_SETS).sort());
+    const s = sql();
+    const [k] = await s`SELECT id FROM skus WHERE code = 'ibraq-black-diamond-incense-150ml'`;
+    await s`UPDATE skus SET track_inventory = false WHERE id = ${k.id}`;
+    const o = await heroOffers(s, 'ibraq', 'fr');
+    expect(Object.keys(o).sort()).toEqual(['black-diamond-incense', 'jamaican-tobacco']);
+    expect(o['jamaican-tobacco'].available).toBe(false);
+    expect(o['black-diamond-incense'].available).toBe(true);
   });
 });

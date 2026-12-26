@@ -12,6 +12,7 @@
 a.hb-n:hover{text-decoration:underline;text-underline-offset:4px}
 .hb-p{display:flex;align-items:baseline;gap:10px;margin-top:2px;color:#b9a888;font-size:14px}
 .hb-p b{color:#ecc984;font-size:22px;font-weight:800}
+.hb-p b,.hb-p s,.hb-p bdi{white-space:nowrap}
 .hb .btn{min-height:48px;padding:10px 22px;border:0;border-radius:999px;background:#fbf4e6;color:#17110a;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:none}
 .hb .btn:hover{background:#ecc984;color:#17110a}
 .hb .alert{max-width:200px;font-size:13px}
@@ -23,10 +24,22 @@ a.hb-n:hover{text-decoration:underline;text-underline-offset:4px}
 .hb-set button:focus-visible,.hb .btn:focus-visible,.hb-n:focus-visible{outline:2px solid #ecc984;outline-offset:2px}
 .hb-set img{flex:none;width:44px;height:70px;object-fit:cover;border-radius:9px}
 .hb-set span{overflow-wrap:break-word;min-width:0}
+/* ADR-121: every Ibraq bottle in stock, in one sliding row */
+.hb-many{display:flex;align-items:center;gap:8px;margin-top:14px;color:#e6d3ab;font-size:13.5px;font-weight:600}
+.hb-many span{flex:1;min-width:0}
+.hb-many button{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(214,180,114,.35);border-radius:50%;background:rgba(18,10,5,.5);color:#f0d9a8;font:inherit;cursor:pointer}
+.hb-many button:hover{border-color:#dcb266}
+.hb-many button:focus-visible{outline:2px solid #ecc984;outline-offset:2px}
+.hb-many i{font-style:normal}
+.hb-set.hb-row{gap:8px;margin-top:8px;padding:3px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
+.hb-row::-webkit-scrollbar{display:none}
+.hb-set.hb-row button{flex:none;width:56px;height:84px;padding:0;overflow:hidden;border-width:2px;border-radius:12px;opacity:.78}
+.hb-set.hb-row button[aria-pressed=true],.hb-set.hb-row button:hover{opacity:1}
+.hb-set.hb-row img{width:100%;height:100%;border-radius:0}
 /* the winter words sit on the lower edge */
 .hmix .hmo-buy .hmo-copy{margin-top:-14px}
 @media (max-width:1100px) and (min-width:700px){.hb-set button{flex-direction:column;text-align:center;gap:5px}.hb-bar{padding:12px 14px}.hb .btn{padding:10px 16px}}
-@media (max-height:760px) and (min-width:700px){.hmo-buy .hmo-h{font-size:46px}.hmo-buy .hmo-lat,.hmo-buy .hmo-ln{display:none}.hb{margin-top:14px}.hb-bar{min-height:78px;padding:10px 18px}.hb-set img{height:54px}.hmo-buy .hmo-btn{margin-top:10px}}
+@media (max-height:760px) and (min-width:700px){.hmo-buy .hmo-h{font-size:46px}.hmo-buy .hmo-lat,.hmo-buy .hmo-ln{display:none}.hb{margin-top:14px}.hb-bar{min-height:78px;padding:10px 18px}.hb-set img{height:54px}.hb-set.hb-row button{width:46px;height:66px}.hb-many{margin-top:8px}.hmo-buy .hmo-btn{margin-top:10px}}
 /* phones: the whole hero, button included, ends above the bottom bar */
 .hdr-over-motion .hmo.hmo-ph.hmo-buy,.hmo.hmo-ph.hmo-buy{height:max(570px,calc(100svh - 64px))}
 .hmo.hmo-ph.hmo-buy .hmo-copy{top:auto;width:auto;bottom:14px;padding:0 14px}
@@ -40,6 +53,11 @@ a.hb-n:hover{text-decoration:underline;text-underline-offset:4px}
 .hmo-ph .hb-set{gap:8px;margin-top:8px}
 .hmo-ph .hb-set button{gap:7px;padding:5px;font-size:12px;line-height:1.25}
 .hmo-ph .hb-set img{width:30px;height:46px;border-radius:7px}
+.hmo-ph .hb-many{margin-top:8px;font-size:12.5px}.hmo-ph .hb-many button{display:none}
+/* the slogan on one line, so it stands under the bottle and not over it */
+.hmo-ph:has(.hb-row) .hmo-h{font-size:clamp(17px,5.2vw,22px)!important;line-height:1.3!important}.hmo-ph:has(.hb-row) .hmo-h span{display:inline}.hmo-ph:has(.hb-row) .hmo-h span+span{margin-inline-start:.3em}
+.hmo-ph .hb-p:has(s) bdi{display:none}
+.hmo-ph .hb-set.hb-row{margin-top:4px}.hmo-ph .hb-set.hb-row button{width:46px;height:64px;border-radius:10px;padding:0}.hmo-ph .hb-set.hb-row img{width:100%;height:100%;border-radius:0}
 .hmix .hmo.hmo-ph.hmo-buy{height:max(570px,calc(100svh - 84px))}
 .hmix .hmo.hmo-ph.hmo-buy .hmo-copy{margin:0;bottom:24px}
 /* the cookie question sat on top of the price and the button; with this hero it opens at the top instead */

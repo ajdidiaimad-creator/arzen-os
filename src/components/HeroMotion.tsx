@@ -59,22 +59,28 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const hex = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const mix = (a: string, b: string, t: number) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`; };
 
-export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: { lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx; offers?: Record<string, HeroOffer> }) {
+export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers }: { lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx; offers?: Record<string, HeroOffer> }) {
   const root = useRef<HTMLElement>(null);
   const link = useRef<HeroBuyLink>({}); // ADR-117: the clock tells the buy bar which bottle is up; the bar tells the clock to stay on one
   const rtl = lang === 'ar';
   const c = (COPY[look] as any)[lang] ?? (COPY[look] as any).fr;
-  const kit = SPRAY_SETS[set] ?? SPRAY_SETS.amber, light = look === 'spray' && kit.light;
+  const kit = SPRAY_SETS[set] ?? SPRAY_SETS.tobacco, light = look === 'spray' && kit.light;
   // with ingredients, only the perfumes whose notes photo gave clean pieces take part
-  const withNotes = useMemo(() => kit.shots.filter((x) => NOTES[x.img]?.length >= 2), [kit]); // stable: a refreshed cart must not restart the scene
+  // stable lists: a refreshed cart must not restart the scene, a bottle that sold out must
+  const stocked = kit.stock && offers ? kit.shots.filter((x) => offers[x.img]?.available).map((x) => x.img).join() : '';
+  const inSet: readonly Shot[] = useMemo(() => (stocked ? kit.shots.filter((x) => stocked.split(',').includes(x.img)) : kit.shots), [kit, stocked]);
+  const withNotes = useMemo(() => inSet.filter((x) => NOTES[x.img]?.length >= 2), [inSet]);
   const mode: SprayFx = look === 'spray' && fx !== 'spray' && withNotes.length >= 2 ? fx : 'spray';
-  const shots: readonly Shot[] = look === 'spray' ? (mode === 'spray' ? kit.shots : withNotes) : look === 'worlds' ? WORLDS : FILM;
+  const shots: readonly Shot[] = look === 'spray' ? (mode === 'spray' ? inSet : withNotes) : look === 'worlds' ? WORLDS : FILM;
   const NOTE = mode !== 'spray', MIST = mode !== 'notes';
   const buy = look === 'spray' && !light && !!offers && shots.some((s) => offers[s.img]);
   const shop = withLang('/shop', lang);
-  // the spray opens on its last bottle, which the mist then turns into the first: these two load at once, the others when the scene is running
+  // the spray opens on its last bottle, which the mist then turns into the first: these two load at once, the others when the scene is running;
+  // a long set (ADR-121) only loads the bottle on show and the next one, or the one the visitor picks
   const lead = look === 'spray' ? shots.length - 1 : 0;
   const [rest, setRest] = useState(false);
+  const long = shots.length > 5;
+  const [want, setWant] = useState<string[]>([]);
   const box = (s: Shot): readonly [number, number, number] => (s.box ?? [.5, .08, .9]) as [number, number, number];
 
   useEffect(() => {
@@ -258,6 +264,8 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
     };
 
     let R: (t: number) => void = () => {};
+    let came = { cyc: -1, from: 0 }, due = -1, running = false; // a picked bottle: the cycle it opens and the bottle it replaces; the one still loading
+    let ahead: (i: number) => void = () => {};
     if (look === 'film') {
       const [A, B] = imgs;
       // [s0, s1, fx0, fy0, fx1, fy1, px, py] per 3 s shot: cap, glass, light, whole bottle
@@ -286,10 +294,11 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
         const px = PH ? .5 : .3, py = PH ? .3 : .5, s0 = PH ? 1 : 1.12;
         if (look === 'spray') {
           // the next bottle appears inside the mist: a soft wipe that follows the plume, no blur, no jump
-          const pv = (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160, cyc = Math.floor(t / CY);
+          const cyc = Math.floor(t / CY), pv = came.cyc === cyc ? came.from : (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160;
           el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
           const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
-          link.current.show?.(i); // from the first drop, so a pointer that stops the clock never sees the price change later
+          ahead(i);
+          link.current.show?.(due < 0 ? i : due); // from the first drop, so a pointer that stops the clock never sees the price change later
           const bo = ease(u / 0.7), cf = bo, kz = 1.03 - 0.03 * ease((u - 0.3) / 3.2); // ingredients alone: the next bottle dissolves in over the last, on the same base and height
           imgs.forEach((im, j) => {
             if (j === i) { put(im, j, kz); set(im, 'zIndex', '2'); if (MIST) { set(im, 'opacity', '1'); set(im, 'wp', w >= 1 ? '300%' : (WIDE ? (60 + front) / 3.5 : front).toFixed(0) + '%'); } else { set(im, 'opacity', cf.toFixed(3)); set(im, 'wp', '300%'); } }
@@ -359,20 +368,32 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
     document.addEventListener('visibilitychange', vis);
     const ro = new ResizeObserver(() => { measure(); stand(); R(reduce ? held : now()); });
     ro.observe(el);
+    // long sets: ask for a picture once
+    const asked = new Set<number>();
+    const load = (j: number) => { if (asked.has(j)) return; asked.add(j); setWant((v) => (v.includes(shots[j].img) ? v : [...v, shots[j].img])); };
+    ahead = (i) => { if (running && long) { load(i); load((i + 1) % shots.length); } };
     const jump = (idx: number) => { const target = idx * CY; t0 = performance.now() - target * 1000; held = target; R(target); if (reduce) R(target); };
-    const onTap = (ev: Event) => { if (look !== 'spray' || (ev.target as HTMLElement).closest('a,button')) return; const cur = Math.floor((now() % (CY * shots.length)) / CY), nx = (cur + 1) % shots.length; stay = -1; picked = false; const r = el.getBoundingClientRect(), pe = ev as MouseEvent; tap = { x: pe.clientX - r.left, y: pe.clientY - r.top, cyc: nx }; jump(nx); };
+    const onTap = (ev: Event) => { if (look !== 'spray' || (ev.target as HTMLElement).closest('a,button')) return; const cur = Math.floor((now() % (CY * shots.length)) / CY), nx = (cur + 1) % shots.length; stay = -1; picked = false; due = -1; const r = el.getBoundingClientRect(), pe = ev as MouseEvent; tap = { x: pe.clientX - r.left, y: pe.clientY - r.top, cyc: nx }; jump(nx); };
     el.addEventListener('click', onTap);
     dots.forEach((d, j) => d.addEventListener('click', () => jump(j)));
-    link.current.pick = (j) => { picked = true; stay = j; jump(j); };
+    // the chosen bottle comes straight out of the one on show, as soon as its picture is there; the bar already speaks of it
+    link.current.pick = (j) => {
+      const cyc = Math.floor(now() / CY), i = cyc % shots.length;
+      picked = true; stay = cyc; due = -1;
+      if (i === j) return;
+      const go = () => { due = -1; came = { cyc: j, from: i }; stay = j; jump(j); };
+      if (imgs[j].naturalWidth) return go();
+      due = j; load(j); imgs[j].addEventListener('load', () => { if (due === j && !gone) go(); }, { once: true });
+    };
     link.current.hold = (on) => { if (!picked) stay = on ? Math.floor(now() / CY) : -1; };
     let gone = false, later: ReturnType<typeof setTimeout> | undefined;
     Promise.all([...new Set([imgs[0], imgs[lead]])].map((im) => (im.complete ? Promise.resolve() : im.decode().catch(() => {})))).then(() => {
       if (gone) return;
-      el.classList.add('hmo-on'); t0 = performance.now(); reduce ? R(0) : resume(); later = setTimeout(() => setRest(true), 1200);
+      el.classList.add('hmo-on'); t0 = performance.now(); reduce ? R(0) : resume(); later = setTimeout(() => { running = true; if (long) ahead(Math.floor(now() / CY) % shots.length); else setRest(true); }, 1200);
     });
     R(0);
     return () => { gone = true; clearTimeout(later); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); el.removeEventListener('click', onTap); };
-  }, [look, lang, rtl, shots, light, mode, lead]);
+  }, [look, lang, rtl, shots, light, mode, lead, long]);
 
   const bg = shots[0].bg;
   // the bar, header and menu go see-through over the moving hero until the visitor scrolls (owner, ADR-104)
@@ -395,7 +416,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
         {look === 'film'
           ? [0, 1].map((k) => <img key={k} className="hmo-L" src={IMG(shots[0].img)} alt="" fetchPriority={k === 0 ? 'high' : 'auto'} decoding="async" />)
           : shots.map((s, k) => {
-            const now = k === 0 || k === lead || rest;
+            const now = k === 0 || k === lead || rest || want.includes(s.img);
             const img = <img key={s.img} className={`hmo-L${k === lead && look === 'spray' && !light ? ' hmo-lead' : ''}`} src={now ? IMG(s.img) : undefined} srcSet={now && look === 'spray' ? SRCSET(s.img) : undefined} sizes={look === 'spray' ? '(max-width: 700px) 92vw, 115vh' : undefined} alt="" fetchPriority={k === lead ? 'high' : 'low'} decoding="async" />;
             return light ? <picture key={s.img}>{now && <source media="(min-width: 700px)" srcSet={`/hero-motion/${s.img}-${rtl ? 'wl' : 'wr'}.webp`} />}{img}</picture> : img;
           })}
@@ -417,7 +438,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
           {look === 'film' && <p className="hmo-p">{c.sub}</p>}
           {look === 'worlds' && <p className="hmo-p hmo-tone" />}
           {look !== 'film' && <div className="hmo-tag" />}
-          {buy && <HeroBuy lang={lang} link={link} shots={shots.map((s) => ({ img: s.img, name: s.name, offer: offers![s.img] ?? null }))} />}
+          {buy && <HeroBuy lang={lang} title={kit.stock ? kit[lang] : undefined} link={link} shots={shots.map((s) => ({ img: s.img, name: s.name, offer: offers![s.img] ?? null }))} />}
           {look === 'spray' && <p className="hmo-hint">{c.sub}</p>}
           <Link className="hmo-btn" href={shop}>{c.cta} <i aria-hidden>{rtl ? '←' : '→'}</i></Link>
           {look !== 'film' && !buy && <div className="hmo-dots">{shots.map((s, j) => <button key={s.img} type="button" aria-label={s.name} className={j === 0 ? 'on' : ''} />)}</div>}
