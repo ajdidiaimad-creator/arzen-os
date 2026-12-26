@@ -748,3 +748,12 @@ Owner, launch day: strong in search, faults fixed. Measured on a simulated slow 
 - Houses' finer notes («Tabac cubain», «Oud blanc») are said in the page's language and count as their plain note for similarity. The Arabic saved with a note is kept.
 - `catalogueText`: a product with no description in the page's language gets sentences made from its kind, house, size and declared notes. It stands in for «coming soon» reminders, and English pages no longer show the French text.
 - House pages say how many perfumes are for men, women and both (only when every perfume has its kind) and which notes come up most; when all are sold out they say so.
+
+## ADR-129 — «اسألنا» answers from the shop's own rules, without an AI key
+Owner: «راجع اسالنا لانها كلها مشاكل مو شغالة منطقية». Without a key it searched the whole sentence as a product name, so delivery, returns, decants, gifts and Darija in Latin letters ended in «ما لقيتش عطر مطابق».
+- `src/lib/ask` is a pure function: sentence, talk so far and today's facts in; answer, perfumes, links and next questions out. `src/server/ai/ask-data.ts` reads the facts for every question: prices with today's offer, stock, decants, delivery zones, payment, the owner's returns page and contact settings.
+- Only what can be bought is recommended. A named perfume that is sold out is said to be sold out, with close ones in stock. A condition that nothing meets is named, never dropped silently.
+- What the shop has not documented (hours of wear, alcohol, an address, the notes of another house's perfume) is answered with «we don't have that» and the real contact. A perfume without a stated gender is shown as such.
+- Similar to a known perfume: only from the references the owner enters in the scent-twin pages.
+- With a key, only a choice of perfume or an unclear question goes to the model, which also gets the answer above; facts and complaints stay with the rules.
+- On phones the chat fills the screen above the keyboard. The talk is kept in the tab while a perfume is opened.
