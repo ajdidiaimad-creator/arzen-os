@@ -1,4 +1,5 @@
-import { alternatesFor, withLang } from '@/lib/seo';
+import { clip, ldJson, pageMeta, withLang } from '@/lib/seo';
+import { redirectIfMoved } from '@/server/seo/redirects';
 import { brandFacts, brandFaq, brandIntro } from '@/server/seo/facts';
 import { notFound } from 'next/navigation';
 import Link from '@/components/LLink';
@@ -18,30 +19,41 @@ async function load(slug: string) {
     AND EXISTS (SELECT 1 FROM products p WHERE p.collection_id = c.id AND p.status = 'published') ORDER BY sort, id`;
   return { b, cols };
 }
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string; page?: string }> };
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const lang = await getLang();
+  const lang = await getLang(), sp = await searchParams, page = Number(sp.page) > 1 && !sp.c ? Number(sp.page) : null;
   const r = await load(slug);
   if (!r) return { robots: { index: false } };
-  return { title: lang === 'ar' ? `عطور ${r.b.name_ar} الأصلية — ${r.b.name_latin}` : lang === 'fr' ? `Parfums ${r.b.name_latin} originaux` : `${r.b.name_latin} original perfumes`, description: (lang === 'ar' ? r.b.description_ar : r.b.description_fr) ?? (lang === 'ar' ? `عطور ${r.b.name_ar} الأصلية بالمغرب فـ ARZEN: الأثمنة، النوتات والتقسيمات. توصيل لكل المدن والدفع عند الاستلام.` : lang === 'fr' ? `Parfums ${r.b.name_latin} authentiques au Maroc chez ARZEN : prix, notes et décants. Livraison partout, paiement à la livraison.` : `Authentic ${r.b.name_latin} perfumes in Morocco at ARZEN: prices, notes and decants. Delivery everywhere, cash on delivery.`), alternates: alternatesFor(`/brand/${slug}`, lang) };
+  const { name_ar: ar, name_latin: latin } = r.b;
+  const f = await brandFacts(getSql(), slug), mad = (m: number) => (m / 100).toLocaleString('en-US');
+  const from = f.minMinor != null ? (lang === 'ar' ? `، ابتداءً من ${mad(f.minMinor)} درهم` : lang === 'fr' ? ` à partir de ${mad(f.minMinor)} MAD` : ` from ${mad(f.minMinor)} MAD`) : '';
+  const title = (lang === 'ar' ? `عطور ${ar} بالمغرب: الأثمنة — ${latin}` : lang === 'fr' ? `Parfum ${latin} Maroc : prix et parfums originaux` : `${latin} perfume in Morocco: prices`) + (page ? ` — ${lang === 'ar' ? 'الصفحة' : 'page'} ${page}` : '');
+  const own = lang === 'ar' ? r.b.description_ar : lang === 'fr' ? r.b.description_fr : null;
+  const description = own ? clip(own) : lang === 'ar' ? `عطور ${ar} (${latin}) الأصلية بالمغرب فـ ARZEN${from}. النوتات والأثمنة ديال ${f.count} منتج، مع التوصيل لكل المدن.`
+    : lang === 'fr' ? `Parfums ${latin} originaux au Maroc chez ARZEN${from}. Notes et prix de ${f.count} produits, livraison partout au Maroc.`
+    : `Original ${latin} perfumes in Morocco at ARZEN${from}. Notes and prices for ${f.count} products, delivery across Morocco.`;
+  // a collection filter (?c=) is part of the house's page
+  return pageMeta({ path: `/brand/${slug}${page ? `?page=${page}` : ''}`, lang, title, description: page ? undefined : description });
 }
-export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string }> }) {
+export default async function BrandPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { c } = await searchParams;
+  const { c, page: pageQ } = await searchParams;
   const lang = await getLang();
   const d = t(lang);
   const r = await load(slug);
-  if (!r) notFound();
-  const list = await listProducts(getSql(), { brand: slug, collection: c });
+  if (!r) { await redirectIfMoved(getSql(), `/brand/${slug}`, lang); notFound(); }
+  const list = await listProducts(getSql(), { brand: slug, collection: c, page: Number(pageQ) || 1 });
+  if (list.page > 1 && !list.items.length) notFound();
   // questions people (and AI assistants) ask about this house, answered from live catalogue facts only
   const facts = await brandFacts(getSql(), slug);
   const faq = brandFaq(facts, { ar: r.b.name_ar, latin: r.b.name_latin }, lang);
-  const intro = (lang === 'ar' ? r.b.description_ar : r.b.description_fr) || brandIntro(facts, { ar: r.b.name_ar, latin: r.b.name_latin }, r.cols.map((x: any) => (lang === 'ar' ? x.name_ar : tr(lang, x.name_fr))), lang);
+  const intro = (lang === 'ar' ? r.b.description_ar : lang === 'fr' ? r.b.description_fr : null) || brandIntro(facts, { ar: r.b.name_ar, latin: r.b.name_latin }, r.cols.map((x: any) => (lang === 'ar' ? x.name_ar : tr(lang, x.name_fr))), lang);
   const base = process.env.APP_URL ?? '';
   const ld = [
     { '@context': 'https://schema.org', '@type': 'CollectionPage', name: lang === 'ar' ? `عطور ${r.b.name_ar}` : `${r.b.name_latin}`, url: base + withLang(`/brand/${slug}`, lang), inLanguage: lang,
       about: { '@type': 'Brand', name: r.b.name_latin, alternateName: r.b.name_ar },
-      mainEntity: { '@type': 'ItemList', numberOfItems: list.items.length, itemListElement: list.items.slice(0, 30).map((p: any, i: number) => ({ '@type': 'ListItem', position: i + 1, url: base + withLang(`/p/${p.slug}`, lang), name: p.nameLatin })) } },
+      mainEntity: { '@type': 'ItemList', numberOfItems: list.total, itemListElement: list.items.map((p: any, i: number) => ({ '@type': 'ListItem', position: (list.page - 1) * 24 + i + 1, url: base + withLang(`/p/${p.slug}`, lang), name: p.nameLatin })) } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: d.home, item: base + withLang('/', lang) },
       { '@type': 'ListItem', position: 2, name: d.brands, item: base + withLang('/brands', lang) },
@@ -50,13 +62,17 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
   ];
   return (
     <div className="container page stack">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <nav className="muted" style={{ fontSize: 13 }}><Link href="/">{d.home}</Link> / <Link href="/brands">{d.brands}</Link> / {r.b.name_latin}</nav>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
+      <nav aria-label="breadcrumb" className="muted" style={{ fontSize: 13 }}><Link href="/">{d.home}</Link> / <Link href="/brands">{d.brands}</Link> / {r.b.name_latin}</nav>
       {r.b.logo_key && <div className="brand-hero-logo"><img src={'/media/' + String(r.b.logo_key).replace(/^public\//, '')} alt={r.b.name_latin} /></div>}
-      <h1 style={{ margin: 0 }}>{lang === 'ar' ? r.b.name_ar : r.b.name_fr} <span className="latin muted" style={{ fontSize: '.7em' }}>{r.b.name_latin}</span></h1>
+      <h1 style={{ margin: 0 }}>{lang === 'ar' ? <>عطور {r.b.name_ar} <span className="latin muted" style={{ fontSize: '.7em' }}>{r.b.name_latin}</span></> : lang === 'fr' ? <>Parfums {r.b.name_fr}</> : <>{r.b.name_fr} perfumes</>}</h1>
       {intro && <p className="muted" style={{ margin: 0 }}>{intro}</p>}
       {r.cols.length > 0 && <div className="chips"><Link href={`/brand/${slug}`} className={`chip ${!c ? 'on' : ''}`}>{d.all}</Link>{r.cols.map((x) => <Link key={x.slug} href={`/brand/${slug}?c=${x.slug}`} className={`chip ${c === x.slug ? 'on' : ''}`}>{lang === 'ar' ? x.name_ar : tr(lang, x.name_fr)}</Link>)}</div>}
-      {list.items.length ? <div className="grid">{list.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div> : <p className="muted">{d.noResults}</p>}
+      <h2 className="sr">{lang === 'ar' ? 'المنتجات' : lang === 'en' ? 'Products' : 'Produits'}</h2>
+      {list.items.length ? <div className="grid">{list.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} eager={i < 2} />)}</div> : <p className="muted">{d.noResults}</p>}
+      {list.pages > 1 && <nav className="m-pages" aria-label="pages">
+        {Array.from({ length: list.pages }, (_, i) => { const q = new URLSearchParams({ ...(c ? { c } : {}), ...(i ? { page: String(i + 1) } : {}) }).toString(); return <Link key={i} className={list.page === i + 1 ? 'on' : ''} href={`/brand/${slug}${q ? `?${q}` : ''}`}>{i + 1}</Link>; })}
+      </nav>}
       {faq.length > 0 && <section className="brand-faq" aria-labelledby="bfaq">
         <h2 id="bfaq">{lang === 'ar' ? `أسئلة على عطور ${r.b.name_ar}` : lang === 'fr' ? `Questions sur les parfums ${r.b.name_latin}` : `Questions about ${r.b.name_latin} perfumes`}</h2>
         {faq.map((x) => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}

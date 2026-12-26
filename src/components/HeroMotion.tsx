@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
+import { withLang } from '@/lib/seo';
 import { SPRAY_SETS } from '@/lib/spray-sets';
 import type { HeroOffer } from '@/server/storefront/hero-buy';
 import { HeroArch } from './HeroArch';
@@ -69,7 +70,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
   const shots: readonly Shot[] = look === 'spray' ? (mode === 'spray' ? kit.shots : withNotes) : look === 'worlds' ? WORLDS : FILM;
   const NOTE = mode !== 'spray', MIST = mode !== 'notes';
   const buy = look === 'spray' && !light && !!offers && shots.some((s) => offers[s.img]);
-  const shop = lang === 'ar' ? '/shop' : `/${lang}/shop`;
+  const shop = withLang('/shop', lang);
 
   useEffect(() => {
     const el = root.current!;
@@ -394,9 +395,12 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
       <div className="hmo-copy">
         {look === 'film' && <div className="hmo-words" aria-hidden>{c.words.map((w: string) => <div key={w} className="hmo-word">{w}</div>)}</div>}
         <div className={look === 'film' ? 'hmo-fin' : 'hmo-body'}>
-          <div className="hmo-lat">Arzen · Maison de parfums</div>
-          <div className="hmo-ln" />
-          <h1 className="hmo-h">{c.title.map((x: string) => <span key={x}>{x}</span>)}</h1>
+          {/* the heading says what the shop sells, then the slogan; on small screens the first line is read, not shown */}
+          <h1 className="hmo-h1">
+            <span className="hmo-lat">{rtl ? 'أرزن · عطور خليجية بالمغرب' : lang === 'en' ? 'Arzen · Gulf perfumes in Morocco' : 'Arzen · Parfums du Golfe au Maroc'}</span>
+            <span className="hmo-ln" aria-hidden />
+            <span className="hmo-h">{c.title.map((x: string) => <span key={x}>{x}</span>)}</span>
+          </h1>
           {look === 'film' && <p className="hmo-p">{c.sub}</p>}
           {look === 'worlds' && <p className="hmo-p hmo-tone" />}
           {look !== 'film' && <div className="hmo-tag" />}

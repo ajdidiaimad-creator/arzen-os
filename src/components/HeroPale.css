@@ -14,5 +14,5 @@
 .hdr-over-pale .m-header:not(.hdr-solid){background:none;border-color:transparent;box-shadow:none}
 .hdr-over-pale .m-header:not(.hdr-solid) .announce,.hdr-over-pale .m-header:not(.hdr-solid) .demo-ribbon{color:#3d2a17}
 .hmp.hmo-ph .hmo-copy{top:auto;bottom:18px;transform:none}
-.hmp.hmo-ph .hmo-lat,.hmp.hmo-ph .hmo-ln{display:none}
+.hmp.hmo-ph .hmo-ln{display:none}
 .hmp.hmo-ph .hmo-hint{margin-top:6px}.hmp.hmo-ph .hmo-btn{margin-top:14px;padding:13px 32px}.hmp.hmo-ph .hmo-dots{margin-top:14px}

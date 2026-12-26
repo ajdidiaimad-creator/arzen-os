@@ -4,7 +4,8 @@ import { withLang } from '@/lib/seo';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
 import { LangMenu, SearchOverlay, HeaderAutoHide } from './HeaderClient';
 
-export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; cartCount: number; demo?: boolean; store: { /** false hides the decants links until one has a price */ decants?: boolean; socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
+type Cat = { slug: string; name: string };
+export function Header({ lang, cartCount, store, cats = [], demo = false }: { lang: Lang; /** category pages with products */ cats?: Cat[]; cartCount: number; demo?: boolean; store: { /** false hides the decants links until one has a price */ decants?: boolean; socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
   const ar = lang === 'ar';
   const free = store.delivery?.freeOverMinor ? (store.delivery.freeOverMinor / 100).toLocaleString('en-US') : null;
@@ -24,7 +25,7 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
           <div className="m-nav-row">
             <div className="m-dd">
               <Link href="/shop" className="m-dd-t" aria-haspopup="true">{ar ? 'العطور' : (lang === 'en' ? 'Perfumes' : 'Parfums')}</Link>
-              <div className="m-dd-p" role="menu"><Link role="menuitem" href="/shop">{d.allPerfumes}</Link><Link role="menuitem" href="/shop?sort=new">{ar ? 'وصل حديثا' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</Link><Link role="menuitem" href="/flash" className="m-nav-hot">{d.flash}</Link></div>
+              <div className="m-dd-p" role="menu"><Link role="menuitem" href="/shop">{d.allPerfumes}</Link>{cats.map((c) => <Link key={c.slug} role="menuitem" href={`/${c.slug}`}>{c.name}</Link>)}<Link role="menuitem" href="/shop?sort=new">{ar ? 'وصل حديثا' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</Link><Link role="menuitem" href="/flash" className="m-nav-hot">{d.flash}</Link></div>
             </div>
             <div className="m-dd">
               <Link href="/brands" className="m-dd-t" aria-haspopup="true">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>
@@ -52,7 +53,7 @@ export function Header({ lang, cartCount, store, demo = false }: { lang: Lang; c
   );
 }
 
-export function Footer({ lang, store, pages = [], hasArticles = false }: { lang: Lang; store: any; pages?: string[]; hasArticles?: boolean }) {
+export function Footer({ lang, store, pages = [], cats = [], hasArticles = false }: { lang: Lang; store: any; pages?: string[]; cats?: Cat[]; hasArticles?: boolean }) {
   const d = t(lang);
   const ar = lang === 'ar';
   const dl = store?.delivery as { freeOverMinor: number | null; etaMin: number | null; etaMax: number | null; cod: boolean } | null | undefined;
@@ -72,11 +73,11 @@ export function Footer({ lang, store, pages = [], hasArticles = false }: { lang:
             <li>{ar ? 'عطور أصلية 100%' : (lang === 'en' ? '100% authentic perfumes' : 'Parfums 100% authentiques')}</li>
           </ul>
         </div>
-        <div><h4>{ar ? 'المتجر' : (lang === 'en' ? 'Shop' : 'Boutique')}</h4>
+        <div><p className="ft-h">{ar ? 'المتجر' : (lang === 'en' ? 'Shop' : 'Boutique')}</p>
           <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>{store?.decants !== false && <Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>}
           <Link href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link><Link href="/gift">{d.gifts}</Link><Link href="/flash">{d.flash}</Link>
         </div>
-        <div><h4>{ar ? 'خدمة الزبناء' : (lang === 'en' ? 'Customer service' : 'Service client')}</h4>
+        <div><p className="ft-h">{ar ? 'خدمة الزبناء' : (lang === 'en' ? 'Customer service' : 'Service client')}</p>
           <Link href="/track">{d.trackOrder}</Link><Link href="/account">{d.account}</Link>
           {wa && <a href={`https://wa.me/${wa}`} rel="noopener noreferrer" target="_blank">{ar ? 'واتساب' : 'WhatsApp'} <span className="latin" dir="ltr">+{wa}</span></a>}
           {c.phone && <a href={`tel:${String(c.phone).replace(/\s/g, '')}`}><span dir="ltr">{c.phone}</span></a>}
@@ -84,7 +85,7 @@ export function Footer({ lang, store, pages = [], hasArticles = false }: { lang:
           {pages.includes('delivery') && <Link href="/page/delivery">{d.shippingInfo}</Link>}{pages.includes('returns') && <Link href="/page/returns">{d.returns}</Link>}
           {pages.includes('terms') && <Link href="/page/terms">{ar ? 'شروط البيع' : (lang === 'en' ? 'Terms of sale' : 'CGV')}</Link>}{pages.includes('privacy') && <Link href="/page/privacy">{d.privacy}</Link>}{pages.includes('contact') && <Link href="/page/contact">{d.contact}</Link>}
         </div>
-        <div><h4>{d.followUs}</h4>
+        <div><p className="ft-h">{d.followUs}</p>
           {store?.socials?.instagram && <a href={store.socials.instagram} rel="noopener noreferrer" target="_blank">Instagram</a>}
           {store?.socials?.tiktok && <a href={store.socials.tiktok} rel="noopener noreferrer" target="_blank">TikTok</a>}
           {hasArticles && <Link href="/blog">{ar ? 'المجلة' : (lang === 'en' ? 'The magazine' : 'Le magazine')}</Link>}
@@ -92,6 +93,7 @@ export function Footer({ lang, store, pages = [], hasArticles = false }: { lang:
           <Link href="/wholesale">{lang === 'ar' ? 'البيع بالجملة' : lang === 'en' ? 'Wholesale' : 'Vente en gros'}</Link>
         </div>
       </div>
+      {cats.length > 0 && <nav className="container ft-cats" aria-label={ar ? 'تصنيفات العطور' : lang === 'en' ? 'Perfume categories' : 'Catégories de parfums'}>{cats.map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.name}</Link>)}</nav>}
       <div className="container ft-bottom"><span>© {new Date().getFullYear()} ARZEN PARFUMS</span><span className="latin">{store?.domain}</span></div>
     </footer>
   );

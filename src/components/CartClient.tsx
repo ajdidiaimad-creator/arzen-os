@@ -51,7 +51,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
         pointsToRedeem: usePts && rw?.points?.usable ? rw.points.usable : undefined, sixthGiftSkuId: giftSku ?? undefined,
       });
       router.push(withLang(`/order/${r.trackingToken}`, lang)); router.refresh();
-    } catch (e: any) { setErr(e.details?.map?.((x: any) => `${x.path}: ${x.message}`).join(' · ') || e.message); setBusy(false); }
+    } catch (e: any) { setErr(e.details?.map?.((x: any) => `${({ 'contact.name': d.name, 'contact.phone': d.phone, 'contact.email': d.email, 'address.city': d.city, 'address.line1': d.address, 'address.district': d.district } as Record<string, string>)[x.path] ?? x.path}: ${x.message}`).join(' · ') || e.message); setBusy(false); }
   }
 
   if (!cart?.items?.length) return (

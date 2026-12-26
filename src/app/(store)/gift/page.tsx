@@ -5,7 +5,7 @@ import { quizOptions } from '@/server/match/service';
 import { lang as getLang } from '@/server/http/context';
 import { GiftClient } from '@/components/GiftClient';
 
-export async function generateMetadata() { return metaFor('gift', { alternates: { canonical: '/gift' } }); }
+export async function generateMetadata() { return metaFor('gift'); }
 export default async function GiftPage() {
   const lang = await getLang();
   const o = await quizOptions(getSql());

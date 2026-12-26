@@ -1,9 +1,11 @@
 'use client';
 /** Share a product with a friend (R05.06): the phone's share sheet when available, otherwise WhatsApp or copy link. Only the public page URL is shared. */
 import { useState } from 'react';
+import { withLang } from '@/lib/seo';
 
-export function ShareButton({ title, path, lang }: { title: string; path: string; lang: 'ar' | 'fr' | 'en' }) {
+export function ShareButton({ title, path: page, lang }: { title: string; path: string; lang: 'ar' | 'fr' | 'en' }) {
   const ar = lang === 'ar';
+  const path = withLang(page, lang); // a friend opens the same language
   const [copied, setCopied] = useState(false);
   async function share() {
     const url = window.location.origin + path;

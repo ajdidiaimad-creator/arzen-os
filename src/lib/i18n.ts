@@ -32,7 +32,7 @@ const fr: Dict = {
   noFlash: "Pas d'offre aujourd'hui pour le moment", soldOut: 'Épuisé', flashEnded: 'Offre terminée', tomorrowHint: 'Indice de demain',
   tasteQ: 'Quel est votre style ?', fresh: 'Fraîcheur', prestige: 'Prestige', seduction: 'Séduction', ibraqPicks: 'Sélection Ibraq',
   tryTitle: 'Essayez avant d’acheter', tryCta: 'Découvrir le coffret', loyaltyBar: 'Fidélité & parrainage ARZEN', loyaltyBarSub: 'Cumulez des points à chaque commande et parrainez vos proches.',
-  mad: 'DH', addToCart: 'Ajouter au panier', added: 'Ajouté', outOfStock: 'Indisponible', notifyMe: 'Me prévenir', inStock: 'En stock', size: 'Taille',
+  mad: 'MAD', addToCart: 'Ajouter au panier', added: 'Ajouté', outOfStock: 'Indisponible', notifyMe: 'Me prévenir', inStock: 'En stock', size: 'Taille',
   description: 'Description', notes: 'Notes', reviews: 'Avis', noReviews: 'Pas encore d’avis vérifiés', favorite: 'Favoris',
   filters: 'Filtres', sort: 'Trier', sortNew: 'Nouveautés', sortBest: 'Meilleures ventes', sortPriceAsc: 'Prix croissant', sortPriceDesc: 'Prix décroissant', all: 'Tous', results: 'résultats', noResults: 'Aucun résultat',
   emptyCart: 'Votre panier est vide', continueShopping: 'Continuer mes achats', subtotal: 'Sous-total', discount: 'Remise', shipping: 'Livraison', total: 'Total', shippingUnknown: 'Calculée après le choix de la ville',
@@ -76,7 +76,7 @@ export const dir = (lang: Lang) => (lang === 'ar' ? 'rtl' : 'ltr');
 export function money(minor: number | null | undefined, lang: Lang) {
   if (minor == null) return '—';
   const v = (minor / 100).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 });
-  return lang === 'ar' ? `${v} درهم` : lang === 'en' ? `${v} MAD` : `${v} DH`;
+  return lang === 'ar' ? `${v} درهم` : `${v} MAD`;
 }
 
 /** «1 عطر · 9 عطور · 19 عطر»: Arabic uses the plural from 3 to 10 only. */

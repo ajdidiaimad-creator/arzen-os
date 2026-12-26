@@ -27,7 +27,7 @@ const IcClose = () => <svg {...S} width={22} height={22}><path d="M6 6l12 12M18 
 export function DecantShop({ lang, products, brands, sizes, initialBrand }: { lang: Lang; products: P[]; brands: { slug: string; nameAr: string; nameLatin: string }[]; sizes: number[]; initialBrand?: string }) {
   const ar = lang === 'ar';
   const L = (a: string, f: string, e: string) => (ar ? a : lang === 'en' ? e : f);
-  const fmt = (m: number) => (ar ? `${(m / 100).toLocaleString('en-US')} درهم` : lang === 'en' ? `${(m / 100).toLocaleString('en-US')} MAD` : `${(m / 100).toLocaleString('fr-FR')} DH`);
+  const fmt = (m: number) => (ar ? `${(m / 100).toLocaleString('en-US')} درهم` : lang === 'en' ? `${(m / 100).toLocaleString('en-US')} MAD` : `${(m / 100).toLocaleString('fr-FR')} MAD`);
   const router = useRouter();
   const [brand, setBrand] = useState(initialBrand ?? '');
   const [q, setQ] = useState('');

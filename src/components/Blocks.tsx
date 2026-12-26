@@ -1,3 +1,4 @@
+import { localLinks } from '@/lib/seo';
 import Link from '@/components/LLink';
 import { t, type Lang } from '@/lib/i18n';
 import { FlashCard } from './FlashCard';
@@ -69,7 +70,7 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
           </section>
         );
         if (b.type === 'discovery_cta') return <DiscoveryBanner key={i} lang={lang} title={L(b.title, lang)} sub={L(b.text, lang)} />;
-        if (b.type === 'text') return <section className="container section" key={i}><div className="panel" dangerouslySetInnerHTML={{ __html: linkContacts(L(b.html, lang)) }} /></section>;
+        if (b.type === 'text') return <section className="container section" key={i}><div className="panel" dangerouslySetInnerHTML={{ __html: localLinks(linkContacts(L(b.html, lang)), lang) }} /></section>;
         if (b.type === 'banner') { const m = page.media?.[b.mediaId]; return m ? <section className="container section" key={i}><Link href={b.link || '/'} style={{ display: 'block' }}><img src={m.url} alt={L(b.alt, lang)} style={{ width: '100%', borderRadius: 'var(--radius)' }} loading="lazy" /></Link></section> : null; }
         if (b.type === 'faq') return (
           <section className="container section" key={i}><h2 className="section-title">{lang === 'ar' ? 'أسئلة شائعة' : (lang === 'en' ? 'Frequently asked questions' : 'Questions fréquentes')}</h2>

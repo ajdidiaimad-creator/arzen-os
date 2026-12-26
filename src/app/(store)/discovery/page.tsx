@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { DiscoveryClient } from '@/components/DiscoveryClient';
 import { DecantShop } from '@/components/DecantShop';
 
-export async function generateMetadata() { return metaFor('discovery', { alternates: { canonical: '/discovery' } }); }
+export async function generateMetadata() { return metaFor('discovery'); }
 export default async function DiscoveryPage({ searchParams }: { searchParams: Promise<{ brand?: string }> }) {
   const sp = await searchParams;
   const brand = sp.brand && /^[a-z0-9-]{2,40}$/.test(sp.brand) ? sp.brand : undefined;

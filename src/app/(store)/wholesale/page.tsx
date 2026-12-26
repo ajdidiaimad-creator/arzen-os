@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+import { metaFor } from '@/lib/titles';
 import { lang as getLang } from '@/server/http/context';
 import { PartnerApplyForm } from '@/components/SmallForms';
 
-export const metadata: Metadata = { title: 'البيع بالجملة — ARZEN', description: 'للمحلات والموزعين في المغرب: حساب جملة معتمد، أسعار حسب الكمية، وعروض سعر.', alternates: { canonical: '/wholesale' } };
+export async function generateMetadata() { return metaFor('wholesale'); }
 
 /** Public wholesale page (R18.05): explains how it works and takes the application. No wholesale price is ever shown here. */
 export default async function WholesalePage() {

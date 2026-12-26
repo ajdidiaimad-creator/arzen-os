@@ -18,12 +18,9 @@ export async function clientIp() {
 }
 
 export async function lang(): Promise<Lang> {
-  // /fr/… and /en/… addresses (set by the proxy) win over the remembered choice
+  // set by the proxy from the address alone: French at the root, /ar/… and /en/…
   const h = (await headers()).get('x-arzen-lang');
-  if (h === 'fr' || h === 'en' || h === 'ar') return h;
-  const c = await cookies();
-  const v = c.get(LANG_COOKIE)?.value;
-  return v === 'fr' || v === 'en' ? v : 'ar';
+  return h === 'ar' || h === 'en' ? h : 'fr';
 }
 
 /** Staff session (admin / POS / partner). */

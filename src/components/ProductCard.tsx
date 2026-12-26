@@ -4,9 +4,11 @@ import { ProductImage, mediaUrl } from './ProductImage';
 import { AddToCart } from './AddToCart';
 import { floralFor, floralStyle } from '@/lib/floral';
 import { dayPct, nowPrice, wasPrice } from '@/lib/price';
+import { imgSet } from '@/lib/img';
+import { productAlt } from '@/lib/product-text';
 
 /** Boutique card: tall photo (second photo on hover), brand line, serif name, price and a full-width add button. */
-export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number; vertical?: boolean }) {
+export function ProductCard({ p, lang, i = 0, eager = false }: { p: any; lang: Lang; i?: number; vertical?: boolean; /** on the first screen: not lazy */ eager?: boolean }) {
   const d = t(lang);
   const sku = p.primary;
   const name = lang === 'ar' ? p.nameLatin ?? p.nameAr : p.nameFr ?? p.nameLatin;
@@ -17,8 +19,8 @@ export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number
     <article className={`card${soldOut ? ' sold-out' : ''}`}>
       <Link href={`/p/${p.slug}`} aria-label={name} className="card-media floral" style={floralStyle(floralFor(p.theme?.accent, Number(p.id) || i))}>
         <span className="fl-petals" aria-hidden />
-        <ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} />
-        {hover && <img className="prod-img alt" src={mediaUrl(hover)!} alt="" aria-hidden loading="lazy" width={400} height={500} />}
+        <ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} alt={productAlt(p, lang)} eager={eager} />
+        {hover && <img className="prod-img alt" {...imgSet(mediaUrl(hover)!, '300px', 640)} alt="" decoding="async" aria-hidden loading="lazy" width={400} height={500} />}
         {sku && wasPrice(sku) && <span className="card-badge">{sku.dayPriceMinor != null ? <><bdi>−{dayPct(sku)}%</bdi> {lang === 'ar' ? 'غير اليوم' : (lang === 'en' ? 'today only' : 'aujourd’hui')}</> : lang === 'ar' ? 'تخفيض' : (lang === 'en' ? 'Sale' : 'Promo')}</span>}
         {soldOut && <span className="card-badge muted-badge">{d.outOfStock}</span>}
       </Link>

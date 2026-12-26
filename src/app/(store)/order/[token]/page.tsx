@@ -1,3 +1,4 @@
+import { metaFor } from '@/lib/titles';
 import { notFound } from 'next/navigation';
 import Link from '@/components/LLink';
 import { getSql } from '@/server/core/db';
@@ -6,7 +7,7 @@ import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { OrderView } from '@/components/OrderView';
 
-export const metadata = { robots: { index: false } };
+export async function generateMetadata() { return metaFor('order'); }
 export default async function OrderPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const lang = await getLang();

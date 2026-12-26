@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { api } from './api';
 import { t, money, type Lang } from '@/lib/i18n';
 import { track } from './Tracker';
+import { withLang } from '@/lib/seo';
 
 export function DiscoveryClient({ lang, data, branchId, current }: { lang: Lang; data: any; branchId: number; current: number[] }) {
   const d = t(lang);
@@ -48,7 +49,7 @@ export function DiscoveryClient({ lang, data, branchId, current }: { lang: Lang;
         })}
       </div>
       {err && <div className="alert alert-error" role="alert">{err}</div>}
-      {ok && <div className="alert alert-ok" role="status">{ar ? 'تمت إضافة الصندوق إلى السلة' : (lang === 'en' ? 'Box added to cart' : 'Coffret ajouté au panier')} · <a href="/cart">{d.cart}</a></div>}
+      {ok && <div className="alert alert-ok" role="status">{ar ? 'تمت إضافة الصندوق إلى السلة' : (lang === 'en' ? 'Box added to cart' : 'Coffret ajouté au panier')} · <a href={withLang('/cart', lang)}>{d.cart}</a></div>}
       <div className="row">
         <button type="button" className="btn btn-gold" disabled={left !== 0 || busy} onClick={add}>{busy ? d.loading : d.addBox}</button>
         {sel.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSel([])}>{ar ? 'إفراغ الاختيار' : (lang === 'en' ? 'Clear' : 'Vider')}</button>}

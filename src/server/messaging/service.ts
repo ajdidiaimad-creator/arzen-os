@@ -4,6 +4,7 @@
  * Flash reminder) that cancel themselves when the reason disappears (purchase, unsubscribe). Providers: WhatsApp Cloud API,
  * HTTP SMS, SMTP. A provider that is not connected marks messages `needs_provider` with a manual path (wa.me link / copy text).
  */
+import { withLang } from '../../lib/seo';
 import nodemailer from 'nodemailer';
 import { hmacSign } from '../core/crypto';
 import type { Sql } from '../core/db';
@@ -75,7 +76,7 @@ export async function enqueue(sql: Sql, m: { customerId: number; channel: Channe
   if (m.purpose === 'marketing' && !(await customers.hasConsent(sql, m.customerId, m.channel))) { status = 'suppressed'; reason = 'no_consent'; }
   const to = m.channel === 'email' ? c.email : c.phone_e164;
   if (!to) { status = 'suppressed'; reason = 'no_address'; }
-  const unsub = m.purpose === 'marketing' && process.env.APP_ENCRYPTION_KEY ? `${process.env.APP_URL ?? ''}/unsubscribe?t=${unsubscribeToken(m.customerId, m.channel)}` : '';
+  const unsub = m.purpose === 'marketing' && process.env.APP_ENCRYPTION_KEY ? `${process.env.APP_URL ?? ''}${withLang('/unsubscribe', /[\u0600-\u06FF]/.test(t.body) ? 'ar' : 'fr')}?t=${unsubscribeToken(m.customerId, m.channel)}` : '';
   const body = render(t.body, { customer_name: (c.name ?? '').split(' ')[0], unsubscribe_link: unsub, ...m.vars });
   const r = await sql`INSERT INTO messages (customer_id, channel, purpose, template_code, journey_code, campaign_id, body, status, suppression_reason, dedupe_key, send_after, to_address, ref_type, ref_id)
     VALUES (${m.customerId}, ${m.channel}, ${m.purpose}, ${m.templateCode}, ${m.journeyCode ?? null}, ${m.campaignId ?? null}, ${body}, ${status}, ${reason}, ${m.dedupeKey},

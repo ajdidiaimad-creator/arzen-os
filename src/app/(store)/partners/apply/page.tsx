@@ -2,7 +2,7 @@ import { metaFor } from '@/lib/titles';
 import { lang as getLang } from '@/server/http/context';
 import { PartnerApplyForm } from '@/components/SmallForms';
 
-export async function generateMetadata() { return metaFor('partners', { alternates: { canonical: '/partners/apply' } }); }
+export async function generateMetadata() { return metaFor('partners'); }
 export default async function PartnerApply() {
   const lang = await getLang();
   return (

@@ -4,7 +4,7 @@ import { quizOptions } from '@/server/match/service';
 import { lang as getLang, customerContext } from '@/server/http/context';
 import { MatchClient } from '@/components/MatchClient';
 
-export async function generateMetadata() { return metaFor('match', { alternates: { canonical: '/match' } }); }
+export async function generateMetadata() { return metaFor('match'); }
 export default async function MatchPage() {
   const sql = getSql();
   const lang = await getLang();

@@ -9,6 +9,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
+import { withLang } from '@/lib/seo';
 import { PALE_SETS, type Bottle, type PaleSet } from '@/lib/pale-sets';
 import './HeroPale.css';
 
@@ -26,7 +27,7 @@ export function HeroPale({ lang, set }: { lang: Lang; set: PaleSet }) {
   const root = useRef<HTMLElement>(null);
   const kit = PALE_SETS[set], shots: readonly Bottle[] = kit.shots;
   const rtl = lang === 'ar', c = COPY[lang as keyof typeof COPY] ?? COPY.fr;
-  const shop = rtl ? '/shop' : `/${lang}/shop`;
+  const shop = withLang('/shop', lang);
 
   useEffect(() => {
     const el = root.current!, q = <T extends Element>(s: string) => el.querySelector(s) as T;
@@ -198,9 +199,12 @@ export function HeroPale({ lang, set }: { lang: Lang; set: PaleSet }) {
       <div className="hmo-fade" aria-hidden />
       <div className="hmo-copy">
         <div className="hmo-body">
-          <div className="hmo-lat">Arzen · Maison de parfums</div>
-          <div className="hmo-ln" />
-          <h1 className="hmo-h">{c.title.map((x) => <span key={x}>{x}</span>)}</h1>
+          {/* the heading says what the shop sells, then the slogan; on small screens the first line is read, not shown */}
+          <h1 className="hmo-h1">
+            <span className="hmo-lat">{rtl ? 'أرزن · عطور خليجية بالمغرب' : lang === 'en' ? 'Arzen · Gulf perfumes in Morocco' : 'Arzen · Parfums du Golfe au Maroc'}</span>
+            <span className="hmo-ln" aria-hidden />
+            <span className="hmo-h">{c.title.map((x) => <span key={x}>{x}</span>)}</span>
+          </h1>
           <div className="hmo-tag">{`${shots[0].brand} · ${shots[0].name}`}</div>
           <p className="hmo-hint">{c.sub}</p>
           <Link className="hmo-btn" href={shop}>{c.cta} <i aria-hidden>{rtl ? '←' : '→'}</i></Link>

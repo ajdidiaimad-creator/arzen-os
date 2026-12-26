@@ -6,7 +6,7 @@ import { BuilderClient } from '@/components/BuilderClient';
 import { availableFormats } from '@/server/storefront/builder';
 import { bundleOffers } from '@/server/pricing/service';
 
-export async function generateMetadata() { return metaFor('build', { alternates: { canonical: '/build' } }); }
+export async function generateMetadata() { return metaFor('build'); }
 export default async function BuildPage() {
   const lang = await getLang();
   const o = await quizOptions(getSql());

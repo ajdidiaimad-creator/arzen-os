@@ -2,6 +2,7 @@
 import Link from '@/components/LLink';
 import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
+import { withLang } from '@/lib/seo';
 
 /**
  * ADR-101 — six more hero ideas, built from the owner-viewed mockups (?hero=door|dunes|magazine|word|stars|seal),
@@ -123,7 +124,7 @@ export function HeroSix({ lang, look, text }: { lang: Lang; look: SixLook; text:
   if (look === 'seal') return (
     <section className={`hsx hx-seal${open ? ' is-open' : ''}`}>
       <div className="hx-env" aria-hidden><i className="hx-fl hx-fl-l" /><i className="hx-fl hx-fl-r" /><i className="hx-fl hx-fl-b" /><i className="hx-fl hx-fl-t" /></div>
-      <button type="button" className="hx-sealbtn" aria-label={lang === 'ar' ? 'حل الرسالة' : 'Open'} onClick={() => { setOpen(true); setTimeout(() => { location.href = (lang === 'ar' ? '' : `/${lang}`) + '/shop'; }, 900); }}>
+      <button type="button" className="hx-sealbtn" aria-label={lang === 'ar' ? 'حل الرسالة' : 'Open'} onClick={() => { setOpen(true); setTimeout(() => { location.href = withLang('/shop', lang); }, 900); }}>
         <i className="hx-wax" /><i className="hx-ring" /><i className="hx-stamp" />
       </button>
       <div className="container hx-wrap">{copy(lang === 'ar' ? 'حل الرسالة' : lang === 'fr' ? 'Ouvrir la lettre' : 'Open the letter')}</div>

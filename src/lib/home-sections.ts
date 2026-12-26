@@ -28,4 +28,5 @@ export const MOOD_FAMILIES: Record<string, { families: readonly string[]; min: n
   prestige: { families: ['oud', 'leather', 'amber', 'woody', 'resin', 'tobacco', 'spicy'], min: 0.45 },
   seduction: { families: ['floral', 'white_floral', 'fruity', 'gourmand'], min: 0.4 },
   oud: { families: ['oud'], min: 0.01 }, musk: { families: ['musk'], min: 0.01 }, sweet: { families: ['gourmand'], min: 0.1 },
+  oriental: { families: ['oud', 'amber', 'resin', 'spicy'], min: 0.25 },
 };

@@ -1,4 +1,5 @@
-import { alternatesFor } from '@/lib/seo';
+import { clip, pageMeta } from '@/lib/seo';
+import { redirectIfMoved } from '@/server/seo/redirects';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getSql } from '@/server/core/db';
@@ -12,7 +13,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const lang = await getLang();
   const p = await renderPage(getSql(), slug, { lang });
   if (!p?.published) return { robots: { index: false } };
-  return { title: L(p.seo?.title, lang) || L(p.title, lang) || slug, description: L(p.seo?.description, lang) || undefined, alternates: alternatesFor(`/page/${slug}`, lang) };
+  // without a written description, the first words of the page itself
+  const text = p.blocks.map((b: any) => L(b.html, lang)).filter((x: any) => typeof x === 'string').join(' ').replace(/<[^>]+>/g, ' ').replace(/&\w+;/g, ' ');
+  return pageMeta({ path: `/page/${slug}`, lang, title: L(p.seo?.title, lang) || L(p.title, lang) || slug, description: L(p.seo?.description, lang) || clip(text) || undefined });
 }
 export default async function CmsPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string }> }) {
   const { slug } = await params;
@@ -21,7 +24,7 @@ export default async function CmsPage({ params, searchParams }: { params: Promis
   const lang = await getLang();
   const staff = preview ? await staffContext() : null;
   const p = await renderPage(getSql(), slug, { lang, ...(staff?.signedIn && preview ? { actor: staff.actor, version: Number(preview) } : {}) });
-  if (!p || (!p.published && !(preview && p.blocks.length))) notFound();
+  if (!p || (!p.published && !(preview && p.blocks.length))) { await redirectIfMoved(getSql(), `/page/${slug}`, lang); notFound(); }
   return (
     <div className="page">
       {p.title && <div className="container"><h1>{L(p.title, lang)}</h1></div>}

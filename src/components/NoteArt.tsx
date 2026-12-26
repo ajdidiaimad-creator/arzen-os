@@ -87,11 +87,11 @@ const WORDS: [RegExp, string][] = [
 
 export function noteArtKey(word: string) { return WORDS.find(([re]) => re.test(word))?.[1] ?? null; }
 
-export function NoteArt({ word, className }: { word: string; className?: string }) {
+export function NoteArt({ word, className, label = word }: { word: string; className?: string; /** text of the drawing in the page's language; empty when it only decorates */ label?: string }) {
   const k = noteArtKey(word);
   if (!k) return null;
   return (
-    <span className={className} title={word} role="img" aria-label={word}>
+    <span className={className} {...(label ? { title: label, role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
       <svg viewBox="0 0 64 64" width="64" height="64">{ART[k]}</svg>
     </span>
   );

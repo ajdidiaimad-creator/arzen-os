@@ -1,7 +1,8 @@
+import { metaFor } from '@/lib/titles';
 import { lang as getLang } from '@/server/http/context';
 import { UnsubscribeButton } from '@/components/SmallForms';
 
-export const metadata = { robots: { index: false } };
+export async function generateMetadata() { return metaFor('unsubscribe'); }
 export default async function Unsubscribe({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t } = await searchParams;
   const lang = await getLang();

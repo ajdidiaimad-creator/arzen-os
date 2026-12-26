@@ -87,8 +87,9 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
       notes = ${sql.json(p.notes ?? before.notes ?? {})}, performance = ${sql.json(p.performance ?? before.performance ?? {})}, faq = ${sql.json(p.faq ?? before.faq ?? [])}, theme = ${sql.json(p.theme ?? before.theme ?? {})}, seo = ${sql.json(p.seo ?? before.seo ?? {})},
       origin = ${p.origin ?? null}, product_type = ${p.productType ?? before.product_type ?? 'perfume'}, updated_at = now() WHERE id = ${id}`;
     if (before.slug !== slug && before.status === 'published') {
+      // one row for the three languages; a slug taken back must not redirect to itself
+      await sql`DELETE FROM redirects WHERE from_path = ${'/p/' + slug}`;
       await sql`INSERT INTO redirects (from_path, to_path) VALUES (${'/p/' + before.slug}, ${'/p/' + slug}) ON CONFLICT (from_path) DO UPDATE SET to_path = EXCLUDED.to_path`;
-      await sql`INSERT INTO redirects (from_path, to_path) VALUES (${'/fr/p/' + before.slug}, ${'/fr/p/' + slug}) ON CONFLICT (from_path) DO UPDATE SET to_path = EXCLUDED.to_path`;
     }
     await audit(sql, actor, 'product.update', 'product', id, { before: { name: before.name_latin, slug: before.slug }, after: { name: p.nameLatin, slug } });
   } else {
@@ -273,7 +274,7 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
 /** Cards at the regular price. Only the choice of the day's perfume needs it: cardsFor asks for that choice. */
 export async function baseCards(sql: Sql, productIds: number[]) {
   if (!productIds.length) return [];
-  const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, p.moods, p.families, p.gender, p.theme, p.published_at,
+  const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, p.moods, p.families, p.gender, p.product_type, p.theme, p.published_at,
       b.slug AS brand_slug, b.name_ar AS brand_ar, b.name_fr AS brand_fr, b.name_latin AS brand_latin, c.slug AS collection_slug,
       (SELECT bm.storage_key FROM media bm WHERE bm.id = b.logo_media_id AND NOT bm.is_private) AS brand_logo_key,
       (SELECT json_agg(json_build_object('id', s.id, 'code', s.code, 'kind', s.kind, 'size_ml', s.size_ml, 'price_minor', s.price_minor, 'compare_at_minor', s.compare_at_minor) ORDER BY s.size_ml DESC NULLS LAST)
@@ -293,7 +294,7 @@ export async function baseCards(sql: Sql, productIds: number[]) {
     const primary = skus.find((s) => s.kind === 'full') ?? skus[0] ?? null;
     out.push({ id, slug: r.slug, nameAr: r.name_ar, nameFr: r.name_fr, nameLatin: r.name_latin, brandSlug: r.brand_slug, brandAr: r.brand_ar, brandFr: r.brand_fr, brandLatin: r.brand_latin,
       brandLogo: r.brand_logo_key ? '/media/' + String(r.brand_logo_key).replace(/^public\//, '') : null as string | null,
-      collectionSlug: r.collection_slug, moods: r.moods, families: r.families, gender: r.gender, theme: r.theme, media: r.media ?? [], skus, primary,
+      collectionSlug: r.collection_slug, moods: r.moods, families: r.families, gender: r.gender, productType: r.product_type, theme: r.theme, media: r.media ?? [], skus, primary,
       inStock: skus.some((s) => s.available > 0), rating: r.rating != null ? Number(r.rating) : null, reviews: Number(r.reviews), sold: Number(r.sold), publishedAt: r.published_at });
   }
   return out;
@@ -301,6 +302,7 @@ export async function baseCards(sql: Sql, productIds: number[]) {
 
 export interface ListFilters { brand?: string; collection?: string; mood?: string; family?: string; gender?: string; occasion?: string; season?: string; minPrice?: number; maxPrice?: number;
   size?: number; kind?: string; type?: string; inStock?: boolean; sale?: boolean; isNew?: boolean; sort?: 'price_asc' | 'price_desc' | 'new' | 'best'; q?: string; page?: number;
+  /** the price on the card (what the customer pays today) at most this */ cardMax?: number;
   /** declared notes (any tier) whose key or family is in these lists */ notes?: { keys: string[]; families: string[] } }
 
 /** How many published, sellable products each type has (the store hides an empty type). */
@@ -350,12 +352,17 @@ export async function listProducts(sql: Sql, f: ListFilters) {
   let cards = await cardsFor(sql, rows.map((r) => Number(r.id)));
   if (f.inStock) cards = cards.filter((c) => c.inStock);
   const price = (c: any) => (c.primary ? nowPrice(c.primary) : 0);
+  if (f.cardMax != null) cards = cards.filter((c) => price(c) > 0 && price(c) <= f.cardMax!);
   if (f.sort === 'price_asc') cards.sort((a, b) => price(a) - price(b));
   else if (f.sort === 'price_desc') cards.sort((a, b) => price(b) - price(a));
   else if (f.sort === 'new') cards.sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0));
   else if (f.sort === 'best') cards.sort((a, b) => b.sold - a.sold);
   const per = 24, page = Math.max(1, f.page ?? 1);
-  return { total: cards.length, page, pages: Math.ceil(cards.length / per), items: cards.slice((page - 1) * per, page * per) };
+  // facts of the whole selection, for the texts of the category pages
+  const prices = cards.map(price).filter((x) => x > 0);
+  return { total: cards.length, page, pages: Math.ceil(cards.length / per), items: cards.slice((page - 1) * per, page * per),
+    minMinor: prices.length ? Math.min(...prices) : null, maxMinor: prices.length ? Math.max(...prices) : null,
+    houses: [...new Map(cards.map((c: any) => [c.brandSlug as string, { slug: c.brandSlug as string, latin: c.brandLatin as string, ar: c.brandAr as string }])).values()] };
 }
 
 /** Full product for PDP (public): no cost, supplier data or private docs. */

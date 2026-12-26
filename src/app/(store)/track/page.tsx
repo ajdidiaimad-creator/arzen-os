@@ -5,7 +5,7 @@ import { lang as getLang } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { OrderView } from '@/components/OrderView';
 
-export async function generateMetadata() { return metaFor('track', { robots: { index: false } }); }
+export async function generateMetadata() { return metaFor('track'); }
 export default async function Track({ searchParams }: { searchParams: Promise<{ number?: string; phone?: string }> }) {
   const sp = await searchParams;
   const lang = await getLang();

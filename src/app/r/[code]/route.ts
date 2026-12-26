@@ -2,6 +2,7 @@
  * The code is only an attribution hint; validity, priority and rewards are decided at checkout by the referral service. */
 import { NextResponse, type NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
+import { withLang } from '@/lib/seo';
 import { tx } from '@/server/core/db';
 import { guestActor } from '@/server/core/actor';
 import { checkPartnerCode } from '@/server/referral/service';
@@ -11,7 +12,9 @@ import * as analytics from '@/server/analytics/service';
 export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest, ctx: { params: Promise<{ code: string }> }) {
   const raw = (await ctx.params).code;
-  const res = NextResponse.redirect(new URL('/', req.nextUrl.origin), 302);
+  // a relative Location: behind HTTPS the server only knows itself as localhost. The visitor's own language choice is kept.
+  const chosen = req.cookies.get('arzen_lang')?.value;
+  const res = new NextResponse(null, { status: 302, headers: { Location: withLang('/', chosen === 'ar' || chosen === 'en' ? chosen : 'fr') } });
   if (!/^[A-Za-z0-9_-]{3,40}$/.test(raw)) return res;
   const code = raw.toUpperCase();
   const token = await tx(async (sql) => {

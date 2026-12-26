@@ -1,37 +1,39 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { splitLang } from '@/lib/seo';
+import { splitLang, DEFAULT_LANG } from '@/lib/seo';
+import { movedTo } from '@/lib/old-urls';
 
-/** Sets the double-submit CSRF cookie for visitors and security headers on every page/API response. */
+/**
+ * Languages and old addresses (ADR-120), the double-submit CSRF cookie, and security headers on every page/API response.
+ * The address alone decides the language: nobody is redirected because of a cookie, the browser's language or the country.
+ */
 export function proxy(req: NextRequest) {
-  // old ?lang=ar|fr|en links move permanently to the language's own address (/fr/…, /en/…, Arabic at the root)
-  const want = req.nextUrl.searchParams.get('lang');
-  if (want && ['ar', 'fr', 'en'].includes(want) && !req.nextUrl.pathname.startsWith('/api')) {
-    const u = req.nextUrl.clone(); u.searchParams.delete('lang');
-    const rest = splitLang(u.pathname).path;
-    u.pathname = want === 'ar' ? rest : rest === '/' ? '/' + want : '/' + want + rest;
-    const r = NextResponse.redirect(u, 308);
-    r.cookies.set('arzen_lang', want, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
-    return r;
-  }
-  // /fr/… and /en/… are served by the same pages with the language passed along, and remembered for the visit
-  const { lang: inPath, path } = splitLang(req.nextUrl.pathname);
-  let res: NextResponse;
-  if (inPath) {
-    const u = req.nextUrl.clone(); u.pathname = path;
-    const h = new Headers(req.headers); h.set('x-arzen-lang', inPath);
-    res = NextResponse.rewrite(u, { request: { headers: h } });
-    if (req.cookies.get('arzen_lang')?.value !== inPath) res.cookies.set('arzen_lang', inPath, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
-  } else if (isStorePage(path)) {
-    // the address decides the language: a visitor who chose French/English and lands on an Arabic (root) address
-    // is sent to their language's address; everyone else gets Arabic here, whatever an old cookie says
-    const pref = req.cookies.get('arzen_lang')?.value;
-    if ((pref === 'fr' || pref === 'en') && req.method === 'GET' && !req.headers.get('rsc') && !req.headers.get('next-router-prefetch')) {
-      const u = req.nextUrl.clone(); u.pathname = path === '/' ? '/' + pref : '/' + pref + path;
-      return NextResponse.redirect(u, 307);
+  const { pathname, search } = req.nextUrl;
+  // Next wants a full address here and sends it as a relative one, so the visitor stays on the store's own domain
+  const abs = (path: string) => new URL(path, req.nextUrl.origin).toString();
+  // the API, back office and files have no language: /ar/admin → /admin
+  const inner = pathname.match(/^\/(?:ar|fr|en)(\/.+)$/)?.[1];
+  if (inner && !isStorePage(inner)) return new NextResponse(null, { status: 308, headers: { Location: abs(inner + search) } });
+  if (pathname === '/pos/login') return new NextResponse(null, { status: 308, headers: { Location: abs('/pos') } }); // the previous store's till
+  const store = isStorePage(pathname);
+  if (store && (req.method === 'GET' || req.method === 'HEAD')) {
+    const m = movedTo(pathname, search);
+    if (m) {
+      const res = new NextResponse(null, { status: m.status, headers: { Location: abs(m.to) } });
+      res.headers.set('Cache-Control', m.status === 301 ? 'public, max-age=86400' : 'no-store');
+      return res;
     }
-    const h = new Headers(req.headers); h.set('x-arzen-lang', 'ar');
-    res = NextResponse.next({ request: { headers: h } });
-  } else res = NextResponse.next();
+  } else if (!store && pathname.length > 1 && pathname.endsWith('/')) {
+    return new NextResponse(null, { status: 308, headers: { Location: abs(pathname.replace(/^\/+/, '/').replace(/\/+$/, '') + search) } });
+  }
+  const { lang: inPath, path } = splitLang(pathname);
+  const h = new Headers(req.headers);
+  // the back office, the till and the partner area are Arabic whatever the visitor chose in the store
+  h.set('x-arzen-lang', store ? inPath ?? DEFAULT_LANG : 'ar');
+  let res: NextResponse;
+  if (inPath && store) {
+    const u = req.nextUrl.clone(); u.pathname = path;
+    res = NextResponse.rewrite(u, { request: { headers: h } });
+  } else res = NextResponse.next({ request: { headers: h } });
   if (!req.cookies.get('arzen_csrf')) {
     const bytes = crypto.getRandomValues(new Uint8Array(24));
     const token = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -41,11 +43,11 @@ export function proxy(req: NextRequest) {
   res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.headers.set('X-Frame-Options', 'DENY');
   res.headers.set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
-  if (path.startsWith('/admin') || req.nextUrl.pathname.startsWith('/pos') || req.nextUrl.pathname.startsWith('/partner')) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (/^\/(admin|pos|partner|api)(\/|$)/.test(pathname) || /^\/(cart|account|order|track|unsubscribe)(\/|$)/.test(path)) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
 }
 
-/** Store pages (not the API, back office, POS, partner area, media or files like sitemap.xml). */
-function isStorePage(p: string) { return !/^\/(api|admin|pos|partner|media|_next|go|r)(\/|$)/.test(p) && !/\.[a-z0-9]+$/i.test(p); }
+/** Store pages (not the API, back office, POS, partner area, media, feeds or files like sitemap.xml). */
+function isStorePage(p: string) { return !/^\/(api|admin|pos|partner|media|_next|go|r|feeds)(\/|$)/.test(p) && !/\.[a-z0-9]+$/i.test(p); }
 
 export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|media/).*)'] };

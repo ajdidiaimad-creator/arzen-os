@@ -137,7 +137,7 @@ EOF
   systemctl enable -q arzen-web arzen-worker arzen-backup.timer
   systemctl restart arzen-web arzen-worker; systemctl start arzen-backup.timer
   [ -n "$stage" ] || { systemctl enable -q caddy; systemctl reload-or-restart caddy; }
-  local i; for i in $(seq 1 60); do curl -fsS -o /dev/null -H "Host: $domain" -H "X-Forwarded-Proto: https" http://localhost:3000/fr 2>/dev/null && break; [ "$i" = 60 ] && die "the store did not start: journalctl -u arzen-web -n 50"; sleep 2; done
+  local i; for i in $(seq 1 60); do curl -fsS -o /dev/null -H "Host: $domain" -H "X-Forwarded-Proto: https" http://localhost:3000/ar 2>/dev/null && break; [ "$i" = 60 ] && die "the store did not start: journalctl -u arzen-web -n 50"; sleep 2; done
 
   # keep the three newest versions
   ls -1d "$BASE"/releases/*/ | sort | head -n -3 | xargs -r rm -rf
@@ -186,7 +186,7 @@ After=network-online.target postgresql.service
 Wants=network-online.target
 [Service]
 $common
-# "localhost", not 127.0.0.1: behind HTTPS, Next treats the /fr and /en rewrites as another host otherwise (500)
+# "localhost", not 127.0.0.1: behind HTTPS, Next treats the /ar and /en rewrites as another host otherwise (500)
 ExecStart=/opt/node/bin/node node_modules/next/dist/bin/next start -H localhost -p 3000
 # open browser connections keep the old process waiting; without a limit an update takes the store down for 90 s
 TimeoutStopSec=5
@@ -233,6 +233,11 @@ EOF
 caddyfile() {
   # the server's own additions (such as redirects from an earlier site) survive updates in /etc/caddy/extra
   install -d -m 755 /etc/caddy/extra
+  # the store now sends the previous store's links itself (src/lib/old-urls.ts). The earlier Caddy version of that map also
+  # sent /ar/… to the root, which is the Arabic store today: it is set aside, not deleted.
+  local f; for f in /etc/caddy/extra/*.caddy; do
+    if [ -e "$f" ] && grep -q '@old_store' "$f"; then mv "$f" "$f.replaced-by-the-store"; fi
+  done
   cat > /etc/caddy/Caddyfile <<EOF
 $1 {
 	encode gzip

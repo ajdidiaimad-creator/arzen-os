@@ -30,7 +30,7 @@ a.hb-n:hover{text-decoration:underline;text-underline-offset:4px}
 /* phones: the whole hero, button included, ends above the bottom bar */
 .hdr-over-motion .hmo.hmo-ph.hmo-buy,.hmo.hmo-ph.hmo-buy{height:max(570px,calc(100svh - 64px))}
 .hmo.hmo-ph.hmo-buy .hmo-copy{top:auto;width:auto;bottom:14px;padding:0 14px}
-.hmo-ph.hmo-buy .hmo-lat,.hmo-ph.hmo-buy .hmo-ln,.hmo-ph.hmo-buy .hmo-btn{display:none}
+.hmo-ph.hmo-buy .hmo-ln,.hmo-ph.hmo-buy .hmo-btn{display:none}
 .hmo-ph.hmo-buy .hmo-h{font-size:clamp(25px,7.4vw,31px);line-height:1.36}
 .hmo-ph .hb{margin-top:10px;text-align:start}
 .hmo-ph .hb-bar{min-height:70px;padding:9px 14px;gap:10px;border-radius:16px}

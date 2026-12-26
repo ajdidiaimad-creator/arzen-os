@@ -5,6 +5,7 @@ import { track } from './Tracker';
 import { api } from './api';
 import { CartIcon } from './AddToCart';
 import { dayPct, nowPrice, wasPrice } from '@/lib/price';
+import { withLang } from '@/lib/seo';
 
 type Sku = { id: number; code: string; kind: string; sizeMl: number | null; priceMinor: number; compareAtMinor: number | null; dayPriceMinor?: number | null; available: number };
 export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: Sku[]; lang: 'ar' | 'fr' | 'en'; signedIn: boolean; productId: number;
@@ -14,7 +15,7 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
-  const fmt = (m: number) => (lang === 'ar' ? `${(m / 100).toLocaleString('en-US')} درهم` : (lang === 'en' ? `${(m / 100).toLocaleString('en-US')} MAD` : `${(m / 100).toLocaleString('fr-FR')} DH`));
+  const fmt = (m: number) => (lang === 'ar' ? `${(m / 100).toLocaleString('en-US')} درهم` : (lang === 'en' ? `${(m / 100).toLocaleString('en-US')} MAD` : `${(m / 100).toLocaleString('fr-FR')} MAD`));
   async function run(fn: () => Promise<any>, ok: string) {
     setBusy(true); setMsg(null);
     try { await fn(); setMsg({ ok: true, text: ok }); router.refresh(); } catch (e: any) { setMsg({ ok: false, text: e.status === 401 ? labels.login : e.message }); } finally { setBusy(false); }
@@ -38,7 +39,7 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: 
           : <button className="btn btn-outline" disabled={busy} onClick={() => run(() => api('POST', 'stock-alert', { skuId: sel.id, channel: 'whatsapp' }), '✓')}>{labels.notify}</button>}
         <button className="btn btn-ghost" disabled={busy} onClick={() => run(() => api('POST', 'favorites/toggle', { productId }), '✓')} aria-label={labels.fav}><span aria-hidden className="fav-i">♡</span> <span className="fav-t">{labels.fav}</span></button>
       </div>
-      <div aria-live="polite">{msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-error'}`}>{msg.text}{!msg.ok && msg.text === labels.login && <> — <a href="/account" style={{ textDecoration: 'underline' }}>/account</a></>}</div>}</div>
+      <div aria-live="polite">{msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-error'}`}>{msg.text}{!msg.ok && msg.text === labels.login && <> — <a href={withLang('/account', lang)} style={{ textDecoration: 'underline' }}>{lang === 'ar' ? 'حسابي' : lang === 'en' ? 'My account' : 'Mon compte'}</a></>}</div>}</div>
     </div>
   );
 }

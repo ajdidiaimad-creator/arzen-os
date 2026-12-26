@@ -12,6 +12,7 @@ import { plainText } from '../core/sanitize';
 import { docNumber } from '../core/util';
 import * as orders from '../orders/service';
 import * as inv from '../inventory/service';
+import { redirectKey } from '../../lib/old-urls';
 
 // ===== Orders =====
 export async function orderDetail(sql: Sql, actor: Actor, orderId: number) {
@@ -162,8 +163,15 @@ export async function promotionsList(sql: Sql, actor: Actor) {
 export async function saveRedirect(sql: Sql, actor: Actor, from: string, to: string) {
   requirePerm(actor, 'cms.publish');
   if (!/^\/[^\s]{0,300}$/.test(from) || !/^\/[^\s]{0,300}$/.test(to) || to.startsWith('//')) throw invalid('bad_path', 'المسارات يجب أن تبدأ بـ / وتكون داخل الموقع');
-  if (from === to) throw invalid('loop', 'لا يمكن التحويل إلى نفس الرابط');
-  await sql`INSERT INTO redirects (from_path, to_path) VALUES (${from}, ${to}) ON CONFLICT (from_path) DO UPDATE SET to_path = EXCLUDED.to_path`;
+  if (redirectKey(from) === redirectKey(to)) throw invalid('loop', 'لا يمكن التحويل إلى نفس الرابط');
+  // the whole chain is checked, so two rows can never send visitors round in circles
+  for (let at = redirectKey(to), i = 0; i < 12; i++) {
+    const [n] = await sql`SELECT to_path FROM redirects WHERE from_path = ${at}`;
+    if (!n) break;
+    at = redirectKey(String(n.to_path));
+    if (at === redirectKey(from)) throw invalid('loop', 'هذا التحويل يرجع إلى نفس الرابط عبر تحويل آخر');
+  }
+  await sql`INSERT INTO redirects (from_path, to_path) VALUES (${redirectKey(from)}, ${to}) ON CONFLICT (from_path) DO UPDATE SET to_path = EXCLUDED.to_path`;
   await audit(sql, actor, 'redirect.save', 'redirect', from, { after: { to } });
   return { ok: true };
 }

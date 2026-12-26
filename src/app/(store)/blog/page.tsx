@@ -4,7 +4,8 @@ import { getSql } from '@/server/core/db';
 import { listArticles } from '@/server/cms/service';
 import { lang as getLang } from '@/server/http/context';
 
-export async function generateMetadata() { return metaFor('blog', { alternates: { canonical: '/blog' } }); }
+/** Kept out of the index until the first article is published. */
+export async function generateMetadata() { return metaFor('blog', { index: (await listArticles(getSql())).length > 0 }); }
 export default async function Blog() {
   const lang = await getLang();
   const items = await listArticles(getSql());

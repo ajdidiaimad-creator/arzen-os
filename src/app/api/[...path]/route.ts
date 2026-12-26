@@ -6,6 +6,7 @@ import { AppError } from '@/server/core/errors';
 import { guestActor } from '@/server/core/actor';
 import { resolveSession, verifyCsrf } from '@/server/auth/service';
 import { rateLimitDurable } from '@/server/core/util';
+import { errorMessage, langOf, localize } from '@/lib/server-messages';
 import { ROUTES, type Ctx } from '@/server/http/routes';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,9 @@ async function handle(req: NextRequest, method: 'GET' | 'POST', path: string[]) 
   if (!route) return NextResponse.json({ ok: false, error: { code: 'not_found', message: 'غير موجود' } }, { status: 404 });
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local';
   const ua = req.headers.get('user-agent') ?? '';
+  // customers read messages in the page's language; staff routes stay Arabic
+  const lang = route.who === 'staff' || route.who === 'staff_pending' ? 'ar' : langOf(req.headers.get('x-lang'));
+  const say = (m: string) => (lang === 'ar' ? m : errorMessage(m, lang));
   const secure = process.env.APP_ENV === 'production';
   const pending: { set: [string, string, any][]; clear: string[] } = { set: [], clear: [] };
   try {
@@ -50,16 +54,16 @@ async function handle(req: NextRequest, method: 'GET' | 'POST', path: string[]) 
         baseUrl: process.env.APP_URL ?? req.nextUrl.origin, cookie: (n) => req.cookies.get(n)?.value ?? null };
       return route.run(ctx, body);
     });
-    const res = NextResponse.json({ ok: true, data: data ?? null });
+    const res = NextResponse.json({ ok: true, data: localize(data ?? null, lang) });
     for (const [n, v, o] of pending.set) res.cookies.set(n, v, { httpOnly: o.httpOnly ?? true, sameSite: 'lax', secure, path: '/', maxAge: o.maxAge });
     for (const n of pending.clear) res.cookies.set(n, '', { path: '/', maxAge: 0 });
     res.headers.set('Cache-Control', 'no-store');
     return res;
   } catch (e: any) {
-    if (e instanceof ZodError) return NextResponse.json({ ok: false, error: { code: 'invalid_input', message: 'بيانات غير صالحة', details: e.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) } }, { status: 422 });
-    if (e instanceof AppError) return NextResponse.json({ ok: false, error: { code: e.code, message: e.message, details: e.details } }, { status: e.status });
+    if (e instanceof ZodError) return NextResponse.json({ ok: false, error: { code: 'invalid_input', message: say('بيانات غير صالحة'), details: e.issues.map((i) => ({ path: i.path.join('.'), message: lang === 'ar' ? i.message : lang === 'fr' ? 'valeur non valide' : 'not valid' })) } }, { status: 422 });
+    if (e instanceof AppError) return NextResponse.json({ ok: false, error: { code: e.code, message: say(e.message), details: e.details } }, { status: e.status });
     console.error('[api]', key, e);
-    return NextResponse.json({ ok: false, error: { code: 'server_error', message: 'حدث خطأ غير متوقع — لم يتم حفظ أي تغيير' } }, { status: 500 });
+    return NextResponse.json({ ok: false, error: { code: 'server_error', message: say('حدث خطأ غير متوقع — لم يتم حفظ أي تغيير') } }, { status: 500 });
   }
 }
 

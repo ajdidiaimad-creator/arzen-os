@@ -40,9 +40,15 @@ import { ScentQuiz } from '@/components/ScentQuiz';
 import { quizPool } from '@/server/match/home-quiz';
 import { decantsOnSale } from '@/server/discovery/service';
 import { tr } from '@/lib/en';
-import { alternatesFor, withLang } from '@/lib/seo';
+import { ldJson, pageMeta, withLang } from '@/lib/seo';
 
-export async function generateMetadata() { return { alternates: alternatesFor('/', await getLang()) }; }
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const lang = await getLang(), i = lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2, sp = await searchParams;
+  const preview = ['preview', 'bg', 'draft', 'brands', 'dec', 'hero', 'spray', 'fx', 'season', 'scene'].some((k) => sp[k]); // looks tried by the owner
+  return pageMeta({ path: '/', lang, absoluteTitle: true, index: !preview,
+    title: ['ARZEN PARFUMS | عطور المغرب: عطور خليجية أصلية', 'ARZEN PARFUMS | Parfum Maroc : parfums du Golfe originaux', 'ARZEN PARFUMS | Original Gulf perfumes in Morocco'][i],
+    description: ['متجر عطور أونلاين بالمغرب: عطور رجالية ونسائية وللجنسين من إبراق، عساف، لافيرن، ريف، قصة ودخون. الأثمنة بالدرهم، توصيل لكل المدن والدفع عند الاستلام.', 'Parfumerie en ligne au Maroc : parfums homme, femme et mixtes de Ibraq, Assaf, Laverne, Reef, Qissa et Dkhoon. Prix en MAD, paiement à la livraison.', 'Online perfume shop in Morocco: men’s, women’s and unisex perfumes from Ibraq, Assaf, Laverne, Reef, Qissa and Dkhoon. Prices in MAD, cash on delivery.'][i] });
+}
 
 /** Who the shop is and how to search it, for Google (only values the shop really has: no invented phone or address). */
 async function homeLd(lang: 'ar' | 'fr' | 'en') {
@@ -50,9 +56,9 @@ async function homeLd(lang: 'ar' | 'fr' | 'en') {
   const base = process.env.APP_URL ?? (store.domain ? `https://${store.domain}` : '');
   const sameAs = Object.values(store.socials ?? {}).filter((v) => typeof v === 'string' && /^https?:/.test(v as string));
   return [
-    { '@context': 'https://schema.org', '@type': 'OnlineStore', name: store.name, url: base + withLang('/', lang), logo: `${base}/brand/arzen-logo.png`, ...(sameAs.length ? { sameAs } : {}),
+    { '@context': 'https://schema.org', '@type': ['Organization', 'OnlineStore'], '@id': `${base}/#organization`, name: store.name, url: base + withLang('/', lang), logo: `${base}/brand/arzen-logo.png`, ...(sameAs.length ? { sameAs } : {}),
       areaServed: { '@type': 'Country', name: 'Morocco' }, currenciesAccepted: 'MAD', paymentAccepted: lang === 'ar' ? 'الدفع عند الاستلام' : lang === 'fr' ? 'Paiement à la livraison' : 'Cash on delivery' },
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: base + withLang('/', lang), inLanguage: lang,
+    { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${base}${withLang('/', lang)}#website`, name: store.name, alternateName: 'ARZEN', url: base + withLang('/', lang), inLanguage: lang, publisher: { '@id': `${base}/#organization` },
       potentialAction: { '@type': 'SearchAction', target: `${base}${withLang('/shop', lang)}?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
   ];
 }
@@ -146,7 +152,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               {<span className="mv-art" aria-hidden>
                 <span className="mv-ring" />
                 {(moodSet[m.k] ?? []).map((b, j) => <img key={b.slug} className={`mv-b mv-b${j}`} src={b.url} alt="" loading="lazy" draggable={false} />)}
-                {m.s[0].split('…')[0].split(/[،,]\s*/).map((w, j) => <NoteArt key={w} word={w.trim()} className={`mv-w mv-w${j}`} />)}
+                {m.s[0].split('…')[0].split(/[،,]\s*/).map((w, j) => <NoteArt key={w} word={w.trim()} label={ar ? w.trim() : ''} className={`mv-w mv-w${j}`} />)}
               </span>}
               <span className="a-mood-t">{tr(lang, m.t[ar ? 0 : 1])}</span>
               <span className="a-mood-s">{tr(lang, m.s[ar ? 0 : 1])}</span>
@@ -237,7 +243,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (mix) { parts.hero = <HeroMix lang={lang} main={parts.hero} winter={<WinterHero items={trio} lang={lang} />} start={scene === 'winter' ? 1 : 0} />; parts.winter = null; }
   return (
     <div className="atelier">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(await homeLd(lang)).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(await homeLd(lang)) }} />
       {layout.sections.filter((x) => x.on).map((x) => <Fragment key={x.key}>{parts[x.key]}</Fragment>)}
     </div>
   );

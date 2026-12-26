@@ -9,6 +9,7 @@ import { AddToCart } from './AddToCart';
 import { money, t, type Lang } from '@/lib/i18n';
 import { tr } from '@/lib/en';
 import { NOTE_GROUPS, GENDERS, pick, type Gender, type NoteGroupKey } from '@/lib/home-sections';
+import { shopHref } from '@/lib/old-urls';
 import '@/app/home-sections.css';
 import { nowPrice, wasPrice } from '@/lib/price';
 
@@ -39,7 +40,7 @@ export function ShopNotes({ counts, season, lang }: { counts: Record<NoteGroupKe
       <ul className="hn-row" style={{ '--n': list.length } as CSSProperties}>
         {list.map((g, i) => (
           <li key={g.k} data-reveal style={{ transitionDelay: `${i * 60}ms` }}>
-            <Link href={`/shop?note=${g.k}`} className="hn-i">
+            <Link href={shopHref({ note: g.k })} className="hn-i">
               <span className="hn-pic"><Star season={season} /><img src={`/home-notes/${g.k}.webp`} alt="" width={720} height={640} loading="lazy" decoding="async" draggable={false} /></span>
               <span className="hs9-pill">{pick(g.t, lang)}</span>
             </Link>
@@ -60,7 +61,7 @@ export function ShopGenders({ counts, season, lang }: { counts: Record<Gender, n
       <ul className="hc-row" style={{ '--n': list.length } as CSSProperties}>
         {list.map((g, i) => (
           <li key={g.k} data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
-            <Link href={`/shop?gender=${g.k}`} className="hc-i">
+            <Link href={shopHref({ gender: g.k })} className="hc-i">
               <span className="hc-arch">
                 <span className="hc-clip"><img src={`/home-genders/${g.k}-${season}.webp`} alt="" width={810} height={1080} loading="lazy" decoding="async" draggable={false} /></span>
                 <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path d={arch} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>

@@ -9,12 +9,13 @@ import { dir } from '@/lib/i18n';
 import { themeCss } from '@/lib/theme';
 import { LangProvider } from '@/components/LLink';
 
-const tajawal = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700', '800'], variable: '--font-ar-fallback', display: 'swap' });
-const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '700'], variable: '--font-hero', display: 'swap' });
+// Only the Latin titles are preloaded; the other files (one per alphabet and weight, about 17) are fetched when a page really uses them
+const tajawal = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700', '800'], variable: '--font-ar-fallback', display: 'swap', preload: false });
+const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '700'], variable: '--font-hero', display: 'swap', preload: false });
 // hero lettering preview (ADR-098): calligraphy, not preloaded
 const ruqaa = Aref_Ruqaa({ subsets: ['arabic'], weight: ['700'], variable: '--font-ruqaa', display: 'swap', preload: false });
 // ADR-102: fine modern Arabic for the moving heroes (OFL, free for commercial use)
-const lux = Alexandria({ subsets: ['arabic', 'latin'], weight: ['200', '300'], variable: '--font-lux', display: 'swap' });
+const lux = Alexandria({ subsets: ['arabic', 'latin'], weight: ['200', '300'], variable: '--font-lux', display: 'swap', preload: false });
 const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-lat-fallback', display: 'swap' });
 
 export const dynamic = 'force-dynamic';

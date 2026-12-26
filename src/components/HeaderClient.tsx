@@ -8,13 +8,13 @@ import { ISearch } from './Icons';
 
 export function LangSwitch({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
   const pathname = usePathname();
-  // switching language moves to that language's own address (/fr/…, /en/…, Arabic at the root)
+  // switching language moves to the same page at that language's own address (French at the root, /ar/…, /en/…)
   // a full page load in the new language: the in-app router kept pages and the header from the previous language
   const set = async (l: 'ar' | 'fr' | 'en') => { if (l === lang) return; try { await api('POST', 'lang', { lang: l }); } catch { /* the address alone sets the language */ } window.location.assign(withLang(splitLang(pathname).path, l) + window.location.search); };
-  // three languages side by side: العربية · Français · English
+  // three languages side by side: Français · العربية · English
   return (
     <div className="lang-seg" role="group" aria-label={lang === 'ar' ? 'اللغة' : lang === 'en' ? 'Language' : 'Langue'}>
-      {([['ar', 'عربي', 'العربية'], ['fr', 'FR', 'Français'], ['en', 'EN', 'English']] as const).map(([l, short, full]) => (
+      {([['fr', 'FR', 'Français'], ['ar', 'عربي', 'العربية'], ['en', 'EN', 'English']] as const).map(([l, short, full]) => (
         <button key={l} type="button" lang={l} aria-label={full} aria-pressed={lang === l} className={lang === l ? 'on' : ''} onClick={() => set(l)}>{short}</button>
       ))}
     </div>
@@ -41,7 +41,7 @@ export function SearchToggle({ label, placeholder }: { label: string; placeholde
   );
 }
 
-const LANGS = [['ar', 'عربي', 'العربية'], ['fr', 'FR', 'Français'], ['en', 'EN', 'English']] as const;
+const LANGS = [['fr', 'FR', 'Français'], ['ar', 'عربي', 'العربية'], ['en', 'EN', 'English']] as const;
 /** ADR-103: a small, quiet language menu (current language + chevron); the same addresses as LangSwitch. */
 export function LangMenu({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
   const pathname = usePathname();

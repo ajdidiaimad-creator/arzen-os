@@ -352,6 +352,10 @@ export async function publicArticle(sql: Sql, slug: string) {
   const related = await catalog.cardsFor(sql, (a.related_product_ids ?? []).map(Number));
   return { slug: a.slug, category: a.category, tags: a.tags, publishedAt: a.published_at, version: Number(a.version), ...(a.data as any), related };
 }
+/** Slugs of the published static pages (delivery, returns…), so that a link never opens a 404. */
+export async function publishedPages(sql: Sql): Promise<string[]> {
+  return (await sql`SELECT p.slug FROM pages p JOIN content_revisions r ON r.entity = 'page' AND r.entity_id = p.id AND r.status = 'published'`).map((r) => r.slug as string);
+}
 export async function listArticles(sql: Sql) {
   return sql`SELECT a.slug, a.category, a.published_at, r.data->'title' AS title, r.data->'excerpt' AS excerpt FROM articles a
     JOIN content_revisions r ON r.entity = 'article' AND r.entity_id = a.id AND r.status = 'published' WHERE a.status = 'published' ORDER BY a.published_at DESC LIMIT 50`;

@@ -11,7 +11,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import BrandWorlds, { type WorldLook } from '@/components/BrandWorlds';
 
-export async function generateMetadata() { return metaFor('brands', { alternates: { canonical: '/brands' } }); }
+export async function generateMetadata() { return metaFor('brands'); }
 
 /** Brands page. Default = current grid; worlds (ADR-093): ?v=street | stage | cabinet; ideas (ADR-094): ?v=fill | map | meet; film (ADR-095): ?v=film; stand (ADR-096): ?v=stand; mosaic (ADR-097): ?v=mosaic; previews (ADR-092): ?v=noir (black rows, gold logos), ?v=gallery (house photo behind the logo), ?v=ivory (light, centred logos, gold rules). */
 export default async function Brands({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
