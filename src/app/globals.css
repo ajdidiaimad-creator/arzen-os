@@ -107,13 +107,11 @@ html[dir='ltr'] .hero-copy h1 { font-family: var(--font-lat); font-weight: 600; 
 .card-media { position: relative; display: block; border-radius: 4px; overflow: hidden; background: #fff; border: 1px solid #efe9df; transition: box-shadow .35s ease, border-color .35s ease; }
 .card-media .prod-img, .card-media .bottle-ph { aspect-ratio: 4/5; width: 100%; display: block; border-radius: 0; transition: opacity .5s ease, transform .8s ease; }
 .card-media .prod-img { object-fit: cover; background: #fff; }
-.card-media .prod-img.alt { position: absolute; inset: 0; height: 100%; opacity: 0; }
 .card:hover .card-media { border-color: var(--accent); box-shadow: 0 18px 40px -22px rgba(125, 104, 67, .45); }
 .card:hover .card-media .prod-img:first-child { transform: scale(1.03); }
-.card:hover .card-media .prod-img.alt { opacity: 1; }
 .card-badge { position: absolute; top: 12px; inset-inline-start: 12px; background: var(--text); color: #fff; font-size: 11px; letter-spacing: .08em; padding: 5px 10px; border-radius: 2px; }
 .card-badge.muted-badge { background: rgba(255,255,255,.92); color: var(--muted); border: 1px solid var(--border); }
-.card.sold-out .prod-img { opacity: .55; }
+
 .card-body { display: grid; gap: 4px; justify-items: center; padding: 0 6px; }
 .card-brand { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--accent-dark); font-weight: 600; }
 .card .name { font-family: var(--font-lat); font-size: 21px; font-weight: 600; line-height: 1.15; margin: 2px 0 0; color: var(--text); }
@@ -402,12 +400,10 @@ h1, h2, h3 { color: var(--m-ink); }
 .card { position: relative; display: flex; flex-direction: column; gap: 10px; background: #fff; text-align: start; }
 .card-media { position: relative; display: block; border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid var(--m-line); }
 .card-media .prod-img, .card-media .bottle-ph { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; object-fit: contain; background: #fff; border-radius: 0; transition: opacity .35s, transform .5s; }
-.card-media .prod-img.alt { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; }
-.card:hover .card-media .prod-img.alt { opacity: 1; }
 .card:hover .card-media { border-color: #cfcfcf; }
 .card-badge { position: absolute; top: 10px; inset-inline-start: 10px; background: var(--m-hot); color: #fff; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 3px; }
 .card-badge.muted-badge { background: #fff; color: var(--m-muted); border: 1px solid var(--m-line); }
-.card.sold-out .prod-img { opacity: .5; }
+
 .card-body { display: grid; gap: 3px; justify-items: start; padding: 0 2px; }
 .card-brand { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--m-ink); }
 .card .name { font-size: 15px; font-weight: 500; line-height: 1.35; margin: 0; color: var(--m-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -662,7 +658,6 @@ html[dir='rtl'] .a-facts b { text-align: right; }
 }
 .card-media.floral .prod-img, .card-media.floral .bottle-ph,
 .pdp-gallery.floral .gallery-main .prod-img, .pdp-gallery.floral .bottle-ph { background: transparent; mix-blend-mode: multiply; }
-.card-media.floral .prod-img.alt { mix-blend-mode: normal; z-index: 2; }
 .pdp-gallery.floral .gallery-main { position: relative; }
 .card-media.floral::after { background: radial-gradient(circle, color-mix(in srgb, var(--fl-glow) 70%, transparent), transparent 70%); }
 .card:hover .card-media.floral { border-color: var(--fl-glow); box-shadow: 0 22px 44px -26px color-mix(in srgb, var(--fl-glow) 90%, #000); }
@@ -3926,5 +3921,14 @@ html[dir=ltr] .hg h2{font-family:inherit;font-weight:800}
 @media (max-width: 699px) { .hmo-h1 .hmo-lat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 /* the first bottle stands in its place before the scripts run (HeroEarly); the scene's own values are inline and win later */
 .hmo-L.hmo-lead { opacity: 1; width: var(--l-w, 0); height: var(--l-w, 0); transform: translate3d(var(--l-x, 0), var(--l-y, 0), 0); }
-/* touch screens never hover: the second photo of a card is not even downloaded */
-@media (hover: none) { .card-media .prod-img.alt { display: none; } }
+/* ===== product photos on pure white, everywhere the same (ADR-127) ===== */
+.card-media, .pal-emerald .card-media.floral, .pal-emerald .pdp-gallery.floral .gallery-main, .pal-emerald .dp-media, .pdp-gallery .gallery-main, .gallery-thumb,
+.ap-media, .bsh-ph, .ds-ph, .smart-item img, .builder-pick .prod-img, .dd-thumb, .ps-img, .ps-thumb, .cg-img { background: #fff; }
+.card-media.floral .prod-img, .pdp-gallery.floral .gallery-main .prod-img, .pdp-gallery.floral .gallery-thumb img, .builder-pick .prod-img { background: #fff; mix-blend-mode: normal; }
+.card-media.floral::after, .fl-petals { display: none; }
+.ap-media img, .bsh-ph img, .builder-pick .prod-img, .ds-ph img { object-fit: contain; }
+.ap-media, .bsh-ph, .ds-ph { border: 1px solid var(--c-line); }
+.bsh-ph { border-width: 0 0 1px; }
+.card .card-badge { z-index: 3; }
+/* sold out: said where the button would be, so that nothing covers the bottle */
+.card-out { display: grid; place-items: center; width: 100%; min-height: 44px; border-radius: 999px; border: 1px solid var(--c-line); background: var(--c-bg); color: var(--c-muted); font-size: 14px; font-weight: 600; }

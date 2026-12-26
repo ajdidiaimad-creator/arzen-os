@@ -1,4 +1,5 @@
 'use client';
+import { imgSet } from '@/lib/img';
 import { withLang } from '@/lib/seo';
 import { useEffect, useState } from 'react';
 import { track } from './Tracker';
@@ -75,7 +76,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
             const line = pr?.lines?.find((l: any) => l.skuId === it.skuId && l.kind === 'sale');
             return (
               <div key={it.skuId} className="panel row" style={{ alignItems: 'center' }}>
-                <div style={{ width: 70 }}>{it.image && !it.image.startsWith('/media/test/') ? <img src={it.image} alt="" className="prod-img" /> : <div className="bottle-ph"><Bottle label={it.name} /></div>}</div>
+                <div style={{ width: 70 }}>{it.image && !it.image.startsWith('/media/test/') ? <img {...imgSet(it.image, '70px', 256)} alt="" className="prod-img" /> : <div className="bottle-ph"><Bottle label={it.name} /></div>}</div>
                 <div style={{ flex: 1, minWidth: 160 }}>
                   <Link href={`/p/${it.slug}`} className="latin" style={{ fontWeight: 700, fontSize: 18 }}>{it.name}</Link>
                   <div className="muted" style={{ fontSize: 13 }}>{it.sizeMl ? `${it.sizeMl}ml` : ''} {it.flashCampaignId ? '· ARZEN FLASH' : ''}</div>
@@ -202,7 +203,7 @@ function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr:
       {sugg.length > 0 && <div className="smart-sugg">
         <b>{ar ? 'كمّل الباقة بعطر قريب من ذوقك' : (lang === 'en' ? 'Complete with a similar perfume' : 'Complétez avec un parfum proche')}</b>
         <div className="smart-sugg-row">{sugg.map((p: any) => <div key={p.id} className="smart-item">
-          <Link href={`/p/${p.slug}`}>{p.media?.[0]?.key && !String(p.media[0].key).startsWith('public/test/') ? <img src={'/media/' + String(p.media[0].key).replace(/^public\//, '')} alt="" /> : <span className="bottle-ph"><Bottle label={p.nameLatin} /></span>}</Link>
+          <Link href={`/p/${p.slug}`}>{p.media?.[0]?.key && !String(p.media[0].key).startsWith('public/test/') ? <img {...imgSet('/media/' + String(p.media[0].key).replace(/^public\//, ''), '180px', 640)} alt="" loading="lazy" /> : <span className="bottle-ph"><Bottle label={p.nameLatin} /></span>}</Link>
           <div><Link href={`/p/${p.slug}`} className="latin">{String(p.nameLatin).replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</Link>
             <small>{p.match}% {ar ? 'تشابه فالنوتات' : (lang === 'en' ? 'similar notes' : 'notes proches')} · {money(p.primary && nowPrice(p.primary), lang)}</small></div>
           <button type="button" className="btn btn-sm smart-add" onClick={() => onAdd(p.primary.id)} aria-label={(ar ? 'زيد ' : (lang === 'en' ? 'Add ' : 'Ajouter ')) + p.nameLatin}>+</button>

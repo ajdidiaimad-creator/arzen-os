@@ -53,7 +53,7 @@ export function dimensions(buf: Buffer, mime: string): { width: number; height: 
   return null;
 }
 
-function storageDir() { return process.env.STORAGE_DIR ?? join(process.cwd(), 'storage'); }
+export function storageDir() { return process.env.STORAGE_DIR ?? join(process.cwd(), 'storage'); }
 
 export async function upload(sql: Sql, actor: Actor, i: { buffer: Buffer; filename: string; altAr?: string; altFr?: string; isPrivate?: boolean; licenseNote?: string }) {
   if (i.isPrivate) { if (actor.kind !== 'staff' && actor.kind !== 'partner') throw forbidden(); }

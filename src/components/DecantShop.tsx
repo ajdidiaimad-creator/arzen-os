@@ -5,6 +5,7 @@
  * 3 add to the bag. A size is orderable only when the owner has priced it and it is in stock;
  * otherwise it says «قريبا» — no invented prices.
  */
+import { imgSet } from '@/lib/img';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from '@/components/LLink';
@@ -97,7 +98,7 @@ export function DecantShop({ lang, products, brands, sizes, initialBrand }: { la
       <ul className="ds-grid">
         {list.map((p) => { const f = from(p); const im = img(p); return (
           <li key={p.productId}><button type="button" className="ds-tile" onClick={() => pick(p)} aria-label={`${p.name}: ${L('اختار الحجم', 'choisir la taille', 'pick a size')}`}>
-            <span className="ds-ph">{im ? <img src={im} alt="" loading="lazy" width={220} height={220} /> : <IcBottle />}</span>
+            <span className="ds-ph">{im ? <img {...imgSet(im, '220px', 640)} alt="" loading="lazy" width={220} height={220} /> : <IcBottle />}</span>
             {p.brand && <small className="latin">{p.brand}</small>}
             <b className="latin">{short(p)}</b>
             <span className={f != null ? 'ds-from' : 'ds-soon'}>{f != null ? L(`من ${fmt(f)}`, `dès ${fmt(f)}`, `from ${fmt(f)}`) : L('الثمن قريبا', 'Prix bientôt', 'Price soon')}</span>
@@ -112,7 +113,7 @@ export function DecantShop({ lang, products, brands, sizes, initialBrand }: { la
         {open && <div className="ds-in">
           <button type="button" className="ds-x" onClick={close} aria-label={L('سد', 'Fermer', 'Close')}><IcClose /></button>
           <div className="ds-head">
-            <span className="ds-ph">{img(open) ? <img src={img(open)!} alt="" width={120} height={120} /> : <IcBottle />}</span>
+            <span className="ds-ph">{img(open) ? <img {...imgSet(img(open)!, '120px', 384)} alt="" width={120} height={120} /> : <IcBottle />}</span>
             <div>{open.brand && <small className="latin">{open.brand}</small>}<h2 id="ds-h" className="latin">{short(open)}</h2>{ar && open.nameAr && <p>{open.nameAr}</p>}</div>
           </div>
           {added ? <div className="ds-done" role="status">

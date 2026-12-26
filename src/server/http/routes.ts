@@ -33,6 +33,7 @@ import * as builder from '../storefront/builder';
 import * as ai from '../ai/service';
 import * as shipping from '../shipping/service';
 import * as media from '../media/service';
+import { attachPhoto } from '../media/product-photos';
 import * as match from '../match/service';
 import * as analytics from '../analytics/service';
 import * as bo from '../backoffice/service';
@@ -256,7 +257,7 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/brands': { who: 'staff', schema: z.object({ id: id.optional(), nameAr: z.string().min(2), nameFr: z.string().min(2), nameLatin: z.string().min(2), descriptionAr: z.string().max(2000).optional(), descriptionFr: z.string().max(2000).optional(), published: z.boolean().optional() }), run: (c, b) => catalog.upsertBrand(c.sql, c.staff, b as any) },
   'POST admin/collections': { who: 'staff', schema: z.object({ id: id.optional(), brandId: id, nameAr: z.string().min(2), nameFr: z.string().min(2) }), run: (c, b) => catalog.upsertCollection(c.sql, c.staff, b as any) },
   'POST admin/products/status': { who: 'staff', schema: z.object({ productId: id, status: z.enum(['draft', 'review', 'published', 'archived']) }), run: (c, b) => catalog.setProductStatus(c.sql, c.staff, b.productId, b.status) },
-  'POST admin/products/media': { who: 'staff', schema: z.object({ productId: id, mediaId: id }), run: (c, b) => catalog.attachMedia(c.sql, c.staff, b.productId, b.mediaId) },
+  'POST admin/products/media': { who: 'staff', schema: z.object({ productId: id, mediaId: id }), run: (c, b) => attachPhoto(c.sql, c.staff, b.productId, b.mediaId) },
   'POST admin/skus/price': { who: 'staff', schema: z.object({ skuId: id, priceMinor: minor.nullable(), compareAtMinor: minor.nullable(), reason: z.string().min(3).max(200) }), run: (c, b) => catalog.changePrice(c.sql, c.staff, b.skuId, b.priceMinor, b.compareAtMinor, b.reason) },
   'POST admin/catalog/import': { who: 'staff', schema: z.object({ csv: z.string().min(10).max(5_000_000), mode: z.enum(['preview', 'commit']) }), run: (c, b) => catalog.importCatalog(c.sql, c.staff, b.csv, b.mode) },
   'GET admin/media': { who: 'staff', schema: z.object({ q: z.string().max(60).optional() }), run: (c, b) => media.list(c.sql, c.staff, b.q) },

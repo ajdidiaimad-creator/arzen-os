@@ -3,6 +3,7 @@
  * Each card shows a real perfume photo of that house (or, until the house has one, its logo large — never a stock photo), its logo on a plate, its name and how many perfumes it has;
  * the whole card opens the house's page.
  */
+import { imgSet } from '@/lib/img';
 import Link from '@/components/LLink';
 import type { BrandTile } from './BrandStrips';
 
@@ -22,7 +23,7 @@ export function BrandShelf({ tiles, photos, lang }: { tiles: BrandTile[]; photos
             <li key={b.slug}>
               <Link href={`/brand/${b.slug}`} className="bsh-card" aria-label={`${ar ? b.nameAr : b.nameLatin}: ${L(`${b.count} عطر`, `${b.count} parfums`, `${b.count} perfumes`)}`}>
                 {img
-                  ? <><span className="bsh-ph"><img src={img} alt="" loading="lazy" width={360} height={360} /></span>
+                  ? <><span className="bsh-ph"><img {...imgSet(img, '(max-width: 700px) 45vw, 360px', 640)} alt="" loading="lazy" width={360} height={360} /></span>
                     <span className="bsh-plate">{b.logo ? <img src={b.logo} alt="" loading="lazy" /> : <b className="latin">{b.nameLatin}</b>}</span></>
                   : <span className="bsh-ph bsh-ph-logo">{b.logo ? <img src={b.logo} alt="" loading="lazy" /> : <b className="latin">{b.nameLatin}</b>}</span>}
                 <span className="bsh-foot">
