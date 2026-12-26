@@ -210,3 +210,9 @@ export async function eraseCustomer(sql: Sql, actor: Actor, customerId: number, 
   await audit(sql, actor, 'customer.erase', 'customer', customerId, { reason });
   return { erased: true, duplicate: false };
 }
+
+/** Customers sign in with a code sent to their phone, so it works only once SMS or WhatsApp is connected. */
+export async function signInReady(sql: Sql): Promise<boolean> {
+  const [r] = await sql`SELECT 1 FROM integration_connections WHERE provider IN ('whatsapp_cloud', 'sms') AND status = 'connected' LIMIT 1`;
+  return !!r;
+}

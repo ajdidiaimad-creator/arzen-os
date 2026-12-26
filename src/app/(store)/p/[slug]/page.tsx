@@ -13,6 +13,7 @@ import { ProductBuy } from '@/components/ProductBuy';
 import { ShareButton } from '@/components/ShareButton';
 import { ProductCard } from '@/components/ProductCard';
 import { similarProducts } from '@/server/scent/service';
+import { signInReady } from '@/server/customers/service';
 import { bundleOffers } from '@/server/pricing/service';
 import { FAMILIES, SILLAGE, SEASONS, WEAR, familyProfile, hasNotes, noteByKey } from '@/lib/scent';
 import { tr } from '@/lib/en';
@@ -56,7 +57,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const [delivery, pages, live] = await Promise.all([publicDeliveryInfo(getSql()), publishedPages(getSql()), liveCategories(getSql())]);
   // the category pages this product is on
   const cats = live.filter((c) => { const q = categoryQuery(c.filter); return (q.gender && q.gender === p.gender) || (q.type && q.type === p.productType); });
-  const offers = await bundleOffers(getSql(), Number(p.id));
+  // the back-in-stock alert needs a signed-in customer, and nobody can sign in before SMS or WhatsApp is connected
+  const canAlert = cust.signedIn || await signInReady(getSql());
+  const offers = p.inStock ? await bundleOffers(getSql(), Number(p.id)) : [];
   const srcLabel = notes.source === 'official' ? (ar ? 'حسب الصفحة الرسمية للدار' : (lang === 'en' ? 'Per the official page' : 'Selon la page officielle')) : notes.source === 'supplier' ? (ar ? 'حسب المورد' : (lang === 'en' ? 'Per the supplier' : 'Selon le fournisseur')) : (ar ? 'رأي ARZEN' : (lang === 'en' ? 'ARZEN opinion' : 'Avis ARZEN'));
   const perfLabel = perf.kind === 'opinion' ? (ar ? 'رأي ARZEN' : (lang === 'en' ? 'ARZEN opinion' : 'Avis ARZEN')) : (ar ? 'حسب الدار' : (lang === 'en' ? 'Per the house' : 'Selon la maison'));
   const chip = (x: any) => { const f = x.family ?? noteByKey(x.key)?.family; return <span key={x.key} className="note-chip"><i style={{ ['--c' as any]: f ? FAMILIES[f as keyof typeof FAMILIES].color : undefined }} />{ar ? x.ar : tr(lang, x.fr)}</span>; };
@@ -108,7 +111,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           {/* Arabic subtitle only when it adds something (it repeated the Latin name, e.g. «Risk X» twice) */}
           {lang === 'ar' && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) && p.nameAr.trim().toLowerCase() !== String(p.nameLatin).trim().toLowerCase() && <div className="pdp-sub">{p.nameAr}</div>}
           <p className="pdp-kind">{kindLabel(p, lang)} · <bdi>{p.brandLatin}</bdi>{size ? <> · <bdi>{size} ml</bdi></> : null}</p>
-          <ProductBuy skus={p.skus} lang={lang} signedIn={cust.signedIn} productId={p.id}
+          <ProductBuy canAlert={canAlert} skus={p.skus} lang={lang} signedIn={cust.signedIn} productId={p.id}
             labels={{ size: d.size, add: d.addToCart, added: d.added, out: d.outOfStock, notify: d.notifyMe, fav: d.favorite, inStock: d.inStock, login: lang === 'ar' ? 'سجّل الدخول برقم هاتفك أولًا' : (lang === 'en' ? 'Please sign in first' : 'Connectez-vous d’abord') }} />
           {offers.map((o) => <Link key={o.id} href="/build" className="pdp-bundle">
             <span><b>{!ar && /[\u0600-\u06FF]/.test(o.name) ? (lang === 'en' ? 'Bundle offer' : 'Offre coffret') : o.name}</b><small>{o.tiers.map((t) => ar ? `${t.minQty} عطور: خصم ${t.pct}%` : (lang === 'en' ? `${t.minQty} perfumes −${t.pct}%` : `${t.minQty} parfums −${t.pct}%`)).join(' · ')}</small></span>

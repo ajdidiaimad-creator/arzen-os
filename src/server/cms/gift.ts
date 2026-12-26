@@ -1,4 +1,5 @@
 /** ADR-123: the gift section — its words and look (gift_section), its place (storefront_home) and its amounts (loyalty, referral). */
+import { signInReady } from '../customers/service';
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
 import { can, requirePerm } from '../core/actor';
@@ -26,13 +27,12 @@ export async function giftEditorState(sql: Sql, actor: Actor) {
   const { L, rewards, limits } = await rules(sql);
   const [online] = await sql`SELECT id FROM branches WHERE kind = 'online' ORDER BY id LIMIT 1`;
   const stock = await inv.availableMap(sql, await loyalty.giftSkuIds(sql, L.stamp_card), online ? Number(online.id) : undefined);
-  const [otp] = await sql`SELECT 1 FROM integration_connections WHERE provider IN ('whatsapp_cloud', 'sms') AND status = 'connected' LIMIT 1`;
   const versions = (await sql`SELECT v.version, v.status, v.published_at, u.name AS by FROM config_versions v LEFT JOIN users u ON u.id = v.published_by WHERE v.key = 'gift_section' AND v.status IN ('published', 'archived') ORDER BY v.version DESC LIMIT 10`)
     .map((v) => ({ version: Number(v.version), live: v.status === 'published', at: v.published_at ? new Date(v.published_at).toISOString() : null, by: (v.by as string) ?? '' }));
   return {
     section: normalizeGift(await getConfig(sql, 'gift_section')), rewards, limits, versions,
     on: (await homeLayout(sql)).sections.some((s) => s.key === 'loyalty' && s.on),
-    checks: { giftsInStock: [...stock.values()].filter((n) => n > 0).length, signIn: !!otp },
+    checks: { giftsInStock: [...stock.values()].filter((n) => n > 0).length, signIn: await signInReady(sql) },
     can: { publish: can(actor, 'cms.publish'), rewards: can(actor, 'loyalty.manage') && can(actor, 'settings.manage') },
   };
 }
