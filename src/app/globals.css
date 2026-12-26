@@ -3928,3 +3928,14 @@ html[dir=ltr] .hg h2{font-family:inherit;font-weight:800}
 .hmo-L.hmo-lead { opacity: 1; width: var(--l-w, 0); height: var(--l-w, 0); transform: translate3d(var(--l-x, 0), var(--l-y, 0), 0); }
 /* touch screens never hover: the second photo of a card is not even downloaded */
 @media (hover: none) { .card-media .prod-img.alt { display: none; } }
+
+.to-cart { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; margin-inline-start: 6px; }
+/* iPhones zoom the page into any field below 16px */
+@media (max-width: 899px) { .input, select.input, textarea.input, .search-panel input, .chat-box input, .chat-box textarea { font-size: 16px; } }
+/* back office: rows of goods to return, move or count */
+.lf-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(auto-fit, minmax(110px, 150px)); gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.lf-row .input { min-height: 40px; padding: 6px 10px; }
+@media (max-width: 640px) { .lf-row { grid-template-columns: 1fr 1fr; } .lf-row > :first-child { grid-column: 1 / -1; } }
+.cf-sub { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 0; } .cf-sub > legend { font-weight: 700; padding-inline: 6px; }
+/* back office on a phone: the opened order comes before the list, not under it */
+@media (max-width: 899px) { .ord-open { display: flex; flex-direction: column; } .ord-open > :last-child { order: -1; min-width: 0; } .ord-open > * { width: 100%; } }

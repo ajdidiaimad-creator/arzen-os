@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireStaff } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
+import { CHANNEL, ORDER_STATUS } from '@/lib/admin-labels';
 import { maskPhone } from '@/server/core/phone';
 import * as customers from '@/server/customers/service';
 import * as loyalty from '@/server/loyalty/service';
@@ -89,7 +90,7 @@ async function Profile({ actor, sql, id }: any) {
         {p.taste && <><h3>ملف الذوق (بموافقته)</h3><pre className="code">{JSON.stringify(p.taste, null, 2)}</pre></>}
       </Section>
       <Section title="الطلبات (الموقع ونقطة البيع)">
-        <Table rows={p.orders} cols={[['الرقم', (o) => <Link href={`/admin/orders?id=${o.id}`}>{o.number}</Link>], 'channel', 'branch', 'status', ['المبلغ', (o) => mad(o.total_minor)], ['التاريخ', (o) => dt(o.created_at)]]} />
+        <Table rows={p.orders} cols={[['الرقم', (o) => <Link href={`/admin/orders?id=${o.id}`}>{o.number}</Link>], ['القناة', (o) => CHANNEL[o.channel] ?? o.channel], ['الفرع', (o) => o.branch], ['الحالة', (o) => ORDER_STATUS[o.status] ?? o.status], ['المبلغ', (o) => mad(o.total_minor)], ['التاريخ', (o) => dt(o.created_at)]]} />
         <h3>الأكثر شراءً</h3>
         <Table rows={p.favorites as any[]} cols={['code', 'name_latin', ['الكمية', (r) => Number(r.q)]]} />
       </Section>
@@ -100,7 +101,7 @@ async function Profile({ actor, sql, id }: any) {
       </Section>
       <Section title="سجل النقاط">
         <Table rows={ledger} cols={['type', ['معلّق', (l) => l.pending_delta], ['متاح', (l) => l.available_delta], 'reason', ['المرجع', (l) => `${l.ref_type ?? ''} ${l.ref_id ?? ''}`], ['', (l) => dt(l.at)]]} />
-        {can(actor, 'loyalty.adjust') && <Act route="admin/loyalty/adjust" fixed={{ customerId: id }} label="تعديل يدوي للنقاط" confirm="سيُسجّل التعديل باسمك مع السبب. متابعة؟" fields={[{ name: 'points', label: 'النقاط (+ أو -)', type: 'number', required: true }, { name: 'reason', label: 'السبب', required: true }]} />}
+        {can(actor, 'loyalty.manage') && <Act route="admin/loyalty/adjust" fixed={{ customerId: id }} label="تعديل يدوي للنقاط" confirm="سيُسجّل التعديل باسمك مع السبب. متابعة؟" fields={[{ name: 'points', label: 'النقاط (+ أو -)', type: 'number', required: true }, { name: 'reason', label: 'السبب', required: true }]} />}
       </Section>
       <Section title="طلبات الخصوصية (الاطلاع، التصدير، الحذف)">
         <Table rows={dataReqs} cols={[['النوع', (r) => ({ access: 'اطلاع', export: 'تصدير', deletion: 'حذف', correction: 'تصحيح' } as Record<string, string>)[r.type] ?? r.type], 'status', ['التفاصيل', (r) => r.details ?? ''], ['', (r) => dt(r.created_at)]]} />

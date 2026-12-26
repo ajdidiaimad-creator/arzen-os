@@ -22,7 +22,7 @@ export function AddToCart({ skuId, flashCampaignId, label, addedLabel, disabled,
   return (
     <span className="stack" style={{ gap: 4 }}>
       <button type="button" className={`btn ${icon ? 'btn-outline btn-sm' : 'btn-gold'} ${small ? 'btn-sm' : ''}`} onClick={add} disabled={disabled || state === 'busy'} aria-label={label}>
-        {icon ? <CartIcon /> : <><CartIcon /> {state === 'ok' ? addedLabel : text ?? label}</>}
+        {icon ? (state === 'ok' ? <span aria-hidden>✓</span> : <CartIcon />) : <><CartIcon /> {state === 'ok' ? addedLabel : text ?? label}</>}
       </button>
       <span aria-live="polite" className="sr">{state === 'ok' ? addedLabel : ''}</span>
       {state === 'err' && <span className="alert alert-error" role="alert">{msg}</span>}

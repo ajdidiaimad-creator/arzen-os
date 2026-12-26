@@ -44,7 +44,7 @@ export type SeasonLook = (typeof SEASONS_LOOK)[number];
 export const WINTER_DEFAULT = ['laverne-incense-bouquet-200-ml', 'assaf-nomad', 'dukhni-105187'];
 export type HeroCopy = { look: HeroLookKey; spray: SprayKey; fx: SprayFxKey; slides: string[]; kickAr: string; kickFr: string; titleAr: string; titleFr: string; ctaAr: string; ctaFr: string; linkAr: string; linkFr: string };
 export type MoodCopy = { k: string; titleAr: string; titleFr: string; subAr: string; subFr: string };
-export type HomeLayout = { sections: { key: string; on: boolean }[]; announcement: { on: boolean; ar: string; fr: string }; hero: HeroCopy; moods: MoodCopy[]; season: SeasonLook; winter: string[] };
+export type HomeLayout = { sections: { key: string; on: boolean }[]; announcement: { on: boolean; ar: string; fr: string; en: string }; hero: HeroCopy; moods: MoodCopy[]; season: SeasonLook; winter: string[] };
 const txt = (v: any, n: number) => String(v ?? '').slice(0, n);
 // only our own pictures: the bundled palace slides or a public file from the media library
 const okSlide = (u: any) => typeof u === 'string' && (/^\/brand\/hero-s\d\.jpg$/.test(u) || /^\/media\/[\w./-]+\.(jpe?g|png|webp|avif)$/i.test(u) && !u.includes('..'));
@@ -65,7 +65,7 @@ export function normalizeLayout(raw: any): HomeLayout {
     ctaAr: txt(h.ctaAr, 40), ctaFr: txt(h.ctaFr, 40), linkAr: txt(h.linkAr, 60), linkFr: txt(h.linkFr, 60) };
   const mm = Array.isArray(raw?.moods) ? raw.moods : [];
   const moods = MOOD_KEYS.map((k) => { const m = mm.find((x: any) => x?.k === k) ?? {}; return { k, titleAr: txt(m.titleAr, 30), titleFr: txt(m.titleFr, 30), subAr: txt(m.subAr, 80), subFr: txt(m.subFr, 80) }; });
-  return { sections, announcement: { on: a.on !== false, ar: txt(a.ar, 160), fr: txt(a.fr, 160) }, hero, moods,
+  return { sections, announcement: { on: a.on !== false, ar: txt(a.ar, 160), fr: txt(a.fr, 160), en: txt(a.en, 160) }, hero, moods,
     season: raw?.season === 'all' ? 'all' : 'winter',
     winter: [...new Set<string>((Array.isArray(raw?.winter) ? raw.winter : []).filter((x: any) => typeof x === 'string' && /^[a-z0-9-]{1,120}$/.test(x)))].slice(0, 3) };
 }

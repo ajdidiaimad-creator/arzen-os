@@ -36,14 +36,15 @@ export async function rebuildSearchDoc(sql: Sql, productId: number) {
 
 export async function upsertBrand(sql: Sql, actor: Actor, b: { id?: number; slug?: string; nameAr: string; nameFr: string; nameLatin: string; synonyms?: string[]; sort?: number; published?: boolean; descriptionAr?: string; descriptionFr?: string }) {
   requirePerm(actor, 'catalog.edit');
-  const slug = b.slug ?? slugify(b.nameLatin);
   if (b.id) {
-    await sql`UPDATE brands SET slug = ${slug}, name_ar = ${b.nameAr}, name_fr = ${b.nameFr}, name_latin = ${b.nameLatin}, synonyms = ${b.synonyms ?? []}, sort = COALESCE(${b.sort ?? null}, sort),
+    // the address and the search synonyms stay as they are unless they are sent
+    await sql`UPDATE brands SET slug = COALESCE(${b.slug ?? null}, slug), name_ar = ${b.nameAr}, name_fr = ${b.nameFr}, name_latin = ${b.nameLatin}, synonyms = COALESCE(${b.synonyms ?? null}::text[], synonyms), sort = COALESCE(${b.sort ?? null}, sort),
       published = COALESCE(${b.published ?? null}, published), description_ar = ${b.descriptionAr ?? null}, description_fr = ${b.descriptionFr ?? null}, updated_at = now() WHERE id = ${b.id}`;
     for (const p of await sql`SELECT id FROM products WHERE brand_id = ${b.id}`) await rebuildSearchDoc(sql, Number(p.id));
     await audit(sql, actor, 'brand.update', 'brand', b.id, { after: b });
     return b.id;
   }
+  const slug = b.slug ?? slugify(b.nameLatin);
   const [{ s }] = await sql`SELECT COALESCE(MAX(sort),0)+1 AS s FROM brands`;
   const [r] = await sql`INSERT INTO brands (slug, name_ar, name_fr, name_latin, synonyms, sort) VALUES (${slug}, ${b.nameAr}, ${b.nameFr}, ${b.nameLatin}, ${b.synonyms ?? []}, ${b.sort ?? s}) RETURNING id`;
   await audit(sql, actor, 'brand.create', 'brand', Number(r.id), { after: b });
@@ -76,16 +77,18 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
   requirePerm(actor, 'catalog.edit');
   if (p.notes && p.notes.source && !['official', 'supplier', 'arzen_opinion'].includes(p.notes.source)) throw invalid('notes_source', 'مصدر النوتات مطلوب: رسمي/مورد/رأي ARZEN');
   if (p.performance?.text_ar && !['official', 'opinion'].includes(p.performance.kind)) throw invalid('performance_kind', 'حدد هل الثبات/الفوحان معلومة رسمية أم رأي موسوم');
-  const slug = p.slug ?? slugify(p.nameLatin);
+  let slug = p.slug ?? slugify(p.nameLatin);
   let id = p.id;
   if (id) {
     const [before] = await sql`SELECT * FROM products WHERE id = ${id}`;
     if (!before) throw notFound('المنتج');
+    // a product keeps its address, search synonyms and origin unless they are sent: a form without them must not change its link
+    slug = p.slug ?? before.slug;
     await sql`UPDATE products SET brand_id = ${p.brandId}, collection_id = ${p.collectionId ?? null}, slug = ${slug}, name_ar = ${p.nameAr}, name_fr = ${p.nameFr}, name_latin = ${p.nameLatin},
-      synonyms = ${p.synonyms ?? []}, description_ar = ${p.descriptionAr ?? null}, description_fr = ${p.descriptionFr ?? null}, gender = ${p.gender ?? null}, families = ${p.families ?? []},
+      synonyms = ${p.synonyms ?? before.synonyms ?? []}, description_ar = ${p.descriptionAr ?? null}, description_fr = ${p.descriptionFr ?? null}, gender = ${p.gender ?? null}, families = ${p.families ?? []},
       moods = ${p.moods ?? []}, occasions = ${p.occasions ?? []}, seasons = ${p.seasons ?? before.seasons ?? []}, intensity = ${p.intensity ?? null}, concentration = ${p.concentration ?? null},
       notes = ${sql.json(p.notes ?? before.notes ?? {})}, performance = ${sql.json(p.performance ?? before.performance ?? {})}, faq = ${sql.json(p.faq ?? before.faq ?? [])}, theme = ${sql.json(p.theme ?? before.theme ?? {})}, seo = ${sql.json(p.seo ?? before.seo ?? {})},
-      origin = ${p.origin ?? null}, product_type = ${p.productType ?? before.product_type ?? 'perfume'}, updated_at = now() WHERE id = ${id}`;
+      origin = ${p.origin === undefined ? before.origin : p.origin}, product_type = ${p.productType ?? before.product_type ?? 'perfume'}, updated_at = now() WHERE id = ${id}`;
     if (before.slug !== slug && before.status === 'published') {
       // one row for the three languages; a slug taken back must not redirect to itself
       await sql`DELETE FROM redirects WHERE from_path = ${'/p/' + slug}`;
@@ -236,6 +239,26 @@ export async function attachMedia(sql: Sql, actor: Actor, productId: number, med
   requirePerm(actor, 'catalog.edit');
   const [{ s }] = await sql`SELECT COALESCE(MAX(sort),0)+1 AS s FROM product_media WHERE product_id = ${productId}`;
   await sql`INSERT INTO product_media (product_id, media_id, kind, sort) VALUES (${productId}, ${mediaId}, ${kind}, ${sort ?? s})`;
+}
+
+/** Put one of the product's photos first: it is the one shown on the cards, in the cart and on top of its page. */
+export async function setFirstMedia(sql: Sql, actor: Actor, productId: number, mediaId: number) {
+  requirePerm(actor, 'catalog.edit');
+  const r = await sql`UPDATE product_media SET sort = (SELECT MIN(sort) - 1 FROM product_media WHERE product_id = ${productId}) WHERE product_id = ${productId} AND media_id = ${mediaId} RETURNING media_id`;
+  if (!r.length) throw notFound('الصورة');
+  await audit(sql, actor, 'product.media.first', 'product', productId, { after: { mediaId } });
+}
+
+/** Take a photo off a product. The file stays in the library; a published product keeps at least one photo. */
+export async function detachMedia(sql: Sql, actor: Actor, productId: number, mediaId: number) {
+  requirePerm(actor, 'catalog.edit');
+  const [p] = await sql`SELECT status FROM products WHERE id = ${productId} FOR UPDATE`;
+  if (!p) throw notFound('المنتج');
+  const [{ n: left }] = await sql`SELECT COUNT(*)::int AS n FROM product_media WHERE product_id = ${productId} AND media_id <> ${mediaId}`;
+  if (p.status === 'published' && !left) throw conflict('last_photo', 'هادي آخر صورة ديال منتج منشور: زيد صورة أخرى قبل ما تحيدها');
+  const r = await sql`DELETE FROM product_media WHERE product_id = ${productId} AND media_id = ${mediaId} RETURNING media_id`;
+  if (!r.length) throw notFound('الصورة');
+  await audit(sql, actor, 'product.media.remove', 'product', productId, { before: { mediaId } });
 }
 
 export async function setBundle(sql: Sql, actor: Actor, bundleSkuId: number, components: { skuId: number; qty: number }[]) {

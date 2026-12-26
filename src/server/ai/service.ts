@@ -56,7 +56,7 @@ const TOOLS: Record<string, ToolDef> = {
     description: 'Profit & loss from the general ledger for a date range: net sales, cost of goods, gross profit, operating expenses, net profit (MAD).',
     run: async (sql, actor, i) => {
       const p = await finance.profitAndLoss(sql, actor, { from: i.from, to: i.to });
-      return { period: { from: p.from, to: p.to }, source: 'journal_lines (general ledger)', link: `/admin/finance/pnl?from=${p.from}&to=${p.to}`,
+      return { period: { from: p.from, to: p.to }, source: 'journal_lines (general ledger)', link: `/admin/finance?tab=pl&from=${p.from}&to=${p.to}`,
         net_sales_mad: mad(p.netSalesMinor), cogs_mad: mad(p.cogsMinor), gross_profit_mad: mad(p.grossProfitMinor), operating_expenses_mad: mad(p.operatingExpensesMinor), net_profit_mad: mad(p.netProfitMinor),
         definitions: 'net sales = sales − discounts − returns; gross profit = net sales − COGS; net profit = net sales − all expense accounts' };
     },
@@ -68,7 +68,7 @@ const TOOLS: Record<string, ToolDef> = {
       const s = await reports.sales(sql, actor, { from: i.from, to: i.to, groupBy: i.group_by });
       const money = can(actor, 'finance.view');
       const row = (x: any) => ({ key: x.key, net_sales_mad: mad(x.netMinor), orders: x.orders, ...(money ? { gross_profit_mad: mad(x.grossProfitMinor), margin_pct: x.marginPct } : {}) });
-      return { period: { from: i.from, to: i.to }, source: 'journal_lines', link: `/admin/reports/sales?from=${i.from}&to=${i.to}&group=${i.group_by}`, rows: s.rows.map(row), total: row({ key: 'total', ...s.total, marginPct: null }) };
+      return { period: { from: i.from, to: i.to }, source: 'journal_lines', link: `/admin/reports?tab=sales&from=${i.from}&to=${i.to}&group=${i.group_by}`, rows: s.rows.map(row), total: row({ key: 'total', ...s.total, marginPct: null }) };
     },
   },
   inventory_status: {
@@ -117,7 +117,7 @@ const TOOLS: Record<string, ToolDef> = {
     description: 'Recorded operating expenses for a date range with status (submitted/approved/paid).',
     run: async (sql, _actor, i) => {
       const rows = await sql`SELECT id, category, description, amount_minor, incurred_on, status FROM expense_entries WHERE incurred_on BETWEEN ${i.from} AND ${i.to} ORDER BY incurred_on, id LIMIT 200`;
-      return { period: { from: i.from, to: i.to }, source: 'expense_entries', link: `/admin/finance/expenses?from=${i.from}&to=${i.to}`,
+      return { period: { from: i.from, to: i.to }, source: 'expense_entries', link: `/admin/finance?tab=expenses&from=${i.from}&to=${i.to}`,
         expenses: rows.map((r) => ({ id: Number(r.id), account: r.category, description: r.description, amount_mad: mad(Number(r.amount_minor)), date: String(r.incurred_on).slice(0, 10), status: r.status })),
         total_mad: mad(rows.reduce((s, r) => s + Number(r.amount_minor), 0)) };
     },
@@ -256,7 +256,7 @@ export async function briefing(sql: Sql, actor: Actor) {
     const low = p.all.filter((x: any) => x.available > 0 && x.coverDays != null && x.coverDays <= 7);
     if (out.length) add({ key: 'out', priority: 1, level: 'today', icon: 'inventory', title: 'عطور كتبيع وسالاو', reason: out.slice(0, 3).map((x: any) => x.code).join('، '), metric: `${out.length} SKU`, count: out.length, link: '/admin/inventory?low=1', action: 'عاود الطلب' });
     if (low.length) add({ key: 'low', priority: 2, level: 'today', icon: 'inventory', title: 'مخزون غادي يسالي هاد السيمانة', reason: low.slice(0, 3).map((x: any) => `${x.code}: ${x.available}`).join('، '), metric: `${low.length} SKU`, count: low.length, link: '/admin/inventory?low=1', action: 'اقترح شراء' });
-    if (p.slow.length) add({ key: 'slow', priority: 3, level: 'soon', icon: 'flash', title: 'حرّك العطور الراكدة', reason: 'ما تباعوش هاد 30 يوم وكاين مخزون · Flash ولا محتوى', metric: `${p.slow.length} SKU`, count: p.slow.length, link: '/admin/reports?slow=1', action: 'شوف الاقتراحات' });
+    if (p.slow.length) add({ key: 'slow', priority: 3, level: 'soon', icon: 'flash', title: 'حرّك العطور الراكدة', reason: 'ما تباعوش هاد 30 يوم وكاين مخزون · Flash ولا محتوى', metric: `${p.slow.length} SKU`, count: p.slow.length, link: '/admin/reports?tab=products', action: 'شوف الاقتراحات' });
   }
   if (can(actor, 'catalog.view')) {
     const [np] = await sql`SELECT COUNT(DISTINCT p.id)::int AS c FROM products p JOIN skus s ON s.product_id = p.id WHERE p.status = 'published' AND s.status = 'active' AND s.kind <> 'decant' AND s.price_minor IS NULL AND NOT p.is_test_fixture`;

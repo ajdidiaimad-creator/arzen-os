@@ -20,8 +20,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const sql = getSql();
   const lang = await getLang();
   const store = await getConfig(sql, 'store');
-  // owner's uploaded logo (Site editor → store info) wins over the bundled brand file
-  const [logo] = store.logo_media_id ? await sql`SELECT storage_key FROM media WHERE id = ${store.logo_media_id}` : [];
+  // owner's uploaded logo (Site editor → theme) wins over the bundled brand file
+  const logoId = (await getConfig(sql, 'theme')).logoMediaId ?? store.logo_media_id;
+  const [logo] = logoId ? await sql`SELECT storage_key FROM media WHERE id = ${logoId} AND NOT is_private` : [];
   store.logoUrl = logo ? '/media/' + String(logo.storage_key).replace(/^public\//, '') : '/brand/arzen-logo.png';
   store.delivery = await publicDeliveryInfo(sql);
   // back office › المتجر الإلكتروني; an editor previewing a draft (short-lived cookie set by «معاينة») sees the draft bar
@@ -50,7 +51,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Reveal />
       <Tracker lang={lang} />
       <ShopChat lang={lang} />
-      <TabBar labels={{ home: d.home, shop: d.allPerfumes, flash: lang === 'en' ? 'Today' : d.flash, account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
+      <TabBar labels={{ home: d.home, shop: lang === 'ar' ? 'العطور' : lang === 'en' ? 'Perfumes' : 'Parfums', flash: lang === 'en' ? 'Today' : d.flash, account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
     </div>
   );
 }

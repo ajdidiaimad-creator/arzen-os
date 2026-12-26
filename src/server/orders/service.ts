@@ -77,6 +77,7 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
   if (i.deliveryMethod === 'delivery' && (!i.address?.city || !i.address?.line1)) throw invalid('address_required', 'العنوان والمدينة مطلوبان للتوصيل');
   const co = await getConfig(sql, 'checkout');
   if (i.paymentMethod === 'cod' && !co.cod_enabled) throw invalid('payment_unavailable', 'الدفع عند الاستلام غير متاح');
+  if (i.channel === 'web' && i.deliveryMethod === 'pickup' && !co.pickup_enabled) throw invalid('pickup_unavailable', 'الاستلام من المتجر غير متاح حاليًا');
   if (i.paymentMethod === 'card_online' && !co.online_payment_enabled) throw invalid('payment_unavailable', 'الدفع الإلكتروني غير مفعّل بعد');
 
   const customer = await customers.upsertByPhone(sql, actor, { phone, name: i.contact.name, email: i.contact.email, city: i.address?.city, channel: i.channel, lang: i.lang });
@@ -89,7 +90,8 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
   const expiredFlash = pricing.rejected.find((r) => String(r.id).startsWith('flash:'));
   // a line requested at the Flash price is never silently converted to the regular price
   if (expiredFlash && i.acceptedTotalMinor == null) throw new AppError('flash_not_live', expiredFlash.reason, 409, { pricing });
-  if (i.acceptedTotalMinor != null && i.acceptedTotalMinor !== pricing.totalMinor) {
+  // a total above the one the customer saw needs a new yes; a lower one (their own offer found by phone) never blocks the order
+  if (i.acceptedTotalMinor != null && (pricing.totalMinor > i.acceptedTotalMinor || (expiredFlash && pricing.totalMinor !== i.acceptedTotalMinor))) {
     throw new AppError('price_changed', expiredFlash ? expiredFlash.reason : 'تغيّر السعر أو التوفر منذ عرض السلة — يرجى مراجعة المجموع الجديد وتأكيده', 409, { pricing });
   }
   if ((i.pointsToRedeem ?? 0) > 0 && pricing.pointsRedeemed === 0) {
@@ -426,6 +428,7 @@ export async function markRefused(sql: Sql, actor: Actor, orderId: number, reaso
 /** Inspect goods in quarantine (refusals/returns): restock to sellable or write off as damaged. */
 export async function inspectQuarantine(sql: Sql, actor: Actor, i: { branchId: number; skuId: number; qty: number; disposition: 'restock' | 'destroy'; refType: string; refId: string | number; reason: string }) {
   requirePerm(actor, 'inventory.receive', i.branchId);
+  await inv.lockSku(sql, i.skuId, i.branchId);
   const quar = await inv.locationId(sql, i.branchId, 'QUAR');
   const parts = await inv.moveFifo(sql, actor, { type: i.disposition === 'restock' ? 'return' : 'waste', skuId: i.skuId, qty: i.qty, branchId: i.branchId, fromLocationId: quar,
     toLocationId: i.disposition === 'restock' ? await inv.locationId(sql, i.branchId, 'SELL') : await inv.locationId(sql, i.branchId, 'DMG'), refType: i.refType, refId: i.refId, reason: i.reason });
@@ -525,22 +528,23 @@ export async function trackOrder(sql: Sql, i: { token?: string; number?: string;
     o = (await sql`SELECT * FROM orders WHERE number = ${i.number.trim().toUpperCase()} AND contact->>'phone' = ${p}`)[0];
   }
   if (!o) throw notFound('الطلب');
-  const lines = await sql`SELECT ol.qty, ol.line_total_minor, ol.kind, s.code, s.size_ml, p.name_latin, p.slug FROM order_lines ol JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE ol.order_id = ${o.id}`;
+  const lines = await sql`SELECT ol.qty, ol.unit_price_minor, ol.line_total_minor, ol.kind, s.code, s.size_ml, p.name_latin, p.slug FROM order_lines ol JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE ol.order_id = ${o.id}`;
   const history = await sql`SELECT to_status, at FROM order_status_history WHERE order_id = ${o.id} ORDER BY id`;
   const [ship] = await sql`SELECT carrier, tracking_number, status FROM shipments WHERE order_id = ${o.id} ORDER BY id DESC LIMIT 1`;
-  return { number: o.number, status: o.status, paymentStatus: o.payment_status, paymentMethod: o.payment_method, totalMinor: n(o.total_minor), shippingMinor: n(o.shipping_minor),
-    discountMinor: n(o.discount_minor), createdAt: o.created_at, lines: lines.map((l) => ({ ...l, line_total_minor: n(l.line_total_minor) })), history,
+  return { number: o.number, status: o.status, paymentStatus: o.payment_status, paymentMethod: o.payment_method, totalMinor: n(o.total_minor), shippingMinor: n(o.shipping_minor), subtotalMinor: n(o.subtotal_minor), deliveryMethod: o.delivery_method,
+    discountMinor: n(o.discount_minor), createdAt: o.created_at, lines: lines.map((l) => ({ ...l, unit_price_minor: n(l.unit_price_minor), line_total_minor: n(l.line_total_minor) })), history,
     shipment: ship ?? null, gift: o.gift, city: o.address?.city ?? null };
 }
 
 /** Order list with filters (operations board), branch-scoped. */
-export async function listOrders(sql: Sql, actor: Actor, f: { status?: string; channel?: string; city?: string; paymentMethod?: string; employeeId?: number; q?: string; from?: Date; to?: Date; limit?: number }) {
+export async function listOrders(sql: Sql, actor: Actor, f: { status?: string; late?: boolean; channel?: string; city?: string; paymentMethod?: string; employeeId?: number; q?: string; from?: Date; to?: Date; limit?: number }) {
   requirePerm(actor, 'orders.view');
   const scope = actor.kind === 'system' ? null : actor.branchScope.get('orders.view') ?? null;
   return sql`SELECT o.id, o.number, o.channel, o.status, o.payment_status, o.payment_method, o.total_minor, o.created_at, o.address->>'city' AS city, o.contact->>'name' AS name,
       b.name_ar AS branch, u.name AS employee FROM orders o JOIN branches b ON b.id = o.branch_id LEFT JOIN users u ON u.id = o.employee_user_id
     WHERE (${scope}::bigint[] IS NULL OR o.branch_id = ANY(${scope}))
       AND (${f.status ?? null}::text IS NULL OR o.status = ${f.status ?? null}) AND (${f.channel ?? null}::text IS NULL OR o.channel = ${f.channel ?? null})
+      AND (${!f.late} OR (o.status IN ('confirmed','reserved','picking','packed') AND o.created_at < ${new Date(clock.now().getTime() - 48 * 3600000)} AND NOT o.is_test_fixture))
       AND (${f.city ?? null}::text IS NULL OR o.address->>'city' = ${f.city ?? null}) AND (${f.paymentMethod ?? null}::text IS NULL OR o.payment_method = ${f.paymentMethod ?? null})
       AND (${f.employeeId ?? null}::bigint IS NULL OR o.employee_user_id = ${f.employeeId ?? null})
       AND (${f.q ?? null}::text IS NULL OR o.number ILIKE ${'%' + (f.q ?? '') + '%'} OR o.contact->>'phone' LIKE ${'%' + (f.q ?? '').replace(/\D/g, '').slice(-9) + '%'})

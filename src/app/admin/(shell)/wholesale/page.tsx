@@ -25,7 +25,7 @@ export default async function Wholesale({ searchParams }: { searchParams: Promis
       {tab === 'quotes' && <Quotes actor={actor} sql={sql} terms={cfg.payment_terms ?? []} />}
       {tab === 'shops' && <Shops actor={actor} sql={sql} />}
       {tab === 'prices' && <Prices sql={sql} />}
-      {tab === 'rules' && <ConfigBlock sql={sql} k="wholesale" title="شرائح الجملة" help="tiers: لائحة {min_qty, bps} — من min_qty قطعة فالطلب (مجموع القطع) كيتطبق خصم bps على ثمن التقسيط (1000 = 10%). min_order_qty: أقل عدد قطع فالطلب. min_order_minor: أقل مبلغ (بالسنتيم، اختياري). payment_terms: طرق الدفع المقترحة. trial: true = قيم تجريبية. السعر عمره ما كينزل تحت التكلفة، وثمن التقسيط ما كيتبدلش." />}
+      {tab === 'rules' && <ConfigBlock sql={sql} k="wholesale" title="شرائح الجملة" help="tiers: لائحة {min_qty, bps} — من min_qty قطعة فالطلب (مجموع القطع) كيتطبق خصم bps على ثمن التقسيط (1000 = 10%). السعر عمره ما كينزل تحت التكلفة، وثمن التقسيط ما كيتبدلش." />}
       {tab === 'preview' && <Preview actor={actor} sql={sql} as={sp.as ? Number(sp.as) : null} />}
     </>
   );

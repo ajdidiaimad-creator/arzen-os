@@ -45,6 +45,7 @@ const EXACT: Record<string, Pair> = {
   'العنوان والمدينة مطلوبان للتوصيل': ['L’adresse et la ville sont obligatoires pour la livraison', 'Address and city are required for delivery'],
   'التوصيل غير متاح لهذه المدينة حاليًا — تواصل معنا أو اختر الاستلام': ['La livraison n’est pas encore disponible dans cette ville : contactez-nous ou choisissez le retrait', 'Delivery is not available in this city yet: contact us or choose pickup'],
   'الدفع الإلكتروني غير مفعّل بعد': ['Le paiement en ligne n’est pas encore disponible', 'Online payment is not available yet'],
+  'الاستلام من المتجر غير متاح حاليًا': ['Le retrait en magasin n’est pas disponible pour le moment', 'Store pickup is not available at the moment'],
   'الدفع عند الاستلام غير متاح': ['Le paiement à la livraison n’est pas disponible', 'Cash on delivery is not available'],
   'تغيّر السعر أو التوفر منذ عرض السلة — يرجى مراجعة المجموع الجديد وتأكيده': ['Un prix ou une disponibilité a changé : vérifiez le nouveau total puis confirmez', 'A price or availability has changed: check the new total, then confirm'],
   'أضف صندوق الاكتشاف إلى السلة': ['Ajoutez le coffret découverte au panier', 'Add the discovery box to the cart'],
@@ -82,7 +83,7 @@ const EXACT: Record<string, Pair> = {
   'طُبّق العرض جزئيًا للحفاظ على الهامش الأدنى': ['Remise appliquée en partie', 'Discount partly applied'], 'العرض يتجاوز الهامش الأدنى المسموح': ['Cette offre ne s’applique pas à ce panier', 'This offer does not apply to this cart'],
   'خُفّض الخصم للحفاظ على الهامش الأدنى': ['Remise appliquée en partie', 'Discount partly applied'], 'الخصم يتجاوز الهامش الأدنى المسموح': ['Cette remise ne s’applique pas à ce panier', 'This discount does not apply to this cart'],
   'برنامج استبدال النقاط غير مفعّل': ['L’utilisation des points n’est pas active', 'Using points is not active'], 'تم تطبيق الحد الأقصى المسموح من النقاط لهذا الطلب': ['Le maximum de points pour cette commande a été appliqué', 'The maximum points for this order have been applied'],
-  'كود الإحالة': ['Code ami', 'Friend code'], 'خصم صديق ARZEN': ['Remise ami ARZEN', 'ARZEN friend discount'], 'هدية': ['Cadeau', 'Gift'], 'توصيل مجاني': ['Livraison offerte', 'Free delivery'],
+  'كود الإحالة': ['Code ami', 'Friend code'], 'خصم صديق ARZEN': ['Remise ami ARZEN', 'ARZEN friend discount'], 'هدية': ['Cadeau', 'Gift'], 'باقة ARZEN': ['Coffret ARZEN', 'ARZEN set'], 'توصيل مجاني': ['Livraison offerte', 'Free delivery'],
   'النقاط': ['Points', 'Points'], 'استبدال نقاط PRIVILÈGE': ['Points PRIVILÈGE utilisés', 'PRIVILÈGE points used'], 'خصم يدوي': ['Remise', 'Discount'],
   // day offer
   'انتهى عرض اليوم — السعر الترويجي لم يعد متاحًا': ['L’offre du jour est terminée : le prix promo n’est plus disponible', 'Today’s offer has ended: the promo price is no longer available'],
@@ -129,6 +130,14 @@ export function translateMessage(s: string, lang: Lang): string | null {
 }
 /** For errors: always readable by the visitor. */
 export const errorMessage = (s: string, lang: Lang) => translateMessage(s, lang) ?? FALLBACK[lang === 'fr' ? 0 : 1];
+
+/** One refused field of a form, in the visitor's language: the checks behind the forms answer in English. */
+export function inputMessage(issue: { path: PropertyKey[]; message: string }, lang: Lang): string {
+  const field = String(issue.path.at(-1) ?? '');
+  if (field === 'phone') return { ar: 'اكتب رقم مغربي صحيح، مثلا 0612345678', fr: 'indiquez un numéro marocain valide, par ex. 0612345678', en: 'enter a valid Moroccan number, e.g. 0612345678' }[lang];
+  if (lang === 'ar') return arabic(issue.message) ? issue.message : 'قيمة غير صحيحة أو ناقصة';
+  return lang === 'fr' ? 'valeur non valide' : 'not valid';
+}
 
 const KEYS = new Set(['reason', 'label', 'name', 'message', 'error']);
 /** Known service messages inside a response (rejected codes, discounts, progress); every other value is left as it is. */

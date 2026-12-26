@@ -1,3 +1,4 @@
+import { waNumber } from '@/lib/wa';
 import { imgSet } from '@/lib/img';
 import Link from '@/components/LLink';
 import { t, type Lang } from '@/lib/i18n';
@@ -6,7 +7,7 @@ import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Ic
 import { LangMenu, SearchOverlay, HeaderAutoHide } from './HeaderClient';
 
 type Cat = { slug: string; name: string };
-export function Header({ lang, cartCount, store, cats = [], demo = false }: { lang: Lang; /** category pages with products */ cats?: Cat[]; cartCount: number; demo?: boolean; store: { /** false hides the decants links until one has a price */ decants?: boolean; socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
+export function Header({ lang, cartCount, store, cats = [], demo = false }: { lang: Lang; /** category pages with products */ cats?: Cat[]; cartCount: number; demo?: boolean; store: { /** false hides the decants links until one has a price */ decants?: boolean; socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string; en: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
   const ar = lang === 'ar';
   const free = store.delivery?.freeOverMinor ? (store.delivery.freeOverMinor / 100).toLocaleString('en-US') : null;
@@ -16,7 +17,7 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
       <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : (lang === 'en' ? 'Skip to content' : 'Aller au contenu')}</a>
       {/* staging/demo only: one discreet label instead of «تجريبي» notes sprinkled through the pages */}
       {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : (lang === 'en' ? 'Demo version · prices and offers for display only' : 'Version de démonstration · prix et offres à titre indicatif')}</div>}
-      {store.announce?.on !== false && <div className="announce">{(ar ? store.announce?.ar : store.announce?.fr) || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery  ·  100% authentic perfumes` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`))}</div>}
+      {store.announce?.on !== false && <div className="announce">{store.announce?.[lang] || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery  ·  100% authentic perfumes` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`))}</div>}
       {/* ADR-103: one calm row — logo, a short menu with room to breathe, then search (an icon opening a wide search), a small language menu, account, cart */}
       <div className="container m-hdr m-hdr2">
         <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
@@ -59,7 +60,7 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
   const ar = lang === 'ar';
   const dl = store?.delivery as { freeOverMinor: number | null; etaMin: number | null; etaMax: number | null; cod: boolean } | null | undefined;
   const c = store?.contact ?? {};
-  const wa = c.whatsapp ? String(c.whatsapp).replace(/[^0-9]/g, '') : '';
+  const wa = waNumber(c.whatsapp);
   // Only facts the shop has configured are shown: delivery zones, COD, contact details and published policy pages. Nothing is filled in by default.
   return (
     <footer className="site-footer">

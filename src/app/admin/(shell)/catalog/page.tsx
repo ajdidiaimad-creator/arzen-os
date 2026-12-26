@@ -17,7 +17,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const tab = sp.p ? 'perfumes' : sp.tab ?? 'perfumes';
   const pane = sp.pane ?? 'info';
-  const brands = await sql`SELECT id, name_ar, name_latin, slug, published FROM brands ORDER BY sort, id`;
+  const brands = await sql`SELECT id, name_ar, name_fr, name_latin, slug, published, description_ar, description_fr FROM brands ORDER BY sort, id`;
   const cols = await sql`SELECT c.id, c.name_ar, b.name_latin AS brand FROM collections c JOIN brands b ON b.id = c.brand_id ORDER BY b.sort, c.sort`;
   const brandOpts = brands.map((b) => [Number(b.id), `${b.name_ar} (${b.name_latin})`] as [number, string]);
   const colOpts = cols.map((c) => [Number(c.id), `${c.brand} — ${c.name_ar}`] as [number, string]);
@@ -47,7 +47,8 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
         <Act route="admin/catalog/import" label="تطبيق الاستيراد" confirm="تطبيق التغييرات على الكتالوج" fixed={{ mode: 'commit' }} fields={[{ name: 'csv', label: 'نفس المحتوى بعد المعاينة', type: 'textarea', required: true }]} />
       </Section>}
       {tab === 'brands' && <Section title="العلامات">
-        <Table rows={brands as any[]} cols={[['العلامة', (b) => `${b.name_ar} — ${b.name_latin}`], ['الرابط', (b) => <Link href={`/brand/${b.slug}`} target="_blank">/brand/{b.slug}</Link>], ['منشورة', (b) => (b.published ? 'نعم' : 'لا')]]} />
+        <Table rows={brands as any[]} cols={[['العلامة', (b) => `${b.name_ar} — ${b.name_latin}`], ['الرابط', (b) => <Link href={`/brand/${b.slug}`} target="_blank">/brand/{b.slug}</Link>], ['منشورة', (b) => (b.published ? 'نعم' : 'لا')],
+          ['', (b) => edit ? <details><summary className="btn btn-ghost btn-sm">تعديل</summary><Act route="admin/brands" fixed={{ id: Number(b.id) }} label="حفظ" fields={[{ name: 'nameAr', label: 'الاسم بالعربية', required: true, def: b.name_ar }, { name: 'nameFr', label: 'بالفرنسية', required: true, def: b.name_fr }, { name: 'nameLatin', label: 'لاتيني', required: true, def: b.name_latin }, { name: 'descriptionAr', label: 'الوصف بالعربية', type: 'textarea', def: b.description_ar ?? '' }, { name: 'descriptionFr', label: 'الوصف بالفرنسية', type: 'textarea', def: b.description_fr ?? '' }, { name: 'published', label: 'منشورة فالموقع', type: 'checkbox', def: b.published }]} /></details> : null]]} />
         {edit && <Act route="admin/brands" label="إضافة علامة" kind="outline" fields={[{ name: 'nameAr', label: 'الاسم بالعربية', required: true }, { name: 'nameFr', label: 'بالفرنسية', required: true }, { name: 'nameLatin', label: 'لاتيني', required: true }, { name: 'descriptionAr', label: 'الوصف', type: 'textarea' }]} />}
         {edit && <Act route="admin/collections" label="إضافة مجموعة" kind="outline" fields={[{ name: 'brandId', label: 'العلامة', type: 'select', options: brandOpts, required: true }, { name: 'nameAr', label: 'الاسم بالعربية', required: true }, { name: 'nameFr', label: 'بالفرنسية', required: true }]} />}
       </Section>}
@@ -147,7 +148,7 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
   const branches = await sql`SELECT id, name_ar FROM branches WHERE active ORDER BY id`;
   const brOpt = branches.map((b: any) => [Number(b.id), b.name_ar] as [number, string]);
   const none = <p className="muted">ما عندكش الصلاحية تبدّل هاد الجزء.</p>;
-  if (pane === 'info') return edit ? <Act route="admin/products" label="حفظ المعلومات" kind="gold" fixed={{ product: { id: Number(product.id), brandId: Number(product.brand_id) } }} fields={[
+  if (pane === 'info') return edit ? <Act route="admin/products" label="حفظ المعلومات" kind="gold" fixed={{ product: { id: Number(product.id), brandId: Number(product.brand_id), seo: {} } }} fields={[
     { name: 'product.nameAr', label: 'الاسم بالعربية', required: true, def: product.name_ar }, { name: 'product.nameFr', label: 'الاسم بالفرنسية', required: true, def: product.name_fr }, { name: 'product.nameLatin', label: 'الاسم اللاتيني', required: true, def: product.name_latin },
     { name: 'product.productType', label: 'النوع', type: 'select', options: [['perfume', 'عطر'], ['oil', 'زيت عطري'], ['musk', 'مسك'], ['coffret', 'كوفري (صندوق هدية)']], def: product.product_type ?? 'perfume' },
     { name: 'product.collectionId', label: 'المجموعة', type: 'select', options: colOpts, def: product.collection_id ? Number(product.collection_id) : '' },
@@ -156,14 +157,15 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
     { name: 'product.families', label: 'العائلات (مفصولة بفاصلة)', type: 'list', def: (product.families ?? []).join(', ') }, { name: 'product.moods', label: 'المسارات (fresh, prestige, seduction…)', type: 'list', def: (product.moods ?? []).join(', ') },
     { name: 'product.occasions', label: 'المناسبات', type: 'list', def: (product.occasions ?? []).join(', ') },
     { name: 'product.descriptionAr', label: 'الوصف بالعربية', type: 'textarea', def: product.description_ar ?? '' }, { name: 'product.descriptionFr', label: 'الوصف بالفرنسية', type: 'textarea', def: product.description_fr ?? '' },
-    { name: 'product.seo', label: 'SEO (عنوان ووصف)', type: 'json', def: Object.keys(product.seo ?? {}).length ? product.seo : { title_ar: '', desc_ar: '', title_fr: '', desc_fr: '' } },
+    ...([['ar', 'عربي'], ['fr', 'فرنسي'], ['en', 'إنجليزي']] as const).flatMap(([l, n]) => [{ name: `product.seo.title.${l}`, label: `العنوان فـ Google (${n})`, def: product.seo?.title?.[l] ?? '', placeholder: 'خاوي = تلقائي' }, { name: `product.seo.description.${l}`, label: `الوصف فـ Google (${n})`, def: product.seo?.description?.[l] ?? '', placeholder: 'خاوي = تلقائي' }]),
   ]} /> : none;
   if (pane === 'notes') return edit ? <ScentForm product={product} /> : none;
   if (pane === 'photo') {
     const pMedia = await sql`SELECT m.id, m.storage_key, m.alt_ar FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = ${product.id} ORDER BY pm.sort`;
     return <div className="stack">
       <div className="cg-photos">{pMedia.length === 0 && <p className="muted">مازال ما عندو حتى صورة. بلا صورة ما يمكنش يبان فالمتجر.</p>}
-        {pMedia.map((m: any, i: number) => <figure key={m.id}><img src={'/media/' + String(m.storage_key).replace(/^public\//, '')} alt={m.alt_ar ?? ''} />{i === 0 && <figcaption>الرئيسية</figcaption>}</figure>)}</div>
+        {pMedia.map((m: any, i: number) => <figure key={m.id}><img src={'/media/' + String(m.storage_key).replace(/^public\//, '')} alt={m.alt_ar ?? ''} />{i === 0 && <figcaption>الرئيسية</figcaption>}
+          {edit && <div className="row" style={{ gap: 4 }}>{i > 0 && <Btn route="admin/products/media/first" fixed={{ productId: Number(product.id), mediaId: Number(m.id) }} label="خليها الرئيسية" kind="ghost" />}<Btn route="admin/products/media/remove" fixed={{ productId: Number(product.id), mediaId: Number(m.id) }} label="حيد الصورة" kind="ghost" confirm="تحيد من هاد العطر" /></div>}</figure>)}</div>
       {edit ? <Upload productId={Number(product.id)} csrf={csrf} label="زيد صورة" /> : none}
     </div>;
   }
