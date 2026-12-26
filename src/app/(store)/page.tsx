@@ -166,7 +166,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     best: (<>
 <section className="a-sec a-picks-wrap">
         <div className="container"><div className="a-head" data-reveal><h2>{bestReal ? (ar ? 'اختياراتنا الأكثر مبيعا' : (lang === 'en' ? 'Our best sellers' : 'Nos meilleures ventes')) : (ar ? 'مختارات أرزن' : (lang === 'en' ? 'ARZEN selection' : 'La sélection ARZEN'))}</h2><Link href={bestReal ? '/shop?sort=best' : '/shop'} className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div></div>
-        <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
+        <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => n.primary?.available > 0 && !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
       </section>
     </>),
     // the section promises small sizes: it waits until the owner has priced at least one (?dec= still previews it)

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { tx } from '@/server/core/db';
 import * as catalog from '@/server/catalog/service';
 import * as discovery from '@/server/discovery/service';
-import { resetData, makeUser, makeSku, sql } from './helpers';
+import { resetData, makeUser, makeSku, makeBranch, stock, sql } from './helpers';
 
 describe('decant sizes for every perfume', () => {
   let owner: any, a: any, b: any;
@@ -12,6 +12,8 @@ describe('decant sizes for every perfume', () => {
     owner = await makeUser('owner-dec@t.local', [{ role: 'owner' }]);
     a = await makeSku(owner, { priceMad: 650, name: 'Decant A', sizeMl: 100 });
     b = await makeSku(owner, { priceMad: 480, name: 'Decant B', sizeMl: 50 });
+    const web = await makeBranch('WEB', 'online'); // a bottle with no stock and no small size on sale is not on the page (ADR-125)
+    await stock(a.skuId, web.id, 1, 10000); await stock(b.skuId, web.id, 1, 10000);
   });
 
   it('creates one draft, unpriced decant per perfume and size, linked to the bottle', async () => {

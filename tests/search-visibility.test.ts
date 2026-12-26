@@ -1,4 +1,4 @@
-/** ADR-125: search engines hear about each change once, sold out is said plainly, and notes read in the page's language. */
+/** ADR-126: search engines hear about each change once, sold out is said plainly, and notes read in the page's language. */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { indexNowKey, pingSearch } from '@/server/seo/indexnow';
 import { brandFacts, brandFaq } from '@/server/seo/facts';

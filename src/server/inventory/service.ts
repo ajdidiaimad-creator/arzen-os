@@ -325,6 +325,32 @@ export async function approveCount(sql: Sql, actor: Actor, countId: number) {
   return adjustments;
 }
 
+/** Undo an approved count: every movement goes back to the same lot at the same cost, and the ledger entry is reversed. Once only. */
+export async function reverseCount(sql: Sql, actor: Actor, countId: number, reason: string) {
+  const [c] = await sql`SELECT * FROM stock_counts WHERE id = ${countId} FOR UPDATE`;
+  if (!c || c.status !== 'approved') throw conflict('bad_state', 'الجرد غير معتمد');
+  const branchId = Number(c.branch_id);
+  requirePerm(actor, 'inventory.count.approve', branchId);
+  const [done] = await sql`SELECT 1 FROM stock_movements WHERE ref_type = 'stock_count_undo' AND ref_id = ${String(countId)} LIMIT 1`;
+  if (done) throw conflict('already_undone', 'هذا الجرد تم التراجع عنه من قبل');
+  const moves = await sql`SELECT * FROM stock_movements WHERE ref_type = 'stock_count' AND ref_id = ${String(countId)} ORDER BY sku_id, id`;
+  let net = 0;
+  for (const m of moves) {
+    await lockSku(sql, Number(m.sku_id), branchId);
+    const out = m.from_location_id != null, qty = Number(m.qty);
+    await writeMovement(sql, actor, { type: 'adjustment', skuId: Number(m.sku_id), lotId: Number(m.lot_id), qty, unitCostMinor: n(m.unit_cost_minor), branchId, reason, refType: 'stock_count_undo', refId: countId,
+      fromLocationId: out ? null : Number(m.to_location_id), toLocationId: out ? Number(m.from_location_id) : null });
+    net += (out ? 1 : -1) * qty * n(m.unit_cost_minor);
+  }
+  if (net !== 0) {
+    const { post, ACC } = await import('../finance/ledger');
+    await post(sql, actor, { refType: 'adjustment', refId: `count-undo:${countId}`, memo: `التراجع عن جرد #${countId}`, idempotencyKey: `je:count-undo:${countId}`, branchId,
+      lines: net > 0 ? [{ account: ACC.inventory, debit: net }, { account: ACC.shrinkage, credit: net }] : [{ account: ACC.shrinkage, debit: -net }, { account: ACC.inventory, credit: -net }] });
+  }
+  await audit(sql, actor, 'stock_count.undo', 'stock_count', countId, { after: { movements: moves.length }, reason, branchId });
+  return { movements: moves.length, valueMinor: net };
+}
+
 /** Inventory valuation (FIFO lot cost) by location kind; feeds finance & owner dashboard */
 export async function valuation(sql: Sql, branchId?: number) {
   const rows = await sql`SELECT l.kind, COALESCE(SUM(b.qty * il.unit_cost_minor),0) AS value, COALESCE(SUM(b.qty),0) AS qty

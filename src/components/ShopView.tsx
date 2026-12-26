@@ -65,7 +65,7 @@ export async function ShopView({ sp: given, cat }: { sp: ShopParams; cat?: Categ
     </>
   );
   if (res.page > 1 && !res.items.length) notFound(); // a page number past the end
-  const facts = { total: res.total, minMinor: res.minMinor, maxMinor: res.maxMinor, houses: res.houses, delivery: cat ? await publicDeliveryInfo(sql) : null };
+  const facts = { total: res.total, inStock: res.inStock, minMinor: res.minMinor, maxMinor: res.maxMinor, houses: res.houses, delivery: cat ? await publicDeliveryInfo(sql) : null };
   // the texts describe the whole category, so they stay on its first page and off its filtered views
   const plain = !!cat && res.page === 1 && !given.sort && res.total > 0;
   const faq = plain ? categoryFaq(cat, facts, lang) : [];

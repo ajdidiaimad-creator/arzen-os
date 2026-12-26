@@ -715,7 +715,16 @@ Owner: «طور لي هذا القسم وافتح لو قسم خاص اتحكم 
 ## ADR-124 — The perfume of the day is always a published one
 After most of the catalogue was unpublished in one day, the stored picks for the next two days were drafts and «عطر البارح» linked to a missing page. An automatic pick for a coming day is now checked like today's and replaced. A choice of the owner stays stored; while its perfume is a draft the hint for tomorrow is hidden, and on the day itself an automatic pick replaces it. Yesterday's perfume is named only while it is published.
 
-## ADR-125 — Found in Google, Bing and AI assistants
+## ADR-125 — Products without stock are shown as sold out, not hidden
+Owner: «خلاص صحح وحطهم خالصين في الموقع», about the 128 products moved to draft on 26 December 2026 because they are not available.
+- Stock 0 on a published product is the only signal. Card, product page, feeds and structured data already follow it; the wording is now «غير متوفر حاليا» / «Épuisé» / «Sold out».
+- What can be bought comes first in the shop, house and category pages whatever the sort, among equally good search results, and among the similar perfumes of a product page. The home shelf shows only what can be bought.
+- The product page has no buy button when sold out. The «notify me» button shows only when customers can sign in, because it cannot work before SMS or WhatsApp is connected.
+- A sold-out bottle with no small size on sale is not on the decants page, where it read «price soon».
+- `scripts/sold-out.ts` finds the products in the audit log, takes their free units out through a stock count and publishes them, in one transaction; without `--apply` it only reports. Units held by orders stay. `--undo` puts the units back in the same lots at the same cost (`reverseCount`) and hides the products again.
+- Units with a known purchase cost are posted to shrinkage, like any count; `--undo` reverses it.
+
+## ADR-126 — Found in Google, Bing and AI assistants
 Owner: the store should come up when someone asks about the perfumes it sells, also in ChatGPT. Nobody can promise a position; this removes what stood in the way.
 - Checked on the live store: robots.txt and the server let in OAI-SearchBot (ChatGPT search), ChatGPT-User, Bingbot, Googlebot, PerplexityBot and Claude's crawlers, and every page is complete without JavaScript.
 - IndexNow (`src/server/seo/indexnow.ts`): the worker looks every 15 minutes and sends the product pages whose price, availability or text changed, or that were removed. Live store only. The key is served at `/<key>.txt`.

@@ -1,5 +1,5 @@
 /**
- * IndexNow (ADR-125): tells Bing and the other engines of the protocol which product pages changed, were added or were
+ * IndexNow (ADR-126): tells Bing and the other engines of the protocol which product pages changed, were added or were
  * removed, so that a price or «sold out» is not read days late. Google does not take part. Only public addresses are sent.
  */
 import { createHash } from 'node:crypto';

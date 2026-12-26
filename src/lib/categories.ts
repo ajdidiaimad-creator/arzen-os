@@ -6,7 +6,7 @@
 import type { Tri } from './home-sections';
 import { countPerfumes, type Lang } from './i18n';
 
-export interface CatFacts { total: number; minMinor: number | null; maxMinor: number | null; houses: { slug: string; latin: string; ar: string }[]; delivery: { etaMin: number | null; etaMax: number | null; freeOverMinor: number | null; cod: boolean } | null }
+export interface CatFacts { total: number; /** how many can be bought today */ inStock?: number; minMinor: number | null; maxMinor: number | null; houses: { slug: string; latin: string; ar: string }[]; delivery: { etaMin: number | null; etaMax: number | null; freeOverMinor: number | null; cod: boolean } | null }
 interface Section { h: Tri; p: Tri }
 export interface Category {
   slug: string;
@@ -152,13 +152,16 @@ const counted = (c: Category, f: CatFacts, lang: Lang) => {
   return `${n} ${c.what[ix(lang)]}`;
 };
 
+/** Said only when part of the selection is sold out. */
+const today = (f: CatFacts, lang: Lang) => (f.inStock == null || f.inStock >= f.total ? '' : [` المتوفر اليوم: ${f.inStock}.`, ` En stock aujourd’hui : ${f.inStock}.`, ` In stock today: ${f.inStock}.`][ix(lang)]);
+
 /** The opening paragraph, from live facts. */
 export function categoryIntro(c: Category, f: CatFacts, lang: Lang): string {
   const d = f.delivery, free = d?.freeOverMinor ? mad(d.freeOverMinor) : null;
   const n = counted(c, f, lang), r = priceRange(f, lang), h = list(f, lang), one = f.houses.length === 1;
-  if (lang === 'ar') return `${n}، ${r}، من ${one ? 'دار' : 'الدور الخليجية'} ${h}. منتجات أصلية${d ? `، توصيل لمدن المغرب${free ? ` ومجاني فوق ${free} درهم` : ''}` : ''}${d?.cod ? '، والدفع عند الاستلام' : ''}.`;
-  if (lang === 'fr') return `${n}, ${r}, ${one ? 'de la maison' : 'des maisons'} ${h}. Produits originaux${d ? `, livraison partout au Maroc${free ? ` (offerte dès ${free} MAD)` : ''}` : ''}${d?.cod ? ' et paiement à la livraison' : ''}.`;
-  return `${n}, ${r}, from ${h}. Original products${d ? `, delivery across Morocco${free ? ` (free over ${free} MAD)` : ''}` : ''}${d?.cod ? ' and cash on delivery' : ''}.`;
+  if (lang === 'ar') return `${n}، ${r}، من ${one ? 'دار' : 'الدور الخليجية'} ${h}. منتجات أصلية${d ? `، توصيل لمدن المغرب${free ? ` ومجاني فوق ${free} درهم` : ''}` : ''}${d?.cod ? '، والدفع عند الاستلام' : ''}.${today(f, lang)}`;
+  if (lang === 'fr') return `${n}, ${r}, ${one ? 'de la maison' : 'des maisons'} ${h}. Produits originaux${d ? `, livraison partout au Maroc${free ? ` (offerte dès ${free} MAD)` : ''}` : ''}${d?.cod ? ' et paiement à la livraison' : ''}.${today(f, lang)}`;
+  return `${n}, ${r}, from ${h}. Original products${d ? `, delivery across Morocco${free ? ` (free over ${free} MAD)` : ''}` : ''}${d?.cod ? ' and cash on delivery' : ''}.${today(f, lang)}`;
 }
 
 /** Description for search results: the same facts, short. */

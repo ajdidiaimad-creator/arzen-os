@@ -53,12 +53,16 @@ export async function decantCatalog(sql: Sql, o: { brand?: string } = {}) {
   const today = await dayPrices(sql);
   const sellable = decs.filter((d) => d.status === 'active' && d.channel_web && d.price_minor != null);
   const stock = await inv.availableMap(sql, sellable.map((d) => Number(d.id)));
+  // a sold-out bottle with no small size on sale is not «price soon»: it waits outside this page until it is back
+  const bottles = await sql`SELECT id, product_id FROM skus WHERE kind = 'full' AND status = 'active' AND product_id = ANY(${ids})`;
+  const left = await inv.availableMap(sql, bottles.map((b) => Number(b.id)));
+  const offered = new Set([...sellable.map((d) => Number(d.product_id)), ...bottles.filter((b) => (left.get(Number(b.id)) ?? 0) > 0).map((b) => Number(b.product_id))]);
   const brands = await sql`SELECT DISTINCT b.slug, b.name_ar, b.name_latin, b.sort FROM products p JOIN brands b ON b.id = p.brand_id
     WHERE p.status = 'published' AND EXISTS (SELECT 1 FROM skus f WHERE f.product_id = p.id AND f.kind = 'full' AND f.status = 'active') ORDER BY b.sort`;
   return {
     sizes,
     brands: brands.map((b) => ({ slug: b.slug as string, nameAr: b.name_ar as string, nameLatin: b.name_latin as string })),
-    products: products.map((p) => ({
+    products: products.filter((p) => offered.has(Number(p.id))).map((p) => ({
       productId: Number(p.id), slug: p.slug as string, name: p.name_latin as string, nameAr: p.name_ar as string | null, brand: p.brand as string | null, brandSlug: p.brand_slug as string | null, image: p.image as string | null,
       sizes: sizes.map((ml) => {
         const d = sellable.find((x) => Number(x.product_id) === Number(p.id) && Number(x.size_ml) === ml);

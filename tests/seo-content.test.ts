@@ -14,6 +14,9 @@ describe('category pages', () => {
   it('have unique titles that fit a search result, in every language', () => {
     for (const i of [0, 1, 2]) { const t = CATEGORIES.map((c) => c.title[i]); expect(new Set(t).size).toBe(t.length); for (const x of t) expect(x.length + 8, x).toBeLessThanOrEqual(65); }
   });
+  it('say how many are in stock only when some are sold out', () => {
+    expect(categoryIntro(CATEGORIES[0], { ...facts, inStock: 5 }, 'fr')).toContain('En stock aujourd’hui : 5.'); expect(categoryIntro(CATEGORIES[0], { ...facts, inStock: 12 }, 'fr')).not.toContain('En stock');
+  });
   it('write each language without another one, and never promise what the catalogue does not hold', () => {
     for (const c of CATEGORIES) for (const l of LANGS) {
       const all = [categoryIntro(c, facts, l), categoryDescription(c, facts, l), ...categoryFaq(c, facts, l).flatMap((x) => [x.q, x.a]), ...c.sections.flatMap((s) => [s.h, s.p]).map((t) => t[LANGS.indexOf(l)])].join(' ');

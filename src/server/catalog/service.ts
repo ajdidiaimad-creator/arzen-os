@@ -256,7 +256,11 @@ export async function search(sql: Sql, q: string, opts: { limit?: number; lang?:
       GREATEST(similarity(p.search_doc, ${term}), word_similarity(${term}, p.search_doc)) AS score
     FROM products p JOIN brands b ON b.id = p.brand_id
     WHERE p.status = 'published' AND (NOT p.is_test_fixture OR ${showTestFixtures()}) AND (p.search_doc LIKE ${'%' + term + '%'} OR word_similarity(${term}, p.search_doc) > 0.35)
-    ORDER BY (p.search_doc LIKE ${'%' + term + '%'}) DESC, score DESC LIMIT ${opts.limit ?? 12}`;
+    ORDER BY (p.search_doc LIKE ${'%' + term + '%'}) DESC,
+      EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL AND (NOT s.track_inventory OR s.kind = 'bundle'
+        OR COALESCE((SELECT SUM(sb.qty) FROM stock_balances sb JOIN stock_locations sl ON sl.id = sb.location_id WHERE sb.sku_id = s.id AND sl.kind = 'sellable'), 0)
+         - COALESCE((SELECT SUM(r.qty) FROM reservations r WHERE r.sku_id = s.id AND r.status = 'active' AND (r.expires_at IS NULL OR r.expires_at > ${clock.now()})), 0) > 0)) DESC,
+      score DESC LIMIT ${opts.limit ?? 12}`;
   const products = await cardsFor(sql, rows.map((r) => Number(r.id)));
   const brands = await sql`SELECT slug, name_ar, name_latin FROM brands WHERE published AND (${term} = ANY(SELECT lower(x) FROM unnest(synonyms || ARRAY[name_ar, name_latin, name_fr]) x)
     OR word_similarity(${term}, lower(array_to_string(synonyms || ARRAY[name_ar, name_latin, name_fr], ' '))) > 0.4)`;
@@ -326,6 +330,12 @@ function byMood<T extends Record<string, any>>(rows: T[], mood: string): T[] {
   return rows.map((r) => ({ r, s: score(r) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.r);
 }
 
+/** What can be bought now comes first, then what only has another size, then sold out; the order inside each group is kept. */
+export function availableFirst<T extends { inStock: boolean; primary: { available: number } | null }>(cards: T[]): T[] {
+  const rank = (c: T) => ((c.primary?.available ?? 0) > 0 ? 0 : c.inStock ? 1 : 2);
+  return [...cards].sort((a, b) => rank(a) - rank(b));
+}
+
 /** Catalog listing with multi-filters reflected in URL; sorting from real data. */
 export async function listProducts(sql: Sql, f: ListFilters) {
   // price and sale filters see what the customer pays today
@@ -357,10 +367,11 @@ export async function listProducts(sql: Sql, f: ListFilters) {
   else if (f.sort === 'price_desc') cards.sort((a, b) => price(b) - price(a));
   else if (f.sort === 'new') cards.sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0));
   else if (f.sort === 'best') cards.sort((a, b) => b.sold - a.sold);
+  cards = availableFirst(cards);
   const per = 24, page = Math.max(1, f.page ?? 1);
   // facts of the whole selection, for the texts of the category pages
   const prices = cards.map(price).filter((x) => x > 0);
-  return { total: cards.length, page, pages: Math.ceil(cards.length / per), items: cards.slice((page - 1) * per, page * per),
+  return { total: cards.length, inStock: cards.filter((c) => c.inStock).length, page, pages: Math.ceil(cards.length / per), items: cards.slice((page - 1) * per, page * per),
     minMinor: prices.length ? Math.min(...prices) : null, maxMinor: prices.length ? Math.max(...prices) : null,
     houses: [...new Map(cards.map((c: any) => [c.brandSlug as string, { slug: c.brandSlug as string, latin: c.brandLatin as string, ar: c.brandAr as string }])).values()] };
 }
