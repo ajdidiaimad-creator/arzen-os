@@ -696,3 +696,8 @@ Owner: «الوجهة الرئيسية اريد ان احط فيها عطور ا
 - Weight: a set of more than five bottles loads only the picture on show and the next one, or the one picked.
 - Phones: the slogan is on one line, under the bottle.
 - Pictures come from `scripts/hero-scenes.py` (photo, phone copy, thumb, far-side plates). The staging demo gets the names, prices and availability of the public shop from `scripts/demo-ibraq-hero.ts`.
+
+## ADR-122 — No photo background in the quiz result
+- Owner: «اصلح معاك هذا المشكل شيل الخلفية», on a bottle standing in a white oval inside the print. Cause: cut-outs are found by product address, and the catalogue moved in ADR-114 has other addresses, so none of the 25 perfumes of the live quiz had one and each fell back to its photo.
+- `public/home-quiz/bottles/<address>.webp`: all 25, cut from the shop's own photos with `scripts/home-quiz/cutouts.py`. Emerald Soul Diamond and Ocean Whisper come from `public/cutouts`, because their shop photos show a stand or fruit.
+- The photo fallback is gone: a perfume without a cut-out is not offered by the quiz. A new perfume with notes therefore joins once its bottle has been cut and added to that folder. With fewer than three, the plain invitation returns.
