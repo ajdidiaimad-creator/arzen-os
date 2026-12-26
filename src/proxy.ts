@@ -1,12 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { splitLang, DEFAULT_LANG } from '@/lib/seo';
 import { movedTo } from '@/lib/old-urls';
+import { getSql } from '@/server/core/db';
+import { movedTarget } from '@/server/seo/redirects';
 
 /**
  * Languages and old addresses (ADR-120), the double-submit CSRF cookie, and security headers on every page/API response.
  * The address alone decides the language: nobody is redirected because of a cookie, the browser's language or the country.
  */
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   // Next wants a full address here and sends it as a relative one, so the visitor stays on the store's own domain
   const abs = (path: string) => new URL(path, req.nextUrl.origin).toString();
@@ -18,7 +20,7 @@ export function proxy(req: NextRequest) {
   if (store && (req.method === 'GET' || req.method === 'HEAD')) {
     const m = movedTo(pathname, search);
     if (m) {
-      const res = new NextResponse(null, { status: m.status, headers: { Location: abs(m.to) } });
+      const res = new NextResponse(null, { status: m.status, headers: { Location: abs(m.status === 301 ? await finalOf(m.to) : m.to) } });
       res.headers.set('Cache-Control', m.status === 301 ? 'public, max-age=86400' : 'no-store');
       return res;
     }
@@ -45,6 +47,13 @@ export function proxy(req: NextRequest) {
   res.headers.set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
   if (/^\/(admin|pos|partner|api)(\/|$)/.test(pathname) || /^\/(cart|account|order|track|unsubscribe)(\/|$)/.test(path)) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
+}
+
+/** An old address can also name a perfume that was renamed since: both changes go in one redirect. The database is asked only here. */
+async function finalOf(to: string) {
+  const [path, tail] = [to.split(/[?#]/)[0], to.slice(to.split(/[?#]/)[0].length)], { lang, path: page } = splitLang(path);
+  if (!/^\/(p|brand|page|blog)\//.test(page)) return to;
+  try { const t = await movedTarget(getSql(), page, lang ?? DEFAULT_LANG); return t ? t + (/[?#]/.test(t) ? '' : tail) : to; } catch { return to; }
 }
 
 /** Store pages (not the API, back office, POS, partner area, media, feeds or files like sitemap.xml). */

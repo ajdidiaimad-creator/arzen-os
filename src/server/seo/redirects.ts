@@ -14,10 +14,13 @@ const lookup = (sql: Sql) => async (p: string) => {
 };
 export const findRedirect = (sql: Sql, path: string) => lastTarget(path, lookup(sql));
 
+/** Where the admin's table sends a page, in the visitor's language; null when it did not move. */
+export async function movedTarget(sql: Sql, path: string, lang: SeoLang): Promise<string | null> {
+  const to = await findRedirect(sql, path);
+  return to ? withLang(redirectKey(to) + to.slice(to.split(/[?#]/)[0].length), lang) : null;
+}
 /** Sends the visitor to the page's new address, in the language they are reading. Returns when there is none. */
 export async function redirectIfMoved(sql: Sql, path: string, lang: SeoLang) {
-  const to = await findRedirect(sql, path);
-  if (!to) return;
-  const tail = to.slice(to.split(/[?#]/)[0].length);
-  permanentRedirect(withLang(redirectKey(to) + tail, lang));
+  const to = await movedTarget(sql, path, lang);
+  if (to) permanentRedirect(to);
 }
