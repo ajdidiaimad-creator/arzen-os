@@ -3930,3 +3930,5 @@ html[dir=ltr] .hg h2{font-family:inherit;font-weight:800}
 .ap-media, .bsh-ph, .ds-ph { border: 1px solid var(--c-line); }
 .bsh-ph { border-width: 0 0 1px; }
 .card .card-badge { z-index: 3; }
+/* sold out: said where the button would be, so that nothing covers the bottle */
+.card-out { display: grid; place-items: center; width: 100%; min-height: 44px; border-radius: 999px; border: 1px solid var(--c-line); background: var(--c-bg); color: var(--c-muted); font-size: 14px; font-weight: 600; }

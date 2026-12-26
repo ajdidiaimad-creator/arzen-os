@@ -16,7 +16,6 @@ export function ProductCard({ p, lang, i = 0, eager = false }: { p: any; lang: L
       <Link href={`/p/${p.slug}`} aria-label={name} className="card-media">
         <ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} alt={productAlt(p, lang)} eager={eager} />
         {sku && wasPrice(sku) && <span className="card-badge">{sku.dayPriceMinor != null ? <><bdi>−{dayPct(sku)}%</bdi> {lang === 'ar' ? 'غير اليوم' : (lang === 'en' ? 'today only' : 'aujourd’hui')}</> : lang === 'ar' ? 'تخفيض' : (lang === 'en' ? 'Sale' : 'Promo')}</span>}
-        {soldOut && <span className="card-badge muted-badge">{d.outOfStock}</span>}
       </Link>
       <div className="card-body">
         {p.brandLatin && <div className="card-brand">{p.brandLatin}</div>}
@@ -33,7 +32,7 @@ export function ProductCard({ p, lang, i = 0, eager = false }: { p: any; lang: L
           {sku && wasPrice(sku) && <span className="price-old">{money(wasPrice(sku), lang)}</span>}
           <span className="price">{money(sku && nowPrice(sku), lang)}</span>
         </div>
-        {!soldOut && <div className="actions"><AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} /></div>}
+        {soldOut ? <div className="actions"><span className="card-out">{d.outOfStock}</span></div> : <div className="actions"><AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} /></div>}
       </div>
     </article>
   );
