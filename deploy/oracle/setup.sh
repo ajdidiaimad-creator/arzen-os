@@ -188,6 +188,8 @@ Wants=network-online.target
 $common
 # "localhost", not 127.0.0.1: behind HTTPS, Next treats the /fr and /en rewrites as another host otherwise (500)
 ExecStart=/opt/node/bin/node node_modules/next/dist/bin/next start -H localhost -p 3000
+# open browser connections keep the old process waiting; without a limit an update takes the store down for 90 s
+TimeoutStopSec=5
 Restart=always
 RestartSec=3
 [Install]
