@@ -1,9 +1,25 @@
 /** ADR-031: perfume of the day — one stored pick per day, the owner's % applied by the engine to that perfume only, no % = normal price. */
 import { describe, it, expect, beforeAll } from 'vitest';
+import { existsSync } from 'node:fs';
+import { picturedNotes, notePhoto, pictureNameFr, NOTE_PHOTOS } from '@/lib/note-photos';
 import * as day from '@/server/catalog/day';
 import { priceCart } from '@/server/pricing/service';
 import { moroccoDay } from '@/server/core/clock';
 import { resetData, makeUser, makeSku, sql, makeBranch, stock } from './helpers';
+
+describe('notes shown as photos', () => {
+  const n = (key: string, ar = key) => ({ key, ar, fr: key });
+  it('six at most, every tier present, no photo twice, the others stay in words', () => {
+    const { shown, rest } = picturedNotes({ top: [n('bergamot'), n('lemon'), n('mandarin'), n('pink_pepper')], heart: [n('orange_blossom'), n('neroli'), n('rose'), n('marine')], base: [n('raw:تبغ كوبي', 'تبغ كوبي'), n('musk')] });
+    expect(shown.map((x) => x.key)).toEqual(['bergamot', 'lemon', 'orange_blossom', 'rose', 'raw:تبغ كوبي', 'musk']);
+    expect(rest.map((x) => x.key)).toEqual(['mandarin', 'pink_pepper', 'neroli', 'marine']);
+  });
+  it('every photo exists', () => {
+    for (const f of NOTE_PHOTOS) expect(existsSync(`public/note-photos/${f}.webp`), f).toBe(true);
+    expect(notePhoto(n('raw:ورق البنفسج', 'ورق البنفسج'))).toBeNull();
+    expect(pictureNameFr(n('raw:تبغ كوبي', 'تبغ كوبي'))).toBe('Tabac');
+  });
+});
 
 describe('perfume of the day', () => {
   let owner: any, skus: any[] = [];
@@ -37,6 +53,27 @@ describe('perfume of the day', () => {
     expect(o).toMatchObject({ id: pid, discountPct: 15, dayPriceMinor: 51000 });
     r = await priceCart(sql(), { channel: 'pos', lines: [{ skuId: todaySku.skuId, qty: 1 }] });
     expect(r.discountMinor).toBe(0); // till only when the owner ticks it
+  });
+
+  it('never below cost, and the page shows the price the cart gives', async () => {
+    const pid = (await day.dayPick(sql()))!; const s = skus.find((x) => x.productId === pid)!;
+    await day.setDaySettings(sql(), owner, { discountPct: 20 });
+    await sql()`UPDATE skus SET cost_minor = 54000 WHERE id = ${s.skuId}`;
+    const cart = async () => { const r = await priceCart(sql(), { channel: 'web', lines: [{ skuId: s.skuId, qty: 1 }] }); return 60000 - r.discountMinor; };
+    expect(await cart()).toBe(54000);
+    expect(await day.dayOffer(sql())).toMatchObject({ discountPct: 10, dayPriceMinor: 54000 });
+    await sql()`UPDATE skus SET cost_minor = 60000 WHERE id = ${s.skuId}`;
+    expect(await cart()).toBe(60000);
+    expect(await day.dayOffer(sql())).toMatchObject({ discountPct: null, dayPriceMinor: 60000 });
+    await sql()`UPDATE skus SET cost_minor = 20000 WHERE id = ${s.skuId}`;
+    expect(await cart()).toBe(48000);
+    expect(await day.dayOffer(sql())).toMatchObject({ discountPct: 20, dayPriceMinor: 48000 });
+  });
+
+  it('an automatic pick is first a perfume whose notes are declared', async () => {
+    const far = day.shiftDay(moroccoDay(), 40); const s = skus[2];
+    await sql()`UPDATE products SET notes = ${sql().json({ source: 'supplier', top: [{ key: 'rose', ar: 'ورد', fr: 'Rose' }], base: [{ key: 'oud', ar: 'عود', fr: 'Oud' }, { key: 'musk', ar: 'مسك', fr: 'Musc' }] })} WHERE id = ${s.productId}`;
+    for (let i = 0; i < 3; i++) { await sql()`DELETE FROM day_perfumes WHERE day >= ${far}`; expect(await day.dayPick(sql(), day.shiftDay(far, i))).toBe(s.productId); }
   });
 
   it('the owner chooses a future day; today and past days are locked', async () => {

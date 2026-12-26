@@ -1,0 +1,83 @@
+/* ADR-118: «شنو فيه اليوم؟» — the day's perfume, its notes as photos round the bottle, the one-day offer */
+.di{padding-top:52px}
+.di .a-head{margin-bottom:22px}
+.di-ribbon{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 14px;margin:0 0 18px;padding:11px 18px;border-radius:14px;background:#1b1815;color:#efe4cf;font-size:15px;text-align:center}
+.di-ribbon b{color:#f0d08c;font-size:18px;font-weight:800}
+.di-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+
+.di-stage{position:relative;width:100%;max-width:620px;aspect-ratio:1/.94;margin-inline:auto}
+.di-ring,.di-disc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;aspect-ratio:1}
+.di-ring{height:92%;border:1px solid #cfb27c}
+.di-disc{height:62%;background:#f7efe1}
+.di-bottle{position:absolute;inset:4% 20%;display:block;mix-blend-mode:multiply}
+.di-bottle img{width:100%;height:100%;object-fit:contain;border-radius:22px;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.di-stage:not(.alone) .di-bottle:not(.cut) img{transform:scale(1.24)}
+.di-stage:not(.alone) .di-bottle:not(.cut):hover img{transform:scale(1.28)}
+.di-bottle.cut{inset:11% 20%;mix-blend-mode:normal}
+.di-notes{list-style:none;margin:0;padding:0}
+.di-notes li{position:absolute;left:var(--x);top:var(--y);width:23%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:6px;text-align:center}
+.di-notes img{width:auto;height:auto;max-width:82%;max-height:84px;filter:drop-shadow(0 10px 9px rgba(90,60,20,.2))}
+.di-notes span{padding:0 6px;background:var(--c-bg,#faf8f4);color:var(--c-head,#1b1815);font-weight:700;font-size:17px;line-height:1.25}
+/* smelled from the top right, down the right side, then the left (mirrored for French and English) */
+.di-notes li:nth-child(1){--x:84%;--y:17%}.di-notes li:nth-child(2){--x:90%;--y:50%}.di-notes li:nth-child(3){--x:84%;--y:83%}
+.di-notes li:nth-child(4){--x:16%;--y:17%}.di-notes li:nth-child(5){--x:10%;--y:50%}.di-notes li:nth-child(6){--x:16%;--y:83%}
+.n3 li:nth-child(2){--x:84%;--y:83%}.n3 li:nth-child(3){--x:10%;--y:50%}
+.n4 li:nth-child(2){--x:84%;--y:83%}.n4 li:nth-child(3){--x:16%;--y:17%}.n4 li:nth-child(4){--x:16%;--y:83%}
+.n5 li:nth-child(4){--x:16%;--y:17%}.n5 li:nth-child(5){--x:16%;--y:83%}
+[dir="ltr"] .di-notes li{left:calc(100% - var(--x))}
+.di-seal{position:absolute;z-index:2;left:58%;top:56%;pointer-events:none;width:88px;height:88px;border-radius:50%;display:grid;place-content:center;text-align:center;background:#a3272f;color:#fff;box-shadow:0 0 0 4px var(--c-bg,#faf8f4),0 14px 24px -12px rgba(100,10,20,.6)}
+.alone .di-seal{left:74%;top:4%}
+.di-seal b{font-size:26px;line-height:1;font-weight:800}.di-seal small{font-size:12.5px;font-weight:700;margin-top:3px}
+
+.di-brand img{height:34px;width:auto;max-width:160px;object-fit:contain}
+.di-brand-t{color:var(--c-muted);font-weight:700;font-size:15px}
+.di-name{margin:8px 0 2px;font-size:clamp(30px,3.4vw,48px);line-height:1.08;font-weight:700;color:var(--c-head)}
+.di-sub,.di-more{margin:0;color:var(--c-muted);font-size:16px}
+.di-more{margin-top:12px;color:var(--c-head);line-height:1.7}
+.di-price{margin:16px 0 0}.di-price b{font-size:clamp(28px,2.8vw,38px);font-weight:800;color:var(--c-price)}
+.di-offer{margin-top:18px;border:1px solid #d9bf8c;border-radius:18px;background:#fff;overflow:hidden}
+.di-prices{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px}
+.di-prices span{white-space:nowrap}
+.di-prices small{display:block;font-size:13px;font-weight:600;color:var(--c-muted)}
+.di-was s{font-size:20px;color:var(--c-muted);text-decoration-color:#a3272f;text-decoration-thickness:2px}
+.di-now small{color:#a3272f}
+.di-now b{font-size:clamp(30px,3vw,40px);line-height:1.1;font-weight:800;color:var(--c-head)}
+.di-saved{display:grid;justify-items:center;padding:8px 14px;border-radius:12px;background:#a3272f;color:#fff;font-size:13px;font-weight:700}
+.di-saved b{font-size:18px}
+.di-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px;margin:18px 0}
+.di-actions .btn{min-width:250px;min-height:54px;font-size:17px}
+.di-next{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;margin:22px 0 0;color:var(--c-muted);text-align:center}
+.di-next b{color:var(--c-head)}.di-next a{color:inherit;text-decoration:none}.di-next a:hover b{text-decoration:underline}
+
+@media (max-width:960px){
+  .di-body{grid-template-columns:minmax(0,1fr);gap:14px}
+  .di-stage{max-width:520px}
+  .di-info{text-align:center}
+  .di-actions{justify-content:center}
+}
+/* phones: title, offer, picture, price, time and button in about one screen */
+@media (max-width:600px){
+  .di .a-head{margin-bottom:12px}
+  .di-ribbon{margin-bottom:8px;padding:7px 12px;font-size:13.5px}.di-ribbon b{font-size:15.5px}
+  .di{padding-top:26px}.di .a-head{gap:0;padding-bottom:8px}.di .a-head h1,.di .a-head h2{font-size:27px;line-height:1.3;margin:0}.di .a-head p{margin:0}
+  .di-stage{max-width:350px;aspect-ratio:1/.8}
+  .di-bottle.cut{inset:8% 20%}
+  .di-brand{display:grid;justify-items:center}.di-stage:not(.alone)+.di-info .di-more{display:none}
+  .di-notes li{width:27%;gap:3px}
+  .di-notes img{max-height:46px;max-width:64%}
+  .di-notes span{font-size:14px;padding:0 3px}
+  .di-seal{width:62px;height:62px}.di-seal b{font-size:18px}.di-seal small{font-size:10.5px;margin-top:1px}
+  .di-brand img{height:22px}.di-name{font-size:25px;margin:2px 0 0}.di-sub,.di-more{font-size:14px}
+  .di-more{margin-top:4px;line-height:1.5}
+  .di-price{margin-top:6px}
+  .di-offer{margin-top:10px;border-radius:14px}
+  .di-prices{padding:8px 12px;gap:8px}.di-prices small{font-size:12px}.di-was s{font-size:16px}.di-now b{font-size:25px}
+  .di-saved{padding:5px 10px;font-size:12px}.di-saved b{font-size:15px}
+  .di .dcd{padding:7px 12px 8px;gap:6px;grid-template-columns:1fr auto;align-items:center}
+  .di .dcd-t{font-size:13px;text-align:start}.di .dcd-tiles{gap:4px}.di .dcd-tiles>span{min-width:40px;padding:5px 6px}
+  .di .dcd-tiles b{font-size:18px}.di .dcd-tiles small{display:none}.di .dcd-tiles i{font-size:16px}.di .dcd-track{grid-column:1/-1}
+  .di-actions{margin:10px 0 8px}.di-actions .stack,.di-actions .btn{width:100%;min-width:0}.di-actions .btn{min-height:50px}
+  .di-actions .a-link{display:none}
+  .di-next{margin-top:12px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.di-bottle img{transition:none}}

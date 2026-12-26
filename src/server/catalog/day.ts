@@ -1,7 +1,8 @@
 /**
  * Perfume of the day (ADR-031).
  * - One pick per Morocco day, stored in day_perfumes: everyone sees the same perfume all day, tomorrow's teaser stays true.
- * - Automatic picks: published, priced, in stock, with a bottle photo, not shown in the last 14 days; the owner can choose any day in advance.
+ * - Automatic picks: published, priced, in stock, with a bottle photo, not shown in the last 14 days, and first those whose notes are
+ *   declared, because the section shows what is inside (ADR-118); the owner can choose any day in advance.
  * - The discount is the owner's setting (config day_perfume.discount_pct); with no setting the perfume shows at its normal price.
  *   The pricing engine applies the same % to today's perfume only, so the cart, checkout and till match the page.
  */
@@ -12,6 +13,7 @@ import { audit } from '../core/audit';
 import { getConfig, setConfig } from '../core/config';
 import { clock, moroccoDay } from '../core/clock';
 import { invalid, notFound } from '../core/errors';
+import { unitFloor } from '../pricing/engine';
 import { cardsFor, nextMoroccoMidnight } from './service';
 import { noteByKey, FAMILIES } from '../../lib/scent';
 
@@ -33,7 +35,8 @@ export async function dayPick(sql: Sql, day = moroccoDay()): Promise<number | nu
       AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL)
       AND EXISTS (SELECT 1 FROM product_media pm WHERE pm.product_id = p.id AND pm.kind = 'bottle')
       AND p.id NOT IN (SELECT product_id FROM day_perfumes WHERE day BETWEEN ${shiftDay(day, -14)}::date AND ${shiftDay(day, 1)}::date AND day <> ${day}::date)
-    ORDER BY md5(p.id::text || ${day}) LIMIT 20`;
+    ORDER BY (SELECT count(*) FROM jsonb_each(CASE WHEN jsonb_typeof(p.notes) = 'object' THEN p.notes ELSE '{}'::jsonb END) t, jsonb_array_elements(CASE WHEN jsonb_typeof(t.value) = 'array' THEN t.value ELSE '[]'::jsonb END)
+        WHERE t.key IN ('top', 'heart', 'base', 'key')) >= 3 DESC, md5(p.id::text || ${day}) LIMIT 20`;
   for (const r of rows) {
     if (!(await eligible(sql, Number(r.id)))) continue;
     await sql`INSERT INTO day_perfumes (day, product_id) VALUES (${day}, ${r.id}) ON CONFLICT (day) DO UPDATE SET product_id = EXCLUDED.product_id, created_at = now()`;
@@ -58,7 +61,8 @@ export async function dayPromotion(sql: Sql, channel: string) {
   return { pct: d.pct, skuIds: skus.map((s) => Number(s.id)) };
 }
 
-const priceAfter = (minor: number, pct: number) => minor - Math.round((minor * Math.round(pct * 100)) / 10000);
+/** Same rounding and same floor as the engine: where the cost is known, the day % never goes below it (or below the owner's margin rule). */
+const priceAfter = (minor: number, pct: number, floor: number) => Math.max(Math.min(minor, floor), minor - Math.round((minor * Math.round(pct * 100)) / 10000));
 
 /** Everything the «عطر اليوم» section shows: today (with the real discounted price), yesterday, and a hint for tomorrow. */
 export async function dayOffer(sql: Sql) {
@@ -72,7 +76,14 @@ export async function dayOffer(sql: Sql) {
   const [p] = await sql`SELECT description_ar, description_fr, notes FROM products WHERE id = ${tid}`;
   const disc = await dayDiscount(sql);
   const sku = t.primary;
-  const pct = disc.pct && disc.channels.includes('web') ? disc.pct : null;
+  let pct = disc.pct && disc.channels.includes('web') ? disc.pct : null, dayPrice: number | null = sku ? sku.priceMinor : null;
+  if (sku && pct) {
+    const [c] = await sql`SELECT cost_minor, min_margin_bps FROM skus WHERE id = ${sku.id}`;
+    dayPrice = priceAfter(sku.priceMinor, pct, unitFloor(Number(c.cost_minor ?? 0), c.min_margin_bps ?? (await getConfig(sql, 'pricing')).default_min_margin_bps));
+    // the page says what the cart really gives: a floored discount shows its real %, and none at all shows no offer
+    if (dayPrice > priceAfter(sku.priceMinor, pct, 0)) pct = Math.floor(((sku.priceMinor - dayPrice) * 100) / sku.priceMinor) || null;
+    if (!pct) dayPrice = sku.priceMinor;
+  }
   let tomorrow: any = null;
   if (nid && cards.get(Number(nid))) {
     const n: any = cards.get(Number(nid));
@@ -85,7 +96,7 @@ export async function dayOffer(sql: Sql) {
   const y: any = yid ? cards.get(Number(yid)) : null;
   return {
     ...t, descriptionAr: p.description_ar, descriptionFr: p.description_fr, notes: p.notes, day: today,
-    discountPct: pct, demoDiscount: disc.demo, dayPriceMinor: sku ? (pct ? priceAfter(sku.priceMinor, pct) : sku.priceMinor) : null,
+    discountPct: pct, demoDiscount: disc.demo, dayPriceMinor: dayPrice,
     changesAt: nextMoroccoMidnight().toISOString(), serverNow: clock.now().toISOString(),
     yesterday: y ? { slug: y.slug, nameLatin: y.nameLatin, brandLatin: y.brandLatin, photo: (y.media ?? [])[0] ?? null, priceMinor: y.primary?.priceMinor ?? null } : null,
     tomorrow,

@@ -55,6 +55,10 @@ export interface PricingResult {
   computedAt: string;
 }
 
+/** Lowest net per unit allowed by the margin rule (net - cost >= net * m)  => net >= cost / (1 - m). An unknown cost (0) gives no floor. */
+export const unitFloor = (costMinor: number, minMarginBps: number | null | undefined) =>
+  minMarginBps != null && minMarginBps < 10000 ? Math.ceil(costMinor / (1 - minMarginBps / 10000)) : costMinor;
+
 type WorkLine = LineResult & { eligibleForPromos: boolean; floorMinor: number; productBrand: number | null; productCollection: number | null };
 
 function lineMatches(p: PricingPromotion, l: WorkLine): boolean {
@@ -163,8 +167,7 @@ export function computePricing(input: PricingInput, now: Date): PricingResult {
       }
     }
     const minMargin = sku.minMarginBps ?? input.defaultMinMarginBps;
-    // floor: lowest net per unit allowed by margin rule (net - cost >= net * m)  => net >= cost / (1 - m)
-    const floorUnit = minMargin != null && minMargin < 10000 ? Math.ceil(sku.costMinor / (1 - minMargin / 10000)) : sku.costMinor;
+    const floorUnit = unitFloor(sku.costMinor, minMargin);
     lines.push({ skuId: sku.id, code: sku.code, name: sku.name, qty: req.qty, unitPriceMinor: unit, grossMinor: unit * req.qty, discountMinor: 0,
       netMinor: unit * req.qty, flashCampaignId: flashId, kind: 'sale', promos: [], unitCostMinor: sku.costMinor, eligibleForPromos: eligible,
       floorMinor: floorUnit * req.qty, productBrand: sku.brandId, productCollection: sku.collectionId });

@@ -660,3 +660,12 @@ Owner picked «واجهة كتبيع» out of four home-page ideas: price, cart 
 - Phones: the hero ends above the bottom bar, and the cookie question opens at the top on this page, because it covered the price and the button.
 - `public/hero-motion/*-t.webp`: small bottle pictures (4–6 KB) cut from the same photos.
 - «ضف لمسة مغربية»: `HeroArch` draws the same pointed double arch as the category pictures round the bottle, and faint star-and-cross zellij on the wall. Lines only. An earlier full Moroccan dress of the white site (arches, zellij bands, Majorelle blue) was taken back by the owner, so this one stays quiet.
+
+## ADR-118 — «شنو فيه اليوم؟»: the perfume of the day shown by what is inside
+Owner picked this out of four ideas (باب اليوم، لون اليوم، شنو فيه اليوم، شمعة اليوم), then asked for something that says «عطر مخفض لمدة يوم وفرصة لا تعوض», and set 20%. It replaces the calendar sheet (ADR-041, 042, 091), on the home page and /flash.
+- Up to six declared notes stand round the bottle as photos, in the order they are smelled, with every tier present (`picturedNotes`). A note without a photo is written under the name, never shown as something else. With fewer than three photos the bottle stands alone under the title «عطر اليوم».
+- `public/note-photos/` (46 files, 0.5 MB) is cut from the store's own ingredient pictures.
+- Product photos have a white background, so the bottle is blended into the page and a new perfume needs no preparation. Two photos with a scene use their existing cut-out (`CUTOUT` in `DayPerfume.tsx`).
+- Offer look (ribbon, seal, old price struck through, saving, countdown) only when the owner's % is set. «فرصة اليوم فقط» and «الثمن كيرجع عادي مع نص الليل» are true; the page does not claim it will never come back.
+- The engine already refused to sell below a known cost, but the page still announced the full %. `dayOffer` now uses the same floor (`unitFloor`), shows the % the cart really gives, and shows no offer when nothing is left. A cost that was never entered counts as 0 and gives no protection.
+- Automatic picks take perfumes with at least three declared notes first. The owner can still choose any perfume for a coming day.
