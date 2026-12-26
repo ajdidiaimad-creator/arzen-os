@@ -1,6 +1,6 @@
 'use client';
 /**
- * ADR-122: «كيفاش تربح هديتك» on the home page. The stamp card is the picture: one star per order, the gift at the end.
+ * ADR-123: «كيفاش تربح هديتك» on the home page. The stamp card is the picture: one star per order, the gift at the end.
  * A signed-in customer sees their own stamps; everyone else sees an empty card. All amounts come from the reward settings.
  */
 import { useEffect, useRef, type CSSProperties } from 'react';

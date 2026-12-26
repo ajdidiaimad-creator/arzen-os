@@ -1,4 +1,4 @@
-/* ADR-122: the gift section. Sizes follow the section's own width (container queries), so the back office can preview the phone and the computer side by side. */
+/* ADR-123: the gift section. Sizes follow the section's own width (container queries), so the back office can preview the phone and the computer side by side. */
 .gc{--ink:#1b1815;--soft:#6a5f52;--gold:#8a6630;--line:#e6dac4;--tile:#fffdf9;--btn:#1b1815;--btn-t:#f7f0e2;container-type:inline-size;padding:64px 0 20px;color:var(--ink)}
 .gc-noir{--ink:#f7f0e2;--soft:#c9bda8;--gold:#dfc48d;--line:#3d352a;--tile:#211d18;--btn:#dfc48d;--btn-t:#1b1815;background:#15120f;padding-bottom:64px;margin-top:48px}
 .gc-box{max-width:1180px;margin:0 auto;padding:0 20px}

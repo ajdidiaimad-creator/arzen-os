@@ -1,4 +1,4 @@
-/* ADR-122: back office › قسم الهدية */
+/* ADR-123: back office › قسم الهدية */
 .ge{display:grid;gap:16px}
 .sb-card>h2,.ge .sb-card-h>h2{margin:0;font-size:18px}.ge-form h3{margin:20px 0 10px;font-size:15px}
 .ge-hint{margin:6px 0 12px;font-size:13.5px;line-height:1.7;color:#6e6252}

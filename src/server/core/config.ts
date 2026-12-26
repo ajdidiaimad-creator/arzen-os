@@ -15,7 +15,7 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
     announcement: null, logo_media_id: null },
   // the store's home page: which sections show and in what order, and the announcement bar (empty text = the automatic one)
   storefront_home: { sections: [] as { key: string; on: boolean }[], announcement: { on: true, ar: '', fr: '' } },
-  // the gift section's words, look and what shows (ADR-122); its amounts live in loyalty and referral
+  // the gift section's words, look and what shows (ADR-123); its amounts live in loyalty and referral
   gift_section: {},
   tax: { enabled: false, rate_bps: null, prices_include_tax: true },
   checkout: { guest_allowed: true, confirmation_policy: 'call', cod_enabled: true, online_payment_enabled: false, pickup_enabled: true },

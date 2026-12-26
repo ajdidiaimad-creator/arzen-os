@@ -1,4 +1,4 @@
-/** ADR-122 — the gift section: its sentences follow the real rewards, and its back-office page publishes everything together. */
+/** ADR-123 — the gift section: its sentences follow the real rewards, and its back-office page publishes everything together. */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { tx } from '@/server/core/db';
 import { getConfig, invalidateConfig, saveConfigDraft } from '@/server/core/config';

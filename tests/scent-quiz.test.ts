@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUESTIONS, WORLDS, matchPerfumes, showcase, textOn, worldOf, type QuizPerfume } from '@/lib/scent-quiz';
+import sharp from 'sharp';
+import { QUESTIONS, WORLDS, matchPerfumes, textOn, worldOf, type QuizPerfume } from '@/lib/scent-quiz';
 import { NOTE_GROUPS } from '@/lib/home-sections';
 
-const P = (slug: string, families: string[], gender: string | null = null, cut = true): QuizPerfume =>
-  ({ slug, name: slug, brand: 'X', url: '/x.webp', cut, priceMinor: 1000, gender, notes: families.map((f) => ({ ar: f, fr: f, family: f })) });
+const P = (slug: string, families: string[], gender: string | null = null): QuizPerfume =>
+  ({ slug, name: slug, brand: 'X', url: '/x.webp', priceMinor: 1000, gender, notes: families.map((f) => ({ ar: f, fr: f, family: f })) });
 const all: number[][] = [];
 for (const a of [0, 1, 2, 3]) for (const b of [0, 1, 2, 3]) for (const c of [0, 1, 2, 3]) for (const d of [0, 1, 2]) all.push([a, b, c, d]);
 
@@ -35,11 +36,15 @@ describe('home quiz on a fingerprint (ADR-110)', () => {
     expect(matchPerfumes([2, 2, 1, 0], pool).map((x) => x.p.slug).sort()).toEqual(['m', 'n', 'u']);
     expect(matchPerfumes([2, 2, 1, 2], pool)).toHaveLength(4);
   });
-  it('leads with a cut-out bottle only when it is nearly as close', () => {
-    const x = (slug: string, score: number, cut: boolean) => ({ p: P(slug, ['oud'], null, cut), score });
-    expect(showcase([x('photo', 10, false), x('cut', 8, true), x('c', 1, true)]).map((r) => r.p.slug)).toEqual(['cut', 'photo', 'c']);
-    expect(showcase([x('photo', 10, false), x('cut', 4, true)])[0].p.slug).toBe('photo');
-    expect(showcase([])).toEqual([]);
+  it('has only transparent bottles to show', async () => {
+    const dir = join(process.cwd(), 'public/home-quiz/bottles'); const files = readdirSync(dir);
+    expect(files.length).toBeGreaterThanOrEqual(3);
+    for (const f of files) {
+      const { data, info } = await sharp(join(dir, f)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const alpha = (x: number, y: number) => data[(y * info.width + x) * 4 + 3];
+      expect(Math.max(alpha(0, 0), alpha(info.width - 1, 0), alpha(0, info.height - 1), alpha(info.width - 1, info.height - 1)), f).toBeLessThan(8);
+      expect(alpha(info.width >> 1, info.height >> 1), f).toBeGreaterThan(240);
+    }
   });
   it('has every picture, and readable text on every ink', () => {
     expect(existsSync(join(process.cwd(), 'public/home-quiz/print.webp'))).toBe(true);

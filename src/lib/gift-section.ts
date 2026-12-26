@@ -1,5 +1,5 @@
 /**
- * The home page's gift section (ADR-122): what the owner writes (words, look, what shows) and what the store really gives.
+ * The home page's gift section (ADR-123): what the owner writes (words, look, what shows) and what the store really gives.
  * Amounts are never written by hand here: every sentence with a number is built from the loyalty and referral settings.
  * Shared by the store, the back office's live preview and the tests.
  */

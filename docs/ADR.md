@@ -697,7 +697,12 @@ Owner: «الوجهة الرئيسية اريد ان احط فيها عطور ا
 - Phones: the slogan is on one line, under the bottle.
 - Pictures come from `scripts/hero-scenes.py` (photo, phone copy, thumb, far-side plates). The staging demo gets the names, prices and availability of the public shop from `scripts/demo-ibraq-hero.ts`.
 
-## ADR-122 — The gift section: a stamp card, and its own page in the back office
+## ADR-122 — No photo background in the quiz result
+- Owner: «اصلح معاك هذا المشكل شيل الخلفية», on a bottle standing in a white oval inside the print. Cause: cut-outs are found by product address, and the catalogue moved in ADR-114 has other addresses, so none of the 25 perfumes of the live quiz had one and each fell back to its photo.
+- `public/home-quiz/bottles/<address>.webp`: all 25, cut from the shop's own photos with `scripts/home-quiz/cutouts.py`. Emerald Soul Diamond and Ocean Whisper come from `public/cutouts`, because their shop photos show a stand or fruit.
+- The photo fallback is gone: a perfume without a cut-out is not offered by the quiz. A new perfume with notes therefore joins once its bottle has been cut and added to that folder. With fewer than three, the plain invitation returns.
+
+## ADR-123 — The gift section: a stamp card, and its own page in the back office
 Owner: «طور لي هذا القسم وافتح لو قسم خاص اتحكم فيه من لوحة التحكم». It replaces the three circles of ADR-044.
 - `GiftClub` shows the stamp card itself (one star per order, then the gift), three steps, and one tile per other reward. A signed-in customer sees their own stamps. The arrows that pointed the wrong way in French are gone.
 - «سجّل برقمك» became «طلب عطرك»: stamps and points follow the phone number of the order, no account is needed, and sign-in by code does not work until SMS or WhatsApp is connected. For the same reason the button opens the shop by default instead of the account page.

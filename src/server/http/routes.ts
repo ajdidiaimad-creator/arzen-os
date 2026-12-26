@@ -382,7 +382,7 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/tasks': { who: 'staff', schema: z.object({ title: z.string().min(2).max(200), assignee: id.nullish(), dueAt: z.coerce.date().nullish(), link: z.string().max(300).nullish() }), run: (c, b) => bo.createTask(c.sql, c.staff, b) },
   'POST admin/tasks/done': { who: 'staff', schema: z.object({ id }), run: (c, b) => bo.completeTask(c.sql, c.staff, b.id) },
   'POST admin/loyalty/rewards': { who: 'staff', schema: rewardFields.extend({ reason: z.string().min(2).max(200) }), run: (c, b) => { const { reason, ...f } = b; return loyalty.setRewards(c.sql, c.staff, rewardsForm(f), reason); } },
-  // ADR-122: the gift section's own page; words, visibility and rewards go live together or not at all
+  // ADR-123: the gift section's own page; words, visibility and rewards go live together or not at all
   'POST admin/gift/publish': { who: 'staff', schema: z.object({ section: z.record(z.string(), z.any()).optional(), rewards: rewardFields.optional(), on: z.boolean().optional() }),
     run: (c, b) => gift.publishGift(c.sql, c.staff, { section: b.section, on: b.on, rewards: b.rewards && rewardsForm(b.rewards) }) },
   'POST admin/loyalty/adjust': { who: 'staff', schema: z.object({ customerId: id, points: z.coerce.number().int(), reason: z.string().min(3).max(300) }), run: (c, b) => loyalty.manualAdjust(c.sql, c.staff, b.customerId, b.points, b.reason) },

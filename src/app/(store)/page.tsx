@@ -124,7 +124,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     winter: <WinterScene items={trio} lang={lang} />,
     notes: facets && <ShopNotes counts={facets.notes} season={season} lang={lang} />,
     genders: facets && <ShopGenders counts={facets.genders} season={season} lang={lang} />,
-    loyalty: on('loyalty') && <GiftClub {...await giftForStore(sql, (await customerContext()).actor.customerId ?? null)} lang={lang} />, // ADR-122
+    loyalty: on('loyalty') && <GiftClub {...await giftForStore(sql, (await customerContext()).actor.customerId ?? null)} lang={lang} />, // ADR-123
     brands: (!brandsV || brandsV === 'noir') ? <BrandNoir tiles={tiles} lang={lang} /> : brandsV === 'shelf' ? <BrandShelf tiles={tiles} photos={await brandShelfImages(sql)} lang={lang} /> : brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
 <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : (lang === 'en' ? 'The houses' : 'Les maisons')}>
         {[0, 1].map((row) => (

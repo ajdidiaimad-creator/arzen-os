@@ -1,4 +1,4 @@
-/** ADR-122: the gift section — its words and look (gift_section), its place (storefront_home) and its amounts (loyalty, referral). */
+/** ADR-123: the gift section — its words and look (gift_section), its place (storefront_home) and its amounts (loyalty, referral). */
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
 import { can, requirePerm } from '../core/actor';
