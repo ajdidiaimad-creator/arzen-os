@@ -28,10 +28,16 @@ async function eligible(sql: Sql, productId: number) {
   return !!(c?.inStock && c.primary);
 }
 
-/** The stored pick for a day; created on first request. An automatic pick that sold out is replaced; the owner's choice is kept. */
+/**
+ * The stored pick for a day; created on first request. An automatic pick that sold out or was unpublished is replaced, on a coming day too,
+ * so the hint for tomorrow never names a draft. The owner's choice is kept, even sold out. If the owner unpublished it, a coming day has no
+ * pick to show until it is published again, and on the day itself an automatic pick takes its place.
+ */
 export async function dayPick(sql: Sql, day = moroccoDay()): Promise<number | null> {
-  const [have] = await sql`SELECT product_id, chosen_by FROM day_perfumes WHERE day = ${day}`;
-  if (have && (have.chosen_by || day > moroccoDay() || await eligible(sql, Number(have.product_id)))) return Number(have.product_id);
+  const [have] = await sql`SELECT d.product_id, d.chosen_by, p.status FROM day_perfumes d JOIN products p ON p.id = d.product_id WHERE d.day = ${day}`;
+  if (have?.chosen_by && have.status === 'published') return Number(have.product_id);
+  if (have?.chosen_by && day > moroccoDay()) return null;
+  if (have && !have.chosen_by && await eligible(sql, Number(have.product_id))) return Number(have.product_id);
   const rows = await sql`SELECT p.id FROM products p WHERE p.status = 'published' AND NOT p.is_test_fixture
       AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL)
       AND EXISTS (SELECT 1 FROM product_media pm WHERE pm.product_id = p.id AND pm.kind = 'bottle')
@@ -40,10 +46,10 @@ export async function dayPick(sql: Sql, day = moroccoDay()): Promise<number | nu
         WHERE t.key IN ('top', 'heart', 'base', 'key')) >= 3 DESC, md5(p.id::text || ${day}) LIMIT 20`;
   for (const r of rows) {
     if (!(await eligible(sql, Number(r.id)))) continue;
-    await sql`INSERT INTO day_perfumes (day, product_id) VALUES (${day}, ${r.id}) ON CONFLICT (day) DO UPDATE SET product_id = EXCLUDED.product_id, created_at = now()`;
+    await sql`INSERT INTO day_perfumes (day, product_id) VALUES (${day}, ${r.id}) ON CONFLICT (day) DO UPDATE SET product_id = EXCLUDED.product_id, chosen_by = NULL, created_at = now()`;
     return Number(r.id);
   }
-  return have ? Number(have.product_id) : null;
+  return have?.status === 'published' ? Number(have.product_id) : null;
 }
 
 export async function dayDiscount(sql: Sql) {
@@ -82,7 +88,7 @@ export async function dayPrices(sql: Sql): Promise<Map<number, number>> {
 /** Everything the «عطر اليوم» section shows: today (with the real discounted price), yesterday, and a hint for tomorrow. */
 export async function dayOffer(sql: Sql) {
   const today = moroccoDay();
-  const [tid, yid, nid] = [await dayPick(sql, today), (await sql`SELECT product_id FROM day_perfumes WHERE day = ${shiftDay(today, -1)}`)[0]?.product_id, await dayPick(sql, shiftDay(today, 1))];
+  const [tid, yid, nid] = [await dayPick(sql, today), (await sql`SELECT d.product_id FROM day_perfumes d JOIN products p ON p.id = d.product_id WHERE d.day = ${shiftDay(today, -1)} AND p.status = 'published'`)[0]?.product_id, await dayPick(sql, shiftDay(today, 1))];
   if (!tid) return null;
   const ids = [tid, yid, nid].filter(Boolean).map(Number);
   const cards = new Map((await cardsFor(sql, ids)).map((c: any) => [Number(c.id), c]));

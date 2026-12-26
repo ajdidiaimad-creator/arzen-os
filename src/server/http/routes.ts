@@ -24,6 +24,7 @@ import * as inv from '../inventory/service';
 import * as finance from '../finance/service';
 import * as reports from '../reports/service';
 import * as cms from '../cms/service';
+import * as gift from '../cms/gift';
 import * as messaging from '../messaging/service';
 import * as social from '../social/service';
 import * as integrations from '../integrations/service';
@@ -64,6 +65,14 @@ const phone = z.string().min(6).max(20);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const lines = z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(1).max(50), flashCampaignId: id.nullish() })).min(1).max(40);
 const channel = z.enum(['whatsapp', 'sms', 'email']);
+/** The owner's rewards in plain fields; an empty field turns that reward off (ADR-045). */
+const rewardFields = z.object({ stampsRequired: z.coerce.number().int().min(0).max(20).nullish(), giftDecantMl: z.coerce.number().int().min(0).max(50).nullish(),
+    pointsPerMad: z.coerce.number().min(0).max(100).nullish(), redeemPoints: z.coerce.number().int().min(0).max(1000000).nullish(), redeemValueMad: z.coerce.number().min(0).max(100000).nullish(),
+    nthOrder: z.coerce.number().int().min(0).max(20).nullish(), nthOrderPct: z.coerce.number().min(0).max(90).nullish(), referralMad: z.coerce.number().min(0).max(10000).nullish(), friendMad: z.coerce.number().min(0).max(10000).nullish() });
+const rewardsForm = (f: z.infer<typeof rewardFields>): loyalty.RewardsForm => { const g = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? null : x);
+  return { stampsRequired: g(f.stampsRequired), giftDecantMl: g(f.giftDecantMl), pointsPerMad: g(f.pointsPerMad), redeemPoints: g(f.redeemPoints), redeemValueMad: g(f.redeemValueMad),
+    nthOrder: g(f.nthOrder), nthOrderPct: g(f.nthOrderPct), referralMad: g(f.referralMad), friendMad: g(f.friendMad) }; };
+
 /** the customer acting on the storefront: signed-in customer or guest */
 const shopper = (c: Ctx) => (c.customer.kind === 'customer' ? c.customer : c.guest);
 
@@ -372,13 +381,10 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/targets': { who: 'staff', schema: z.object({ userId: id.nullish(), branchId: id.nullish(), month: z.string(), targetMinor: minor }), run: (c, b) => bo.setTarget(c.sql, c.staff, b) },
   'POST admin/tasks': { who: 'staff', schema: z.object({ title: z.string().min(2).max(200), assignee: id.nullish(), dueAt: z.coerce.date().nullish(), link: z.string().max(300).nullish() }), run: (c, b) => bo.createTask(c.sql, c.staff, b) },
   'POST admin/tasks/done': { who: 'staff', schema: z.object({ id }), run: (c, b) => bo.completeTask(c.sql, c.staff, b.id) },
-  'POST admin/loyalty/rewards': { who: 'staff', schema: z.object({ stampsRequired: z.coerce.number().int().min(0).max(20).nullish(), giftDecantMl: z.coerce.number().int().min(0).max(50).nullish(),
-    pointsPerMad: z.coerce.number().min(0).max(100).nullish(), redeemPoints: z.coerce.number().int().min(0).max(1000000).nullish(), redeemValueMad: z.coerce.number().min(0).max(100000).nullish(),
-    nthOrder: z.coerce.number().int().min(0).max(20).nullish(), nthOrderPct: z.coerce.number().min(0).max(90).nullish(), referralMad: z.coerce.number().min(0).max(10000).nullish(), friendMad: z.coerce.number().min(0).max(10000).nullish(),
-    reason: z.string().min(2).max(200) }),
-    run: (c, b) => { const { reason, ...f } = b; const g = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? null : x);
-      return loyalty.setRewards(c.sql, c.staff, { stampsRequired: g(f.stampsRequired), giftDecantMl: g(f.giftDecantMl), pointsPerMad: g(f.pointsPerMad), redeemPoints: g(f.redeemPoints), redeemValueMad: g(f.redeemValueMad),
-        nthOrder: g(f.nthOrder), nthOrderPct: g(f.nthOrderPct), referralMad: g(f.referralMad), friendMad: g(f.friendMad) }, reason); } },
+  'POST admin/loyalty/rewards': { who: 'staff', schema: rewardFields.extend({ reason: z.string().min(2).max(200) }), run: (c, b) => { const { reason, ...f } = b; return loyalty.setRewards(c.sql, c.staff, rewardsForm(f), reason); } },
+  // ADR-123: the gift section's own page; words, visibility and rewards go live together or not at all
+  'POST admin/gift/publish': { who: 'staff', schema: z.object({ section: z.record(z.string(), z.any()).optional(), rewards: rewardFields.optional(), on: z.boolean().optional() }),
+    run: (c, b) => gift.publishGift(c.sql, c.staff, { section: b.section, on: b.on, rewards: b.rewards && rewardsForm(b.rewards) }) },
   'POST admin/loyalty/adjust': { who: 'staff', schema: z.object({ customerId: id, points: z.coerce.number().int(), reason: z.string().min(3).max(300) }), run: (c, b) => loyalty.manualAdjust(c.sql, c.staff, b.customerId, b.points, b.reason) },
   'POST data-request': { who: 'customer', schema: z.object({ type: z.enum(['access', 'correction', 'deletion', 'export']), details: z.string().max(1000).optional() }), run: (c, b) => customers.requestData(c.sql, c.customer, b.type, b.details) },
   'POST admin/customers/export': { who: 'staff', schema: z.object({ customerId: id }), run: (c, b) => customers.exportData(c.sql, c.staff, b.customerId) },

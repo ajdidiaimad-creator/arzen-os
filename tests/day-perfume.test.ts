@@ -109,4 +109,30 @@ describe('perfume of the day', () => {
     await expect(day.chooseDay(sql(), owner, '2020-01-01', pick)).rejects.toMatchObject({ code: 'past_day' });
     void tomorrow;
   });
+
+  it('a perfume that was unpublished is never shown: not today, not as the hint for tomorrow, not as a link to yesterday', async () => {
+    const status = (id: number, v: string) => sql()`UPDATE products SET status = ${v} WHERE id = ${id}`;
+    const today = moroccoDay(), tomorrow = day.shiftDay(today, 1), later = day.shiftDay(today, 2);
+    const auto = (await day.dayPick(sql(), tomorrow))!;
+    await status(auto, 'draft');
+    const next = (await day.dayPick(sql(), tomorrow))!;
+    expect(next).not.toBe(auto);
+    await status(auto, 'published');
+    // the owner's choice waits for its perfume to be published again, and gives way on the day itself
+    const chosen = (await day.dayPick(sql(), later))!;
+    await status(chosen, 'draft');
+    expect(await day.dayPick(sql(), later)).toBeNull();
+    await status(chosen, 'published');
+    expect(await day.dayPick(sql(), later)).toBe(chosen);
+    await sql()`UPDATE day_perfumes SET product_id = ${chosen}, chosen_by = ${owner.userId} WHERE day = ${today}`;
+    await sql()`DELETE FROM day_perfumes WHERE day = ${later}`;
+    await status(chosen, 'draft');
+    const now = await day.dayPick(sql(), today);
+    expect(now).not.toBeNull();
+    expect(now).not.toBe(chosen);
+    await sql()`INSERT INTO day_perfumes (day, product_id) VALUES (${day.shiftDay(today, -1)}, ${chosen})`;
+    expect((await day.dayOffer(sql()))!.yesterday).toBeNull();
+    await status(chosen, 'published');
+    expect((await day.dayOffer(sql()))!.yesterday).not.toBeNull();
+  });
 });

@@ -44,6 +44,7 @@ const P: Record<string, ReactNode> = {
   bag: <><path d="M5.5 8.5h13l-.9 10.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5.5 8.5Z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /><path className="m" d="M9.5 14.5a2.5 2.5 0 0 0 5 0" /></>,
   box: <><path d="M4 8 12 4l8 4v8.5L12 20.5 4 16.5V8Z" /><path d="M4 8l8 4 8-4M12 12v8.5" /><path className="m" d="M8 6l8 4" /></>,
   chat: <><path className="m" d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5Z" /><path d="M8 10.5h8M8 13.5h5" /></>,
+  gift: <><rect x="3.5" y="8.5" width="17" height="4" rx="1" /><path d="M5 12.5v7.500h14v-7.500M12 8.500V20" /><path className="m" d="M12 8.500C10.5 4.5 6 4 6 6.700c0 2 6 1.8 6 1.800Zm0 0C13.5 4.5 18 4 18 6.700c0 2-6 1.8-6 1.800Z" /></>,
   plus: <><circle cx="12" cy="12" r="8.5" /><path className="m" d="M12 8v8M8 12h8" /></>,
 };
 
@@ -52,7 +53,7 @@ export const NAV_ICON: Record<string, string> = {
   '/admin': 'home', '/admin/ai': 'ai', '/admin/setup': 'setup', '/admin/orders': 'orders', '/admin/shipping': 'shipping', '/admin/support': 'support',
   '/admin/customers': 'customers', '/pos': 'pos', '/admin/catalog': 'catalog', '/admin/inventory': 'inventory', '/admin/lab': 'lab', '/admin/purchasing': 'purchasing',
   '/admin/promotions': 'flash', '/admin/marketing': 'marketing', '/admin/social': 'social', '/admin/loyalty': 'loyalty', '/admin/partners': 'partners',
-  '/admin/finance': 'finance', '/admin/reports': 'reports', '/admin/site': 'site', '/admin/store': 'store', '/admin/staff': 'staff', '/admin/settings': 'settings', '/admin/audit': 'audit',
+  '/admin/finance': 'finance', '/admin/reports': 'reports', '/admin/site': 'site', '/admin/store': 'store', '/admin/gift': 'gift', '/admin/staff': 'staff', '/admin/settings': 'settings', '/admin/audit': 'audit',
   '/admin/account': 'account', '/': 'store',
 };
 

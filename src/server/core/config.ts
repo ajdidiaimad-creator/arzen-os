@@ -15,6 +15,8 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
     announcement: null, logo_media_id: null },
   // the store's home page: which sections show and in what order, and the announcement bar (empty text = the automatic one)
   storefront_home: { sections: [] as { key: string; on: boolean }[], announcement: { on: true, ar: '', fr: '' } },
+  // the gift section's words, look and what shows (ADR-123); its amounts live in loyalty and referral
+  gift_section: {},
   tax: { enabled: false, rate_bps: null, prices_include_tax: true },
   checkout: { guest_allowed: true, confirmation_policy: 'call', cod_enabled: true, online_payment_enabled: false, pickup_enabled: true },
   checkout_reservation_minutes: 30,
@@ -66,7 +68,7 @@ export async function getConfig<T = any>(sql: Sql, key: string): Promise<T> {
 export function invalidateConfig(key?: string) { if (key) cache.delete(key); else cache.clear(); }
 
 /** Settings the site editors own (cms permissions) rather than the shop settings. */
-const CMS_KEYS = ['theme', 'storefront_home'];
+const CMS_KEYS = ['theme', 'storefront_home', 'gift_section'];
 
 export async function saveConfigDraft(sql: Sql, actor: Actor, key: string, data: unknown, reason?: string) {
   requirePerm(actor, CMS_KEYS.includes(key) ? 'cms.edit' : 'settings.manage');

@@ -18,7 +18,7 @@ test('owner opens every back-office screen without errors', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(e.message));
   await signIn(page, 'owner');
   for (const p of ['/admin', '/admin/ai', '/admin/setup', '/admin/orders', '/admin/shipping', '/admin/support', '/admin/customers', '/admin/catalog', '/admin/inventory', '/admin/lab', '/admin/purchasing',
-    '/admin/promotions', '/admin/marketing', '/admin/social', '/admin/loyalty', '/admin/partners', '/admin/finance', '/admin/reports', '/admin/site', '/admin/staff', '/admin/settings', '/admin/audit', '/admin/account']) {
+    '/admin/promotions', '/admin/marketing', '/admin/social', '/admin/loyalty', '/admin/gift', '/admin/partners', '/admin/finance', '/admin/reports', '/admin/site', '/admin/staff', '/admin/settings', '/admin/audit', '/admin/account']) {
     const r = await page.goto(p);
     expect(r?.status(), p).toBe(200);
     await expect(page.locator('main h1'), p).toBeVisible();

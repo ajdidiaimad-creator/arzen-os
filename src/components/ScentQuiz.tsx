@@ -5,7 +5,7 @@ import Link from '@/components/LLink';
 import { money, type Lang } from '@/lib/i18n';
 import { tr } from '@/lib/en';
 import { pick } from '@/lib/home-sections';
-import { QUESTIONS, matchPerfumes, showcase, textOn, worldOf, type QuizPerfume } from '@/lib/scent-quiz';
+import { QUESTIONS, matchPerfumes, textOn, worldOf, type QuizPerfume } from '@/lib/scent-quiz';
 import { QuizPrint } from './QuizPrint';
 import { track } from './Tracker';
 import '@/app/scent-quiz.css';
@@ -20,7 +20,7 @@ export function ScentQuiz({ pool, lang }: { pool: QuizPerfume[]; lang: Lang }) {
   const step = ans.length, done = step === QUESTIONS.length;
   const picked = ans.map((a, i) => QUESTIONS[i].options[a]);
   const print = useMemo(() => ({ inks: ans.map((a, i) => QUESTIONS[i].options[a].ink), hover, open: done }), [ans, hover, done]);
-  const res = useMemo(() => (done ? { ...worldOf(ans), list: showcase(matchPerfumes(ans, pool)) } : null), [ans, done, pool]);
+  const res = useMemo(() => (done ? { ...worldOf(ans), list: matchPerfumes(ans, pool).slice(0, 3) } : null), [ans, done, pool]);
   const go = (next: number[]) => { moved.current = true; setHover(null); setAns(next); if (next.length === QUESTIONS.length) track('quiz_complete'); };
 
   // the new question (or the result) takes the focus, so keyboard and screen-reader visitors follow
@@ -40,7 +40,7 @@ export function ScentQuiz({ pool, lang }: { pool: QuizPerfume[]; lang: Lang }) {
         <div className="sq-stage" aria-hidden="true">
           <div className="sq-print"><QuizPrint state={print} /></div>
           {picked.map((o, i) => o.pic && <span key={i} className={`sq-pic sq-pic${i}`}><img src={o.pic} alt="" draggable={false} /></span>)}
-          {top && <span key={top.p.slug} className={`sq-bottle${top.p.cut ? '' : ' is-photo'}`}><img src={top.p.url} alt="" draggable={false} /></span>}
+          {top && <span key={top.p.slug} className="sq-bottle"><img src={top.p.url} alt="" draggable={false} /></span>}
         </div>
         <div className="sq-copy">
           {!res ? <>
@@ -70,7 +70,7 @@ export function ScentQuiz({ pool, lang }: { pool: QuizPerfume[]; lang: Lang }) {
               <div className="sq-act"><Link href={`/p/${top.p.slug}`} className="sq-btn">{L('شوف العطر', 'Voir le parfum', 'See the perfume')}</Link><b>{money(top.p.priceMinor, lang)}</b></div>
             </div>}
             {res.list.length > 1 && <div className="sq-also"><p>{L('وحتى هادو قراب لذوقك', 'Proches de vos goûts aussi', 'Also close to your taste')}</p>
-              <ul>{res.list.slice(1).map(({ p }) => <li key={p.slug}><Link href={`/p/${p.slug}`}><img src={p.url} alt="" loading="lazy" className={p.cut ? '' : 'is-photo'} /><span><small className="latin">{p.brand}</small><b className="latin">{p.name}</b></span></Link></li>)}</ul></div>}
+              <ul>{res.list.slice(1).map(({ p }) => <li key={p.slug}><Link href={`/p/${p.slug}`}><img src={p.url} alt="" loading="lazy" /><span><small className="latin">{p.brand}</small><b className="latin">{p.name}</b></span></Link></li>)}</ul></div>}
             <div className="sq-foot"><button type="button" onClick={() => go([])}>{L('عاود من الأول', 'Recommencer', 'Start again')}</button><Link href={`/shop?note=${res.main.note}`}>{pick(res.main.more, lang)}</Link></div>
           </div>}
         </div>

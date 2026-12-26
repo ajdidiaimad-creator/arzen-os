@@ -75,14 +75,23 @@ export async function onOrderCompleted(sql: Sql, orderId: number) {
     const cycle = await currentCycle(sql, customerId);
     const [{ c }] = await sql`SELECT COUNT(*) AS c FROM loyalty_stamps WHERE customer_id = ${customerId} AND status = 'valid' AND card_cycle = ${cycle}`;
     if (Number(c) < sc.stamps_required) {
-      const ins = await sql`INSERT INTO loyalty_stamps (customer_id, order_id, qualifying_amount_minor, card_cycle) VALUES (${customerId}, ${orderId}, ${amount}, ${cycle}) ON CONFLICT (order_id) DO NOTHING RETURNING id`;
-      if (ins.length && Number(c) + 1 === sc.stamps_required) {
-        const expires = sc.entitlement_days ? new Date(clock.now().getTime() + sc.entitlement_days * 86400000) : null;
-        await sql`INSERT INTO reward_entitlements (customer_id, type, card_cycle, expires_at, idempotency_key) VALUES (${customerId}, 'sixth_order_gift', ${cycle}, ${expires}, ${`sixth:${customerId}:${cycle}`}) ON CONFLICT DO NOTHING`;
-      }
+      await sql`INSERT INTO loyalty_stamps (customer_id, order_id, qualifying_amount_minor, card_cycle) VALUES (${customerId}, ${orderId}, ${amount}, ${cycle}) ON CONFLICT (order_id) DO NOTHING`;
     }
+    await giveFullCards(sql, sc, customerId);
   }
   await recomputeTier(sql, customerId);
+}
+
+/**
+ * A gift for every full card that has none yet (one customer, or all of them after the owner lowers the number of stamps:
+ * a card that already holds enough would otherwise never fill). A gift taken back by a return comes back with the new stamp.
+ */
+async function giveFullCards(sql: Sql, sc: any, customerId?: number) {
+  const expires = sc.entitlement_days ? new Date(clock.now().getTime() + sc.entitlement_days * 86400000) : null;
+  await sql`INSERT INTO reward_entitlements (customer_id, type, card_cycle, expires_at, idempotency_key)
+    SELECT customer_id, 'sixth_order_gift', card_cycle, ${expires}::timestamptz, 'sixth:' || customer_id || ':' || card_cycle FROM loyalty_stamps
+    WHERE status = 'valid' AND (${customerId ?? null}::bigint IS NULL OR customer_id = ${customerId ?? null}::bigint) GROUP BY customer_id, card_cycle HAVING COUNT(*) >= ${Number(sc.stamps_required)}
+    ON CONFLICT (idempotency_key) DO UPDATE SET status = 'available', order_id = NULL, gift_sku_id = NULL, expires_at = EXCLUDED.expires_at, updated_at = now() WHERE reward_entitlements.status = 'reversed'`;
 }
 
 async function currentCycle(sql: Sql, customerId: number) {
@@ -295,6 +304,7 @@ export async function setRewards(sql: Sql, actor: Actor, f: RewardsForm, reason:
     stamp_card: { enabled: !!stamps, stamps_required: stamps ?? 5, gift_decant_ml: pos(f.giftDecantMl) },
     nth_order: { enabled: !!pos(f.nthOrder), order_number: pos(f.nthOrder) ?? 2, bps: pos(f.nthOrderPct) ? Math.round(f.nthOrderPct! * 100) : null },
   }, reason);
+  if (stamps) await giveFullCards(sql, (await getConfig(sql, 'loyalty')).stamp_card);
   const ref = pos(f.referralMad), fr = pos(f.friendMad);
   await setConfig(sql, actor, 'referral', { enabled: !!(ref || fr), referrer_reward_minor: ref ? Math.round(ref * 100) : null, friend_discount: fr ? { amount_minor: Math.round(fr * 100) } : null }, reason);
   await audit(sql, actor, 'loyalty.rewards_set', 'config', 'loyalty', { after: f, reason });

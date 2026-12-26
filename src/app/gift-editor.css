@@ -1,0 +1,39 @@
+/* ADR-123: back office › قسم الهدية */
+.ge{display:grid;gap:16px}
+.sb-card>h2,.ge .sb-card-h>h2{margin:0;font-size:18px}.ge-form h3{margin:20px 0 10px;font-size:15px}
+.ge-hint{margin:6px 0 12px;font-size:13.5px;line-height:1.7;color:#6e6252}
+.ge-warn{padding:14px 18px;border-radius:16px;background:#fff6e3;border:1px solid #e7cf9d;color:#4d3a16;font-size:14px;line-height:1.75}
+.ge-warn p{margin:0}.ge-warn p+p{margin-top:8px}.ge-warn a,.ge-hint a{text-decoration:underline;color:#7a5a2e}
+.ge-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+.ge-form,.ge-side{display:grid;gap:16px;min-width:0}
+.ge-side{position:sticky;top:76px;display:flex;flex-direction:column;height:calc(100vh - 92px)}
+.ge-pub{flex:none}.ge-pub .sb-state{margin:0 0 10px;font-weight:700}.ge-pub .cg-msg:not(:empty){margin-top:10px}
+.ge-pv{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+.ge-scroll{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:16px;margin-bottom:12px}
+.ge-rw{margin:0;padding:14px 0 16px;border:0;border-top:1px solid #f0e7d6;min-width:0}
+.ge-rw legend{float:inline-start;width:100%;padding:0 0 10px;font-weight:700;font-size:15px}
+.ge-rw-f{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.ge-rw label{display:grid;gap:5px;font-size:13px;color:#5a5146}
+.ge-num{position:relative;display:flex;align-items:center;gap:8px}
+.ge-num .input{min-width:0;flex:1}.ge-num i{font-style:normal;color:#6e6252;min-width:34px}
+.ge-looks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ge-look{display:grid;gap:4px;padding:10px;border-radius:16px;border:1px solid #e6dcc9;background:#fff;font:inherit;text-align:start;cursor:pointer;color:#1b1815}
+.ge-look i{height:54px;border-radius:10px;margin-bottom:4px;background:radial-gradient(circle at 78% 50%,#1d1814 0 18px,transparent 19px),#faf8f4;border:1px solid #eee6d7}
+.ge-look-noir i{background:radial-gradient(circle at 78% 50%,#dfc48d 0 18px,transparent 19px),#15120f}
+.ge-look small{color:#6e6252;font-size:12.5px}.ge-look.on{border-color:#8a6630;box-shadow:0 0 0 2px #dcc18a}
+.ge-shows{display:grid;gap:4px}
+.ge-sw{min-height:40px}.ge-shows .ge-sw{justify-content:flex-start;width:100%}.ge-shows .ge-sw-l{flex:1;text-align:start}
+.ge-sw-l{font-size:14px;color:#1b1815}
+.ge-words{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.ge-tabs{display:inline-flex;padding:3px;border-radius:12px;background:#f4eddf}
+.ge-tabs button{min-height:34px;padding:0 12px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;color:#5a5146;cursor:pointer}
+.ge-tabs button[aria-pressed=true]{background:#fff;color:#1b1815;font-weight:700;box-shadow:0 1px 4px rgba(60,44,20,.18)}
+.ge-frame{position:relative;overflow:hidden;border-radius:16px;border:1px solid #eee6d7;background:#faf8f4}
+.ge-frame .gc{margin-top:0}
+.ge-frame>div{position:absolute;top:0;left:50%;transform-origin:top center}
+.ge-frame.dim{opacity:.4}
+.ge-changes{margin:0 0 14px;padding-inline-start:18px;font-size:14px;line-height:1.8;max-height:22vh;overflow:auto}
+.ge-hist{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px;font-size:14px}.ge-hist li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ge summary{cursor:pointer;font-weight:700}
+@media (max-width:1000px){.ge-two{grid-template-columns:minmax(0,1fr)}.ge-side{display:contents}.ge-pv{order:-1}.ge-pub.dirty{position:sticky;bottom:8px;z-index:5;box-shadow:0 -10px 30px -14px rgba(60,44,20,.4)}.ge-scroll{max-height:62vh}}
+@media (max-width:560px){.ge-words{grid-template-columns:1fr}}

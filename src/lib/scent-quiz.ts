@@ -47,7 +47,7 @@ export const QUESTIONS: { q: Tri; options: Option[] }[] = [
   ] },
 ];
 
-export interface QuizPerfume { slug: string; name: string; brand: string; url: string; cut: boolean; priceMinor: number; gender: string | null; notes: { ar: string; fr: string; family: string | null }[] }
+export interface QuizPerfume { slug: string; name: string; brand: string; /** transparent bottle */ url: string; priceMinor: number; gender: string | null; notes: { ar: string; fr: string; family: string | null }[] }
 
 /** The visitor's world and the second one that colours it. Ties go to the world of the earlier answer. */
 export function worldOf(answers: number[]): { main: World; under: World | null } {
@@ -68,12 +68,6 @@ export function matchPerfumes(answers: number[], pool: QuizPerfume[]): { p: Quiz
     const why = p.notes.filter((n) => n.family && want.has(n.family)).sort((a, b) => want.get(b.family!)! - want.get(a.family!)!).slice(0, 4);
     return { p, score: hit + (hit && who && p.gender === who ? 0.3 : 0), why };
   }).sort((a, b) => b.score - a.score || a.p.slug.localeCompare(b.p.slug));
-}
-
-/** The three to show. A bottle with a cut-out can stand inside the print, so it leads when it is nearly as close as the best match. */
-export function showcase<T extends { p: QuizPerfume; score: number }>(ranked: T[]): T[] {
-  const lead = ranked.find((x) => x.p.cut && x.score >= ranked[0].score * 0.75) ?? ranked[0];
-  return lead ? [lead, ...ranked.filter((x) => x !== lead).slice(0, 2)] : [];
 }
 
 /** Ivory or ink, whichever reads better on this colour. */
