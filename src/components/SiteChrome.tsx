@@ -1,6 +1,7 @@
 import { waNumber } from '@/lib/wa';
 import { imgSet } from '@/lib/img';
 import Link from '@/components/LLink';
+import { HomeLink } from './HomeLink';
 import { t, type Lang } from '@/lib/i18n';
 import { withLang } from '@/lib/seo';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
@@ -20,9 +21,9 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
       {store.announce?.on !== false && <div className="announce">{store.announce?.[lang] || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery  ·  100% authentic perfumes` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`))}</div>}
       {/* ADR-103: one calm row — logo, a short menu with room to breathe, then search (an icon opening a wide search), a small language menu, account, cart */}
       <div className="container m-hdr m-hdr2">
-        <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
+        <HomeLink className="m-logo" aria-label="ARZEN PARFUMS">
           <img {...imgSet(store.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />
-        </Link>
+        </HomeLink>
         <nav className="m-nav m-nav2" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
           <div className="m-nav-row">
             <div className="m-dd">
@@ -66,7 +67,7 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
     <footer className="site-footer">
       <div className="container footer-grid footer-4">
         <div className="ft-about">
-          <img {...imgSet(store?.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} loading="lazy" alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} style={{ height: 44 }} />
+          <HomeLink aria-label="ARZEN PARFUMS"><img {...imgSet(store?.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} loading="lazy" alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} style={{ height: 44 }} /></HomeLink>
           <p className="muted">{d.footerAbout}</p>
           <ul className="ft-trust">
             {dl?.cod && <li>{ar ? 'الدفع عند الاستلام' : (lang === 'en' ? 'Cash on delivery' : 'Paiement à la livraison')}</li>}

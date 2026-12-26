@@ -56,3 +56,14 @@ test('MATCH quiz returns in-stock suggestions with reasons', async ({ page }) =>
   await page.getByRole('button', { name: /اعرض النتائج/ }).last().click();
   await expect(page.locator('main')).toContainText(/درهم|MAD/, { timeout: 15000 });
 });
+
+test('the logo opens the home page from the top, also from the home page itself', async ({ page }) => {
+  for (const from of ['/ar/shop', '/ar']) {
+    await page.goto(from);
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+    await page.locator('header .m-logo').dispatchEvent('click');
+    await expect(page).toHaveURL(/\/ar$/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  }
+});
