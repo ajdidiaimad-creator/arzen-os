@@ -3828,7 +3828,7 @@ html[dir=ltr] .hz-btn::before{transform-origin:left}
 .hg-n{font-family:var(--font-lat);font-size:28px;color:#d9b871}.hg-card b{font-size:18px;font-weight:600;color:#1b1712}.hg-card span:not(.hg-n){color:#6b6155;line-height:1.8;font-size:14.5px}
 .hg-card i{position:absolute;bottom:20px;inset-inline-start:26px;font-style:normal;color:#a9823f}
 .hst{position:relative;overflow:hidden;min-height:440px;display:flex;align-items:center;margin-top:clamp(30px,5vw,70px)}
-.hst-img{position:absolute;inset:0;background:url(/brand/hero-s1.jpg) 70% 50%/cover no-repeat}
+.hst-img{position:absolute;inset:0;background:url('/_next/image?url=%2Fbrand%2Fhero-s1.jpg&w=1200&q=75') 70% 50%/cover no-repeat}
 .hst-img::after{content:'';position:absolute;inset:0;background:linear-gradient(270deg,rgba(250,244,234,.96) 0%,rgba(250,244,234,.9) 42%,rgba(250,244,234,.15) 75%)}
 html[dir=ltr] .hst-img::after{background:linear-gradient(90deg,rgba(250,244,234,.96) 0%,rgba(250,244,234,.9) 42%,rgba(250,244,234,.15) 75%)}
 .hst-in{position:relative;z-index:1}.hst-in>*{max-width:520px}
@@ -3961,5 +3961,7 @@ html[dir=ltr] .hg h2{font-family:inherit;font-weight:800}
 .hmo-h1 { margin: 0; font: inherit; color: inherit; } .hmo-h1 > span { display: block; }
 .hmo-h1 .hmo-lat:lang(ar) { letter-spacing: 0; font-family: var(--font-hero), sans-serif; font-size: 14px; }
 @media (max-width: 699px) { .hmo-h1 .hmo-lat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* the first bottle stands in its place before the scripts run (HeroEarly); the scene's own values are inline and win later */
+.hmo-L.hmo-lead { opacity: 1; width: var(--l-w, 0); height: var(--l-w, 0); transform: translate3d(var(--l-x, 0), var(--l-y, 0), 0); }
 /* touch screens never hover: the second photo of a card is not even downloaded */
 @media (hover: none) { .card-media .prod-img.alt { display: none; } }

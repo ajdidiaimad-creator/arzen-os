@@ -7,3 +7,6 @@ export function imgSet(src: string, sizes: string, max: number = 828): { src: st
   const w = WIDTHS.filter((x) => x <= max);
   return { src: at(src, w.find((x) => x >= 640) ?? w[w.length - 1]), srcSet: w.map((x) => `${at(src, x)} ${x}w`).join(', '), sizes };
 }
+
+/** One small copy, where a srcset is not possible (CSS url()). */
+export const imgAt = (src: string, w: (typeof WIDTHS)[number]) => (/^\/(?!\/)[^?]+\.(webp|png|jpe?g|avif)$/i.test(src) ? at(src, w) : src);

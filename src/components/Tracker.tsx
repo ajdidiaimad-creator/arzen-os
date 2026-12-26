@@ -58,7 +58,7 @@ export function Tracker({ lang }: { lang: Lang }) {
       {more && <label className="check"><input type="checkbox" checked={mk} onChange={(e) => setMk(e.target.checked)} /> {ar ? 'تتبع تسويقي (إعلانات) — اختياري' : (lang === 'en' ? 'Marketing tracking (ads) — optional' : 'Suivi marketing (publicité) — facultatif')}</label>}
       <div className="row">
         <button type="button" className="btn btn-gold btn-sm" onClick={() => decide(true, more ? mk : false)}>{ar ? 'أوافق' : (lang === 'en' ? 'Accept' : 'Accepter')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => decide(false, false)}>{ar ? 'الضروري فقط' : (lang === 'en' ? 'Necessary only' : 'Nécessaires uniquement')}</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => decide(false, false)}>{ar ? 'الضروري فقط' : (lang === 'en' ? 'Necessary only' : 'Nécessaires seuls')}</button>
         {!more && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMore(true)}>{ar ? 'خيارات' : 'Options'}</button>}
       </div>
     </div>

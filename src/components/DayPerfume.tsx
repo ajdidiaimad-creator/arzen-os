@@ -1,3 +1,4 @@
+import { imgSet } from '@/lib/img';
 import Link from '@/components/LLink';
 import { money, t, type Lang } from '@/lib/i18n';
 import { mediaUrl } from './ProductImage';
@@ -31,7 +32,7 @@ function FlashDay({ p, live, lang }: { p: any; live: any; lang: Lang }) {
       <div className="dd-card">
         <div className="dd-head"><span className="dd-kick">ARZEN FLASH</span></div>
         <div className="dd-main">
-          <Link href={`/p/${p.slug}`} className="dd-stage" aria-label={name}><div className="dd"><div className="dd-in">{photo && <img src={mediaUrl(photo)!} alt={name} />}</div></div></Link>
+          <Link href={`/p/${p.slug}`} className="dd-stage" aria-label={name}><div className="dd"><div className="dd-in">{photo && <img {...imgSet(mediaUrl(photo)!, '(max-width: 700px) 90vw, 520px', 1200)} alt={name} loading="lazy" />}</div></div></Link>
           <div className="dd-info">
             <h2 id="dd-h" className="dd-name latin">{name}</h2>
             <div className="dd-price"><b>{money(live.flashPriceMinor, lang)}</b><s>{money(live.referencePriceMinor, lang)}</s></div>
@@ -77,12 +78,12 @@ function DayInside({ p, lang, page }: { p: any; lang: Lang; page: boolean }) {
       <div className="di-body" data-reveal>
         <div className={`di-stage${inside ? ` n${shown.length}` : ' alone'}`}>
           <span className="di-ring" aria-hidden /><span className="di-disc" aria-hidden />
-          <Link href={`/p/${p.slug}`} className={`di-bottle${cut ? ' cut' : ''}`} aria-label={name}>{(cut || photo) && <img src={cut ?? mediaUrl(photo)!} alt={name} />}</Link>
+          <Link href={`/p/${p.slug}`} className={`di-bottle${cut ? ' cut' : ''}`} aria-label={name}>{(cut || photo) && <img {...imgSet(cut ?? mediaUrl(photo)!, '(max-width: 700px) 80vw, 460px', 828)} alt={name} loading="lazy" />}</Link>
           {pct ? <span className="di-seal"><b dir="ltr">−{pct}%</b><small>{say('غير اليوم', 'aujourd’hui', 'today')}</small></span> : null}
           {inside && <ul className="di-notes" aria-label={d.notes}>{shown.map((n) => <li key={n.key}><img src={n.photo} alt="" loading="lazy" /><span>{label(n)}</span></li>)}</ul>}
         </div>
         <div className="di-info">
-          {p.brandLogo ? <span className="di-brand"><img src={p.brandLogo} alt={p.brandLatin ?? ''} /></span> : <span className="di-brand-t latin">{p.brandLatin}</span>}
+          {p.brandLogo ? <span className="di-brand"><img {...imgSet(p.brandLogo, '160px', 384)} loading="lazy" alt={p.brandLatin ?? ''} /></span> : <span className="di-brand-t latin">{p.brandLatin}</span>}
           <h3 className="di-name latin">{name}</h3>
           <p className="di-sub">{[ar && /[\u0600-\u06FF]/.test(p.nameAr ?? '') ? p.nameAr : null, sku?.sizeMl ? `${sku.sizeMl}ml` : null].filter(Boolean).join(' · ')}</p>
           {words.length > 0 && <p className="di-more">{inside ? say('وفيه حتى: ', 'Et aussi : ', 'Also inside: ') : ''}{words.map(label).join(ar ? '، ' : ', ')}</p>}

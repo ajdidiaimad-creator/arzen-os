@@ -1,3 +1,4 @@
+import { imgSet } from '@/lib/img';
 import Link from '@/components/LLink';
 import { money, t, type Lang } from '@/lib/i18n';
 import { mediaUrl } from './ProductImage';
@@ -22,7 +23,7 @@ function Pick({ p, lang }: { p: P; lang: Lang }) {
   return (
     <article className="ap">
       <Link href={`/p/${p.slug}`} className="ap-media" aria-label={nameOf(p)}>
-        {img ? <img src={img} alt={nameOf(p)} loading="lazy" width={500} height={500} /> : <span className="ap-ph" />}
+        {img ? <img {...imgSet(img, '(max-width: 700px) 62vw, 320px', 640)} alt={nameOf(p)} loading="lazy" width={500} height={500} /> : <span className="ap-ph" />}
       </Link>
       <div className="ap-body">
         <div className="ap-txt">

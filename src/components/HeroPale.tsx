@@ -7,6 +7,7 @@
  * All layers share one coordinate system: unit = bottle height, origin = the bottle's foot on the stand.
  */
 import { useEffect, useRef } from 'react';
+import { HeroEarly } from './HeroEarly';
 import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
 import { withLang } from '@/lib/seo';
@@ -189,7 +190,8 @@ export function HeroPale({ lang, set }: { lang: Lang; set: PaleSet }) {
 
   const P = '/hero-pale/', wide = `${P}${set}-${rtl ? 'ar' : 'fr'}.webp`;
   return (
-    <section ref={root} className={`hmo hmo-spray hmo-light hmp${rtl ? '' : ' hmo-ltr'}`} style={{ ['--hmo-bg' as any]: kit.bg }} aria-label={c.title.join(' ')}>
+    <section ref={root} suppressHydrationWarning className={`hmo hmo-spray hmo-light hmp${rtl ? '' : ' hmo-ltr'}`} style={{ ['--hmo-bg' as any]: kit.bg }} aria-label={c.title.join(' ')}>
+      <HeroEarly cls={['hdr-over-motion', 'hdr-over-light', 'hdr-over-pale']} lead={null} rtl={rtl} />
       <div className="hmo-stage" aria-hidden>
         <picture><source media="(max-width: 699px)" srcSet={`${P}${set}-phone.webp`} /><img className="hmp-scene" src={wide} alt="" fetchPriority="high" decoding="async" /></picture>
         <canvas className="hmp-back" />

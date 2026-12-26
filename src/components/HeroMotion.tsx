@@ -8,7 +8,8 @@
  * transforms/opacity straight to the DOM, so React never re-renders per frame. Paused off-screen and in hidden tabs;
  * prefers-reduced-motion shows a still composition.
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { HeroEarly } from './HeroEarly';
 import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
 import { withLang } from '@/lib/seo';
@@ -71,6 +72,10 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
   const NOTE = mode !== 'spray', MIST = mode !== 'notes';
   const buy = look === 'spray' && !light && !!offers && shots.some((s) => offers[s.img]);
   const shop = withLang('/shop', lang);
+  // the spray opens on its last bottle, which the mist then turns into the first: these two load at once, the others when the scene is running
+  const lead = look === 'spray' ? shots.length - 1 : 0;
+  const [rest, setRest] = useState(false);
+  const box = (s: Shot): readonly [number, number, number] => (s.box ?? [.5, .08, .9]) as [number, number, number];
 
   useEffect(() => {
     const el = root.current!;
@@ -342,7 +347,9 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
     // ---- clock: runs only while visible; a tap (spray) or a dot jumps to the start of a cycle ----
     let raf = 0, visible = true, t0 = performance.now(), held = 0;
     let picked = false, stay = -1; // picked: the visitor chose this bottle. stay: the cycle the clock waits at the end of, so the bottle, the price and the button never change under a finger
-    const now = () => { const t = (performance.now() - t0) / 1000, end = (stay + 1) * CY - 0.05; if (stay < 0 || t <= end) return t; t0 = performance.now() - end * 1000; return end; };
+    const now = () => { const t = (performance.now() - t0) / 1000, end = (stay + 1) * CY - 0.05; if (stay < 0 || t <= end) return ready(t); t0 = performance.now() - end * 1000; return end; };
+    // on a slow connection the scene waits on the bottle it shows until the next picture is there
+    const ready = (t: number) => { const c = Math.floor(t / CY); if (c < 1 || look === 'film' || imgs[c % imgs.length]?.naturalWidth) return t; const w = c * CY - 0.05; t0 = performance.now() - w * 1000; return w; };
     const frame = () => { R(now()); raf = visible && !reduce ? requestAnimationFrame(frame) : 0; };
     const resume = () => { if (!raf && visible && !document.hidden) { t0 = performance.now() - held * 1000; raf = requestAnimationFrame(frame); } };
     const pause = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; held = now(); } };
@@ -358,10 +365,14 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
     dots.forEach((d, j) => d.addEventListener('click', () => jump(j)));
     link.current.pick = (j) => { picked = true; stay = j; jump(j); };
     link.current.hold = (on) => { if (!picked) stay = on ? Math.floor(now() / CY) : -1; };
-    Promise.all(imgs.map((im) => (im.complete ? Promise.resolve() : im.decode().catch(() => {})))).then(() => { el.classList.add('hmo-on'); t0 = performance.now(); reduce ? R(0) : resume(); });
+    let gone = false, later: ReturnType<typeof setTimeout> | undefined;
+    Promise.all([...new Set([imgs[0], imgs[lead]])].map((im) => (im.complete ? Promise.resolve() : im.decode().catch(() => {})))).then(() => {
+      if (gone) return;
+      el.classList.add('hmo-on'); t0 = performance.now(); reduce ? R(0) : resume(); later = setTimeout(() => setRest(true), 1200);
+    });
     R(0);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); el.removeEventListener('click', onTap); };
-  }, [look, lang, rtl, shots, light, mode]);
+    return () => { gone = true; clearTimeout(later); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); el.removeEventListener('click', onTap); };
+  }, [look, lang, rtl, shots, light, mode, lead]);
 
   const bg = shots[0].bg;
   // the bar, header and menu go see-through over the moving hero until the visitor scrolls (owner, ADR-104)
@@ -376,15 +387,17 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: 
     return () => { html.classList.remove('hdr-over-motion', 'hdr-over-light'); html.style.removeProperty('--hdr-h'); hdr.classList.remove('hdr-solid'); ro.disconnect(); window.removeEventListener('scroll', scroll); };
   }, [light]);
   return (
-    <section ref={root} className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}${buy ? ' hmo-buy' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
+    <section ref={root} suppressHydrationWarning className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}${buy ? ' hmo-buy' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
+      <HeroEarly cls={light ? ['hdr-over-motion', 'hdr-over-light'] : ['hdr-over-motion']} rtl={rtl} lead={look === 'spray' && !light ? box(shots[lead]) : null} hmin={Math.min(...shots.map((s) => box(s)[2] - box(s)[1]))} />
       <div className="hmo-stage" aria-hidden>
         {look === 'spray' && !kit.light && shots.map((s) => <img key={'z' + s.img} className="hmo-Z" src={`/hero-motion/${s.img}-${rtl ? 'pr' : 'pl'}.webp`} alt="" decoding="async" />)}
         {look === 'spray' && !kit.light && <canvas className="hmo-amb" />}
         {look === 'film'
           ? [0, 1].map((k) => <img key={k} className="hmo-L" src={IMG(shots[0].img)} alt="" fetchPriority={k === 0 ? 'high' : 'auto'} decoding="async" />)
           : shots.map((s, k) => {
-            const img = <img key={s.img} className="hmo-L" src={IMG(s.img)} srcSet={look === 'spray' ? SRCSET(s.img) : undefined} sizes={look === 'spray' ? '(max-width: 700px) 92vw, 115vh' : undefined} alt="" fetchPriority={k === 0 ? 'high' : 'low'} decoding="async" />;
-            return light ? <picture key={s.img}><source media="(min-width: 700px)" srcSet={`/hero-motion/${s.img}-${rtl ? 'wl' : 'wr'}.webp`} />{img}</picture> : img;
+            const now = k === 0 || k === lead || rest;
+            const img = <img key={s.img} className={`hmo-L${k === lead && look === 'spray' && !light ? ' hmo-lead' : ''}`} src={now ? IMG(s.img) : undefined} srcSet={now && look === 'spray' ? SRCSET(s.img) : undefined} sizes={look === 'spray' ? '(max-width: 700px) 92vw, 115vh' : undefined} alt="" fetchPriority={k === lead ? 'high' : 'low'} decoding="async" />;
+            return light ? <picture key={s.img}>{now && <source media="(min-width: 700px)" srcSet={`/hero-motion/${s.img}-${rtl ? 'wl' : 'wr'}.webp`} />}{img}</picture> : img;
           })}
         {NOTE && shots.map((s, j) => <img key={'b' + s.img} className="hmo-B" src={`/hero-motion/${s.img}-bottle.webp`} alt="" loading="lazy" decoding="async" />)}
         {NOTE && shots.map((s, j) => (NOTES[s.img] ?? []).map((_, k) => <img key={`p${s.img}${k}`} className="hmo-P" data-s={j} src={`/hero-notes/${s.img}-${k}.webp`} alt="" loading="lazy" decoding="async" />))}

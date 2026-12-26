@@ -1,3 +1,4 @@
+import { imgSet } from '@/lib/img';
 import Link from '@/components/LLink';
 import { t, type Lang } from '@/lib/i18n';
 import { withLang } from '@/lib/seo';
@@ -19,7 +20,7 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
       {/* ADR-103: one calm row — logo, a short menu with room to breathe, then search (an icon opening a wide search), a small language menu, account, cart */}
       <div className="container m-hdr m-hdr2">
         <Link href="/" className="m-logo" aria-label="ARZEN PARFUMS">
-          <img src={store.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />
+          <img {...imgSet(store.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />
         </Link>
         <nav className="m-nav m-nav2" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
           <div className="m-nav-row">
@@ -64,7 +65,7 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
     <footer className="site-footer">
       <div className="container footer-grid footer-4">
         <div className="ft-about">
-          <img src={store?.logoUrl ?? '/brand/arzen-logo.png'} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} style={{ height: 44 }} />
+          <img {...imgSet(store?.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} loading="lazy" alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} style={{ height: 44 }} />
           <p className="muted">{d.footerAbout}</p>
           <ul className="ft-trust">
             {dl?.cod && <li>{ar ? 'الدفع عند الاستلام' : (lang === 'en' ? 'Cash on delivery' : 'Paiement à la livraison')}</li>}

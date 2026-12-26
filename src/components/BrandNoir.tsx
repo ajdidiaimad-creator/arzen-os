@@ -4,6 +4,7 @@
  * off for reduced motion). No cards, photos or counts; a tap on a logo opens that house.
  * Logos are drawn in gold with a CSS mask from the house's own transparent logo file.
  */
+import { imgAt } from '@/lib/img';
 import Link from '@/components/LLink';
 import type { BrandTile } from './BrandStrips';
 
@@ -20,7 +21,7 @@ export function BrandNoir({ tiles, lang }: { tiles: BrandTile[]; lang: 'ar' | 'f
           <li key={b.slug}>
             <Link href={`/brand/${b.slug}`} className="bn-cell" aria-label={ar ? b.nameAr : b.nameLatin} style={{ ['--i' as any]: i }}>
               {b.logo
-                ? <span className="bn-logo" style={{ ['--logo' as any]: `url("${b.logo}")` }} aria-hidden />
+                ? <span className="bn-logo" style={{ ['--logo' as any]: `url("${imgAt(b.logo, 384)}")` }} aria-hidden />
                 : <span className="bn-word latin" aria-hidden>{b.nameLatin}</span>}
             </Link>
           </li>
