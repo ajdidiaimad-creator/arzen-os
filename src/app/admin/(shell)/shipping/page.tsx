@@ -3,6 +3,7 @@ import { requireStaff } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
 import * as shipping from '@/server/shipping/service';
 import { Act } from '@/components/admin/Act';
+import { PARCEL_STATUS } from '@/lib/admin-labels';
 import { Table, Section, Tabs, mad, dt, Blocked } from '@/components/admin/ui';
 
 /** COD & delivery: shipments board, zones/prices, carrier status CSV import, COD settlement vs ledger, carrier performance. R11.* R12.* */
@@ -32,9 +33,9 @@ async function Board({ sql }: any) {
     WHERE sh.status NOT IN ('delivered','refused','returned_to_sender','cancelled') AND sh.updated_at < now() - interval '72 hours' ORDER BY sh.updated_at LIMIT 50`;
   return (
     <>
-      <div className="kpis">{counts.map((c: any) => <div className="kpi" key={c.status}><div className="l">{c.status}</div><div className="v">{Number(c.n)}</div></div>)}</div>
-      {late.length > 0 && <Section title="شحنات بلا تحديث منذ 72 ساعة"><Table rows={late} cols={[['الطلب', (r) => <Link href={`/admin/orders?id=${r.oid}`}>{r.number}</Link>], 'carrier', 'tracking_number', 'status', ['آخر تحديث', (r) => dt(r.updated_at)]]} /></Section>}
-      <Section title="الشحنات"><Table rows={rows} cols={[['الطلب', (r) => <Link href={`/admin/orders?id=${r.oid}`}>{r.number}</Link>], 'carrier', 'tracking_number', 'city', 'status', ['COD', (r) => mad(r.cod_amount_minor)], ['أُنشئت', (r) => dt(r.created_at)], ['سُلّمت', (r) => dt(r.delivered_at)]]} empty="لا توجد شحنات بعد. الشحن يبدأ من صفحة الطلب بعد التغليف." /></Section>
+      <div className="kpis">{counts.map((c: any) => <div className="kpi" key={c.status}><div className="l">{PARCEL_STATUS[c.status] ?? c.status}</div><div className="v">{Number(c.n)}</div></div>)}</div>
+      {late.length > 0 && <Section title="شحنات بلا تحديث منذ 72 ساعة"><Table rows={late} cols={[['الطلب', (r) => <Link href={`/admin/orders?id=${r.oid}`}>{r.number}</Link>], ['الشركة', (r) => r.carrier], ['رقم التتبع', (r) => r.tracking_number], ['الحالة', (r) => PARCEL_STATUS[r.status] ?? r.status], ['آخر تحديث', (r) => dt(r.updated_at)]]} /></Section>}
+      <Section title="الشحنات"><Table rows={rows} cols={[['الطلب', (r) => <Link href={`/admin/orders?id=${r.oid}`}>{r.number}</Link>], ['الشركة', (r) => r.carrier], ['رقم التتبع', (r) => r.tracking_number], ['المدينة', (r) => r.city ?? '—'], ['الحالة', (r) => PARCEL_STATUS[r.status] ?? r.status], ['COD', (r) => mad(r.cod_amount_minor)], ['أُنشئت', (r) => dt(r.created_at)], ['سُلّمت', (r) => dt(r.delivered_at)]]} empty="لا توجد شحنات بعد. الشحن يبدأ من صفحة الطلب بعد التغليف." /></Section>
     </>
   );
 }
@@ -53,11 +54,11 @@ async function Cod({ actor, sql }: any) {
         </div>
       )}
       <Section title="مُسلَّمة ولم تُسوَّ بعد">
-        <Table rows={out as any[]} cols={['number', 'carrier', 'tracking_number', ['المبلغ', (r) => mad(r.cod_amount_minor)], ['سُلّمت', (r) => dt(r.delivered_at)], ['أيام', (r) => r.days]]} empty="لا توجد مبالغ معلّقة." />
+        <Table rows={out as any[]} cols={[['الطلب', (r) => r.number], ['الشركة', (r) => r.carrier], ['رقم التتبع', (r) => r.tracking_number], ['المبلغ', (r) => mad(r.cod_amount_minor)], ['سُلّمت', (r) => dt(r.delivered_at)], ['أيام', (r) => r.days]]} empty="لا توجد مبالغ معلّقة." />
       </Section>
       {can(actor, 'finance.settle') && (
         <Section title="تسجيل كشف تسوية من شركة التوصيل">
-          <p className="muted">سطر لكل شحنة: رقم التتبع، المبلغ المستلم بالدرهم، رسوم الشركة بالدرهم. مثال: <code dir="ltr">AMN123,450,25</code>. الفروق تُسجَّل تلقائيًا ويمكن تتبعها.</p>
+          <p className="muted">سطر لكل شحنة: رقم التتبع، المبلغ المستلم بالدرهم، رسوم الشركة بالدرهم. مثال: <code dir="ltr">AMN123,450,25</code>. إلا كان المبلغ ناقص ولا الطلب ترفض، زيد السبب فالأخير: <code dir="ltr">AMN124,0,20,مرفوض</code>.</p>
           <Act route="admin/cod/settle" label="تسجيل التسوية" idem confirm="سيُقيَّد المبلغ في الدفاتر. تأكيد؟" fields={[
             { name: 'carrier', label: 'الشركة', required: true }, { name: 'reference', label: 'مرجع الكشف/التحويل', required: true },
             { name: 'receivedAt', label: 'تاريخ الاستلام', type: 'date', required: true }, { name: 'receivedMinor', label: 'المبلغ المحوّل فعليًا (درهم)', type: 'money', required: true },
@@ -81,7 +82,7 @@ async function Zones({ sql }: any) {
   ];
   return (
     <>
-      <Section title="المناطق"><Table rows={zones} cols={['city', ['الحي', (z) => z.district ?? 'كل المدينة'], 'carrier', 'method', ['السعر', (z) => mad(z.price_minor)], ['مجاني من', (z) => mad(z.free_threshold_minor)], ['المدة', (z) => `${z.eta_days_min ?? '?'}–${z.eta_days_max ?? '?'} يوم`], ['COD', (z) => (z.cod_available ? 'نعم' : 'لا')], ['الحالة', (z) => (z.active ? 'مفعّلة' : 'موقوفة')],
+      <Section title="المناطق"><Table rows={zones} cols={[['المدينة', (z) => z.city], ['الحي', (z) => z.district ?? 'كل المدينة'], ['الشركة', (z) => z.carrier], ['الطريقة', (z) => ({ standard: 'عادي', express: 'سريع', pickup: 'استلام' } as Record<string, string>)[z.method] ?? z.method], ['السعر', (z) => mad(z.price_minor)], ['مجاني من', (z) => mad(z.free_threshold_minor)], ['المدة', (z) => `${z.eta_days_min ?? '?'}–${z.eta_days_max ?? '?'} يوم`], ['COD', (z) => (z.cod_available ? 'نعم' : 'لا')], ['الحالة', (z) => (z.active ? 'مفعّلة' : 'موقوفة')],
         ['', (z) => <details><summary className="btn btn-ghost btn-sm">تعديل</summary><Act route="admin/shipping/zone" fixed={{ id: Number(z.id) }} label="حفظ" fields={fields.map((f) => ({ ...f, def: f.type === 'money' ? (z[f.name === 'priceMinor' ? 'price_minor' : 'free_threshold_minor'] != null ? Number(z[f.name === 'priceMinor' ? 'price_minor' : 'free_threshold_minor']) / 100 : undefined) : f.name === 'etaMin' ? z.eta_days_min : f.name === 'etaMax' ? z.eta_days_max : f.name === 'codAvailable' ? z.cod_available : f.name === 'active' ? z.active : z[f.name] ?? undefined }))} /></details>]]} empty="لا توجد مناطق. أضف المدن التي توصل إليها — الدفع يتعذر لمدينة بلا منطقة." /></Section>
       <Section title="منطقة جديدة"><Act route="admin/shipping/zone" label="إضافة" fields={fields} /></Section>
     </>

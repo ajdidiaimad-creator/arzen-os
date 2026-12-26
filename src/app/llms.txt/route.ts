@@ -3,6 +3,7 @@ import { getConfig } from '@/server/core/config';
 import { decantsOnSale } from '@/server/discovery/service';
 import { liveCategories } from '@/server/seo/categories';
 import { brandFacts } from '@/server/seo/facts';
+import { waNumber } from '@/lib/wa';
 import { cardsFor } from '@/server/catalog/service';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,8 @@ export async function GET() {
   const d = f0?.delivery;
   lines.push('## Shop facts', `- Country: Morocco. Currency: MAD (Moroccan dirham).`);
   if (d) lines.push(`- Delivery: all Moroccan cities${d.etaMin != null && d.etaMax != null ? `, ${d.etaMin}–${d.etaMax} days` : ''}${d.freeOverMinor ? `, free over ${mad(d.freeOverMinor)}` : ''}.${d.cod ? ' Cash on delivery available.' : ''}`);
+  const wa = waNumber(store.contact?.whatsapp);
+  if (wa) lines.push(`- Questions and orders on WhatsApp: https://wa.me/${wa}`);
   lines.push(`- Languages: French ${base}/ (main) · Arabic ${base}/ar · English ${base}/en`, `- All perfumes: ${base}/shop${await decantsOnSale(sql) ? ` · Decants (small sizes from the original bottle): ${base}/discovery` : ''}`, '');
   lines.push('## Categories', ...(await liveCategories(sql)).map((c) => `- [${c.name[2]} (${c.name[1]})](${base}/${c.slug})`), '');
   lines.push('## Perfume houses');

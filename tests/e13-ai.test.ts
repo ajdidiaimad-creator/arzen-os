@@ -78,7 +78,7 @@ describe('E13 ARZEN AI', () => {
     expect(res.answer).toContain((pl.netSalesMinor / 100).toFixed(2));
     expect(res.answer).toContain((pl.grossProfitMinor / 100).toFixed(2));
     expect(res.answer).toContain((pl.netProfitMinor / 100).toFixed(2));
-    expect(res.answer).toContain('/admin/finance/pnl');
+    expect(res.answer).toContain('/admin/finance?tab=pl');
     expect(res.unverifiedNumbers).toEqual([]);
     // conversation, tool trace and token usage are stored
     const msgs = await sql()`SELECT role FROM ai_messages WHERE conversation_id = ${res.conversationId} ORDER BY id`;

@@ -21,7 +21,8 @@ export type Field = {
 };
 
 function toBody(fields: Field[], f: FormData, fixed: Record<string, any>) {
-  const out: Record<string, any> = { ...fixed };
+  // a deep copy: nested values of one submit must not stay for the next one
+  const out: Record<string, any> = structuredClone(fixed);
   for (const fl of fields) {
     const raw = f.get(fl.name);
     const v = typeof raw === 'string' ? raw.trim() : raw;
@@ -104,7 +105,8 @@ function FieldInput({ f, inline }: { f: Field; inline?: boolean }) {
 export function Result({ r }: { r: any }) {
   if (r == null) return <div className="alert alert-ok" role="status">تم ✓</div>;
   if (typeof r !== 'object') return <div className="alert alert-ok" role="status">تم ✓ {String(r)}</div>;
-  return <details className="alert alert-ok" open><summary>تم ✓</summary><pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: 0, direction: 'ltr', textAlign: 'left' }}>{JSON.stringify(r, null, 2).slice(0, 4000)}</pre></details>;
+  // open only when there is something to read (an import check, a list); ids alone stay folded
+  return <details className="alert alert-ok" open={Array.isArray(r) || 'errors' in r || 'warnings' in r || 'plan' in r}><summary>تم ✓</summary><pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: 0, direction: 'ltr', textAlign: 'left' }}>{JSON.stringify(r, null, 2).slice(0, 4000)}</pre></details>;
 }
 
 /** One-click action button (no fields). */

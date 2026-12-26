@@ -22,7 +22,7 @@ export default async function Partners({ searchParams }: { searchParams: Promise
       {tab === 'detail' && sp.id && <Detail actor={actor} sql={sql} id={Number(sp.id)} />}
       {tab === 'payouts' && <Payouts actor={actor} sql={sql} />}
       {tab === 'requests' && <Requests sql={sql} />}
-      {tab === 'rules' && <ConfigBlock sql={sql} k="partners" title="قواعد الشركاء" help="العمولة الافتراضية (بالنقاط الأساسية: 1000 = 10%)، مدة النضج قبل اعتماد العمولة، وأولوية الإسناد عند تعارض الأكواد." />}
+      {tab === 'rules' && <ConfigBlock sql={sql} k="partners" title="قواعد الشركاء" help="العمولة الافتراضية، مدة النضج قبل اعتماد العمولة، وأولوية الإسناد عند تعارض الأكواد." />}
     </>
   );
 }

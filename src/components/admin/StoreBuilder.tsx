@@ -104,6 +104,7 @@ export function StoreBuilder({ state, sections, canPublish, published, media, bo
             </div>
             <label className="sb-f"><span>بالعربية</span><input className="input" maxLength={160} value={L.announcement.ar} placeholder="خليه خاوي: «توصيل… · الدفع عند الاستلام · عطور أصلية 100%»" onChange={(e) => change((l) => { l.announcement.ar = e.target.value; return l; })} /></label>
             <label className="sb-f"><span>بالفرنسية</span><input className="input" dir="ltr" maxLength={160} value={L.announcement.fr} placeholder="Vide : texte automatique" onChange={(e) => change((l) => { l.announcement.fr = e.target.value; return l; })} /></label>
+            <label className="sb-f"><span>بالإنجليزية</span><input className="input" dir="ltr" maxLength={160} value={L.announcement.en} placeholder="Empty: automatic text" onChange={(e) => change((l) => { l.announcement.en = e.target.value; return l; })} /></label>
           </section>
 
           <section className="sb-card sb-pub">

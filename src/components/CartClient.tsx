@@ -1,7 +1,7 @@
 'use client';
 import { imgSet } from '@/lib/img';
 import { withLang } from '@/lib/seo';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { track } from './Tracker';
 import Link from '@/components/LLink';
 import { useRouter } from 'next/navigation';
@@ -30,7 +30,15 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
   const [usePts, setUsePts] = useState(false);
   const [giftSku, setGiftSku] = useState<number | null>(null);
   useEffect(() => { if (profile) api<any>('GET', 'me/rewards').then(setRw).catch(() => setRw(null)); }, [profile]);
-  async function refresh(c = city, m = method, p = usePts) { setCart(await api('GET', 'cart', { city: c || undefined, deliveryMethod: m, pointsToRedeem: p && rw?.points?.usable ? rw.points.usable : undefined })); }
+  // the latest request wins: on a slow line an older answer must not put back an old total
+  const seq = useRef(0);
+  async function refresh(c = city, m = method, p = usePts) {
+    const n = ++seq.current;
+    try {
+      const next = await api('GET', 'cart', { city: c || undefined, deliveryMethod: m, pointsToRedeem: p && rw?.points?.usable ? rw.points.usable : undefined });
+      if (n === seq.current) setCart(next);
+    } catch (e: any) { if (n === seq.current) setErr(e.message); }
+  }
   async function setQty(skuId: number, qty: number, flashCampaignId: number | null) {
     setErr(null);
     try { await api('POST', 'cart/line', { skuId, qty, flashCampaignId }); await refresh(); router.refresh(); } catch (e: any) { setErr(e.message); }
@@ -44,7 +52,15 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
     const f = new FormData(e.currentTarget);
     const branchId = method === 'pickup' ? Number(f.get('store')) : webBranchId;
     try {
+      // a code typed without pressing «apply» still counts
+      const typed = { couponCode: codes.couponCode.trim() || null, referralCode: codes.referralCode.trim() || null };
+      if (typed.couponCode !== (cart.codes?.coupon ?? null) || typed.referralCode !== (cart.codes?.referral ?? null)) {
+        await api('POST', 'cart/codes', typed);
+        setCart((x: any) => ({ ...x, codes: { ...x.codes, coupon: typed.couponCode, referral: typed.referralCode } }));
+      }
       const r = await api('POST', 'checkout', {
+        // the total on screen: a higher one is shown first and needs a second press
+        acceptedTotalMinor: cart.pricing?.shippingKnown ? cart.pricing.totalMinor : undefined,
         branchId, idempotencyKey: key, deliveryMethod: method, paymentMethod: method === 'pickup' ? 'store_pickup' : 'cod',
         contact: { name: f.get('name'), phone: f.get('phone'), email: f.get('email') || '' },
         address: method === 'delivery' ? { city, district: f.get('district') || undefined, line1: f.get('line1'), instructions: f.get('instructions') || undefined } : null,
@@ -52,7 +68,10 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
         pointsToRedeem: usePts && rw?.points?.usable ? rw.points.usable : undefined, sixthGiftSkuId: giftSku ?? undefined,
       });
       router.push(withLang(`/order/${r.trackingToken}`, lang)); router.refresh();
-    } catch (e: any) { setErr(e.details?.map?.((x: any) => `${({ 'contact.name': d.name, 'contact.phone': d.phone, 'contact.email': d.email, 'address.city': d.city, 'address.line1': d.address, 'address.district': d.district } as Record<string, string>)[x.path] ?? x.path}: ${x.message}`).join(' · ') || e.message); setBusy(false); }
+    } catch (e: any) {
+      if (e.code === 'price_changed' && e.details?.pricing) setCart((x: any) => ({ ...x, pricing: e.details.pricing }));
+      setErr(e.details?.map?.((x: any) => `${({ 'contact.name': d.name, 'contact.phone': d.phone, 'contact.email': d.email, 'address.city': d.city, 'address.line1': d.address, 'address.district': d.district } as Record<string, string>)[x.path] ?? x.path}: ${x.message}`).join(' · ') || e.message); setBusy(false);
+    }
   }
 
   if (!cart?.items?.length) return (
@@ -110,7 +129,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
             {stores.length > 0 && <button type="button" className="chip" aria-pressed={method === 'pickup'} onClick={() => { setMethod('pickup'); refresh(city, 'pickup'); }}>{d.pickup}</button>}
           </div>
           <label className="field">{d.name}<input className="input" name="name" required minLength={2} autoComplete="name" defaultValue={profile?.name ?? ''} /></label>
-          <label className="field">{d.phone}<input className="input" name="phone" required inputMode="tel" autoComplete="tel" placeholder="06 XX XX XX XX" defaultValue={profile?.phone_e164 ?? ''} dir="ltr" /></label>
+          <label className="field">{d.phone}<input className="input" name="phone" type="tel" required inputMode="tel" autoComplete="tel" placeholder="06 XX XX XX XX" defaultValue={profile?.phone_e164 ?? ''} dir="ltr" /></label>
           <label className="field">{d.email}<input className="input" name="email" type="email" autoComplete="email" defaultValue={profile?.email ?? ''} dir="ltr" /></label>
           {method === 'delivery' ? (
             <>

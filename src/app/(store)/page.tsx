@@ -1,3 +1,4 @@
+import { waNumber } from '@/lib/wa';
 import { BrandStrips } from '@/components/BrandStrips';
 import { BrandShelf } from '@/components/BrandShelf';
 import { BrandNoir } from '@/components/BrandNoir';
@@ -55,9 +56,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 async function homeLd(lang: 'ar' | 'fr' | 'en') {
   const store = await getConfig(getSql(), 'store');
   const base = process.env.APP_URL ?? (store.domain ? `https://${store.domain}` : '');
+  const wa = waNumber(store.contact?.whatsapp), tel = wa ? `+${wa}` : null; // only the number the owner saved
   const sameAs = Object.values(store.socials ?? {}).filter((v) => typeof v === 'string' && /^https?:/.test(v as string));
   return [
-    { '@context': 'https://schema.org', '@type': ['Organization', 'OnlineStore'], '@id': `${base}/#organization`, name: store.name, url: base + withLang('/', lang), logo: `${base}/brand/arzen-logo.png`, ...(sameAs.length ? { sameAs } : {}),
+    { '@context': 'https://schema.org', '@type': ['Organization', 'OnlineStore'], '@id': `${base}/#organization`, name: store.name, url: base + withLang('/', lang), logo: `${base}/brand/arzen-logo.png`, ...(sameAs.length ? { sameAs } : {}), ...(tel ? { telephone: tel, contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: tel, areaServed: 'MA', availableLanguage: ['ar', 'fr'] } } : {}),
       areaServed: { '@type': 'Country', name: 'Morocco' }, currenciesAccepted: 'MAD', paymentAccepted: lang === 'ar' ? 'الدفع عند الاستلام' : lang === 'fr' ? 'Paiement à la livraison' : 'Cash on delivery' },
     { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${base}${withLang('/', lang)}#website`, name: store.name, alternateName: 'ARZEN', url: base + withLang('/', lang), inLanguage: lang, publisher: { '@id': `${base}/#organization` },
       potentialAction: { '@type': 'SearchAction', target: `${base}${withLang('/shop', lang)}?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },

@@ -10,6 +10,8 @@ import { lang as getLang, customerContext } from '@/server/http/context';
 import { t } from '@/lib/i18n';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductBuy } from '@/components/ProductBuy';
+import { WhatsAppLink } from '@/components/WhatsApp';
+import { getConfig } from '@/server/core/config';
 import { ShareButton } from '@/components/ShareButton';
 import { ProductCard } from '@/components/ProductCard';
 import { similarProducts } from '@/server/scent/service';
@@ -54,7 +56,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   // too few perfumes with declared notes in common: the house's other perfumes instead, the closest first
   const others = similar.length > 1 ? [] : (await catalog.listProducts(getSql(), { brand: p.brandSlug, inStock: true, sort: 'best' })).items
     .filter((x) => x.id !== p.id).sort((a, b) => Number(b.gender === p.gender) + Number(b.productType === p.productType) - Number(a.gender === p.gender) - Number(a.productType === p.productType)).slice(0, 4);
-  const [delivery, pages, live] = await Promise.all([publicDeliveryInfo(getSql()), publishedPages(getSql()), liveCategories(getSql())]);
+  const [delivery, pages, live, store] = await Promise.all([publicDeliveryInfo(getSql()), publishedPages(getSql()), liveCategories(getSql()), getConfig(getSql(), 'store')]);
   // the category pages this product is on
   const cats = live.filter((c) => { const q = categoryQuery(c.filter); return (q.gender && q.gender === p.gender) || (q.type && q.type === p.productType); });
   // the back-in-stock alert needs a signed-in customer, and nobody can sign in before SMS or WhatsApp is connected
@@ -116,6 +118,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           {offers.map((o) => <Link key={o.id} href="/build" className="pdp-bundle">
             <span><b>{!ar && /[\u0600-\u06FF]/.test(o.name) ? (lang === 'en' ? 'Bundle offer' : 'Offre coffret') : o.name}</b><small>{o.tiers.map((t) => ar ? `${t.minQty} عطور: خصم ${t.pct}%` : (lang === 'en' ? `${t.minQty} perfumes −${t.pct}%` : `${t.minQty} parfums −${t.pct}%`)).join(' · ')}</small></span>
             <em>{ar ? 'صاوب الباقة ←' : (lang === 'en' ? 'Build →' : 'Composer →')}</em></Link>)}
+          <WhatsAppLink number={store.contact?.whatsapp} lang={lang} about={`${fullName(p)}\n${url}`} />
           <ShareButton title={p.nameLatin} path={`/p/${p.slug}`} lang={lang} />
           <ul className="m-pdp-usp">
             <li>{lang === 'ar' ? 'الدفع عند الاستلام' : (lang === 'en' ? 'Cash on delivery' : 'Paiement à la livraison')}</li>

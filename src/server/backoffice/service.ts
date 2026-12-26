@@ -20,22 +20,22 @@ export async function orderDetail(sql: Sql, actor: Actor, orderId: number) {
   const [o] = await sql`SELECT o.*, b.name_ar AS branch FROM orders o JOIN branches b ON b.id = o.branch_id WHERE o.id = ${orderId}`;
   if (!o || !orders.canSeeOrder(actor, { branch_id: o.branch_id, customer_id: o.customer_id })) throw notFound('الطلب');
   const pii = can(actor, 'customers.view_pii');
-  const lines = await sql`SELECT ol.id, ol.sku_id, s.code, s.barcode, COALESCE(p.name_latin, s.name_fr, s.code) AS name, ol.qty, ol.unit_price_minor, ol.discount_minor, ol.line_total_minor, ol.kind, ol.flash_campaign_id,
+  const lines = await sql`SELECT ol.id, ol.sku_id, s.code, s.barcode, COALESCE(p.name_latin, s.name_fr, s.code) AS name, ol.qty, ol.unit_price_minor, ol.discount_minor, ol.line_total_minor, ol.qty_returned, ol.kind, ol.flash_campaign_id,
       ${can(actor, 'catalog.cost.view')} AS show_cost, CASE WHEN ${can(actor, 'catalog.cost.view')} THEN ol.unit_cost_minor END AS unit_cost_minor
     FROM order_lines ol JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE ol.order_id = ${orderId} ORDER BY ol.id`;
   const history = await sql`SELECT h.from_status, h.to_status, h.reason, h.at, u.name AS by FROM order_status_history h LEFT JOIN users u ON u.id = h.user_id WHERE h.order_id = ${orderId} ORDER BY h.at, h.id`;
   const notes = await sql`SELECT n.kind, n.body, n.at, u.name AS by FROM order_notes n LEFT JOIN users u ON u.id = n.user_id WHERE n.order_id = ${orderId} ORDER BY n.at DESC`;
   const shipments = await sql`SELECT id, carrier, tracking_number, status, cod_amount_minor, shipping_cost_minor, attempts, failure_reason FROM shipments WHERE order_id = ${orderId} ORDER BY id`;
   const payments = await sql`SELECT method, status, amount_minor, reference, created_at FROM payments WHERE order_id = ${orderId} ORDER BY id`;
-  const [cust] = o.customer_id ? await sql`SELECT id, name, phone_e164, city, tier FROM customers WHERE id = ${o.customer_id}` : [];
+  const [cust] = o.customer_id ? await sql`SELECT id, name, phone_e164, email, city, tier FROM customers WHERE id = ${o.customer_id}` : [];
   const [prior] = o.customer_id ? await sql`SELECT COUNT(*) FILTER (WHERE status = 'refused') AS refused, COUNT(*) AS total FROM orders WHERE customer_id = ${o.customer_id} AND id <> ${orderId}` : [{ refused: 0, total: 0 }];
   const contact = o.contact ?? {};
   return {
     id: Number(o.id), number: o.number, status: o.status, channel: o.channel, branch: o.branch, branchId: Number(o.branch_id), createdAt: o.created_at, paymentMethod: o.payment_method, paymentStatus: o.payment_status,
     deliveryMethod: o.delivery_method, totals: { subtotal: Number(o.subtotal_minor), discount: Number(o.discount_minor), shipping: Number(o.shipping_minor), total: Number(o.total_minor), credit: Number(o.credit_used_minor ?? 0) },
-    contact: { name: contact.name, phone: pii ? contact.phone : maskPhone(contact.phone) }, address: o.address, gift: o.gift, attribution: o.attribution,
+    contact: { name: contact.name, phone: pii ? contact.phone : maskPhone(contact.phone), full: pii, email: pii ? contact.email ?? cust?.email ?? null : null }, address: o.address, gift: o.gift, attribution: o.attribution,
     customer: cust ? { id: Number(cust.id), name: cust.name, phone: pii ? cust.phone_e164 : maskPhone(cust.phone_e164), city: cust.city, tier: cust.tier, priorOrders: Number(prior.total), priorRefusals: Number(prior.refused) } : null,
-    lines: lines.map((l) => ({ id: Number(l.id), skuId: Number(l.sku_id), code: l.code, barcode: l.barcode, name: l.name, qty: l.qty, unit: Number(l.unit_price_minor), discount: Number(l.discount_minor), total: Number(l.line_total_minor), kind: l.kind, flash: !!l.flash_campaign_id, unitCost: l.unit_cost_minor != null ? Number(l.unit_cost_minor) : null })),
+    lines: lines.map((l) => ({ id: Number(l.id), skuId: Number(l.sku_id), code: l.code, barcode: l.barcode, name: l.name, qty: l.qty, back: Number(l.qty_returned ?? 0), unit: Number(l.unit_price_minor), discount: Number(l.discount_minor), total: Number(l.line_total_minor), kind: l.kind, flash: !!l.flash_campaign_id, unitCost: l.unit_cost_minor != null ? Number(l.unit_cost_minor) : null })),
     history, notes, shipments, payments,
   };
 }

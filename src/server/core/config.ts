@@ -14,7 +14,7 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
     fonts: { arabic: 'Tajawal', latin: 'Cormorant Garamond', headingArabic: 'Tajawal' }, radius: 14, spacing: 1, card: 'soft', grid: 'editorial',
     announcement: null, logo_media_id: null },
   // the store's home page: which sections show and in what order, and the announcement bar (empty text = the automatic one)
-  storefront_home: { sections: [] as { key: string; on: boolean }[], announcement: { on: true, ar: '', fr: '' } },
+  storefront_home: { sections: [] as { key: string; on: boolean }[], announcement: { on: true, ar: '', fr: '', en: '' } },
   // codes given by Google Search Console and Bing Webmaster Tools to prove who owns the site
   search_verification: { google: '', bing: '' },
   // the gift section's words, look and what shows (ADR-123); its amounts live in loyalty and referral

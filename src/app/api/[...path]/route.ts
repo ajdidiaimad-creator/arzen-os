@@ -6,7 +6,7 @@ import { AppError } from '@/server/core/errors';
 import { guestActor } from '@/server/core/actor';
 import { resolveSession, verifyCsrf } from '@/server/auth/service';
 import { rateLimitDurable } from '@/server/core/util';
-import { errorMessage, langOf, localize } from '@/lib/server-messages';
+import { errorMessage, inputMessage, langOf, localize } from '@/lib/server-messages';
 import { ROUTES, type Ctx } from '@/server/http/routes';
 
 export const dynamic = 'force-dynamic';
@@ -60,7 +60,7 @@ async function handle(req: NextRequest, method: 'GET' | 'POST', path: string[]) 
     res.headers.set('Cache-Control', 'no-store');
     return res;
   } catch (e: any) {
-    if (e instanceof ZodError) return NextResponse.json({ ok: false, error: { code: 'invalid_input', message: say('بيانات غير صالحة'), details: e.issues.map((i) => ({ path: i.path.join('.'), message: lang === 'ar' ? i.message : lang === 'fr' ? 'valeur non valide' : 'not valid' })) } }, { status: 422 });
+    if (e instanceof ZodError) return NextResponse.json({ ok: false, error: { code: 'invalid_input', message: say('بيانات غير صالحة'), details: e.issues.map((i) => ({ path: i.path.join('.'), message: inputMessage(i, lang) })) } }, { status: 422 });
     if (e instanceof AppError) return NextResponse.json({ ok: false, error: { code: e.code, message: say(e.message), details: e.details } }, { status: e.status });
     console.error('[api]', key, e);
     return NextResponse.json({ ok: false, error: { code: 'server_error', message: say('حدث خطأ غير متوقع — لم يتم حفظ أي تغيير') } }, { status: 500 });

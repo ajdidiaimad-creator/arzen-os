@@ -19,9 +19,9 @@ export default async function Loyalty({ searchParams }: { searchParams: Promise<
       {tab === 'referrals' && <Referrals sql={sql} />}
       {tab === 'rules' && (
         <>
-          <ConfigBlock sql={sql} k="loyalty" title="النقاط وبطاقة 5+1 والمستويات" help="كل القيم فارغة (null) حتى تحددها أنت — لا قيم مفترضة. البطاقة: الطلب السادس يستحق هدية إذا تجاوز الحد المحدد بعد الخصومات وقبل التوصيل." />
+          <ConfigBlock sql={sql} k="loyalty" title="النقاط وبطاقة 5+1 والمستويات" help="كل القيم خاوية حتى تحددها أنت — لا قيم مفترضة. البطاقة: الطلب السادس يستحق هدية إذا تجاوز الحد المحدد بعد الخصومات وقبل التوصيل." />
           <ConfigBlock sql={sql} k="referral" title="برنامج الإحالة" help="خصم الصديق ومكافأة المُحيل وحدّ الطلب والميزانية. المكافأة تُمنح بعد انتهاء مدة الإرجاع فقط." />
-          <ConfigBlock sql={sql} k="discovery" title="صندوق الاكتشاف" help="box_sku_id: رقم SKU الصندوق، slots: عدد العينات، credit: قيمة الرصيد الذي يُستعمل عند شراء الزجاجة الكاملة." />
+          <ConfigBlock sql={sql} k="discovery" title="صندوق الاكتشاف" help="صندوق العينات: رقم SKU ديالو، عدد العينات، والرصيد اللي كيتستعمل عند شراء الزجاجة الكاملة." />
         </>
       )}
     </>

@@ -9,6 +9,7 @@ import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
 import { can } from '../core/actor';
 import { forbidden, invalid } from '../core/errors';
+import { docNumber } from '../core/util';
 import { saveConfigDraft, publishConfig, rollbackConfig, getConfig, CONFIG_DEFAULTS } from '../core/config';
 import * as auth from '../auth/service';
 import * as store from '../storefront/service';
@@ -112,7 +113,7 @@ export const ROUTES: Record<string, Route> = {
     branchId: id, contact: z.object({ name: z.string().min(2).max(80), phone, email: z.string().email().optional().or(z.literal('')) }),
     address: z.object({ city: z.string().min(2).max(60), district: z.string().max(80).optional(), line1: z.string().min(3).max(200), instructions: z.string().max(300).optional() }).nullish(),
     deliveryMethod: z.enum(['delivery', 'pickup']), paymentMethod: z.enum(['cod', 'store_pickup']), consent: z.object({ whatsapp: z.boolean().optional(), sms: z.boolean().optional(), email: z.boolean().optional() }).optional(),
-    pointsToRedeem: z.coerce.number().int().min(0).optional(), sixthGiftSkuId: id.nullish(), idempotencyKey: z.string().min(8).max(80) }),
+    acceptedTotalMinor: minor.optional(), pointsToRedeem: z.coerce.number().int().min(0).optional(), sixthGiftSkuId: id.nullish(), idempotencyKey: z.string().min(8).max(80) }),
     run: async (c, b) => {
       if (!c.cart) throw invalid('empty_cart', 'السلة فارغة');
       // points and the stamp gift are spent only by the signed-in owner of the phone on the order, never by typing someone's number
@@ -257,6 +258,8 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/brands': { who: 'staff', schema: z.object({ id: id.optional(), nameAr: z.string().min(2), nameFr: z.string().min(2), nameLatin: z.string().min(2), descriptionAr: z.string().max(2000).optional(), descriptionFr: z.string().max(2000).optional(), published: z.boolean().optional() }), run: (c, b) => catalog.upsertBrand(c.sql, c.staff, b as any) },
   'POST admin/collections': { who: 'staff', schema: z.object({ id: id.optional(), brandId: id, nameAr: z.string().min(2), nameFr: z.string().min(2) }), run: (c, b) => catalog.upsertCollection(c.sql, c.staff, b as any) },
   'POST admin/products/status': { who: 'staff', schema: z.object({ productId: id, status: z.enum(['draft', 'review', 'published', 'archived']) }), run: (c, b) => catalog.setProductStatus(c.sql, c.staff, b.productId, b.status) },
+  'POST admin/products/media/first': { who: 'staff', schema: z.object({ productId: id, mediaId: id }), run: (c, b) => catalog.setFirstMedia(c.sql, c.staff, b.productId, b.mediaId) },
+  'POST admin/products/media/remove': { who: 'staff', schema: z.object({ productId: id, mediaId: id }), run: (c, b) => catalog.detachMedia(c.sql, c.staff, b.productId, b.mediaId) },
   'POST admin/products/media': { who: 'staff', schema: z.object({ productId: id, mediaId: id }), run: (c, b) => attachPhoto(c.sql, c.staff, b.productId, b.mediaId) },
   'POST admin/skus/price': { who: 'staff', schema: z.object({ skuId: id, priceMinor: minor.nullable(), compareAtMinor: minor.nullable(), reason: z.string().min(3).max(200) }), run: (c, b) => catalog.changePrice(c.sql, c.staff, b.skuId, b.priceMinor, b.compareAtMinor, b.reason) },
   'POST admin/catalog/import': { who: 'staff', schema: z.object({ csv: z.string().min(10).max(5_000_000), mode: z.enum(['preview', 'commit']) }), run: (c, b) => catalog.importCatalog(c.sql, c.staff, b.csv, b.mode) },
@@ -336,9 +339,9 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/expenses/approve': { who: 'staff', schema: z.object({ id }), run: (c, b) => finance.approveExpense(c.sql, c.staff, b.id) },
   'POST admin/expenses/pay': { who: 'staff', schema: z.object({ id, account: z.enum(['cash', 'bank']) }), run: (c, b) => finance.payExpense(c.sql, c.staff, b.id, b.account) },
   'GET admin/reports/export': { who: 'staff', schema: z.object({ kpi: z.string(), from: date.optional(), to: date.optional(), account: z.string().optional() }), run: (c, b) => { const { kpi, ...params } = b; return reports.exportReport(c.sql, c.staff, kpi, params); } },
-  'POST admin/cod/settle': { who: 'staff', schema: z.object({ carrier: z.string(), reference: z.string().min(2), receivedAt: date, receivedMinor: minor, lines: z.array(z.object({ trackingNumber: z.string(), receivedMinor: minor, feeMinor: minor.optional() })).optional(), linesCsv: z.string().max(500_000).optional() })
+  'POST admin/cod/settle': { who: 'staff', schema: z.object({ carrier: z.string(), reference: z.string().min(2), receivedAt: date, receivedMinor: minor, lines: z.array(z.object({ trackingNumber: z.string(), collectedMinor: minor, feeMinor: minor.default(0), diffReason: z.string().max(200).optional() })).optional(), linesCsv: z.string().max(500_000).optional() })
       .transform((b) => ({ ...b, lines: b.lines?.length ? b.lines : parseSettlementCsv(b.linesCsv ?? '') })).refine((b) => b.lines.length > 0, 'أضف سطرًا واحدًا على الأقل'),
-    run: (c, b) => shipping.recordCodSettlement(c.sql, c.staff, { carrier: b.carrier, reference: b.reference, receivedAt: b.receivedAt, receivedMinor: b.receivedMinor, lines: b.lines } as any) },
+    run: (c, b) => shipping.recordCodSettlement(c.sql, c.staff, { carrier: b.carrier, reference: b.reference, receivedAt: b.receivedAt, receivedMinor: b.receivedMinor, lines: b.lines }) },
 
   // ======================= staff & partners =======================
   'POST admin/staff': { who: 'staff', schema: z.object({ email: z.string().email(), name: z.string().min(2), password: z.string().min(12), roles: z.array(z.object({ role: z.string(), branchId: id.nullish() })).optional(),
@@ -403,6 +406,8 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/partners/status': { who: 'staff', schema: z.object({ partnerId: id, status: z.enum(['active', 'suspended', 'rejected']), reason: z.string().min(3) }), run: (c, b) => partners.setStatus(c.sql, c.staff, b.partnerId, b.status, b.reason) },
   'POST admin/payouts/approve': { who: 'staff', schema: z.object({ payoutId: id, proofReference: z.string().min(3).max(120) }), run: (c, b) => referral.approvePayout(c.sql, c.staff, b.payoutId, b.proofReference) },
   'POST partner/payout': { who: 'staff', schema: z.object({ amountMinor: minor }), run: (c, b) => { if (!c.staff.partnerId) throw forbidden(); return referral.requestPayout(c.sql, c.staff, c.staff.partnerId, b.amountMinor); } },
+  'POST admin/inventory/inspect': { who: 'staff', schema: z.object({ branchId: id, skuId: id, qty: z.coerce.number().int().min(1), disposition: z.enum(['restock', 'destroy']), reason: z.string().min(3).max(300) }),
+    run: (c, b) => orders.inspectQuarantine(c.sql, c.staff, { ...b, refType: 'inspection', refId: docNumber('INS') }) },
   'POST admin/inventory/transfer/send': { who: 'staff', schema: z.object({ id }), run: (c, b) => inv.sendTransfer(c.sql, c.staff, b.id) },
   'POST admin/inventory/transfer/receive': { who: 'staff', schema: z.object({ id }), run: (c, b) => inv.receiveTransfer(c.sql, c.staff, b.id) },
   'POST admin/inventory/count/submit': { who: 'staff', schema: z.object({ id, lines: z.array(z.object({ sku_id: id, location_id: id, counted: z.coerce.number().min(0), reason: z.string().max(200).optional() })).min(1) }), run: (c, b) => inv.submitCount(c.sql, c.staff, b.id, b.lines) },
@@ -486,12 +491,12 @@ export const ROUTES: Record<string, Route> = {
   'GET pos/receipt': { who: 'staff', schema: z.object({ orderId: id }), run: async (c, b) => { const r = await pos.receipt(c.sql, c.staff, b.orderId); return { receipt: r, text: pos.receiptText(r) }; } },
 };
 
-/** Carrier statement lines typed as "tracking,received MAD,fee MAD" — one per line. */
-function parseSettlementCsv(csv: string) {
+/** Carrier statement lines typed as "tracking,received MAD,fee MAD,reason of a difference" — one per line; the reason only when the amount is not the order's. */
+export function parseSettlementCsv(csv: string) {
   return csv.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !/^tracking/i.test(l)).map((l) => {
-    const [trackingNumber, rec, fee] = l.split(/[,;\t]/).map((x) => x.trim());
+    const [trackingNumber, rec, fee, ...why] = l.split(/[,;\t]/).map((x) => x.trim());
     const toMinor = (v?: string) => (v ? Math.round(Number(v.replace(',', '.')) * 100) : 0);
-    if (!trackingNumber || !Number.isFinite(toMinor(rec))) throw invalid('bad_line', `سطر غير صالح: ${l}`);
-    return { trackingNumber, receivedMinor: toMinor(rec), feeMinor: toMinor(fee) };
+    if (!trackingNumber || !Number.isFinite(toMinor(rec)) || !Number.isFinite(toMinor(fee))) throw invalid('bad_line', `سطر غير صالح: ${l}`);
+    return { trackingNumber, collectedMinor: toMinor(rec), feeMinor: toMinor(fee), diffReason: why.join(', ') || undefined };
   });
 }

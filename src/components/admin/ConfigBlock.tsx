@@ -1,6 +1,8 @@
 import type { Sql } from '@/server/core/db';
 import { getConfig } from '@/server/core/config';
+import { CFG_HIDDEN } from '@/lib/config-labels';
 import { Act, Btn } from './Act';
+import { ConfigForm } from './ConfigForm';
 import { Table, dt } from './ui';
 
 /** Owner-editable settings block: edit as draft → publish with a reason → full version history with one-click rollback.
@@ -14,10 +16,8 @@ export async function ConfigBlock({ sql, k, title, help }: { sql: Sql; k: string
     <div className="panel" id={`cfg-${k}`} style={{ marginBottom: 16 }}>
       <h3 style={{ marginTop: 0 }}>{title} <small className="muted" dir="ltr">({k})</small></h3>
       {help && <p className="muted">{help}</p>}
-      <Act route="admin/config/draft" fixed={{ key: k }} label="حفظ كمسودة" kind="outline" fields={[
-        { name: 'data', label: draft ? 'المسودة الحالية (غير منشورة)' : 'القيم الحالية المنشورة', type: 'json', def: draft?.data ?? current },
-        { name: 'reason', label: 'سبب التعديل' },
-      ]} />
+      {/* a draft saved with only some of the values keeps the published ones for the rest */}
+      <ConfigForm k={k} data={{ ...current, ...(draft?.data ?? {}) }} hidden={CFG_HIDDEN[k]} isDraft={!!draft} />
       {draft && <div style={{ marginTop: 8 }}><Act route="admin/config/publish" fixed={{ key: k }} label="نشر المسودة" confirm="سيُطبّق فورًا على المتجر ونقطة البيع" fields={[{ name: 'reason', label: 'سبب النشر', required: true }]} inline /></div>}
       <details style={{ marginTop: 8 }}>
         <summary className="muted">سجل النسخ ({versions.length})</summary>
