@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { getSql, tx } from '../src/server/core/db';
 import { rateLimitDurable } from '../src/server/core/util';
 import { systemActor } from '../src/server/core/actor';
-import { readWish } from '../src/server/ai/shop';
 import * as inv from '../src/server/inventory/service';
 import { loadStaffActor } from '../src/server/core/actor';
 import { publicDeliveryInfo, upsertZone } from '../src/server/shipping/service';
@@ -44,16 +43,6 @@ describe('live store check', () => {
     expect(parts[0].unitCostMinor).toBe(12000);
     await expect(tx((t) => inv.setMissingCost(t, owner, { skuId, unitCostMinor: 500 }))).rejects.toThrow();
     await expect(tx((t) => inv.setMissingCost(t, { ...owner, permissions: new Set() } as any, { skuId, unitCostMinor: 500 }))).rejects.toThrow();
-  });
-
-  it('«اسألنا» understands its own example questions without an AI key', async () => {
-    await sql`UPDATE brands SET published = true WHERE slug IN ('ibraq', 'assaf')`;
-    expect(await readWish(sql, 'بغيت عطر رجالي فخم تحت 500 درهم')).toEqual({ gender: 'men', maxPrice: 50000, brands: [] });
-    expect((await readWish(sql, 'عطر هدية لمراتي')).gender).toBe('women');
-    expect((await readWish(sql, 'A gift idea for her')).gender).toBe('women');
-    expect((await readWish(sql, 'Un parfum homme intense < 500 DH')).maxPrice).toBe(50000);
-    expect((await readWish(sql, 'شنو الفرق بين إبراق وعساف؟')).brands.sort()).toEqual(['assaf', 'ibraq']);
-    expect(await readWish(sql, 'oud 100ml')).toEqual({ gender: undefined, maxPrice: undefined, brands: [] });
   });
 
   it('the till lists registers of the online branch too', () => {

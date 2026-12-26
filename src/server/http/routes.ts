@@ -179,7 +179,7 @@ export const ROUTES: Record<string, Route> = {
     run: (c, b) => analytics.record(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
   'POST vitals': { who: 'public', schema: z.object({ path: z.string().max(200), metric: z.enum(['LCP', 'INP', 'CLS', 'TTFB', 'FCP']), value: z.number(), device: z.string().max(20).optional() }),
     run: (c, b) => analytics.vital(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
-  'POST assistant/chat': { who: 'public', schema: z.object({ message: z.string().min(1).max(600), history: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(2000) })).max(20).default([]), lang: z.enum(['ar', 'fr', 'en']).default('ar') }),
+  'POST assistant/chat': { who: 'public', schema: z.object({ message: z.string().min(1).max(600), history: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(2000), products: z.array(z.string().max(160)).max(8).optional() })).max(20).default([]), lang: z.enum(['ar', 'fr', 'en']).default('ar') }),
     run: (c, b) => shop.chat(c.sql, { ...b, sessionKey: c.cookie('arzen_sid') ?? c.ip }) },
   'POST assistant/handover': { who: 'public', schema: z.object({ phone: z.string().min(9).max(20), name: z.string().max(80).optional(), reason: z.string().max(200).optional(), transcript: z.array(z.object({ role: z.string().max(12), text: z.string().max(2000) })).max(30) }),
     run: (c, b) => shop.handover(c.sql, { ...b, sessionKey: c.cookie('arzen_sid') ?? c.ip }) },

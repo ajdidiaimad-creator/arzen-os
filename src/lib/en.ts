@@ -29,6 +29,7 @@ const EN: Record<string, string> = {
   'Résineux': 'Resinous', 'Safran': 'Saffron', 'Santal': 'Sandalwood', 'Sauge': 'Sage', 'Soir': 'Evening', 'Soirée': 'Evening', 'Soirée chic': 'Elegant evening',
   'Séduction': 'Seduction', 'Tabac': 'Tobacco', 'Thé': 'Tea', 'Tilleul': 'Linden', 'Tubéreuse': 'Tuberose', 'Tête': 'Top', 'Vanille': 'Vanilla', 'Vert': 'Green',
   'Violette': 'Violet', 'Vétiver': 'Vetiver', 'Ylang-ylang': 'Ylang-ylang', 'Échantillon': 'Sample', 'Énorme': 'Enormous', 'Épices': 'Spices', 'Épicé': 'Spicy', 'Été': 'Summer',
+  'Baume chaud': 'Warm balsam', 'Bois de cachemire': 'Cashmere wood', 'Brise fraîche': 'Fresh breeze', 'Coriandre': 'Coriander', 'Feuilles vertes': 'Green leaves', 'Fleur de tiaré': 'Tiare flower',
 };
 
 /** French label → English when the visitor reads in English; any other language gets the label unchanged. */

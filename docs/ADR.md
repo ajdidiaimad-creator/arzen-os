@@ -732,3 +732,12 @@ Owner: the store should come up when someone asks about the perfumes it sells, a
 - Sold-out perfumes keep their page: OutOfStock in the structured data and feeds, «(sold out)» in llms.txt, and the house's answers say how many are in stock today.
 - Notes saved in English («rosemary», «cherry»…) are shown in the page's language.
 - Google Merchant Center does not list Morocco for free listings (checked 2026-12), so the feeds wait; they also fit Meta's catalogue.
+
+## ADR-127 — «اسألنا» answers from the shop's own rules, without an AI key
+Owner: «راجع اسالنا لانها كلها مشاكل مو شغالة منطقية». Without a key it searched the whole sentence as a product name, so delivery, returns, decants, gifts and Darija in Latin letters ended in «ما لقيتش عطر مطابق».
+- `src/lib/ask` is a pure function: sentence, talk so far and today's facts in; answer, perfumes, links and next questions out. `src/server/ai/ask-data.ts` reads the facts for every question: prices with today's offer, stock, decants, delivery zones, payment, the owner's returns page and contact settings.
+- Only what can be bought is recommended. A named perfume that is sold out is said to be sold out, with close ones in stock. A condition that nothing meets is named, never dropped silently.
+- What the shop has not documented (hours of wear, alcohol, an address, the notes of another house's perfume) is answered with «we don't have that» and the real contact. A perfume without a stated gender is shown as such.
+- Similar to a known perfume: only from the references the owner enters in the scent-twin pages.
+- With a key, only a choice of perfume or an unclear question goes to the model, which also gets the answer above; facts and complaints stay with the rules.
+- On phones the chat fills the screen above the keyboard. The talk is kept in the tab while a perfume is opened.
