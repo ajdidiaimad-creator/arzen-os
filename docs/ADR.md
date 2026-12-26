@@ -701,3 +701,6 @@ Owner: «الوجهة الرئيسية اريد ان احط فيها عطور ا
 - Owner: «اصلح معاك هذا المشكل شيل الخلفية», on a bottle standing in a white oval inside the print. Cause: cut-outs are found by product address, and the catalogue moved in ADR-114 has other addresses, so none of the 25 perfumes of the live quiz had one and each fell back to its photo.
 - `public/home-quiz/bottles/<address>.webp`: all 25, cut from the shop's own photos with `scripts/home-quiz/cutouts.py`. Emerald Soul Diamond and Ocean Whisper come from `public/cutouts`, because their shop photos show a stand or fruit.
 - The photo fallback is gone: a perfume without a cut-out is not offered by the quiz. A new perfume with notes therefore joins once its bottle has been cut and added to that folder. With fewer than three, the plain invitation returns.
+
+## ADR-123 — The perfume of the day is always a published one
+After most of the catalogue was unpublished in one day, the stored picks for the next two days were drafts and «عطر البارح» linked to a missing page. An automatic pick for a coming day is now checked like today's and replaced. A choice of the owner stays stored; while its perfume is a draft the hint for tomorrow is hidden, and on the day itself an automatic pick replaces it. Yesterday's perfume is named only while it is published.
