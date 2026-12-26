@@ -52,13 +52,13 @@ const rowsOf = async (sql: Sql, productId: number): Promise<Row[]> =>
   (await sql`SELECT id, media_id, sort FROM product_media WHERE product_id = ${productId} ORDER BY sort, id`).map((r) => ({ id: Number(r.id), mediaId: Number(r.media_id), sort: Number(r.sort) }));
 
 /**
- * Every product at once. In each: photos on a plain light background are replaced by their white copy; when the first photo is a scene,
+ * Every published product at once; hidden ones are left alone, because nobody has looked at their result. In each: photos on a plain light background are replaced by their white copy; when the first photo is a scene,
  * the first white one takes its place, or the picture prepared for it in `extra` (slug → file). Scenes stay in the product's gallery.
  */
 export async function whitenAll(sql: Sql, actor: Actor, opts: { extra?: Map<string, string>; write?: boolean } = {}) {
   requirePerm(actor, 'catalog.edit');
   const write = opts.write !== false;
-  const products = await sql`SELECT p.id, p.slug, p.name_ar, p.name_latin, p.status FROM products p WHERE NOT p.is_test_fixture AND p.status <> 'archived' AND EXISTS (SELECT 1 FROM product_media pm WHERE pm.product_id = p.id) ORDER BY p.id`;
+  const products = await sql`SELECT p.id, p.slug, p.name_ar, p.name_latin, p.status FROM products p WHERE NOT p.is_test_fixture AND p.status = 'published' AND EXISTS (SELECT 1 FROM product_media pm WHERE pm.product_id = p.id) ORDER BY p.id`;
   const out = { products: products.length, copies: 0, already: 0, newMain: [] as string[], added: [] as string[], stillScene: [] as string[] };
   const isPicture = (m: any) => !m.is_private && String(m.mime).startsWith('image/');
   // the slow part first, a few at a time, so that no row stays locked while pictures are made
