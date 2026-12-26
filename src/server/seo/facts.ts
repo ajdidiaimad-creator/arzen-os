@@ -1,6 +1,8 @@
 /** Facts for search engines and AI assistants, read only from the live catalogue and delivery settings (nothing typed by hand). */
 import { countPerfumes } from '../../lib/i18n';
 import type { Sql } from 'postgres';
+import { noteByKey, shownNote, type Note } from '../../lib/scent';
+import { tr } from '../../lib/en';
 import { cardsFor } from '../catalog/service';
 import { publicDeliveryInfo } from '../shipping/service';
 
@@ -17,7 +19,18 @@ export async function brandFacts(sql: Sql, slug: string) {
   // sold-out perfumes stay on the site, so the texts say how many can be bought today
   const cards = await cardsFor(sql, (await sql`SELECT p.id FROM products p JOIN brands b ON b.id = p.brand_id WHERE b.slug = ${slug} AND p.status = 'published' AND NOT p.is_test_fixture`).map((r) => Number(r.id)));
   const inStock = cards.filter((c: any) => c.skus.some((s: any) => s.kind === 'full' && s.available > 0)).length;
+  const all = await sql`SELECT p.gender, p.product_type, p.notes FROM products p JOIN brands b ON b.id = p.brand_id WHERE b.slug = ${slug} AND p.status = 'published' AND NOT p.is_test_fixture`;
+  const seen = new Map<string, { note: Note; n: number }>();
+  for (const r of all) {
+    const has = new Map<string, Note>();
+    for (const k of ['top', 'heart', 'base', 'key']) for (const x of (r.notes as any)?.[k] ?? []) { const s = shownNote(x); if (!s.key.startsWith('raw:')) has.set(s.key, noteByKey(s.key) ?? s); }
+    for (const [k, note] of has) seen.set(k, { note, n: (seen.get(k)?.n ?? 0) + 1 });
+  }
+  const of = (g: string) => all.filter((r) => r.gender === g && r.product_type !== 'coffret').length;
   return {
+    kinds: { men: of('men'), women: of('women'), unisex: of('unisex'), sets: all.filter((r) => r.product_type === 'coffret').length },
+    /** the notes most of the house's perfumes declare; one perfume alone says nothing about the house */
+    notes: [...seen.values()].filter((x) => x.n > 1).sort((a, b) => b.n - a.n || a.note.key.localeCompare(b.note.key)).slice(0, 5),
     inStock, count: Number(r?.n ?? 0), minMinor: r?.min_p != null ? Number(r.min_p) : null, maxMinor: r?.max_p != null ? Number(r.max_p) : null,
     decants: Number(dc?.n ?? 0), decantFromMinor: dc?.min_p != null ? Number(dc.min_p) : null,
     top: top.map((x: any) => ({ slug: x.slug as string, latin: x.name_latin as string, ar: x.name_ar as string | null })),
@@ -37,7 +50,12 @@ const range = (f: { minMinor: number | null; maxMinor: number | null }, lang: 'a
 export function brandIntro(f: BrandFacts, b: { ar: string; latin: string }, cols: string[], lang: 'ar' | 'fr' | 'en') {
   if (!f.count || f.minMinor == null || f.maxMinor == null) return null;
   const A = lang === 'ar', F = lang === 'fr';
-  const c = cols.length ? (A ? ` المجموعات: ${cols.join('، ')}.` : F ? ` Collections : ${cols.join(', ')}.` : ` Collections: ${cols.join(', ')}.`) : '';
+  const { men, women, unisex, sets } = f.kinds; // said only when every perfume has its kind
+  const parts = (A ? [[men, 'رجالي'], [women, 'نسائي'], [unisex, 'للجنسين'], [sets, 'كوفري']] : F ? [[men, 'pour homme'], [women, 'pour femme'], [unisex, 'mixtes'], [sets, sets > 1 ? 'coffrets' : 'coffret']] : [[men, 'for men'], [women, 'for women'], [unisex, 'unisex'], [sets, sets > 1 ? 'gift sets' : 'gift set']] as [number, string][]).filter(([n]) => n);
+  const kinds = parts.length > 1 && men + women + unisex + sets === f.count ? (A ? ` فيها: ${parts.map(([n, w]) => `${n} ${w}`).join('، ')}.` : F ? ` Au choix : ${parts.map(([n, w]) => `${n} ${w}`).join(', ')}.` : ` The choice: ${parts.map(([n, w]) => `${n} ${w}`).join(', ')}.`) : '';
+  const names = f.notes.map(({ note }) => (A ? note.ar : tr(lang, note.fr).toLowerCase()));
+  const notes = names.length > 2 ? (A ? ` النوتات اللي كتعاود أكثر فعطورها: ${names.join('، ')}.` : F ? ` Les notes qui reviennent le plus : ${names.join(', ')}.` : ` The notes that come up most: ${names.join(', ')}.`) : '';
+  const c = kinds + notes + (cols.length ? (A ? ` المجموعات: ${cols.join('، ')}.` : F ? ` Collections : ${cols.join(', ')}.` : ` Collections: ${cols.join(', ')}.`) : '');
   return A ? `عطور ${b.ar} (${b.latin}) الأصلية بالمغرب: ${countPerfumes(f.count, 'ar')} فـ ARZEN، ${range(f, lang)}.${c}`
     : F ? `Parfums ${b.latin} authentiques au Maroc : ${f.count} parfums chez ARZEN, ${range(f, lang)}.${c}`
     : `Authentic ${b.latin} perfumes in Morocco: ${f.count} perfumes at ARZEN, ${range(f, lang)}.${c}`;
@@ -46,10 +64,12 @@ export function brandIntro(f: BrandFacts, b: { ar: string; latin: string }, cols
 export function brandFaq(f: BrandFacts, b: { ar: string; latin: string }, lang: 'ar' | 'fr' | 'en') {
   const A = lang === 'ar', F = lang === 'fr';
   const name = A ? b.ar : b.latin;
+  const stock = f.inStock >= f.count ? '' : f.inStock ? (A ? ` المتوفر اليوم: ${f.inStock}.` : F ? ` En stock aujourd’hui : ${f.inStock}.` : ` In stock today: ${f.inStock}.`)
+    : A ? ' ما متوفرينش حاليا.' : F ? ' Ils sont épuisés pour le moment.' : ' They are sold out for now.';
   const out: { q: string; a: string }[] = [];
   if (f.count && f.minMinor != null && f.maxMinor != null)
     out.push({ q: A ? `شحال ثمن عطور ${name} فالمغرب؟` : F ? `Quel est le prix des parfums ${name} au Maroc ?` : `How much do ${name} perfumes cost in Morocco?`,
-      a: A ? `فـ ARZEN كاين ${countPerfumes(f.count, 'ar')} من ${name}، القنينة ${range(f, lang)}.${f.inStock < f.count ? ` المتوفر اليوم: ${f.inStock}.` : ''}` : F ? `ARZEN propose ${f.count} parfums ${name}, le flacon ${range(f, lang)}.${f.inStock < f.count ? ` En stock aujourd’hui : ${f.inStock}.` : ''}` : `ARZEN offers ${f.count} ${name} perfumes, ${range(f, lang)} per bottle.${f.inStock < f.count ? ` In stock today: ${f.inStock}.` : ''}` });
+      a: A ? `فـ ARZEN كاين ${countPerfumes(f.count, 'ar')} من ${name}، القنينة ${range(f, lang)}.${stock}` : F ? `ARZEN propose ${f.count} parfums ${name}, le flacon ${range(f, lang)}.${stock}` : `ARZEN offers ${f.count} ${name} perfumes, ${range(f, lang)} per bottle.${stock}` });
   out.push({ q: A ? `فين نشري عطور ${name} الأصلية فالمغرب؟` : F ? `Où acheter les parfums ${name} originaux au Maroc ?` : `Where can I buy original ${name} perfumes in Morocco?`,
     a: A ? `فـ ARZEN PARFUMS، متجر العطور الخليجية الأصلية بالمغرب، أونلاين مع التوصيل لكل المدن.` : F ? `Chez ARZEN PARFUMS, la boutique de parfums du Golfe authentiques au Maroc, en ligne avec livraison partout.` : `At ARZEN PARFUMS, the authentic Gulf perfume shop in Morocco, online with delivery everywhere.` });
   if (f.decants && f.decantFromMinor != null)

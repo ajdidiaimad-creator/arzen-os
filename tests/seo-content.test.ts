@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CATEGORIES, categoryDescription, categoryFaq, categoryIntro } from '@/lib/categories';
 import { movedTo, shopHref } from '@/lib/old-urls';
-import { productAlt, productDescription, productTitle } from '@/lib/product-text';
+import { catalogueText, ownDescription, productAlt, productDescription, productTitle } from '@/lib/product-text';
 import { errorMessage, localize, translateMessage } from '@/lib/server-messages';
 import { validGtin } from '@/server/seo/feed';
 
@@ -30,6 +30,19 @@ describe('product texts', () => {
   it('names the house once, with the size', () => { expect(productTitle(p, 'fr')).toBe('IBRAQ Balas Rose 150ml – Parfum mixte, prix Maroc'); expect(productTitle({ ...p, nameLatin: 'IBRAQ Balas Rose' }, 'fr')).toBe(productTitle(p, 'fr')); });
   it('describes in the visitor’s language, with the price', () => { expect(productDescription(p, 'fr')).toBe('Parfum mixte IBRAQ Balas Rose 150ml à 450 MAD au Maroc. Une rose au safran.'); expect(AR.test(productDescription(p, 'en'))).toBe(false); });
   it('writes the picture text in the page’s language', () => { expect(AR.test(productAlt(p, 'fr'))).toBe(false); expect(productAlt(p, 'ar')).toContain('بلاس روز'); });
+});
+describe('descriptions from the catalogue', () => {
+  const raw = (fr: string, ar: string) => ({ key: 'raw:' + fr.toLowerCase(), fr, ar });
+  const p = { nameLatin: 'Cuban Tobacco', nameAr: 'كوبان توباكو', brandLatin: 'IBRAQ', brandAr: 'إبراق', slug: 'x', gender: 'men', productType: 'perfume', skus: [{ sizeMl: 100 }, { sizeMl: 10 }], notes: { top: [raw('Cuban tobacco', 'تبغ كوبي'), raw('strawberry', 'strawberry')], base: [{ key: 'musk', ar: 'مسك', fr: 'Musc', family: 'musk' }] } };
+  it('are written in each language, with the declared notes only', () => {
+    expect(catalogueText(p, 'fr')).toBe('IBRAQ Cuban Tobacco est un parfum homme de la maison IBRAQ, en 100 ml et 10 ml. Notes de tête : tabac cubain et fraise. Fond : musc. Famille olfactive dominante : musqué.');
+    expect(catalogueText(p, 'en')).toContain('Top notes: cuban tobacco and strawberry.');
+    expect(catalogueText(p, 'ar')).toContain('القمة: تبغ كوبي، فراولة.');
+  });
+  it('stand in for « coming soon » reminders, and for French on an English page', () => {
+    expect(ownDescription({ descriptionFr: 'X est un parfum. Nous vérifions actuellement sa composition.' }, 'fr')).toBeNull(); expect(ownDescription({ descriptionAr: 'عطر. سنضيف تفاصيل الحجم والنفحات قريبًا.' }, 'ar')).toBeNull();
+    expect(ownDescription({ descriptionFr: 'Une rose.' }, 'en')).toBeNull(); expect(ownDescription({ descriptionFr: 'Une rose.' }, 'fr')).toBe('Une rose.');
+  });
 });
 describe('service messages', () => {
   it('reach French and English visitors in their language', () => {

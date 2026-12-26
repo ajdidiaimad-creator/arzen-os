@@ -1,5 +1,6 @@
 'use client';
 /** ADR-110: the home section «شنو هي شخصيتك العطرية؟» — the test itself, played on a fingerprint («بصمة» is both a print and a signature). */
+import { imgAt } from '@/lib/img';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Link from '@/components/LLink';
 import { money, type Lang } from '@/lib/i18n';
@@ -39,7 +40,7 @@ export function ScentQuiz({ pool, lang }: { pool: QuizPerfume[]; lang: Lang }) {
       <div className="container sq-in">
         <div className="sq-stage" aria-hidden="true">
           <div className="sq-print"><QuizPrint state={print} /></div>
-          {picked.map((o, i) => o.pic && <span key={i} className={`sq-pic sq-pic${i}`}><img src={o.pic} alt="" draggable={false} /></span>)}
+          {picked.map((o, i) => o.pic && <span key={i} className={`sq-pic sq-pic${i}`}><img src={imgAt(o.pic, 384)} alt="" draggable={false} /></span>)}
           {top && <span key={top.p.slug} className="sq-bottle"><img src={top.p.url} alt="" draggable={false} /></span>}
         </div>
         <div className="sq-copy">
@@ -52,7 +53,7 @@ export function ScentQuiz({ pool, lang }: { pool: QuizPerfume[]; lang: Lang }) {
                 {QUESTIONS[step].options.map((o, i) => (
                   <li key={i}><button type="button" className="sq-opt" style={{ '--ink': o.ink, '--on': textOn(o.ink) } as CSSProperties} onClick={() => go([...ans, i])}
                     onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(o.ink); }} onPointerLeave={() => setHover(null)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setHover(o.ink); }} onBlur={() => setHover(null)}>
-                    {o.pic && <img src={o.pic} alt="" width={56} height={50} loading="lazy" decoding="async" draggable={false} />}<span>{pick(o.t, lang)}</span>
+                    {o.pic && <img src={imgAt(o.pic, 256)} alt="" width={56} height={50} loading="lazy" decoding="async" draggable={false} />}<span>{pick(o.t, lang)}</span>
                   </button></li>
                 ))}
               </ul>

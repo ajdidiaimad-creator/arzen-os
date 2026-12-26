@@ -732,3 +732,11 @@ Owner: the store should come up when someone asks about the perfumes it sells, a
 - Sold-out perfumes keep their page: OutOfStock in the structured data and feeds, «(sold out)» in llms.txt, and the house's answers say how many are in stock today.
 - Notes saved in English («rosemary», «cherry»…) are shown in the page's language.
 - Google Merchant Center does not list Morocco for free listings (checked 2026-12), so the feeds wait; they also fit Meta's catalogue.
+
+## ADR-128 — A lighter first screen, and complete texts in each language
+Owner, launch day: strong in search, faults fixed. Measured on a simulated slow phone, same machine: home page 72 before, 81–84 after.
+- The moving hero opens on its first bottle, already standing, and the first mist (2.5 s after the pictures are ready, or on a tap) brings the second. Before, it loaded the last and the first bottle and changed at once, which made the main picture late. Scenes with ingredients or on a pale wall open as before.
+- Side pictures load with their bottle, not all at the start; the «not found» page's logo is no longer fetched by every page; the quiz pictures are small copies.
+- Houses' finer notes («Tabac cubain», «Oud blanc») are said in the page's language and count as their plain note for similarity. The Arabic saved with a note is kept.
+- `catalogueText`: a product with no description in the page's language gets sentences made from its kind, house, size and declared notes. It stands in for «coming soon» reminders, and English pages no longer show the French text.
+- House pages say how many perfumes are for men, women and both (only when every perfume has its kind) and which notes come up most; when all are sold out they say so.

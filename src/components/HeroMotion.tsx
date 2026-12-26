@@ -75,9 +75,11 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers }: 
   const NOTE = mode !== 'spray', MIST = mode !== 'notes';
   const buy = look === 'spray' && !light && !!offers && shots.some((s) => offers[s.img]);
   const shop = withLang('/shop', lang);
-  // the spray opens on its last bottle, which the mist then turns into the first: these two load at once, the others when the scene is running;
+  // the spray over a dark scene opens on its first bottle, already there, and the first mist brings the second (ADR-128): one picture to load
+  // before the page is complete. With ingredients or on a pale wall it opens on the last bottle, which turns into the first.
   // a long set (ADR-121) only loads the bottle on show and the next one, or the one the visitor picks
-  const lead = look === 'spray' ? shots.length - 1 : 0;
+  const still = look === 'spray' && !light && mode === 'spray';
+  const lead = look === 'spray' && !still ? shots.length - 1 : 0;
   const [rest, setRest] = useState(false);
   const long = shots.length > 5;
   const [want, setWant] = useState<string[]>([]);
@@ -354,13 +356,14 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers }: 
 
     const CY = look === 'spray' ? 6 : 4;
     // ---- clock: runs only while visible; a tap (spray) or a dot jumps to the start of a cycle ----
-    let raf = 0, visible = true, t0 = performance.now(), held = 0;
+    // `still`: the clock is set near the end of the first bottle's turn and starts a moment after the page is ready to be used.
+    let raf = 0, visible = true, t0 = performance.now(), held = still ? CY - 0.8 : 0, begun = !still;
     let picked = false, stay = -1; // picked: the visitor chose this bottle. stay: the cycle the clock waits at the end of, so the bottle, the price and the button never change under a finger
-    const now = () => { const t = (performance.now() - t0) / 1000, end = (stay + 1) * CY - 0.05; if (stay < 0 || t <= end) return ready(t); t0 = performance.now() - end * 1000; return end; };
+    const now = () => { if (!begun) return held; const t = (performance.now() - t0) / 1000, end = (stay + 1) * CY - 0.05; if (stay < 0 || t <= end) return ready(t); t0 = performance.now() - end * 1000; return end; };
     // on a slow connection the scene waits on the bottle it shows until the next picture is there
     const ready = (t: number) => { const c = Math.floor(t / CY); if (c < 1 || look === 'film' || imgs[c % imgs.length]?.naturalWidth) return t; const w = c * CY - 0.05; t0 = performance.now() - w * 1000; return w; };
     const frame = () => { R(now()); raf = visible && !reduce ? requestAnimationFrame(frame) : 0; };
-    const resume = () => { if (!raf && visible && !document.hidden) { t0 = performance.now() - held * 1000; raf = requestAnimationFrame(frame); } };
+    const resume = () => { if (begun && !raf && visible && !document.hidden) { t0 = performance.now() - held * 1000; raf = requestAnimationFrame(frame); } };
     const pause = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; held = now(); } };
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? resume() : pause(); });
     io.observe(el);
@@ -372,7 +375,7 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers }: 
     const asked = new Set<number>();
     const load = (j: number) => { if (asked.has(j)) return; asked.add(j); setWant((v) => (v.includes(shots[j].img) ? v : [...v, shots[j].img])); };
     ahead = (i) => { if (running && long) { load(i); load((i + 1) % shots.length); } };
-    const jump = (idx: number) => { const target = idx * CY; t0 = performance.now() - target * 1000; held = target; R(target); if (reduce) R(target); };
+    const jump = (idx: number) => { begun = true; const target = idx * CY; t0 = performance.now() - target * 1000; held = target; R(target); if (reduce) R(target); else resume(); };
     const onTap = (ev: Event) => { if (look !== 'spray' || (ev.target as HTMLElement).closest('a,button')) return; const cur = Math.floor((now() % (CY * shots.length)) / CY), nx = (cur + 1) % shots.length; stay = -1; picked = false; due = -1; const r = el.getBoundingClientRect(), pe = ev as MouseEvent; tap = { x: pe.clientX - r.left, y: pe.clientY - r.top, cyc: nx }; jump(nx); };
     el.addEventListener('click', onTap);
     dots.forEach((d, j) => d.addEventListener('click', () => jump(j)));
@@ -386,14 +389,14 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers }: 
       due = j; load(j); imgs[j].addEventListener('load', () => { if (due === j && !gone) go(); }, { once: true });
     };
     link.current.hold = (on) => { if (!picked) stay = on ? Math.floor(now() / CY) : -1; };
-    let gone = false, later: ReturnType<typeof setTimeout> | undefined;
+    let gone = false, later: ReturnType<typeof setTimeout> | undefined, first: ReturnType<typeof setTimeout> | undefined;
     Promise.all([...new Set([imgs[0], imgs[lead]])].map((im) => (im.complete ? Promise.resolve() : im.decode().catch(() => {})))).then(() => {
       if (gone) return;
-      el.classList.add('hmo-on'); t0 = performance.now(); reduce ? R(0) : resume(); later = setTimeout(() => { running = true; if (long) ahead(Math.floor(now() / CY) % shots.length); else setRest(true); }, 1200);
+      el.classList.add('hmo-on'); t0 = performance.now(); if (reduce) R(0); else if (begun) resume(); else first = setTimeout(() => { if (!begun) { begun = true; resume(); } }, 2500); later = setTimeout(() => { running = true; if (long) ahead(Math.floor(now() / CY) % shots.length); else setRest(true); }, 1200);
     });
-    R(0);
-    return () => { gone = true; clearTimeout(later); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); el.removeEventListener('click', onTap); };
-  }, [look, lang, rtl, shots, light, mode, lead, long]);
+    R(held);
+    return () => { gone = true; clearTimeout(later); clearTimeout(first); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); el.removeEventListener('click', onTap); };
+  }, [look, lang, rtl, shots, light, mode, lead, long, still]);
 
   const bg = shots[0].bg;
   // the bar, header and menu go see-through over the moving hero until the visitor scrolls (owner, ADR-104)
@@ -411,7 +414,7 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers }: 
     <section ref={root} suppressHydrationWarning className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}${buy ? ' hmo-buy' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
       <HeroEarly cls={light ? ['hdr-over-motion', 'hdr-over-light'] : ['hdr-over-motion']} rtl={rtl} lead={look === 'spray' && !light ? box(shots[lead]) : null} hmin={Math.min(...shots.map((s) => box(s)[2] - box(s)[1]))} />
       <div className="hmo-stage" aria-hidden>
-        {look === 'spray' && !kit.light && shots.map((s) => <img key={'z' + s.img} className="hmo-Z" src={`/hero-motion/${s.img}-${rtl ? 'pr' : 'pl'}.webp`} alt="" decoding="async" />)}
+        {look === 'spray' && !kit.light && shots.map((s, k) => <img key={'z' + s.img} className="hmo-Z" src={k === 0 || k === lead || rest || want.includes(s.img) ? `/hero-motion/${s.img}-${rtl ? 'pr' : 'pl'}.webp` : undefined} alt="" decoding="async" />)}
         {look === 'spray' && !kit.light && <canvas className="hmo-amb" />}
         {look === 'film'
           ? [0, 1].map((k) => <img key={k} className="hmo-L" src={IMG(shots[0].img)} alt="" fetchPriority={k === 0 ? 'high' : 'auto'} decoding="async" />)

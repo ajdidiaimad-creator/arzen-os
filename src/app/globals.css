@@ -561,7 +561,7 @@ html[dir='rtl'] .a-btn::before { transform: translateX(-101%); }
 .a-head { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 6px 20px; margin-bottom: 26px; border-bottom: 1px solid var(--a-ink); padding-bottom: 14px; }
 .a-idx { font-family: var(--font-lat); font-size: 15px; font-weight: 700; color: var(--a-saffron); align-self: start; padding-top: 10px; }
 .a-head h2 { margin: 0; font-size: clamp(34px, 4.4vw, 60px); line-height: 1; font-weight: 800; letter-spacing: -.02em; }
-.a-head p { margin: 0; color: #777; justify-self: end; max-width: 360px; text-align: end; }
+.a-head p { margin: 0; color: #6b6b6b; justify-self: end; max-width: 360px; text-align: end; }
 
 /* houses list */
 .a-houses { list-style: none; margin: 0; padding: 0; }

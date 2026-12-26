@@ -57,7 +57,7 @@ export function HeroBuy({ lang, shots, link, title }: { lang: Lang; shots: Shot[
       <div ref={row} className={`hb-set${many ? ' hb-row' : ''}`} role="group" aria-label={ar ? 'اختار القنينة' : lang === 'fr' ? 'Choisir le flacon' : 'Choose the bottle'}>
         {shots.map((x, j) => (
           <button key={x.img} type="button" aria-pressed={j === at} onClick={() => pick(j)} aria-label={many ? x.offer?.name ?? x.name : undefined} title={many ? x.offer?.name ?? x.name : undefined}>
-            <img src={`/hero-motion/${x.img}-t.webp`} alt="" width={62} height={100} decoding="async" />
+            <img src={`/hero-motion/${x.img}-t.webp`} alt="" width={62} height={100} loading="lazy" decoding="async" />
             {!many && <span>{x.offer?.name ?? x.name}</span>}
           </button>
         ))}

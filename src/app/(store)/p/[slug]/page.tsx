@@ -18,7 +18,7 @@ import { bundleOffers } from '@/server/pricing/service';
 import { FAMILIES, SILLAGE, SEASONS, WEAR, familyProfile, hasNotes, noteByKey, shownNote } from '@/lib/scent';
 import { tr } from '@/lib/en';
 import { ldJson, pageMeta, withLang } from '@/lib/seo';
-import { fullName, kindLabel, ownDescription, productAlt, productDescription, productTitle, sizeMl } from '@/lib/product-text';
+import { catalogueText, fullName, kindLabel, ownDescription, productAlt, productDescription, productTitle, sizeMl } from '@/lib/product-text';
 import { categoryQuery, liveCategories } from '@/server/seo/categories';
 import { redirectIfMoved } from '@/server/seo/redirects';
 import { publicDeliveryInfo } from '@/server/shipping/service';
@@ -44,7 +44,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const p = await catalog.productBySlug(getSql(), slug);
   if (!p) { await redirectIfMoved(getSql(), `/p/${slug}`, lang); notFound(); }
   const cust = await customerContext();
-  const desc = ownDescription(p, lang);
+  const desc = ownDescription(p, lang) ?? catalogueText(p, lang);
   const notes: any = p.notes ?? {};
   const perf: any = p.performance ?? {};
   const showNotes = hasNotes(notes);
@@ -76,7 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'MA' } } } : {});
   const ld = [{ '@context': 'https://schema.org', '@type': 'Product', name: fullName(p), ...(ar && p.nameAr ? { alternateName: p.nameAr } : {}),
     brand: { '@type': 'Brand', name: p.brandLatin }, sku: p.primary?.code, url, ...(images.length ? { image: images } : {}),
-    description: desc ?? productDescription(p, lang), category: kindLabel(p, lang), ...(size ? { size: `${size} ml` } : {}),
+    description: desc, category: kindLabel(p, lang), ...(size ? { size: `${size} ml` } : {}),
     ...(p.gender && GENDER[p.gender] ? { audience: { '@type': 'PeopleAudience', suggestedGender: GENDER[p.gender] } } : {}),
     offers: p.skus.map((s: any) => ({ '@type': 'Offer', priceCurrency: 'MAD', price: (nowPrice(s) / 100).toFixed(2), ...(s.dayPriceMinor != null ? { priceValidUntil: moroccoDay() } : {}), availability: s.available > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url, itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'ARZEN PARFUMS' }, ...ship(nowPrice(s)), ...(s.sizeMl ? { name: `${s.sizeMl}ml` } : {}) })),
     ...(p.reviews > 0 && p.rating ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews } } : {}) },

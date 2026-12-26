@@ -8,7 +8,7 @@ import { clock } from '../core/clock';
 import * as catalog from '../catalog/service';
 import { publicDeliveryInfo } from '../shipping/service';
 import { nowPrice, wasPrice } from '../../lib/price';
-import { fullName, kindLabel, ownDescription, productDescription, sizeMl } from '../../lib/product-text';
+import { catalogueText, fullName, kindLabel, ownDescription, sizeMl } from '../../lib/product-text';
 import { withLang, type SeoLang } from '../../lib/seo';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -35,7 +35,7 @@ export async function merchantFeed(sql: Sql, lang: SeoLang, base: string): Promi
       if (s.kind === 'decant' || s.kind === 'official_sample') continue;
       const ml = s.sizeMl ?? sizeMl(c), name = fullName(c), was = wasPrice(s), price = nowPrice(s), gtin = codes.get(Number(s.id));
       const f: [string, unknown][] = [
-        ['g:id', s.code], ['title', `${name}${ml && !name.includes(String(ml)) ? ` ${ml}ml` : ''} – ${kindLabel(c, lang)}`], ['description', ownDescription(p, lang) ?? productDescription(p, lang)],
+        ['g:id', s.code], ['title', `${name}${ml && !name.includes(String(ml)) ? ` ${ml}ml` : ''} – ${kindLabel(c, lang)}`], ['description', ownDescription(p, lang) ?? catalogueText(p, lang)],
         ['link', base + withLang(`/p/${c.slug}`, lang)], ['g:image_link', photos[0]], ...photos.slice(1, 6).map((x: string) => ['g:additional_image_link', x] as [string, unknown]),
         ['g:availability', s.available > 0 ? 'in_stock' : 'out_of_stock'], ['g:price', mad(was ?? price)],
         ...(was ? [['g:sale_price', mad(price)] as [string, unknown]] : []),

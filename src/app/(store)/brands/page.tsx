@@ -9,6 +9,7 @@ import BrandFilm from '@/components/BrandFilm';
 import BrandStand from '@/components/BrandStand';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { ldJson, withLang } from '@/lib/seo';
 import BrandWorlds, { type WorldLook } from '@/components/BrandWorlds';
 
 export async function generateMetadata() { return metaFor('brands'); }
@@ -128,9 +129,15 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
       </div>
     );
   }
+  const base = process.env.APP_URL ?? '', total = brands.reduce((n, b) => n + Number(b.n), 0), names = brands.filter((b) => Number(b.n)).map(nm).join(lang === 'ar' ? '، ' : ', ');
+  const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: L('ماركات العطور', 'Marques de parfum', 'Perfume brands'), url: base + withLang('/brands', lang), inLanguage: lang,
+    mainEntity: { '@type': 'ItemList', numberOfItems: brands.length, itemListElement: brands.map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: base + withLang(`/brand/${b.slug}`, lang), name: b.name_latin })) } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[t(lang).home, '/'], [t(lang).brands, '/brands']].map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + withLang(at, lang) })) }];
   return (
     <div className="container page">
-      <h1>{t(lang).brands}</h1>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
+      <h1>{L('ماركات العطور الخليجية بالمغرب', 'Marques de parfum du Golfe au Maroc', 'Gulf perfume brands in Morocco')}</h1>
+      <p className="muted">{L(`${countPerfumes(total, lang)} أصلية من ${names}. دخل لأي دار باش تشوف العطور، الأثمنة والنوتات المعلنة ديالها.`, `${countPerfumes(total, lang)} authentiques de ${names}. Ouvrez une maison pour voir ses parfums, leurs prix et leurs notes déclarées.`, `${countPerfumes(total, lang)} from ${names}. Open a house to see its authentic perfumes, their prices and declared notes.`)}</p>
       <div className="grid brands-grid">
         {brands.map((b) => (
           <Link key={b.slug} href={`/brand/${b.slug}`} className="panel brand-panel" style={{ display: 'grid', gap: 6 }}>
