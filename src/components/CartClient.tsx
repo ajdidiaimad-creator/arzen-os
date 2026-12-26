@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { api, newKey } from './api';
 import { t, money, type Lang } from '@/lib/i18n';
 import { Bottle } from './Bottle';
+import { nowPrice } from '@/lib/price';
 
 export function CartClient({ lang, initial, cities, webBranchId, stores, profile, freeOverMinor = null, decants = true }: { decants?: boolean; lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any; freeOverMinor?: number | null }) {
   const d = t(lang);
@@ -203,7 +204,7 @@ function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr:
         <div className="smart-sugg-row">{sugg.map((p: any) => <div key={p.id} className="smart-item">
           <Link href={`/p/${p.slug}`}>{p.media?.[0]?.key && !String(p.media[0].key).startsWith('public/test/') ? <img src={'/media/' + String(p.media[0].key).replace(/^public\//, '')} alt="" /> : <span className="bottle-ph"><Bottle label={p.nameLatin} /></span>}</Link>
           <div><Link href={`/p/${p.slug}`} className="latin">{String(p.nameLatin).replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</Link>
-            <small>{p.match}% {ar ? 'تشابه فالنوتات' : (lang === 'en' ? 'similar notes' : 'notes proches')} · {money(p.primary?.priceMinor, lang)}</small></div>
+            <small>{p.match}% {ar ? 'تشابه فالنوتات' : (lang === 'en' ? 'similar notes' : 'notes proches')} · {money(p.primary && nowPrice(p.primary), lang)}</small></div>
           <button type="button" className="btn btn-sm smart-add" onClick={() => onAdd(p.primary.id)} aria-label={(ar ? 'زيد ' : (lang === 'en' ? 'Add ' : 'Ajouter ')) + p.nameLatin}>+</button>
         </div>)}</div>
       </div>}

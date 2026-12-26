@@ -1,4 +1,5 @@
 /** ARZEN Discovery (R13): sample box builder, reservation of components, post-delivery credit, feedback & recommendations. */
+import { dayPrices } from '../catalog/day';
 import type { Sql } from '../core/db';
 import { n } from '../core/db';
 import type { Actor } from '../core/actor';
@@ -49,6 +50,7 @@ export async function decantCatalog(sql: Sql, o: { brand?: string } = {}) {
   const ids = products.map((p) => p.id);
   const decs = ids.length ? await sql`SELECT id, product_id, size_ml, price_minor, status, channel_web FROM skus
     WHERE kind = 'decant' AND status <> 'archived' AND product_id = ANY(${ids})` : [];
+  const today = await dayPrices(sql);
   const sellable = decs.filter((d) => d.status === 'active' && d.channel_web && d.price_minor != null);
   const stock = await inv.availableMap(sql, sellable.map((d) => Number(d.id)));
   const brands = await sql`SELECT DISTINCT b.slug, b.name_ar, b.name_latin, b.sort FROM products p JOIN brands b ON b.id = p.brand_id
@@ -60,7 +62,7 @@ export async function decantCatalog(sql: Sql, o: { brand?: string } = {}) {
       productId: Number(p.id), slug: p.slug as string, name: p.name_latin as string, nameAr: p.name_ar as string | null, brand: p.brand as string | null, brandSlug: p.brand_slug as string | null, image: p.image as string | null,
       sizes: sizes.map((ml) => {
         const d = sellable.find((x) => Number(x.product_id) === Number(p.id) && Number(x.size_ml) === ml);
-        return d ? { sizeMl: ml, skuId: Number(d.id), priceMinor: n(d.price_minor), available: stock.get(Number(d.id)) ?? 0 } : { sizeMl: ml, skuId: null, priceMinor: null, available: 0 };
+        return d ? { sizeMl: ml, skuId: Number(d.id), priceMinor: today.get(Number(d.id)) ?? n(d.price_minor), available: stock.get(Number(d.id)) ?? 0 } : { sizeMl: ml, skuId: null, priceMinor: null, available: 0 };
       }),
     })),
   };

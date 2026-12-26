@@ -19,6 +19,7 @@ import * as catalog from '../catalog/service';
 import * as flash from '../flash/service';
 import { familyProfile, hasNotes, type Family } from '../../lib/scent';
 import { noteSet } from '../scent/service';
+import { nowPrice } from '../../lib/price';
 
 // ===== Theme =====
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -246,7 +247,7 @@ export async function heroScenes(sql: Sql): Promise<HeroScene[]> {
     const n = r?.notes ?? {};
     const list = ['top', 'heart', 'base', 'key'].flatMap((k) => n[k] ?? []);
     const b: HeroBottle = { slug: c.slug, name: String(c.name).replace(new RegExp('^' + (card?.brandLatin ?? '') + '\\s+', 'i'), ''), brand: card?.brandLatin ?? null, url: c.url,
-      priceMinor: card?.primary?.priceMinor ?? null, notes: list.slice(0, 3).map((x: any) => x.ar), notesFr: list.slice(0, 3).map((x: any) => x.fr) };
+      priceMinor: card?.primary ? nowPrice(card.primary) : null, notes: list.slice(0, 3).map((x: any) => x.ar), notesFr: list.slice(0, 3).map((x: any) => x.fr) };
     const prof = familyProfile(noteSet(n));
     let best: HeroScene['key'] = 'prestige', top = 0.35;
     for (const [k, w] of Object.entries(SCENE_FAMILIES)) {

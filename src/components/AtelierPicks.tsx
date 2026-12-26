@@ -2,6 +2,7 @@ import Link from '@/components/LLink';
 import { money, t, type Lang } from '@/lib/i18n';
 import { mediaUrl } from './ProductImage';
 import { AddToCart } from './AddToCart';
+import { nowPrice, wasPrice } from '@/lib/price';
 
 /**
  * «اختيارات الأتولييه» as gold frames (ADR-043, owner's pick): eight perfumes with real photos, alternating houses,
@@ -27,7 +28,7 @@ function Pick({ p, lang }: { p: P; lang: Lang }) {
         <div className="ap-txt">
           {p.brandLatin && <small className="ap-brand">{p.brandLatin}</small>}
           <Link href={`/p/${p.slug}`} className={`ap-name${arName ? '' : ' latin'}`}>{arName ?? nameOf(p)}</Link>
-          <span className="ap-price">{sku?.compareAtMinor && <s>{money(sku.compareAtMinor, lang)}</s>}{money(sku?.priceMinor, lang)}</span>
+          <span className="ap-price">{sku && wasPrice(sku) && <s>{money(wasPrice(sku), lang)}</s>}{money(sku && nowPrice(sku), lang)}</span>
         </div>
         {!soldOut ? <span className="ap-add"><AddToCart icon skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} /></span> : <small className="ap-out">{d.outOfStock}</small>}
       </div>

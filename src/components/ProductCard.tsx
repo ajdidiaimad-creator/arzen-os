@@ -3,6 +3,7 @@ import { money, t, type Lang } from '@/lib/i18n';
 import { ProductImage, mediaUrl } from './ProductImage';
 import { AddToCart } from './AddToCart';
 import { floralFor, floralStyle } from '@/lib/floral';
+import { dayPct, nowPrice, wasPrice } from '@/lib/price';
 
 /** Boutique card: tall photo (second photo on hover), brand line, serif name, price and a full-width add button. */
 export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number; vertical?: boolean }) {
@@ -18,7 +19,7 @@ export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number
         <span className="fl-petals" aria-hidden />
         <ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} />
         {hover && <img className="prod-img alt" src={mediaUrl(hover)!} alt="" aria-hidden loading="lazy" width={400} height={500} />}
-        {sku?.compareAtMinor && <span className="card-badge">{lang === 'ar' ? 'تخفيض' : (lang === 'en' ? 'Sale' : 'Promo')}</span>}
+        {sku && wasPrice(sku) && <span className="card-badge">{sku.dayPriceMinor != null ? <><bdi>−{dayPct(sku)}%</bdi> {lang === 'ar' ? 'غير اليوم' : (lang === 'en' ? 'today only' : 'aujourd’hui')}</> : lang === 'ar' ? 'تخفيض' : (lang === 'en' ? 'Sale' : 'Promo')}</span>}
         {soldOut && <span className="card-badge muted-badge">{d.outOfStock}</span>}
       </Link>
       <div className="card-body">
@@ -33,8 +34,8 @@ export function ProductCard({ p, lang, i = 0 }: { p: any; lang: Lang; i?: number
             : <><Link href={`/p/${p.slug}`}><h3 className="name latin">{latin}</h3></Link>{size && <div className="card-sub">{size}</div>}</>;
         })()}
         <div className="card-price">
-          {sku?.compareAtMinor && <span className="price-old">{money(sku.compareAtMinor, lang)}</span>}
-          <span className="price">{money(sku?.priceMinor, lang)}</span>
+          {sku && wasPrice(sku) && <span className="price-old">{money(wasPrice(sku), lang)}</span>}
+          <span className="price">{money(sku && nowPrice(sku), lang)}</span>
         </div>
         {!soldOut && <div className="actions"><AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} /></div>}
       </div>

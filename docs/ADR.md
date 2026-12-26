@@ -669,3 +669,9 @@ Owner picked this out of four ideas (باب اليوم، لون اليوم، ش�
 - Offer look (ribbon, seal, old price struck through, saving, countdown) only when the owner's % is set. «فرصة اليوم فقط» and «الثمن كيرجع عادي مع نص الليل» are true; the page does not claim it will never come back.
 - The engine already refused to sell below a known cost, but the page still announced the full %. `dayOffer` now uses the same floor (`unitFloor`), shows the % the cart really gives, and shows no offer when nothing is left. A cost that was never entered counts as 0 and gives no protection.
 - Automatic picks take perfumes with at least three declared notes first. The owner can still choose any perfume for a coming day.
+
+## ADR-119 — Today's price everywhere, not only in «عطر اليوم»
+With the 20% on, the cart charged the day price while the perfume's own page and its cards still showed the regular one.
+- `cardsFor` puts `dayPriceMinor` on the web SKUs of today's perfume (`dayPrices`, same % and same cost floor as the engine). `nowPrice` and `wasPrice` in `src/lib/price.ts` are what a page shows; `priceMinor` stays the regular price.
+- Used by the product page (with a line saying the price returns to normal at midnight), shop and search cards, home shelves, hero, set builder, quiz, comparison, decants, the shopping assistant, and the structured data for search engines. Price filters, «sale» and price sorting use it too.
+- `baseCards` is the version without the day price: choosing the day's perfume needs it, and `cardsFor` needs that choice.

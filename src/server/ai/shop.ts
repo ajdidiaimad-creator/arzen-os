@@ -17,6 +17,7 @@ import { docNumber, rateLimit } from '../core/util';
 import * as catalog from '../catalog/service';
 import * as customers from '../customers/service';
 import { anthropicProvider, isEnabled } from './service';
+import { nowPrice } from '../../lib/price';
 
 type Card = Awaited<ReturnType<typeof catalog.cardsFor>>[number];
 export interface ShopReply { answer: string; products: Card[]; handover: boolean; mode: 'ai' | 'search'; }
@@ -43,7 +44,7 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
 ];
 
 const slim = (c: Card) => ({ slug: c.slug, name: c.nameLatin ?? c.nameAr, brand: c.brandLatin, moods: c.moods, families: c.families, gender: c.gender,
-  sizes: c.skus.map((s: any) => ({ code: s.code, ml: s.sizeMl, priceMad: s.priceMinor / 100, available: s.available })), inStock: c.inStock, rating: c.rating, reviews: c.reviews });
+  sizes: c.skus.map((s: any) => ({ code: s.code, ml: s.sizeMl, priceMad: nowPrice(s) / 100, ...(s.dayPriceMinor != null ? { regularPriceMad: s.priceMinor / 100, offer: 'today only' } : {}), available: s.available })), inStock: c.inStock, rating: c.rating, reviews: c.reviews });
 
 async function searchTool(sql: Sql, input: any) {
   const maxPrice = input.max_price_mad ? Math.round(Number(input.max_price_mad) * 100) : undefined;

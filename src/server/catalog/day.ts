@@ -14,8 +14,9 @@ import { getConfig, setConfig } from '../core/config';
 import { clock, moroccoDay } from '../core/clock';
 import { invalid, notFound } from '../core/errors';
 import { unitFloor } from '../pricing/engine';
-import { cardsFor, nextMoroccoMidnight } from './service';
+import { baseCards, cardsFor, nextMoroccoMidnight } from './service';
 import { noteByKey, FAMILIES } from '../../lib/scent';
+import { nowPrice } from '../../lib/price';
 
 export const shiftDay = (day: string, n: number) => { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
@@ -23,7 +24,7 @@ async function eligible(sql: Sql, productId: number) {
   const [r] = await sql`SELECT 1 FROM products p WHERE p.id = ${productId} AND p.status = 'published'
     AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL)`;
   if (!r) return false;
-  const [c] = await cardsFor(sql, [productId]);
+  const [c] = await baseCards(sql, [productId]);
   return !!(c?.inStock && c.primary);
 }
 
@@ -64,6 +65,20 @@ export async function dayPromotion(sql: Sql, channel: string) {
 /** Same rounding and same floor as the engine: where the cost is known, the day % never goes below it (or below the owner's margin rule). */
 const priceAfter = (minor: number, pct: number, floor: number) => Math.max(Math.min(minor, floor), minor - Math.round((minor * Math.round(pct * 100)) / 10000));
 
+/** Today's web price per SKU of the perfume of the day, for every place that shows a price (ADR-119). Empty when there is no real saving. */
+export async function dayPrices(sql: Sql): Promise<Map<number, number>> {
+  const out = new Map<number, number>();
+  const promo = await dayPromotion(sql, 'web');
+  if (!promo?.skuIds.length) return out;
+  const rows = await sql`SELECT id, price_minor, cost_minor, min_margin_bps FROM skus WHERE id = ANY(${promo.skuIds}) AND channel_web AND price_minor > 0`;
+  const margin = (await getConfig(sql, 'pricing')).default_min_margin_bps;
+  for (const r of rows) {
+    const full = Number(r.price_minor), now = priceAfter(full, promo.pct, unitFloor(Number(r.cost_minor ?? 0), r.min_margin_bps ?? margin));
+    if (now < full) out.set(Number(r.id), now);
+  }
+  return out;
+}
+
 /** Everything the «عطر اليوم» section shows: today (with the real discounted price), yesterday, and a hint for tomorrow. */
 export async function dayOffer(sql: Sql) {
   const today = moroccoDay();
@@ -78,8 +93,7 @@ export async function dayOffer(sql: Sql) {
   const sku = t.primary;
   let pct = disc.pct && disc.channels.includes('web') ? disc.pct : null, dayPrice: number | null = sku ? sku.priceMinor : null;
   if (sku && pct) {
-    const [c] = await sql`SELECT cost_minor, min_margin_bps FROM skus WHERE id = ${sku.id}`;
-    dayPrice = priceAfter(sku.priceMinor, pct, unitFloor(Number(c.cost_minor ?? 0), c.min_margin_bps ?? (await getConfig(sql, 'pricing')).default_min_margin_bps));
+    dayPrice = nowPrice(sku);
     // the page says what the cart really gives: a floored discount shows its real %, and none at all shows no offer
     if (dayPrice > priceAfter(sku.priceMinor, pct, 0)) pct = Math.floor(((sku.priceMinor - dayPrice) * 100) / sku.priceMinor) || null;
     if (!pct) dayPrice = sku.priceMinor;

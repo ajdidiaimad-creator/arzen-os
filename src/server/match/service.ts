@@ -14,6 +14,7 @@ import type { Actor } from '../core/actor';
 import { forbidden, invalid } from '../core/errors';
 import * as catalog from '../catalog/service';
 import * as customers from '../customers/service';
+import { nowPrice } from '../../lib/price';
 
 export interface QuizAnswers {
   forWhom?: 'me_men' | 'me_women' | 'men' | 'women' | 'any' | null;
@@ -71,7 +72,7 @@ export async function recommend(sql: Sql, a: QuizAnswers) {
     else if (g && c.gender && c.gender !== g) continue;
     if (a.intensity != null && ex?.intensity != null && Math.abs(ex.intensity - a.intensity) <= 1) { score += 1; reasons.push({ ar: 'قوة الرائحة قريبة مما تفضله', fr: "Intensité proche de votre préférence" }); }
     if (!reasons.length) reasons.push({ ar: 'متوفر الآن ضمن ميزانيتك', fr: 'Disponible maintenant dans votre budget' });
-    scored.push({ card: c, score, reasons, skuId: Number(pick.id), priceMinor: pick.priceMinor });
+    scored.push({ card: c, score, reasons, skuId: Number(pick.id), priceMinor: nowPrice(pick) });
   }
   scored.sort((x, y) => y.score - x.score || x.priceMinor - y.priceMinor);
   const budget = a.budgetMinor ?? null;
@@ -107,7 +108,7 @@ export async function compare(sql: Sql, productIds: number[]) {
     items: cards.filter((c) => by.has(c.id)).map((c) => {
       const d = by.get(c.id)!;
       return { ...c, notes: d.notes, occasions: d.occasions, seasons: d.seasons, intensity: d.intensity, concentration: d.concentration, performance: d.performance,
-        perMl: c.skus.filter((s) => s.sizeMl).map((s) => ({ skuId: s.id, sizeMl: s.sizeMl, priceMinor: s.priceMinor, perMlMinor: Math.round(s.priceMinor / Number(s.sizeMl)) })) };
+        perMl: c.skus.filter((s) => s.sizeMl).map((s) => ({ skuId: s.id, sizeMl: s.sizeMl, priceMinor: nowPrice(s), perMlMinor: Math.round(nowPrice(s) / Number(s.sizeMl)) })) };
     }),
   };
 }

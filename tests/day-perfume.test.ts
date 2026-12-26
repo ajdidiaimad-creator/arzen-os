@@ -2,6 +2,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { existsSync } from 'node:fs';
 import { picturedNotes, notePhoto, pictureNameFr, NOTE_PHOTOS } from '@/lib/note-photos';
+import * as catalog from '@/server/catalog/service';
+import { nowPrice, wasPrice, dayPct } from '@/lib/price';
 import * as day from '@/server/catalog/day';
 import { priceCart } from '@/server/pricing/service';
 import { moroccoDay } from '@/server/core/clock';
@@ -68,6 +70,28 @@ describe('perfume of the day', () => {
     await sql()`UPDATE skus SET cost_minor = 20000 WHERE id = ${s.skuId}`;
     expect(await cart()).toBe(48000);
     expect(await day.dayOffer(sql())).toMatchObject({ discountPct: 20, dayPriceMinor: 48000 });
+  });
+
+  it('every place that shows a price shows the one the cart charges today', async () => {
+    const pid = (await day.dayPick(sql()))!; const s = skus.find((x) => x.productId === pid)!;
+    const [{ slug, name_latin }] = await sql()`SELECT slug, name_latin FROM products WHERE id = ${pid}`;
+    const inShop = async (f: object) => (await catalog.listProducts(sql(), f)).items.map((c) => c.id);
+    const r = await priceCart(sql(), { channel: 'web', lines: [{ skuId: s.skuId, qty: 1 }] });
+    const pay = 60000 - r.discountMinor;
+    expect(pay).toBe(48000);
+    const page = (await catalog.productBySlug(sql(), slug))!;
+    expect([nowPrice(page.primary!), wasPrice(page.primary!), dayPct(page.primary!)]).toEqual([pay, 60000, 20]);
+    const found = (await catalog.search(sql(), name_latin, { limit: 50 })).products.find((c) => c.id === pid)!;
+    expect(nowPrice(found.primary!)).toBe(pay);
+    expect(await inShop({ maxPrice: 50000 })).toEqual([pid]);
+    expect(await inShop({ minPrice: 50000 })).not.toContain(pid);
+    expect(await inShop({ sale: true })).toEqual([pid]);
+    expect((await inShop({ sort: 'price_asc' }))[0]).toBe(pid);
+    // the others, and everything once the owner removes the %, stay at the regular price
+    for (const c of (await catalog.listProducts(sql(), {})).items) if (c.id !== pid) expect(c.primary!.dayPriceMinor).toBeNull();
+    await day.setDaySettings(sql(), owner, { discountPct: null });
+    expect(nowPrice((await catalog.productBySlug(sql(), slug))!.primary!)).toBe(60000);
+    await day.setDaySettings(sql(), owner, { discountPct: 20 });
   });
 
   it('an automatic pick is first a perfume whose notes are declared', async () => {

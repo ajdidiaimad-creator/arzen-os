@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import { track } from './Tracker';
 import { api } from './api';
 import { CartIcon } from './AddToCart';
+import { dayPct, nowPrice, wasPrice } from '@/lib/price';
 
-type Sku = { id: number; code: string; kind: string; sizeMl: number | null; priceMinor: number; compareAtMinor: number | null; available: number };
+type Sku = { id: number; code: string; kind: string; sizeMl: number | null; priceMinor: number; compareAtMinor: number | null; dayPriceMinor?: number | null; available: number };
 export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: Sku[]; lang: 'ar' | 'fr' | 'en'; signedIn: boolean; productId: number;
   labels: { size: string; add: string; added: string; out: string; notify: string; fav: string; inStock: string; login: string } }) {
   useEffect(() => { track('product_view', { productId }); }, [productId]);
@@ -26,10 +27,11 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId }: { skus: 
           {s.sizeMl ? `${s.sizeMl}ml` : s.code} {s.kind !== 'full' ? `· ${s.kind === 'decant' ? (lang === 'ar' ? 'تقسيمة' : (lang === 'en' ? 'decant' : 'décant')) : s.kind}` : ''}</button>)}
       </div>}
       <div className="row" style={{ gap: 12 }}>
-        {sel.compareAtMinor && <span className="price-old">{fmt(sel.compareAtMinor)}</span>}
-        <span className="price-now">{fmt(sel.priceMinor)}</span>
+        {wasPrice(sel) && <span className="price-old">{fmt(wasPrice(sel)!)}</span>}
+        <span className="price-now">{fmt(nowPrice(sel))}</span>
         <span className={`status ${sel.available > 0 ? 'ok' : 'bad'}`}>{sel.available > 0 ? labels.inStock : labels.out}</span>
       </div>
+      {sel.dayPriceMinor != null && <p className="pdp-day"><b>{lang === 'ar' ? 'عطر اليوم' : (lang === 'en' ? 'Perfume of the day' : 'Parfum du jour')} <bdi>−{dayPct(sel)}%</bdi></b> {lang === 'ar' ? 'غير اليوم، الثمن كيرجع عادي مع نص الليل' : (lang === 'en' ? 'Today only, back to the regular price at midnight' : 'Aujourd’hui seulement, retour au prix habituel à minuit')}</p>}
       <div className="row buy-row">
         {sel.available > 0
           ? <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { const c = await api('GET', 'cart'); const q = c?.items?.find((i: any) => i.skuId === sel.id)?.qty ?? 0; await api('POST', 'cart/line', { skuId: sel.id, qty: q + 1 }); track('add_to_cart', { skuId: sel.id }); }, labels.added)}><CartIcon /> {labels.add}</button>

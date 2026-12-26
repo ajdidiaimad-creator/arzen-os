@@ -7,6 +7,7 @@ import type { Sql } from '../core/db';
 import * as catalog from '../catalog/service';
 import { SPRAY_SETS } from '../../lib/spray-sets';
 import type { Lang } from '../../lib/i18n';
+import { nowPrice, wasPrice } from '../../lib/price';
 
 export interface HeroOffer { skuId: number; slug: string; name: string; latin: string; sizeMl: number | null; priceMinor: number; compareAtMinor: number | null; available: boolean }
 
@@ -34,7 +35,7 @@ export async function heroOffers(sql: Sql, set: keyof typeof SPRAY_SETS, lang: L
     const c = cards.get(ids.get(s.img) ?? -1), sku = c?.primary;
     if (!c || !sku || sku.kind !== 'full') continue; // the picture is the whole bottle: never sell a decant under it
     const arabic = lang === 'ar' && c.nameAr && /[\u0600-\u06FF]/.test(c.nameAr);
-    out[s.img] = { skuId: Number(sku.id), slug: c.slug, name: arabic ? c.nameAr : s.name, latin: s.name, sizeMl: sku.sizeMl, priceMinor: sku.priceMinor, compareAtMinor: sku.compareAtMinor, available: sku.available > 0 };
+    out[s.img] = { skuId: Number(sku.id), slug: c.slug, name: arabic ? c.nameAr : s.name, latin: s.name, sizeMl: sku.sizeMl, priceMinor: nowPrice(sku), compareAtMinor: wasPrice(sku), available: sku.available > 0 };
   }
   return out;
 }

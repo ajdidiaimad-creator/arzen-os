@@ -3,6 +3,7 @@ import type { Sql } from '../core/db';
 import * as catalog from '../catalog/service';
 import { heroCutouts } from '../cms/service';
 import type { QuizPerfume } from '../../lib/scent-quiz';
+import { nowPrice } from '../../lib/price';
 
 export async function quizPool(sql: Sql): Promise<QuizPerfume[]> {
   const rows = await sql`SELECT p.id, p.notes FROM products p JOIN brands b ON b.id = p.brand_id
@@ -24,7 +25,7 @@ export async function quizPool(sql: Sql): Promise<QuizPerfume[]> {
       .map((n: any) => ({ ar: String(n.ar), fr: String(n.fr), family: n.family ? String(n.family) : null }));
     if (!notes.length) continue;
     const name = String(c.nameLatin ?? c.nameFr).replace(new RegExp('^' + String(c.brandLatin ?? '').replace(/[^\w ]/g, '.') + '\\s+', 'i'), '').replace(/\s*-?\s*\d+\s*ml$/i, '');
-    out.push({ slug: c.slug, name, brand: c.brandLatin ?? '', url, cut: cuts.has(c.slug), priceMinor: sku.priceMinor, gender: c.gender ?? null, notes });
+    out.push({ slug: c.slug, name, brand: c.brandLatin ?? '', url, cut: cuts.has(c.slug), priceMinor: nowPrice(sku), gender: c.gender ?? null, notes });
   }
   return out;
 }

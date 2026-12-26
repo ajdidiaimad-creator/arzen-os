@@ -7,6 +7,7 @@ import { invalid } from '../core/errors';
 import * as catalog from '../catalog/service';
 import * as inv from '../inventory/service';
 import { priceCart } from '../pricing/service';
+import { nowPrice } from '../../lib/price';
 
 export const BUILDER_FORMATS = ['decant', 'mini', 'official_sample', 'full'] as const;
 export type BuilderFormat = (typeof BUILDER_FORMATS)[number];
@@ -21,7 +22,7 @@ export async function options(sql: Sql, f: { format: BuilderFormat; occasion?: s
     const sku = c.skus.filter((s) => s.kind === f.format && s.available > 0).sort((a, b) => (a.sizeMl ?? 0) - (b.sizeMl ?? 0))[0];
     if (!sku) continue;
     out.push({ productId: c.id, slug: c.slug, nameLatin: c.nameLatin, nameAr: c.nameAr, nameFr: c.nameFr, brandLatin: c.brandLatin, brandAr: c.brandAr,
-      families: c.families, media: c.media.slice(0, 1), skuId: Number(sku.id), sizeMl: sku.sizeMl, priceMinor: sku.priceMinor, available: sku.available });
+      families: c.families, media: c.media.slice(0, 1), skuId: Number(sku.id), sizeMl: sku.sizeMl, priceMinor: nowPrice(sku), available: sku.available });
   }
   return out;
 }

@@ -10,6 +10,7 @@ import { money, t, type Lang } from '@/lib/i18n';
 import { tr } from '@/lib/en';
 import { NOTE_GROUPS, GENDERS, pick, type Gender, type NoteGroupKey } from '@/lib/home-sections';
 import '@/app/home-sections.css';
+import { nowPrice, wasPrice } from '@/lib/price';
 
 type Season = 'winter' | 'all';
 const L = (lang: Lang, ar: string, fr: string, en: string) => (lang === 'ar' ? ar : lang === 'fr' ? fr : en);
@@ -94,7 +95,7 @@ function WinterWords({ x, lang }: { x: WinterItem; lang: Lang }) {
       <span className="wn-brand latin">{p.brandLatin}</span>
       <Link href={`/p/${p.slug}`} className="wn-name"><h3 className="latin">{name(p)}</h3></Link>
       <p className="wn-notes">{x.notes.map(noteWord).join(L(lang, '، ', ', ', ', '))}{x.notes.length > 0 && sku.sizeMl ? ' · ' : ''}{sku.sizeMl ? <bdi>{sku.sizeMl} ml</bdi> : null}</p>
-      <p className="wn-price">{sku.compareAtMinor > sku.priceMinor && <s>{money(sku.compareAtMinor, lang)}</s>}<b>{money(sku.priceMinor, lang)}</b></p>
+      <p className="wn-price">{(wasPrice(sku) ?? 0) > nowPrice(sku) && <s>{money(wasPrice(sku), lang)}</s>}<b>{money(nowPrice(sku), lang)}</b></p>
       <AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} />
     </div>
   );

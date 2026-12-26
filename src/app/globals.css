@@ -1300,6 +1300,8 @@ a:hover { color: var(--c-buy); }
 .card .brand, .card .house { color: var(--c-muted); }
 /* prices and offers */
 .card .price, .price-now, .dp-price b, .pal-emerald .price-now { color: var(--c-price); }
+.pdp-day { margin: 0; padding: 10px 14px; border-radius: 10px; background: #1b1815; color: #f3ead9; font-size: 14px; line-height: 1.5; }
+.pdp-day b { color: #f0d08a; margin-inline-end: 6px; }
 .price-old { color: var(--c-muted); text-decoration-color: rgba(138,48,64,.6); }
 .card-badge, .sale-badge, .pal-emerald .card-badge { background: var(--c-sale); color: #fff; }
 .card-badge.muted-badge { background: #fff; color: var(--c-muted); border-color: var(--c-line); }

@@ -11,6 +11,8 @@ import { clock, moroccoDay, TZ } from '../core/clock';
 import { conflict, invalid, notFound } from '../core/errors';
 import { slugify } from '../core/util';
 import * as inv from '../inventory/service';
+import { dayPrices } from './day';
+import { nowPrice } from '../../lib/price';
 
 /** Test fixtures (is_test_fixture) exist only outside production; the public catalog never shows them in production (R36). */
 export const showTestFixtures = () => (process.env.APP_ENV ?? 'development') !== 'production';
@@ -260,8 +262,16 @@ export async function search(sql: Sql, q: string, opts: { limit?: number; lang?:
   return { products, suggestions: brands.map((b) => ({ type: 'brand', slug: b.slug, label: b.name_ar })), exact: exact ? { slug: exact.slug as string, skuId: Number(exact.id) } : null };
 }
 
-/** Product cards with real availability, current price, real compare-at; no cost. */
+/** Product cards with real availability, current price, real compare-at, and today's price for the perfume of the day; no cost. */
 export async function cardsFor(sql: Sql, productIds: number[]) {
+  const cards = await baseCards(sql, productIds);
+  const today = cards.length ? await dayPrices(sql) : null;
+  if (today?.size) for (const c of cards) for (const s of c.skus) s.dayPriceMinor = today.get(Number(s.id)) ?? null;
+  return cards;
+}
+
+/** Cards at the regular price. Only the choice of the day's perfume needs it: cardsFor asks for that choice. */
+export async function baseCards(sql: Sql, productIds: number[]) {
   if (!productIds.length) return [];
   const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, p.moods, p.families, p.gender, p.theme, p.published_at,
       b.slug AS brand_slug, b.name_ar AS brand_ar, b.name_fr AS brand_fr, b.name_latin AS brand_latin, c.slug AS collection_slug,
@@ -279,7 +289,7 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
     const r = byId.get(id); if (!r) continue;
     const skus = [];
     for (const s of (r.skus ?? []) as any[]) skus.push({ id: s.id, code: s.code, kind: s.kind, sizeMl: s.size_ml != null ? Number(s.size_ml) : null, priceMinor: Number(s.price_minor),
-      compareAtMinor: s.compare_at_minor != null ? Number(s.compare_at_minor) : null, available: await inv.available(sql, s.id) });
+      compareAtMinor: s.compare_at_minor != null ? Number(s.compare_at_minor) : null, available: await inv.available(sql, s.id), dayPriceMinor: null as number | null });
     const primary = skus.find((s) => s.kind === 'full') ?? skus[0] ?? null;
     out.push({ id, slug: r.slug, nameAr: r.name_ar, nameFr: r.name_fr, nameLatin: r.name_latin, brandSlug: r.brand_slug, brandAr: r.brand_ar, brandFr: r.brand_fr, brandLatin: r.brand_latin,
       brandLogo: r.brand_logo_key ? '/media/' + String(r.brand_logo_key).replace(/^public\//, '') : null as string | null,
@@ -316,6 +326,8 @@ function byMood<T extends Record<string, any>>(rows: T[], mood: string): T[] {
 
 /** Catalog listing with multi-filters reflected in URL; sorting from real data. */
 export async function listProducts(sql: Sql, f: ListFilters) {
+  // price and sale filters see what the customer pays today
+  const day = f.minPrice != null || f.maxPrice != null || f.sale ? Object.fromEntries(await dayPrices(sql)) : {};
   const found = await sql`SELECT p.id, p.moods, p.notes FROM products p JOIN brands b ON b.id = p.brand_id LEFT JOIN collections c ON c.id = p.collection_id
     WHERE p.status = 'published' AND b.published AND (NOT p.is_test_fixture OR ${showTestFixtures()})
       AND (${f.brand ?? null}::text IS NULL OR b.slug = ${f.brand ?? null})
@@ -328,16 +340,16 @@ export async function listProducts(sql: Sql, f: ListFilters) {
       AND (${!f.notes} OR EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(p.notes) = 'object' THEN p.notes ELSE '{}'::jsonb END) t, jsonb_array_elements(CASE WHEN jsonb_typeof(t.value) = 'array' THEN t.value ELSE '[]'::jsonb END) n
          WHERE t.key IN ('top', 'heart', 'base', 'key') AND (n->>'key' = ANY(${f.notes?.keys ?? []}) OR n->>'family' = ANY(${f.notes?.families ?? []}))))
       AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL
-         AND (${f.minPrice ?? null}::bigint IS NULL OR s.price_minor >= ${f.minPrice ?? null}) AND (${f.maxPrice ?? null}::bigint IS NULL OR s.price_minor <= ${f.maxPrice ?? null})
+         AND (${f.minPrice ?? null}::bigint IS NULL OR COALESCE((${sql.json(day)}::jsonb->>s.id::text)::bigint, s.price_minor) >= ${f.minPrice ?? null}) AND (${f.maxPrice ?? null}::bigint IS NULL OR COALESCE((${sql.json(day)}::jsonb->>s.id::text)::bigint, s.price_minor) <= ${f.maxPrice ?? null})
          AND (${f.size ?? null}::numeric IS NULL OR s.size_ml = ${f.size ?? null}) AND (${f.kind ?? null}::text IS NULL OR s.kind = ${f.kind ?? null})
-         AND (${!!f.sale} = false OR s.compare_at_minor IS NOT NULL))
+         AND (${!!f.sale} = false OR s.compare_at_minor IS NOT NULL OR ${sql.json(day)}::jsonb ? s.id::text))
       AND (${!!f.isNew} = false OR p.published_at > now() - interval '45 days')
       AND (${f.q ?? null}::text IS NULL OR p.search_doc LIKE ${'%' + normalizeText(f.q ?? '') + '%'})
     ORDER BY b.sort, COALESCE(c.sort, 99), p.id`;
   const rows = f.mood ? byMood(found, f.mood) : found;
   let cards = await cardsFor(sql, rows.map((r) => Number(r.id)));
   if (f.inStock) cards = cards.filter((c) => c.inStock);
-  const price = (c: any) => c.primary?.priceMinor ?? 0;
+  const price = (c: any) => (c.primary ? nowPrice(c.primary) : 0);
   if (f.sort === 'price_asc') cards.sort((a, b) => price(a) - price(b));
   else if (f.sort === 'price_desc') cards.sort((a, b) => price(b) - price(a));
   else if (f.sort === 'new') cards.sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0));

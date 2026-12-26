@@ -16,12 +16,14 @@ import { bundleOffers } from '@/server/pricing/service';
 import { FAMILIES, SILLAGE, SEASONS, WEAR, familyProfile, hasNotes, noteByKey } from '@/lib/scent';
 import { tr } from '@/lib/en';
 import { alternatesFor, withLang } from '@/lib/seo';
+import { nowPrice } from '@/lib/price';
+import { moroccoDay } from '@/server/core/clock';
 
 const PLACEHOLDER = /غادي يتزاد قريبا|à remplacer avant la vente/;
 /** A search-result description built only from real catalogue values when the shop has not written one. */
 function autoDescription(p: any, lang: 'ar' | 'fr' | 'en') {
   const sku = p.primary ?? p.skus?.[0];
-  const price = sku ? (sku.priceMinor / 100).toLocaleString('en-US') : null;
+  const price = sku ? (nowPrice(sku) / 100).toLocaleString('en-US') : null;
   const n: any = p.notes ?? {};
   const words = [...(n.top ?? []), ...(n.heart ?? []), ...(n.base ?? [])].slice(0, 3).map((x: any) => (lang === 'ar' ? x.ar : x.fr)).filter(Boolean);
   const size = sku?.sizeMl ? `${sku.sizeMl}ml` : '';
@@ -74,7 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const ld = [{ '@context': 'https://schema.org', '@type': 'Product', name: p.nameLatin, ...(lang === 'ar' && p.nameAr ? { alternateName: p.nameAr } : {}),
     brand: { '@type': 'Brand', name: p.brandLatin }, sku: p.primary?.code, url, ...(images.length ? { image: images } : {}),
     description: desc ?? autoDescription(p, lang), category: lang === 'ar' ? 'عطور' : lang === 'fr' ? 'Parfums' : 'Perfume',
-    offers: p.skus.map((s: any) => ({ '@type': 'Offer', priceCurrency: 'MAD', price: (s.priceMinor / 100).toFixed(2), availability: s.available > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url, itemCondition: 'https://schema.org/NewCondition', ...(s.sizeMl ? { name: `${s.sizeMl}ml` } : {}) })),
+    offers: p.skus.map((s: any) => ({ '@type': 'Offer', priceCurrency: 'MAD', price: (nowPrice(s) / 100).toFixed(2), ...(s.dayPriceMinor != null ? { priceValidUntil: moroccoDay() } : {}), availability: s.available > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url, itemCondition: 'https://schema.org/NewCondition', ...(s.sizeMl ? { name: `${s.sizeMl}ml` } : {}) })),
     ...(p.reviews > 0 && p.rating ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews } } : {}) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: d.home, item: `${base}${withLang('/', lang)}` },
