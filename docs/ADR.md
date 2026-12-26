@@ -714,3 +714,12 @@ Owner: «طور لي هذا القسم وافتح لو قسم خاص اتحكم 
 
 ## ADR-124 — The perfume of the day is always a published one
 After most of the catalogue was unpublished in one day, the stored picks for the next two days were drafts and «عطر البارح» linked to a missing page. An automatic pick for a coming day is now checked like today's and replaced. A choice of the owner stays stored; while its perfume is a draft the hint for tomorrow is hidden, and on the day itself an automatic pick replaces it. Yesterday's perfume is named only while it is published.
+
+## ADR-125 — Found in Google, Bing and AI assistants
+Owner: the store should come up when someone asks about the perfumes it sells, also in ChatGPT. Nobody can promise a position; this removes what stood in the way.
+- Checked on the live store: robots.txt and the server let in OAI-SearchBot (ChatGPT search), ChatGPT-User, Bingbot, Googlebot, PerplexityBot and Claude's crawlers, and every page is complete without JavaScript.
+- IndexNow (`src/server/seo/indexnow.ts`): the worker looks every 15 minutes and sends the product pages whose price, availability or text changed, or that were removed. Live store only. The key is served at `/<key>.txt`.
+- «الموقع › بيانات المتجر» takes the Google and Bing verification codes, so no DNS change is needed.
+- Sold-out perfumes keep their page: OutOfStock in the structured data and feeds, «(sold out)» in llms.txt, and the house's answers say how many are in stock today.
+- Notes saved in English («rosemary», «cherry»…) are shown in the page's language.
+- Google Merchant Center does not list Morocco for free listings (checked 2026-12), so the feeds wait; they also fit Meta's catalogue.

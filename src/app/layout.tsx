@@ -1,3 +1,4 @@
+import { verificationCode } from '@/lib/seo';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Tajawal, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Aref_Ruqaa, Alexandria } from 'next/font/google';
@@ -23,6 +24,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const store = await getConfig(getSql(), 'store');
   const lang = await getLang();
+  const proof = await getConfig(getSql(), 'search_verification'), google = verificationCode(proof.google), bing = verificationCode(proof.bing);
   const base = process.env.APP_URL ?? `https://${store.domain}`;
   return {
     metadataBase: new URL(base),
@@ -30,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: lang === 'ar' ? 'عطور خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون الإماراتية. توصيل لكل المدن والدفع عند الاستلام.' : (lang === 'en' ? 'Authentic Gulf perfumes in Morocco: Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Delivery everywhere, cash on delivery.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Livraison partout, paiement à la livraison.'),
     openGraph: { siteName: store.name, type: 'website', locale: lang === 'ar' ? 'ar_MA' : lang === 'fr' ? 'fr_MA' : 'en_US', images: [{ url: '/brand/hero-s1.jpg', width: 1600, height: 900, alt: store.name }] },
     twitter: { card: 'summary_large_image' },
+    ...(google || bing ? { verification: { ...(google ? { google } : {}), ...(bing ? { other: { 'msvalidate.01': bing } } : {}) } } : {}),
     formatDetection: { telephone: false },
   };
 }

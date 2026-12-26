@@ -170,5 +170,6 @@ async function Redirects({ sql }: any) {
 
 async function StoreInfo({ sql }: any) {
   const { ConfigBlock } = await import('@/components/admin/ConfigBlock');
-  return <ConfigBlock sql={sql} k="store" title="بيانات المتجر والتواصل" help="الاسم والشعار النصي ووسائل التواصل (واتساب، الهاتف، البريد، العنوان) وروابط الحسابات الاجتماعية. تظهر في المتجر والفواتير." />;
+  return <><ConfigBlock sql={sql} k="store" title="بيانات المتجر والتواصل" help="الاسم والشعار النصي ووسائل التواصل (واتساب، الهاتف، البريد، العنوان) وروابط الحسابات الاجتماعية. تظهر في المتجر والفواتير." />
+    <ConfigBlock sql={sql} k="search_verification" title="إثبات ملكية الموقع لـ Google و Bing" help="لصق هنا الرمز اللي كيعطيك Google Search Console (google) و Bing Webmaster Tools (bing). تقدر تلصق الوسم كامل." /></>;
 }

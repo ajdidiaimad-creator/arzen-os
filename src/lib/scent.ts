@@ -25,6 +25,9 @@ const V: Record<string, [string, string, Family, ...string[]]> = {
   bergamot: ['برغموت', 'Bergamote', 'citrus', 'bergamote', 'البرغموت', 'برجموت', 'calabrian bergamot'],
   lemon: ['ليمون', 'Citron', 'citrus', 'citron', 'الليمون', 'sweet lemon', 'lemon zest'],
   orange: ['برتقال', 'Orange', 'citrus', 'البرتقال', 'orange dew', 'blood orange', 'bitter orange'],
+  lemongrass: ['ليمون الحشيش (سترونيلا)', 'Citronnelle', 'citrus', 'citronnelle', 'lemon grass'],
+  cherry: ['كرز', 'Cerise', 'fruity', 'cerise', 'الكرز'],
+  lychee: ['ليتشي', 'Litchi', 'fruity', 'litchi'],
   mandarin: ['يوسفي', 'Mandarine', 'citrus', 'mandarine', 'mandarin orange', 'اليوسفي', 'الماندرين', 'ماندرين'],
   grapefruit: ['جريب فروت', 'Pamplemousse', 'citrus', 'pamplemousse', 'الجريب فروت'],
   citrus: ['حمضيات', 'Agrumes', 'citrus', 'agrumes', 'citrus notes', 'حمضيات', 'الحمضيات', 'أحماض', 'احماض'],
@@ -46,7 +49,7 @@ const V: Record<string, [string, string, Family, ...string[]]> = {
   plum: ['برقوق', 'Prune', 'fruity', 'prune'],
   raisin: ['زبيب', 'Raisin sec', 'fruity', 'black raisins', 'raisins', 'dried fruits'],
   rhubarb: ['راوند', 'Rhubarbe', 'green', 'rhubarbe'],
-  rose: ['ورد', 'Rose', 'floral', 'الورد', 'ورود', 'turkish rose', 'damask rose', 'turkish damask rose', 'wild rose', 'orange rose', 'rose de mai'],
+  rose: ['ورد', 'Rose', 'floral', 'الورد', 'ورود', 'turkish rose', 'damask rose', 'turkish damask rose', 'wild rose', 'orange rose', 'rose de mai', 'centifolia rose', 'rose centifolia'],
   white_rose: ['ورود بيضاء', 'Rose blanche', 'floral', 'white rose', 'white roses'],
   jasmine: ['ياسمين', 'Jasmin', 'white_floral', 'jasmin', 'الياسمين', 'jasmine sambac', 'indian sambac jasmine', 'sambac jasmine', 'moroccan jasmine', 'velvety jasmine'],
   orange_blossom: ['زهر البرتقال', 'Fleur d’oranger', 'white_floral', "fleur d'oranger", 'orange flower', 'lemon blossom', 'زهر الليمون'],
@@ -58,6 +61,7 @@ const V: Record<string, [string, string, Family, ...string[]]> = {
   violet: ['بنفسج', 'Violette', 'powdery', 'violette', 'البنفسج'],
   violet_leaf: ['ورق البنفسج', 'Feuille de violette', 'green', 'violet leaves', 'violet leaf'],
   lily_of_the_valley: ['زنبق الوادي', 'Muguet', 'floral', 'muguet', 'lily of the valley'],
+  lily: ['زنبق', 'Lys', 'floral', 'lys', 'الزنبق'],
   geranium: ['عطرشة', 'Géranium', 'floral', 'geranium', 'العطرة'],
   magnolia: ['ماغنوليا', 'Magnolia', 'floral'],
   osmanthus: ['أوسمانثوس', 'Osmanthus', 'floral'],
@@ -72,6 +76,7 @@ const V: Record<string, [string, string, Family, ...string[]]> = {
   peony: ['فاوانيا', 'Pivoine', 'floral', 'pivoine'],
   lavender: ['خزامى', 'Lavande', 'aromatic', 'lavande', 'اللافندر', 'لافندر', 'الخزامى'],
   coriander: ['كزبرة', 'Coriandre', 'spicy', 'coriandre', 'الكزبرة'],
+  rosemary: ['إكليل الجبل', 'Romarin', 'aromatic', 'romarin'],
   basil: ['ريحان', 'Basilic', 'aromatic', 'basilic'],
   mint: ['نعناع', 'Menthe', 'aromatic', 'menthe'],
   juniper: ['عرعر', 'Genièvre', 'aromatic', 'genievre'],
@@ -85,9 +90,11 @@ const V: Record<string, [string, string, Family, ...string[]]> = {
   saffron: ['زعفران', 'Safran', 'spicy', 'safran', 'الزعفران'],
   cardamom: ['هيل', 'Cardamome', 'spicy', 'cardamome', 'الهيل'],
   cinnamon: ['قرفة', 'Cannelle', 'spicy', 'cannelle'],
+  clove: ['قرنفل', 'Clou de girofle', 'spicy', 'clou de girofle', 'cloves'],
+  chili: ['فلفل حار', 'Piment', 'spicy', 'piment', 'chilli'],
   nutmeg: ['جوزة الطيب', 'Muscade', 'spicy', 'muscade'],
   ginger: ['زنجبيل', 'Gingembre', 'spicy', 'gingembre'],
-  spices: ['توابل', 'Épices', 'spicy', 'epices', 'spicy notes', 'التوابل', 'التوابل الناعمة', 'aromatic spices'],
+  spices: ['توابل', 'Épices', 'spicy', 'epices', 'spicy notes', 'التوابل', 'التوابل الناعمة', 'aromatic spices', 'fresh spices'],
   vanilla: ['فانيلا', 'Vanille', 'gourmand', 'vanille', 'الفانيلا', 'madagascar vanilla', 'vanilla sugar'],
   caramel: ['كراميل', 'Caramel', 'gourmand', 'الكراميل', 'dry caramel'],
   tonka: ['فول التونكا', 'Fève tonka', 'gourmand', 'tonka bean', 'tonka', 'feve tonka', 'coumarin', 'coumarine'],
@@ -117,12 +124,14 @@ const V: Record<string, [string, string, Family, ...string[]]> = {
   labdanum: ['لادن', 'Labdanum', 'resin'],
   benzoin: ['جاوي', 'Benjoin', 'resin', 'benjoin'],
   balsam: ['بلسم دافئ', 'Baume chaud', 'resin', 'warm balsam', 'balsam', 'baume'],
+  resin: ['راتنج', 'Résines', 'resin', 'resins', 'resines'],
+  smoke: ['دخان', 'Notes fumées', 'resin', 'smoky notes', 'notes fumees'],
   incense: ['بخور', 'Encens', 'resin', 'frankincense', 'encens', 'olibanum', 'bukhoor', 'bakhur', 'البخور', 'لبان'],
   musk: ['مسك', 'Musc', 'musk', 'musc', 'المسك', 'white musk', 'clean musk', 'المسك الناعم', 'مسك ناعم'],
   ambrette: ['أمبريت', 'Ambrette', 'musk', 'ambrettolide', 'الأمبريت'],
   leather: ['جلد', 'Cuir', 'leather', 'cuir', 'اللذر', 'الليذر', 'ليذر', 'leat'],
-  oud: ['عود', 'Oud', 'oud', 'agarwood', 'العود', 'دهن العود'],
-  tobacco: ['تبغ', 'Tabac', 'tobacco', 'tabac', 'tobacco leaf', 'التبغ'],
+  oud: ['عود', 'Oud', 'oud', 'agarwood', 'العود', 'دهن العود', 'oud wood'],
+  tobacco: ['تبغ', 'Tabac', 'tobacco', 'tabac', 'tobacco leaf', 'التبغ', 'brazilian tobacco', 'greek tobacco', 'spanish tobacco', 'french tobacco', 'green french tobacco'],
   fresh_breeze: ['نسمة منعشة', 'Brise fraîche', 'aquatic', 'fresh breeze'],
   marine: ['نوتات بحرية', 'Notes marines', 'aquatic', 'marine notes', 'sea notes', 'ozonic notes', 'ozonic', 'aquatic notes', 'notes marines'],
   aromatic_notes: ['نوتات عطرية', 'Notes aromatiques', 'aromatic', 'aromatic notes'],
@@ -143,6 +152,8 @@ export function canonNote(text: string): Note | null {
   if (hit) return noteByKey(hit);
   return { key: 'raw:' + t, ar: text.trim(), fr: text.trim() };
 }
+/** A note as shown on a page. Words saved before the dictionary knew them are looked up again, so that a French page has no English note. */
+export const shownNote = <T extends { key: string; ar: string; fr: string; family?: Family }>(x: T): Note => (x.key?.startsWith('raw:') ? canonNote(x.fr) ?? x : x);
 /** "Lemon, iris and basil" / "البرغموت - الفلفل" / "Neroli | Orange Blossom" → notes (deduplicated). */
 export function parseNotes(text: string | null | undefined): Note[] {
   const parts = String(text ?? '').split(/\s*(?:,|،|\||;|\s-\s|\s–\s|\band\b|\bet\b|\sو\s|\+|\n)\s*/i).map((s) => s.trim()).filter(Boolean);

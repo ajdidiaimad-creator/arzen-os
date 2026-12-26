@@ -19,6 +19,7 @@ const EN: Record<string, string> = {
   'Hiver': 'Winter', 'Héliotrope': 'Heliotrope', 'Iris': 'Iris', "J'essaie d'abord (échantillon)": 'Try first (sample)', 'Jasmin': 'Jasmine', 'Jour': 'Day',
   'Labdanum': 'Labdanum', 'Lavande': 'Lavender', 'Lierre': 'Ivy', 'Magnolia': 'Magnolia', 'Mandarine': 'Mandarin', 'Mangue': 'Mango', 'Mariage': 'Wedding', 'Marin': 'Marine',
   'Menthe': 'Mint', 'Miel': 'Honey', 'Mimosa': 'Mimosa', 'Mini': 'Mini', 'Modéré': 'Moderate', 'Mousse de chêne': 'Oakmoss', 'Muguet': 'Lily of the valley', 'Musc': 'Musk',
+  'Citronnelle': 'Lemongrass', 'Cerise': 'Cherry', 'Litchi': 'Lychee', 'Lys': 'Lily', 'Romarin': 'Rosemary', 'Clou de girofle': 'Clove', 'Piment': 'Chili', 'Résines': 'Resins', 'Notes fumées': 'Smoky notes',
   'Muscade': 'Nutmeg', 'Musqué': 'Musky', 'Narcisse': 'Narcissus', 'Noix de coco': 'Coconut', 'Notes': 'Notes', 'Notes aromatiques': 'Aromatic notes', 'Notes clés': 'Key notes',
   'Notes marines': 'Marine notes', 'Notes sucrées': 'Sweet notes', 'Néroli': 'Neroli', 'Orange': 'Orange', 'Osmanthus': 'Osmanthus', 'Oud': 'Oud', 'Oud, cuir, ambre': 'Oud, leather, amber',
   'Pamplemousse': 'Grapefruit', 'Patchouli': 'Patchouli', 'Petit-grain': 'Petitgrain', 'Peu importe': 'Doesn’t matter', 'Pivoine': 'Peony', 'Poire': 'Pear', 'Poivre': 'Pepper',

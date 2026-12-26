@@ -57,6 +57,6 @@ async function finalOf(to: string) {
 }
 
 /** Store pages (not the API, back office, POS, partner area, media, feeds or files like sitemap.xml). */
-function isStorePage(p: string) { return !/^\/(api|admin|pos|partner|media|_next|go|r|feeds)(\/|$)/.test(p) && !/\.[a-z0-9]+$/i.test(p); }
+function isStorePage(p: string) { return !/^\/(api|admin|pos|partner|media|_next|go|r|feeds|indexnow)(\/|$)/.test(p) && !/\.[a-z0-9]+$/i.test(p); }
 
 export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|media/).*)'] };

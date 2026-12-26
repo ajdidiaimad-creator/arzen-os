@@ -1,6 +1,7 @@
 /** Facts for search engines and AI assistants, read only from the live catalogue and delivery settings (nothing typed by hand). */
 import { countPerfumes } from '../../lib/i18n';
 import type { Sql } from 'postgres';
+import { cardsFor } from '../catalog/service';
 import { publicDeliveryInfo } from '../shipping/service';
 
 export async function brandFacts(sql: Sql, slug: string) {
@@ -13,8 +14,11 @@ export async function brandFacts(sql: Sql, slug: string) {
   const top = await sql`SELECT * FROM (SELECT p.id, p.slug, p.name_latin, p.name_ar, (SELECT COALESCE(SUM(ol.qty),0) FROM order_lines ol JOIN skus s ON s.id = ol.sku_id WHERE s.product_id = p.id)::int AS sold FROM products p JOIN brands b ON b.id = p.brand_id
     WHERE b.slug = ${slug} AND p.status = 'published' AND NOT p.is_test_fixture
     ) x WHERE sold > 0 ORDER BY sold DESC, id LIMIT 5`; // «most requested» only from real sales
+  // sold-out perfumes stay on the site, so the texts say how many can be bought today
+  const cards = await cardsFor(sql, (await sql`SELECT p.id FROM products p JOIN brands b ON b.id = p.brand_id WHERE b.slug = ${slug} AND p.status = 'published' AND NOT p.is_test_fixture`).map((r) => Number(r.id)));
+  const inStock = cards.filter((c: any) => c.skus.some((s: any) => s.kind === 'full' && s.available > 0)).length;
   return {
-    count: Number(r?.n ?? 0), minMinor: r?.min_p != null ? Number(r.min_p) : null, maxMinor: r?.max_p != null ? Number(r.max_p) : null,
+    inStock, count: Number(r?.n ?? 0), minMinor: r?.min_p != null ? Number(r.min_p) : null, maxMinor: r?.max_p != null ? Number(r.max_p) : null,
     decants: Number(dc?.n ?? 0), decantFromMinor: dc?.min_p != null ? Number(dc.min_p) : null,
     top: top.map((x: any) => ({ slug: x.slug as string, latin: x.name_latin as string, ar: x.name_ar as string | null })),
     delivery: await publicDeliveryInfo(sql),
@@ -45,7 +49,7 @@ export function brandFaq(f: BrandFacts, b: { ar: string; latin: string }, lang: 
   const out: { q: string; a: string }[] = [];
   if (f.count && f.minMinor != null && f.maxMinor != null)
     out.push({ q: A ? `شحال ثمن عطور ${name} فالمغرب؟` : F ? `Quel est le prix des parfums ${name} au Maroc ?` : `How much do ${name} perfumes cost in Morocco?`,
-      a: A ? `فـ ARZEN كاين ${countPerfumes(f.count, 'ar')} من ${name}، القنينة ${range(f, lang)}.` : F ? `ARZEN propose ${f.count} parfums ${name}, le flacon ${range(f, lang)}.` : `ARZEN offers ${f.count} ${name} perfumes, ${range(f, lang)} per bottle.` });
+      a: A ? `فـ ARZEN كاين ${countPerfumes(f.count, 'ar')} من ${name}، القنينة ${range(f, lang)}.${f.inStock < f.count ? ` المتوفر اليوم: ${f.inStock}.` : ''}` : F ? `ARZEN propose ${f.count} parfums ${name}, le flacon ${range(f, lang)}.${f.inStock < f.count ? ` En stock aujourd’hui : ${f.inStock}.` : ''}` : `ARZEN offers ${f.count} ${name} perfumes, ${range(f, lang)} per bottle.${f.inStock < f.count ? ` In stock today: ${f.inStock}.` : ''}` });
   out.push({ q: A ? `فين نشري عطور ${name} الأصلية فالمغرب؟` : F ? `Où acheter les parfums ${name} originaux au Maroc ?` : `Where can I buy original ${name} perfumes in Morocco?`,
     a: A ? `فـ ARZEN PARFUMS، متجر العطور الخليجية الأصلية بالمغرب، أونلاين مع التوصيل لكل المدن.` : F ? `Chez ARZEN PARFUMS, la boutique de parfums du Golfe authentiques au Maroc, en ligne avec livraison partout.` : `At ARZEN PARFUMS, the authentic Gulf perfume shop in Morocco, online with delivery everywhere.` });
   if (f.decants && f.decantFromMinor != null)

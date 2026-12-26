@@ -14,6 +14,7 @@ import * as messaging from '../messaging/service';
 import * as cms from '../cms/service';
 import * as social from '../social/service';
 import * as ai from '../ai/service';
+import { pingSearch } from '../seo/indexnow';
 
 type Handler = (sql: Sql, aggregateId: string, payload: any) => Promise<unknown>;
 const HANDLERS: Record<string, { consumer: string; run: Handler }[]> = {
@@ -68,6 +69,7 @@ export async function runOnce(baseUrl = process.env.APP_URL ?? 'http://localhost
     for (const p of due) r.push({ id: Number(p.id), ...(await social.publish(s, sys, Number(p.id), baseUrl)) });
     return r;
   });
+  await job('search_ping', (s) => pingSearch(s, baseUrl));
   await job('ai_retention', (s) => ai.purgeOld(s));
   return out;
 }

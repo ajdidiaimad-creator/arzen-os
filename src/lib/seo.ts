@@ -51,6 +51,12 @@ export function pageMeta(o: { path: string; lang: SeoLang; title: string; descri
   };
 }
 
+/** The code of a site verification, also when the whole <meta> tag was pasted. */
+export function verificationCode(v: unknown): string | null {
+  const s = String(v ?? '').trim(), code = s.match(/content=["']([^"']+)["']/i)?.[1] ?? s;
+  return /^[\w.=+/-]{8,120}$/.test(code) ? code : null;
+}
+
 /** JSON for a <script type="application/ld+json">, safe to print inside HTML. */
 export const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 

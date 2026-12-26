@@ -1,4 +1,5 @@
 /** Names, picture texts, titles and descriptions of a product, in the visitor's language, from catalogue values only. */
+import { shownNote } from './scent';
 import { tr } from './en';
 import { nowPrice } from './price';
 import { clip } from './seo';
@@ -52,7 +53,7 @@ export function productTitle(p: any, lang: Lang): string {
 export function productDescription(p: any, lang: Lang): string {
   const sku = p.primary ?? p.skus?.[0], price = sku ? (nowPrice(sku) / 100).toLocaleString('en-US') : null;
   const n: any = p.notes ?? {};
-  const words = [...(n.key ?? []), ...(n.top ?? []), ...(n.heart ?? []), ...(n.base ?? [])].slice(0, 4).map((x: any) => (lang === 'ar' ? x.ar : tr(lang, x.fr))).filter(Boolean);
+  const words = [...(n.key ?? []), ...(n.top ?? []), ...(n.heart ?? []), ...(n.base ?? [])].slice(0, 4).map(shownNote).map((x: any) => (lang === 'ar' ? x.ar : tr(lang, x.fr))).filter(Boolean);
   const head = lang === 'ar' ? `${kindLabel(p, lang)} ${sized(p)}${price ? ` بـ ${price} درهم` : ''} بالمغرب.`
     : lang === 'fr' ? `${kindLabel(p, lang)} ${sized(p)}${price ? ` à ${price} MAD` : ''} au Maroc.` : `${kindLabel(p, lang)} ${sized(p)}${price ? ` for ${price} MAD` : ''} in Morocco.`;
   const own = lang === 'en' ? null : ownDescription(p, lang);
