@@ -651,3 +651,12 @@ Owner: «راجع الموقع وعدل على الاشياء العشوائية
 - «الأكثر مبيعا» is used only when at least four of the eight shown were sold; until then «مختارات أرزن».
 - Removed: the 01/02/03/✦ marks beside headings and cards, the empty cell of the houses band, the second «عطر اليوم» with an empty flash card, formats with no stock in the set builder.
 - One heading style, Arabic names on the home shelf, Arabic plurals, English note names on English pages, tappable e-mail and social handles on text pages, smaller cookie notice and gift cards on phones.
+
+## ADR-117 — The moving hero sells the bottle it shows
+Owner picked «واجهة كتبيع» out of four home-page ideas: price, cart button and bottle choice on the first screen, the spray stays. Until now the first «أضف إلى السلة» on a phone came after about four screens.
+- `HeroBuy` sits in the spray hero of the dark sets (كهرمان التبغ, جواهر, ليل البحر). The pale sets, film, worlds and the classic heroes are unchanged.
+- `heroOffers` matches each bottle to the catalogue by house and exact English name, because product addresses differ between stores. Price, size and stock are live. A sold-out bottle says so and has no button; one that is not in the catalogue shows its name only; if none is, the hero looks as before.
+- The clock waits while a pointer or the keyboard is on the bar, and stays on a bottle the visitor chose, so the perfume cannot change just before the tap. A tap on the picture sets it moving again.
+- Phones: the hero ends above the bottom bar, and the cookie question opens at the top on this page, because it covered the price and the button.
+- `public/hero-motion/*-t.webp`: small bottle pictures (4–6 KB) cut from the same photos.
+- «ضف لمسة مغربية»: `HeroArch` draws the same pointed double arch as the category pictures round the bottle, and faint star-and-cross zellij on the wall. Lines only. An earlier full Moroccan dress of the white site (arches, zellij bands, Majorelle blue) was taken back by the owner, so this one stays quiet.

@@ -1,0 +1,53 @@
+/* ADR-117: price, cart button and bottle choice inside the moving hero */
+.hmo-buy .hmo-tag,.hmo-buy .hmo-hint{display:none}
+.hmo-buy .hmo-copy{width:min(540px,43%)}
+.hmo-buy .hmo-ln{margin:16px 0 14px}
+.hmo-buy .hmo-h{line-height:1.42}
+.hmo-buy .hmo-btn{margin-top:18px;padding:6px 0;border:0;font-size:15px}
+.hmo-buy .hmo-btn:hover{background:none;color:#fff}
+.hb{margin-top:22px;cursor:default;font-family:var(--font-ui)}
+.hb-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:92px;padding:14px 20px;border:1px solid rgba(214,180,114,.42);border-radius:18px;background:rgba(18,10,5,.66)}
+.hb-t{min-width:0}
+.hb-n{display:block;color:#f7ecd6;font-size:19px;font-weight:700;line-height:1.35;text-decoration:none}
+a.hb-n:hover{text-decoration:underline;text-underline-offset:4px}
+.hb-p{display:flex;align-items:baseline;gap:10px;margin-top:2px;color:#b9a888;font-size:14px}
+.hb-p b{color:#ecc984;font-size:22px;font-weight:800}
+.hb .btn{min-height:48px;padding:10px 22px;border:0;border-radius:999px;background:#fbf4e6;color:#17110a;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:none}
+.hb .btn:hover{background:#ecc984;color:#17110a}
+.hb .alert{max-width:200px;font-size:13px}
+.hb-off{color:#d9c7a4;font-size:15px;font-weight:700;white-space:nowrap}
+.hb-set{display:flex;gap:10px;margin-top:12px}
+.hb-set button{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;padding:7px;border:1px solid rgba(214,180,114,.24);border-radius:14px;background:rgba(18,10,5,.5);color:#d9c9ab;font:inherit;font-size:13.5px;line-height:1.35;text-align:start;cursor:pointer;transition:border-color .3s,color .3s}
+.hb-set button[aria-pressed=true]{border-color:#dcb266;color:#fff3da}
+.hb-set button:hover{border-color:rgba(220,178,102,.7)}
+.hb-set button:focus-visible,.hb .btn:focus-visible,.hb-n:focus-visible{outline:2px solid #ecc984;outline-offset:2px}
+.hb-set img{flex:none;width:44px;height:70px;object-fit:cover;border-radius:9px}
+.hb-set span{overflow-wrap:break-word;min-width:0}
+/* the winter words sit on the lower edge */
+.hmix .hmo-buy .hmo-copy{margin-top:-14px}
+@media (max-width:1100px) and (min-width:700px){.hb-set button{flex-direction:column;text-align:center;gap:5px}.hb-bar{padding:12px 14px}.hb .btn{padding:10px 16px}}
+@media (max-height:760px) and (min-width:700px){.hmo-buy .hmo-h{font-size:46px}.hmo-buy .hmo-lat,.hmo-buy .hmo-ln{display:none}.hb{margin-top:14px}.hb-bar{min-height:78px;padding:10px 18px}.hb-set img{height:54px}.hmo-buy .hmo-btn{margin-top:10px}}
+/* phones: the whole hero, button included, ends above the bottom bar */
+.hdr-over-motion .hmo.hmo-ph.hmo-buy,.hmo.hmo-ph.hmo-buy{height:max(570px,calc(100svh - 64px))}
+.hmo.hmo-ph.hmo-buy .hmo-copy{top:auto;width:auto;bottom:14px;padding:0 14px}
+.hmo-ph.hmo-buy .hmo-lat,.hmo-ph.hmo-buy .hmo-ln,.hmo-ph.hmo-buy .hmo-btn{display:none}
+.hmo-ph.hmo-buy .hmo-h{font-size:clamp(25px,7.4vw,31px);line-height:1.36}
+.hmo-ph .hb{margin-top:10px;text-align:start}
+.hmo-ph .hb-bar{min-height:70px;padding:9px 14px;gap:10px;border-radius:16px}
+.hmo-ph .hb-n{font-size:15.5px}
+.hmo-ph .hb-p{font-size:12.5px;gap:8px}.hmo-ph .hb-p b{font-size:18px}
+.hmo-ph .hb .btn{min-height:44px;padding:8px 15px;font-size:14px}
+.hmo-ph .hb-set{gap:8px;margin-top:8px}
+.hmo-ph .hb-set button{gap:7px;padding:5px;font-size:12px;line-height:1.25}
+.hmo-ph .hb-set img{width:30px;height:46px;border-radius:7px}
+.hmix .hmo.hmo-ph.hmo-buy{height:max(570px,calc(100svh - 84px))}
+.hmix .hmo.hmo-ph.hmo-buy .hmo-copy{margin:0;bottom:24px}
+/* the cookie question sat on top of the price and the button; with this hero it opens at the top instead */
+@media (max-width:699px){body:has(.hmo-buy) .consent{top:calc(8px + env(safe-area-inset-top));bottom:auto}}
+
+/* the Moroccan touch: gold arch round the bottle, zellij light on the wall */
+.ha{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.ha-a{position:absolute;left:var(--bx);top:calc(var(--by) - var(--bt) * 1.09);height:calc(var(--bt) * 1.13);width:auto;aspect-ratio:100/160;transform:translateX(-50%);filter:drop-shadow(0 0 10px rgba(255,190,100,.35))}
+.ha-z{position:absolute;inset:0;width:100%;height:100%;opacity:.3;-webkit-mask-image:radial-gradient(58% 95% at 100% 28%,#000,transparent);mask-image:radial-gradient(58% 95% at 100% 28%,#000,transparent)}
+.hmo-ltr .ha-z{-webkit-mask-image:radial-gradient(58% 95% at 0 28%,#000,transparent);mask-image:radial-gradient(58% 95% at 0 28%,#000,transparent)}
+.hmo-ph .ha-z{opacity:.26;-webkit-mask-image:linear-gradient(transparent 12%,#000 34%,transparent 72%);mask-image:linear-gradient(transparent 12%,#000 34%,transparent 72%)}

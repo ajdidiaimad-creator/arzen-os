@@ -8,44 +8,20 @@
  * transforms/opacity straight to the DOM, so React never re-renders per frame. Paused off-screen and in hidden tabs;
  * prefers-reduced-motion shows a still composition.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
+import { SPRAY_SETS } from '@/lib/spray-sets';
+import type { HeroOffer } from '@/server/storefront/hero-buy';
+import { HeroArch } from './HeroArch';
+import { HeroBuy, type HeroBuyLink } from './HeroBuy';
 
 export type MotionLook = 'film' | 'spray' | 'worlds';
 type Shot = { img: string; bg: string; name: string; brand?: string; box?: readonly number[]; glow?: string; tone?: Record<Lang, string> };
 
 const IMG = (s: string) => `/hero-motion/${s}.webp`;
 const FILM: Shot[] = [{ img: 'jamaican-tobacco', bg: '#0a0503', name: 'Jamaican Tobacco' }];
-/** Spray sets (ADR-104): the owner picks one in the store editor. Only perfumes in the catalogue, each from its largest
- *  original photo (1254 px, never enlarged); phones get an 860 px copy. `light` sets sit on pale palace photos. */
-export const SPRAY_SETS = {
-  amber: { ar: 'كهرمان التبغ', fr: 'Ambre de tabac', en: 'Tobacco amber', light: false, shots: [
-    { img: 'jamaican-tobacco', box: [.5,.08,.93], glow: '255,180,110', bg: '#230c04', brand: 'Ibraq', name: 'Jamaican Tobacco' },
-    { img: 'mexican-tobacco', box: [.5,.08,.87], glow: '255,150,120', bg: '#160302', brand: 'Ibraq', name: 'Mexican Tobacco' },
-    { img: 'cuban-tobacco', box: [.5,.07,.87], glow: '255,175,105', bg: '#130602', brand: 'Ibraq', name: 'Cuban Tobacco' }] },
-  jewels: { ar: 'جواهر', fr: 'Joyaux', en: 'Jewels', light: false, shots: [
-    { img: 'emerald-soul-diamond', box: [.5,.07,.90], glow: '190,255,215', bg: '#162013', brand: 'Ibraq', name: 'Emerald Soul Diamond' },
-    { img: 'sapphire-leather', box: [.5,.08,.89], glow: '255,205,150', bg: '#161a19', brand: 'Ibraq', name: 'Sapphire Leather' },
-    { img: 'balas-rose', box: [.5,.08,.90], glow: '255,175,175', bg: '#270606', brand: 'Ibraq', name: 'Balas Rose' },
-    { img: 'purple-heart-diamond', box: [.5,.09,.90], glow: '255,190,225', bg: '#3a2023', brand: 'Ibraq', name: 'Purple Heart Diamond' }] },
-  night: { ar: 'ليل البحر', fr: 'Nuit marine', en: 'Sea night', light: false, shots: [
-    { img: 'spanish-tobacco', box: [.5,.08,.89], glow: '255,205,140', bg: '#07101b', brand: 'Ibraq', name: 'Spanish Tobacco' },
-    { img: 'brazilian-tobacco', box: [.5,.08,.91], glow: '160,235,255', bg: '#0b121d', brand: 'Ibraq', name: 'Brazilian Tobacco' },
-    { img: 'black-diamond-incense', box: [.5,.08,.90], glow: '205,225,255', bg: '#14191d', brand: 'Ibraq', name: 'Black Diamond Incense' }] },
-  dukhni: { ar: 'قصر دخون', fr: 'Palais Dukhni', en: 'Dukhni palace', light: true, shots: [
-    { img: 'dukhni-zomorod', box: [.5,.10,.91], glow: '255,240,215', bg: '#d3b28f', brand: 'Dukhni', name: 'Zomorod' },
-    { img: 'dukhni-private', box: [.5,.10,.88], glow: '255,238,215', bg: '#dbbfa5', brand: 'Dukhni', name: 'Private 2 December' },
-    { img: 'dukhni-kahilan', box: [.5,.10,.90], glow: '255,236,205', bg: '#ddc0a3', brand: 'Dukhni', name: 'Kahilan' },
-    { img: 'dukhni-couture', box: [.59,.09,.92], glow: '255,240,220', bg: '#dbc2a7', brand: 'Dukhni', name: 'Couture' },
-    { img: 'dukhni-queen', box: [.5,.10,.90], glow: '255,240,218', bg: '#d7bda2', brand: 'Dukhni', name: 'Queen' }] },
-  osma: { ar: 'نور أوسما', fr: 'Lumière Osma', en: 'Osma light', light: true, shots: [
-    { img: 'osma-amalfi', box: [.5,.14,.86], glow: '255,244,228', bg: '#d4ba9f', brand: 'Osma', name: 'Amalfi' },
-    { img: 'osma-rosa', box: [.5,.17,.83], glow: '255,240,230', bg: '#d8bda8', brand: 'Osma', name: 'Rosa' },
-    { img: 'osma-baby-pink', box: [.5,.14,.86], glow: '255,240,230', bg: '#dcc0a9', brand: 'Osma', name: 'Baby Pink' },
-    { img: 'osma-paudree', box: [.5,.17,.83], glow: '255,244,232', bg: '#d2baa5', brand: 'Osma', name: 'Paudree F' },
-    { img: 'osma-musk-flower', box: [.5,.15,.85], glow: '255,242,230', bg: '#d8c0aa', brand: 'Osma', name: 'Musk Flower' }] },
-} as const;
+export { SPRAY_SETS };
 export type SpraySet = keyof typeof SPRAY_SETS;
 /** Ingredient pieces (ADR-106), cut from each perfume's own official notes photo (the house's picture of its notes),
  *  with the relative size each piece had beside the bottle. Perfumes without a clean notes photo are not listed. */
@@ -81,16 +57,18 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const hex = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const mix = (a: string, b: string, t: number) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`; };
 
-export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx }) {
+export function HeroMotion({ lang, look, set = 'amber', fx = 'spray', offers }: { lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx; offers?: Record<string, HeroOffer> }) {
   const root = useRef<HTMLElement>(null);
+  const link = useRef<HeroBuyLink>({}); // ADR-117: the clock tells the buy bar which bottle is up; the bar tells the clock to stay on one
   const rtl = lang === 'ar';
   const c = (COPY[look] as any)[lang] ?? (COPY[look] as any).fr;
   const kit = SPRAY_SETS[set] ?? SPRAY_SETS.amber, light = look === 'spray' && kit.light;
   // with ingredients, only the perfumes whose notes photo gave clean pieces take part
-  const withNotes = kit.shots.filter((x) => NOTES[x.img]?.length >= 2);
+  const withNotes = useMemo(() => kit.shots.filter((x) => NOTES[x.img]?.length >= 2), [kit]); // stable: a refreshed cart must not restart the scene
   const mode: SprayFx = look === 'spray' && fx !== 'spray' && withNotes.length >= 2 ? fx : 'spray';
   const shots: readonly Shot[] = look === 'spray' ? (mode === 'spray' ? kit.shots : withNotes) : look === 'worlds' ? WORLDS : FILM;
   const NOTE = mode !== 'spray', MIST = mode !== 'notes';
+  const buy = look === 'spray' && !light && !!offers && shots.some((s) => offers[s.img]);
   const shop = lang === 'ar' ? '/shop' : `/${lang}/shop`;
 
   useEffect(() => {
@@ -135,6 +113,9 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
       im.style.width = im.style.height = sz + 'px';
       im.style.transform = `translate3d(${(BX - (BX - f.x) * k).toFixed(1)}px,${(BY - (BY - f.y) * k).toFixed(1)}px,0)`;
     };
+    // the arch round the bottle and the zellij light (ADR-117) stand where the bottle stands
+    const stand = () => { if (look !== 'spray') return; frameOf(0); for (const [k, v] of [['--bx', BX], ['--by', BY], ['--bt', BT]] as const) el.style.setProperty(k, v.toFixed(1) + 'px'); };
+    stand();
     // pale sets on wide screens use a wide picture: the photo plus its own wall and table, carried on out of focus
     const WIDE = light && !PH, OFF = rtl ? 0.6 : 1.9;
     const put = (im: HTMLElement, j: number, k = 1) => {
@@ -302,6 +283,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
           const pv = (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160, cyc = Math.floor(t / CY);
           el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
           const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
+          link.current.show?.(i); // from the first drop, so a pointer that stops the clock never sees the price change later
           const bo = ease(u / 0.7), cf = bo, kz = 1.03 - 0.03 * ease((u - 0.3) / 3.2); // ingredients alone: the next bottle dissolves in over the last, on the same base and height
           imgs.forEach((im, j) => {
             if (j === i) { put(im, j, kz); set(im, 'zIndex', '2'); if (MIST) { set(im, 'opacity', '1'); set(im, 'wp', w >= 1 ? '300%' : (WIDE ? (60 + front) / 3.5 : front).toFixed(0) + '%'); } else { set(im, 'opacity', cf.toFixed(3)); set(im, 'wp', '300%'); } }
@@ -355,9 +337,11 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
       if (reduce) { const base = R; R = (t) => base(Math.floor(t / CY) * CY + (look === 'spray' ? (NOTE ? 4 : 5.95) : 1)); }
     }
 
+    const CY = look === 'spray' ? 6 : 4;
     // ---- clock: runs only while visible; a tap (spray) or a dot jumps to the start of a cycle ----
     let raf = 0, visible = true, t0 = performance.now(), held = 0;
-    const now = () => (performance.now() - t0) / 1000;
+    let picked = false, stay = -1; // picked: the visitor chose this bottle. stay: the cycle the clock waits at the end of, so the bottle, the price and the button never change under a finger
+    const now = () => { const t = (performance.now() - t0) / 1000, end = (stay + 1) * CY - 0.05; if (stay < 0 || t <= end) return t; t0 = performance.now() - end * 1000; return end; };
     const frame = () => { R(now()); raf = visible && !reduce ? requestAnimationFrame(frame) : 0; };
     const resume = () => { if (!raf && visible && !document.hidden) { t0 = performance.now() - held * 1000; raf = requestAnimationFrame(frame); } };
     const pause = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; held = now(); } };
@@ -365,13 +349,14 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
     io.observe(el);
     const vis = () => (document.hidden ? pause() : resume());
     document.addEventListener('visibilitychange', vis);
-    const ro = new ResizeObserver(() => { measure(); R(reduce ? held : now()); });
+    const ro = new ResizeObserver(() => { measure(); stand(); R(reduce ? held : now()); });
     ro.observe(el);
-    const CY = look === 'spray' ? 6 : 4;
     const jump = (idx: number) => { const target = idx * CY; t0 = performance.now() - target * 1000; held = target; R(target); if (reduce) R(target); };
-    const onTap = (ev: Event) => { if (look !== 'spray' || (ev.target as HTMLElement).closest('a,button')) return; const cur = Math.floor((now() % (CY * shots.length)) / CY), nx = (cur + 1) % shots.length; const r = el.getBoundingClientRect(), pe = ev as MouseEvent; tap = { x: pe.clientX - r.left, y: pe.clientY - r.top, cyc: nx }; jump(nx); };
+    const onTap = (ev: Event) => { if (look !== 'spray' || (ev.target as HTMLElement).closest('a,button')) return; const cur = Math.floor((now() % (CY * shots.length)) / CY), nx = (cur + 1) % shots.length; stay = -1; picked = false; const r = el.getBoundingClientRect(), pe = ev as MouseEvent; tap = { x: pe.clientX - r.left, y: pe.clientY - r.top, cyc: nx }; jump(nx); };
     el.addEventListener('click', onTap);
     dots.forEach((d, j) => d.addEventListener('click', () => jump(j)));
+    link.current.pick = (j) => { picked = true; stay = j; jump(j); };
+    link.current.hold = (on) => { if (!picked) stay = on ? Math.floor(now() / CY) : -1; };
     Promise.all(imgs.map((im) => (im.complete ? Promise.resolve() : im.decode().catch(() => {})))).then(() => { el.classList.add('hmo-on'); t0 = performance.now(); reduce ? R(0) : resume(); });
     R(0);
     return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); el.removeEventListener('click', onTap); };
@@ -390,7 +375,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
     return () => { html.classList.remove('hdr-over-motion', 'hdr-over-light'); html.style.removeProperty('--hdr-h'); hdr.classList.remove('hdr-solid'); ro.disconnect(); window.removeEventListener('scroll', scroll); };
   }, [light]);
   return (
-    <section ref={root} className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
+    <section ref={root} className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}${buy ? ' hmo-buy' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
       <div className="hmo-stage" aria-hidden>
         {look === 'spray' && !kit.light && shots.map((s) => <img key={'z' + s.img} className="hmo-Z" src={`/hero-motion/${s.img}-${rtl ? 'pr' : 'pl'}.webp`} alt="" decoding="async" />)}
         {look === 'spray' && !kit.light && <canvas className="hmo-amb" />}
@@ -404,6 +389,7 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
         {NOTE && shots.map((s, j) => (NOTES[s.img] ?? []).map((_, k) => <img key={`p${s.img}${k}`} className="hmo-P" data-s={j} src={`/hero-notes/${s.img}-${k}.webp`} alt="" loading="lazy" decoding="async" />))}
       </div>
       {look === 'spray' && MIST && <><canvas className="hmo-mist" aria-hidden /><canvas className="hmo-drops" aria-hidden /></>}
+      {buy && <HeroArch />}
       <div className="hmo-fade" aria-hidden /><div className="hmo-vig" aria-hidden />
       <div className="hmo-copy">
         {look === 'film' && <div className="hmo-words" aria-hidden>{c.words.map((w: string) => <div key={w} className="hmo-word">{w}</div>)}</div>}
@@ -414,9 +400,10 @@ export function HeroMotion({ lang, look, set = 'amber', fx = 'spray' }: { lang: 
           {look === 'film' && <p className="hmo-p">{c.sub}</p>}
           {look === 'worlds' && <p className="hmo-p hmo-tone" />}
           {look !== 'film' && <div className="hmo-tag" />}
+          {buy && <HeroBuy lang={lang} link={link} shots={shots.map((s) => ({ img: s.img, name: s.name, offer: offers![s.img] ?? null }))} />}
           {look === 'spray' && <p className="hmo-hint">{c.sub}</p>}
           <Link className="hmo-btn" href={shop}>{c.cta} <i aria-hidden>{rtl ? '←' : '→'}</i></Link>
-          {look !== 'film' && <div className="hmo-dots">{shots.map((s, j) => <button key={s.img} type="button" aria-label={s.name} className={j === 0 ? 'on' : ''} />)}</div>}
+          {look !== 'film' && !buy && <div className="hmo-dots">{shots.map((s, j) => <button key={s.img} type="button" aria-label={s.name} className={j === 0 ? 'on' : ''} />)}</div>}
         </div>
       </div>
     </section>

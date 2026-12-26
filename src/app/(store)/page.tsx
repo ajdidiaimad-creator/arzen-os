@@ -32,6 +32,7 @@ import { AtelierPicks } from '@/components/AtelierPicks';
 import { NoteArt } from '@/components/NoteArt';
 import { DayPerfume } from '@/components/DayPerfume';
 import { dayOffer } from '@/server/catalog/day';
+import { heroOffers } from '@/server/storefront/hero-buy';
 import { HeroMix } from '@/components/HeroMix';
 import { ShopNotes, WinterScene, WinterHero, ShopGenders } from '@/components/HomeSections';
 import { shopFacets, winterTrio } from '@/server/storefront/home-sections';
@@ -103,10 +104,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const sprayV = ((SPRAY_KEYS as readonly string[]).includes(sprayQ) ? sprayQ : layout.hero.spray) as SprayKey;
   const fxV = ((SPRAY_FX as readonly string[]).includes(fxQ ?? '') ? fxQ : layout.hero.fx) as SprayFxKey;
   const motion = !heroV && (SPRAY_FX as readonly string[]).includes(fxQ ?? '') ? 'spray' : !heroV && (SPRAY_KEYS as readonly string[]).includes(sprayQ) ? 'spray' : motion0;
+  const offers = motion === 'spray' && !isPale(sprayV) ? await heroOffers(sql, sprayV, lang) : undefined; // ADR-117
   const mix = on('hero') && trio.length === 3; // ADR-111: the winter scene shares the first screen; it stands alone only when the hero is hidden
   const refined = !heroLook && heroV !== 'classic' && heroV !== 'now' && (heroV === 'palace' || layout.hero.look === 'palace');
   const parts: Record<string, React.ReactNode> = {
-    hero: motion === 'spray' && isPale(sprayV) ? <HeroPale lang={lang} set={sprayV} /> : motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} /> : (<>
+    hero: motion === 'spray' && isPale(sprayV) ? <HeroPale lang={lang} set={sprayV} /> : motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} offers={offers} /> : (<>
 {heroLook && <HeroSwitcher lang={lang} current={heroLook} />}
 <HeroLux lang={lang} bg={heroBg} look={heroLook} refined={refined} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),
