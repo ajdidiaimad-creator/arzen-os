@@ -3939,7 +3939,7 @@ html[dir=ltr] .hg h2{font-family:inherit;font-weight:800}
 .card-media, .pal-emerald .card-media.floral, .pal-emerald .pdp-gallery.floral .gallery-main, .pal-emerald .dp-media, .pdp-gallery .gallery-main, .gallery-thumb,
 .ap-media, .bsh-ph, .ds-ph, .smart-item img, .builder-pick .prod-img, .dd-thumb, .ps-img, .ps-thumb, .cg-img { background: #fff; }
 .card-media.floral .prod-img, .pdp-gallery.floral .gallery-main .prod-img, .pdp-gallery.floral .gallery-thumb img, .builder-pick .prod-img { background: #fff; mix-blend-mode: normal; }
-.card-media.floral::after, .fl-petals { display: none; }
+.card-media::after, .fl-petals { display: none; }
 .ap-media img, .bsh-ph img, .builder-pick .prod-img, .ds-ph img { object-fit: contain; }
 .ap-media, .bsh-ph, .ds-ph { border: 1px solid var(--c-line); }
 .bsh-ph { border-width: 0 0 1px; }
