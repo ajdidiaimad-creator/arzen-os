@@ -757,3 +757,6 @@ Owner: «راجع اسالنا لانها كلها مشاكل مو شغالة م
 - Similar to a known perfume: only from the references the owner enters in the scent-twin pages.
 - With a key, only a choice of perfume or an unclear question goes to the model, which also gets the answer above; facts and complaints stay with the rules.
 - On phones the chat fills the screen above the keyboard. The talk is kept in the tab while a perfume is opened.
+
+## ADR-130 — One decant price for a whole house
+The owner set 50 MAD for the 10 ml decant of every IBRAQ perfume. `scripts/decant-price.ts <brand> <ml> <mad>` lists every perfume first (dry run) and, with `--apply`, creates the missing decants and prices them through `catalog.changePrice`; `--undo` puts back what was there. Only bottles of 50 ml or more: gift sets, minis and small oils are left out and listed, and so is a perfume whose bottle is sold out. `--pour-on-order` marks these decants as not counted in stock, so they can be ordered without lab production; the bottle's stock is then not reduced by them and is corrected in the admin.
