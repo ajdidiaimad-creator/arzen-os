@@ -687,3 +687,6 @@ Owner: French is the store's main language, Arabic the second. English existed a
 - `/feeds/google-fr.xml` and `/feeds/google-ar.xml` are for Google Merchant Center.
 - Articles exist in French and Arabic only; `/en/blog/…` shows the French one and names it as canonical. `scripts/blog-drafts.ts` adds six articles as drafts. Article bodies were capped at 400 characters, now 20,000.
 - Speed: `HeroEarly` puts the hero and header in place while the page is read, the first bottle no longer waits for the others, and photos and logos come in the size shown.
+
+## ADR-121 — One decant price for a whole house
+The owner set 50 MAD for the 10 ml decant of every IBRAQ perfume. `scripts/decant-price.ts <brand> <ml> <mad>` lists every perfume first (dry run) and, with `--apply`, creates the missing decants and prices them through `catalog.changePrice`; `--undo` puts back what was there. Only bottles of 50 ml or more: gift sets, minis and small oils are left out and listed. `--pour-on-order` marks these decants as not counted in stock, so they can be ordered without lab production; the bottle's stock is then not reduced by them and is corrected in the admin.
