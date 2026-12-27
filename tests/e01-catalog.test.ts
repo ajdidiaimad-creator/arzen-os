@@ -22,6 +22,12 @@ describe('E01 catalog', () => {
     productId = await tx((t) => catalog.upsertProduct(t, owner, { brandId: Number(brand.id), nameAr: 'تبغ إسباني', nameFr: 'Tabac Espagnol', nameLatin: 'Spanish Tobacco E01',
       synonyms: ['spanish tobaco'], families: ['tobacco'], moods: ['prestige'], isTestFixture: true }));
     skuId = await tx((t) => catalog.upsertSku(t, owner, { productId, code: 'IBQ-ST-100-E01', barcode, kind: 'full', sizeMl: 100, priceMinor: 59900, status: 'active', isTestFixture: true }));
+    // the same name again: refused in the same house, its own address in another one
+    const twin = { nameAr: 'تبغ إسباني', nameFr: 'Tabac Espagnol', nameLatin: 'Spanish Tobacco E01', isTestFixture: true };
+    await expect(tx((t) => catalog.upsertProduct(t, owner, { ...twin, brandId: Number(brand.id) }))).rejects.toMatchObject({ code: 'duplicate_product' });
+    const [reef] = await sql()`SELECT id FROM brands WHERE slug = 'reef'`;
+    const twinId = await tx((t) => catalog.upsertProduct(t, owner, { ...twin, brandId: Number(reef.id) }));
+    expect((await sql()`SELECT slug FROM products WHERE id = ${twinId}`)[0].slug).toBe('spanish-tobacco-e01-reef');
     // duplicate barcode refused
     await expect(tx((t) => catalog.upsertSku(t, owner, { productId, code: uniq('DUP'), barcode, kind: 'full', sizeMl: 50, priceMinor: 30000 }))).rejects.toMatchObject({ code: 'duplicate_barcode' });
     // no image, no Arabic description → cannot publish

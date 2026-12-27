@@ -3,6 +3,7 @@
  * Offline policy (R10.06): drafts only — a sale is never confirmed offline; queued drafts are re-submitted with the
  * same idempotency key when the connection returns, and re-priced/re-checked on the server.
  */
+import { lookOf } from '../backoffice/live';
 import type { Sql } from '../core/db';
 import { n } from '../core/db';
 import type { Actor } from '../core/actor';
@@ -358,7 +359,7 @@ export async function search(sql: Sql, actor: Actor, shiftId: number, q: string,
   const branch = Number(shift.branch_id);
   const term = q.trim();
   const like = '%' + term + '%';
-  const rows = await sql`SELECT s.id, s.code, s.barcode, s.kind, s.size_ml, s.price_minor, s.compare_at_minor, s.hidden_branch_ids, p.name_latin, p.name_ar, b.name_latin AS brand, b.slug AS brand_slug,
+  const rows = await sql`SELECT s.id, s.code, s.barcode, s.kind, s.size_ml, s.price_minor, s.compare_at_minor, s.hidden_branch_ids, p.name_latin, p.name_ar, b.name_latin AS brand, b.slug AS brand_slug, p.theme->>'accent' AS accent,
       ${term ? sql`(s.barcode = ${term} OR upper(s.code) = upper(${term}))` : sql`false`} AS exact,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id AND NOT m.is_private ORDER BY (pm.kind = 'bottle') DESC, pm.sort, pm.id LIMIT 1) AS image
     FROM skus s LEFT JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id
@@ -372,6 +373,7 @@ export async function search(sql: Sql, actor: Actor, shiftId: number, q: string,
   const stock = await inv.availableMap(sql, visible.map((r) => Number(r.id)), branch);
   return visible.map((r) => ({ skuId: Number(r.id), code: r.code as string, barcode: r.barcode as string | null, kind: r.kind as string, sizeMl: r.size_ml, name: (r.name_latin ?? r.name_ar ?? r.code) as string, nameAr: r.name_ar as string | null, brand: r.brand as string | null,
     brandSlug: r.brand_slug as string | null, image: r.image ? '/media/' + String(r.image).replace(/^public\//, '') : null,
+    look: lookOf({ name_latin: r.name_latin, house: r.brand_slug, house_latin: r.brand, accent: r.accent, thumb: r.image }),
     priceMinor: n(r.price_minor), available: stock.get(Number(r.id)) ?? 0, exact: !!r.exact }));
 }
 

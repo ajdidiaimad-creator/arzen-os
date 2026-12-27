@@ -33,6 +33,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const colOpts = cols.map((c) => [Number(c.id), `${c.brand} — ${c.name_ar}`] as [number, string]);
   const edit = can(actor, 'catalog.edit');
   const product = sp.p ? (await sql`SELECT * FROM products WHERE id = ${Number(sp.p)}`)[0] : null;
+  if (tab === 'new' && edit) return <NewPerfume brands={brands.map((b) => ({ id: Number(b.id), name: b.name_ar as string, slug: b.slug as string }))} collections={colOpts} kinds={KINDS} canPublish={can(actor, 'catalog.publish')} />;
   return (
     <>
       <h1>العطور</h1>
@@ -43,15 +44,6 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
         panel={product ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={pane} colOpts={colOpts} /> : null} />}
       {tab === 'skus' && <SkuTab actor={actor} sql={sql} q={sp.q} />}
       {tab === 'decants' && <DecantTab actor={actor} sql={sql} />}
-      {tab === 'new' && edit && <Section title="عطر جديد">
-        <NewPerfume fields={[
-          { name: 'product.brandId', label: 'العلامة', type: 'select', options: brandOpts, required: true }, { name: 'product.collectionId', label: 'المجموعة', type: 'select', options: colOpts },
-          { name: 'product.nameAr', label: 'الاسم بالعربية', required: true }, { name: 'product.nameFr', label: 'الاسم بالفرنسية', required: true }, { name: 'product.nameLatin', label: 'الاسم اللاتيني', required: true },
-          { name: 'product.families', label: 'العائلات', type: 'list' }, { name: 'product.moods', label: 'المسارات', type: 'list' }, { name: 'product.descriptionAr', label: 'الوصف بالعربية', type: 'textarea' },
-          { name: 'sku.code', label: 'رمز SKU', required: true }, { name: 'sku.barcode', label: 'الباركود' }, { name: 'sku.kind', label: 'النوع', type: 'select', options: KINDS, def: 'full', required: true }, { name: 'sku.sizeMl', label: 'الحجم مل', type: 'number' }, { name: 'sku.priceMinor', label: 'السعر', type: 'money' }, { name: 'sku.weightG', label: 'الوزن غ', type: 'number' },
-        ]} />
-        <p className="muted" style={{ fontSize: 13 }}>العطر كيبقى مخبي حتى تنشرو. باش يتنشر خاصو تصويرة، ثمن ووصف بالعربية.</p>
-      </Section>}
       {tab === 'import' && edit && <Section title="استيراد/تحديث من CSV (معاينة قبل التطبيق)">
         <p className="muted" style={{ fontSize: 13 }}>الأعمدة: <code dir="ltr">{catalog.importTemplate('ibraq').split('\n')[0]}</code></p>
         <Act route="admin/catalog/import" label="معاينة" kind="outline" fixed={{ mode: 'preview' }} fields={[{ name: 'csv', label: 'ألصق محتوى CSV', type: 'textarea', required: true }]} />

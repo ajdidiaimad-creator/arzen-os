@@ -1,55 +1,191 @@
 'use client';
-/** A new perfume with its pictures in one step: the perfume is created as a draft, then each picture is uploaded and put on it, in order. */
+/**
+ * ADR-133: a new perfume, one question at a time, while it takes shape on the screen. The page takes its colour from the photo.
+ * Nothing is saved until the last step: then the perfume is created as a draft, its pictures are put on it in order, and it is published if asked.
+ */
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Act, useCsrf, useStaffApi, type Field } from './Act';
+import { tints } from '@/lib/scenes';
+import { useCsrf, useStaffApi } from './Act';
 import { useLive } from './live/LiveShell';
+import { ani } from './live/fx';
 
-type Shot = { id: number; file: File; url: string };
-const TYPES = 'image/jpeg,image/png,image/webp,image/avif', MAX = 8;
+type Shot = { id: number; file: File; url: string; t: string; a: string; hex: string; cut: boolean };
+type Opt = [number, string];
+const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], MAX = 8;
+const STEPS = ['التصويرة', 'السمية', 'الثمن', 'الوصف', 'النشر'];
+const NOTES = ['ورد', 'ياسمين', 'عود', 'مسك', 'عنبر', 'فانيلا', 'تبغ', 'جلد', 'حمضيات', 'فواكه', 'توابل', 'خشب', 'نسيم البحر'];
+const SIZES = ['30', '50', '75', '100', '125'];
+const REST = { t: '#26141d', a: '#8c2f5c' };
+const EMPTY = { nameAr: '', name: '', brandId: 0, price: '', size: '100', descriptionAr: '', code: '', barcode: '', kind: 'full', collectionId: '', families: '', moods: '', weightG: '' };
+const latin = (s: string) => s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[،,٫]/g, '.');
+const list = (s: string) => s.split(/[,،\n]/).map((x) => x.trim()).filter(Boolean);
+/** A code the staff never has to invent: the house and the name, as the other products have. */
+const codeFor = (house: string, name: string, size: string) => [house.slice(0, 3), name.normalize('NFD').replace(/[^\w\s-]/g, '').trim().split(/[\s_-]+/).join('-').slice(0, 26), size && `${size}ML`.replace('.', '_')].filter(Boolean).join('-').toUpperCase().slice(0, 37);
 
-export function NewPerfume({ fields }: { fields: Field[] }) {
+/** The strongest colour of a photo, and whether it was taken on white. */
+function read(url: string): Promise<{ hex: string; cut: boolean } | null> {
+  return new Promise((done) => {
+    const im = new Image();
+    im.onerror = () => done(null);
+    im.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 40;
+      const x = c.getContext('2d');
+      if (!x) { done({ hex: REST.a, cut: false }); return; }
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 40, 40); x.drawImage(im, 0, 0, 40, 40);
+      const d = x.getImageData(0, 0, 40, 40).data, bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
+      let white = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, g, b] = [d[i], d[i + 1], d[i + 2]], hi = Math.max(r, g, b), lo = Math.min(r, g, b), k = hi - lo, px = (i / 4) % 40, py = Math.floor(i / 160);
+        if ((px < 3 || px > 36 || py < 3) && lo > 232) white++;
+        if (k < 30) continue;
+        const h = (hi === r ? ((g - b) / k + 6) % 6 : hi === g ? (b - r) / k + 2 : (r - g) / k + 4) * 4, bin = bins[Math.min(23, Math.floor(h))];
+        bin[0] += k; bin[1] += r * k; bin[2] += g * k; bin[3] += b * k;
+      }
+      const top = bins.reduce((a, b) => (b[0] > a[0] ? b : a));
+      done({ hex: top[0] > 1500 ? '#' + top.slice(1).map((v) => Math.round(v / top[0]).toString(16).padStart(2, '0')).join('') : '#4a4a4a', cut: white > 200 });
+    };
+    im.src = url;
+  });
+}
+
+export function NewPerfume({ brands, collections, kinds, canPublish }: { brands: { id: number; name: string; slug: string }[]; collections: Opt[]; kinds: (string | [string | number, string])[]; canPublish: boolean }) {
   const call = useStaffApi(), csrf = useCsrf(), router = useRouter(), live = useLive();
-  const [shots, setShots] = useState<Shot[]>([]);
-  const [over, setOver] = useState(false), [note, setNote] = useState<string | null>(null), [busy, setBusy] = useState(false);
-  const n = useRef(0), all = useRef<Shot[]>([]), names = useRef({ ar: '', fr: '' }), box = useRef<HTMLDivElement>(null);
-  all.current = shots;
-  useEffect(() => () => all.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
+  const [f, setF] = useState(EMPTY), [step, setStep] = useState(0), [shots, setShots] = useState<Shot[]>([]), [notes, setNotes] = useState<string[]>([]);
+  const [own, setOwn] = useState(false); // the description was written by hand: the notes no longer change it
+  const [over, setOver] = useState(false), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState('');
+  const n = useRef(0), kept = useRef<Shot[]>([]), pic = useRef<HTMLDivElement>(null), ask = useRef<HTMLFieldSetElement>(null);
+  const set = (p: Partial<typeof EMPTY>) => setF((x) => ({ ...x, ...p }));
+  const main = shots[0], brand = brands.find((b) => b.id === f.brandId), price = Math.round(Number(latin(f.price)) * 100) || 0, size = Number(latin(f.size)) || 0;
+  kept.current = shots;
+  useEffect(() => () => kept.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
+  const { t, a } = main ?? REST;
+  useEffect(() => { live.scene({ pic: null, cut: false, t, a }); }, [live, t, a]);
+  useEffect(() => { if (main) ani(pic.current?.querySelector('img') ?? null, [{ clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)' }], { duration: 800 }); }, [main?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    [...(ask.current?.children ?? [])].forEach((el, i) => ani(el as HTMLElement, [{ opacity: 0, transform: 'translateY(26px)' }, {}], { duration: 420, delay: i * 55, fill: 'backwards' }));
+    if (matchMedia('(min-width:821px)').matches) ask.current?.querySelector<HTMLInputElement>('input:not([type=file])')?.focus();
+  }, [step]);
 
-  function add(files: Iterable<File>) {
-    const list = [...files], ok = list.filter((f) => TYPES.split(',').includes(f.type));
-    const room = MAX - shots.length;
-    setNote(ok.length < list.length ? 'التصويرة خاصها تكون JPG، PNG، WebP ولا AVIF.' : ok.length > room ? `${MAX} تصاور على الأكثر.` : null);
-    setShots([...shots, ...ok.slice(0, room).map((file) => ({ id: ++n.current, file, url: URL.createObjectURL(file) }))]);
+  async function add(files: Iterable<File>) {
+    const all = [...files], ok = all.filter((x) => TYPES.includes(x.type)).slice(0, Math.max(0, MAX - shots.length)), got: Shot[] = [];
+    let bad = all.length - ok.length;
+    for (const file of ok) {
+      const url = URL.createObjectURL(file), c = await read(url);
+      if (!c) { URL.revokeObjectURL(url); bad++; continue; }
+      got.push({ id: ++n.current, file, url, cut: c.cut, hex: c.hex, ...tints(c.hex) });
+    }
+    setErr(bad ? `كاين تصاور ما تزادوش. خاصهم يكونو JPG، PNG، WebP ولا AVIF، و${MAX} على الأكثر.` : null);
+    if (got.length) setShots((l) => [...l, ...got].slice(0, MAX));
   }
   const drop = (id: number) => setShots((l) => l.filter((s) => { if (s.id === id) URL.revokeObjectURL(s.url); return s.id !== id; }));
   const first = (id: number) => setShots((l) => [...l.filter((s) => s.id === id), ...l.filter((s) => s.id !== id)]);
+  const note = (x: string) => {
+    const next = notes.includes(x) ? notes.filter((y) => y !== x) : [...notes, x];
+    setNotes(next);
+    if (!own) set({ descriptionAr: next.length ? `عطر فيه ${next.join('، ')}.` : '' });
+  };
 
-  async function created(r: { productId: number }) {
-    setBusy(true);
+  const named = f.nameAr.trim().length > 1 && f.name.trim().length > 1 && !!brand;
+  const done = [shots.length > 0, named, price > 0, !!f.descriptionAr.trim()];
+  const left = [0, 1, 2, 3].filter((i) => !done[i]);
+  const NEED = ['التصويرة', 'السمية بالعربية وباللاتينية، والعلامة', 'الثمن', 'الوصف بالعربية'];
+
+  async function save(publish: boolean) {
+    if (busy || !named || !brand) return;
+    setErr(null); setBusy('كنزيدو العطر…');
+    const auto = !f.code.trim(), base = f.code.trim() || codeFor(brand.slug, f.name, String(size || ''));
+    const body = (code: string) => ({
+      product: { brandId: brand.id, collectionId: f.collectionId ? Number(f.collectionId) : undefined, nameAr: f.nameAr.trim(), nameFr: f.name.trim(), nameLatin: f.name.trim(), descriptionAr: f.descriptionAr.trim() || undefined, families: list(f.families), moods: list(f.moods), theme: main ? { accent: main.hex } : undefined },
+      sku: { code, barcode: f.barcode.trim() || undefined, kind: f.kind, sizeMl: size || undefined, priceMinor: price || undefined, weightG: Number(latin(f.weightG)) || undefined },
+    });
+    let id = 0;
+    try {
+      for (let i = 1; !id; i++) {
+        try { id = Number(((await call('POST', 'admin/products', body(i > 1 ? `${base}-${i}` : base))) as { productId: number }).productId); }
+        catch (e) { if (!auto || (e as { code?: string }).code !== 'duplicate_sku' || i > 8) throw e; }
+      }
+    } catch (e) { setErr((e as Error).message); setBusy(''); return; }
     const failed: string[] = [];
-    // one after the other: the first one stays the main picture
-    for (const s of shots) {
+    for (const [i, s] of shots.entries()) { // one after the other: the first one stays the main picture
+      setBusy(`كنطلعو التصويرة ${i + 1} من ${shots.length}…`);
       try {
-        const f = new FormData();
-        f.set('file', s.file); f.set('altAr', names.current.ar); f.set('altFr', names.current.fr);
-        const res = await fetch('/api/upload', { method: 'POST', body: f, headers: { 'x-csrf': csrf ?? '' }, credentials: 'same-origin' });
-        const j = await res.json();
+        const d = new FormData();
+        d.set('file', s.file); d.set('altAr', f.nameAr.trim()); d.set('altFr', f.name.trim());
+        const j = await (await fetch('/api/upload', { method: 'POST', body: d, headers: { 'x-csrf': csrf ?? '' }, credentials: 'same-origin' })).json();
         if (!j.ok) throw new Error(j.error?.message);
-        await call('POST', 'admin/products/media', { productId: r.productId, mediaId: j.data.id });
+        await call('POST', 'admin/products/media', { productId: id, mediaId: j.data.id });
       } catch (e) { failed.push(`${s.file.name}${(e as Error).message ? ` (${(e as Error).message})` : ''}`); }
     }
-    live.say(failed.length ? `العطر تزاد، ولكن هاد التصاور ما طلعوش: ${failed.join('، ')}. عاودهم من هنا.` : shots.length ? 'العطر تزاد بالتصاور ديالو، ومازال مخبي حتى تنشرو' : 'العطر تزاد بلا تصويرة، ومازال مخبي');
-    router.push(`/admin/catalog?p=${r.productId}&pane=${failed.length || !shots.length ? 'photo' : 'info'}`);
+    let pane = shots.length ? 'info' : 'photo', text = 'العطر تزاد، ومازال مخبي حتى تنشرو';
+    if (failed.length) { pane = 'photo'; text = `العطر تزاد ومخبي، ولكن هاد التصاور ما طلعوش: ${failed.join('، ')}. عاودهم من هنا.`; }
+    else if (publish) {
+      try { await call('POST', 'admin/products/status', { productId: id, status: 'published' }); pane = 'stock'; text = 'العطر تنشر فالموقع. دابا دخّل شحال عندك منو.'; }
+      catch (e) { text = `العطر تزاد ومخبي. ${(e as Error).message}`; }
+    }
+    live.say(text);
+    router.push(`/admin/catalog?p=${id}&pane=${pane}`); router.refresh();
   }
+  const next = () => setStep((s) => Math.min(4, s + 1));
+  const pick = <input type="file" accept={TYPES.join(',')} multiple aria-label="تصاور العطر" onChange={(e) => { void add(e.target.files ?? []); e.target.value = ''; }} />;
+
   return (
-    <div className="stack" ref={box} onSubmitCapture={() => { const v = (k: string) => box.current?.querySelector<HTMLInputElement>(`[name="${k}"]`)?.value ?? ''; names.current = { ar: v('product.nameAr'), fr: v('product.nameFr') }; }}>
-      <div className={`np${over ? ' on' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) add(e.dataTransfer.files); }}>
-        {shots.map((s, i) => <figure key={s.id}><img src={s.url} alt={`تصويرة ${i + 1}`} /><figcaption>{i === 0 ? <b>الرئيسية</b> : <button type="button" disabled={busy} onClick={() => first(s.id)}>ردها الرئيسية</button>}<button type="button" disabled={busy} onClick={() => drop(s.id)} aria-label={`حيد تصويرة ${i + 1}`}>حيد</button></figcaption></figure>)}
-        {shots.length < MAX && <label className="np-add"><input type="file" accept={TYPES} multiple disabled={busy} onChange={(e) => { add(e.target.files ?? []); e.target.value = ''; }} /><b>{shots.length ? 'زيد تصويرة أخرى' : 'زيد تصاور العطر'}</b><small>ضغط هنا ولا جرّ التصاور. الأحسن خلفية بيضاء.</small></label>}
+    <div className="lp-live np" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) void add(e.dataTransfer.files); }}>
+      <form className="np-say" onSubmit={(e) => { e.preventDefault(); if (step < 4) next(); }}>
+        <Link href="/admin/catalog" className="np-back">رجع لحيط العطور</Link>
+        <fieldset className="np-ask" disabled={!!busy} ref={ask} key={step}>
+          {step === 0 && <>
+            <h1>{main ? 'هادي هي التصويرة؟' : 'بدا بالتصويرة'}</h1>
+            <p>{main ? 'الأولى هي الرئيسية. تقدر تزيد تصاور أخرى.' : 'الصفحة كتاخد اللون ديالها. الأحسن تكون على خلفية بيضاء.'}</p>
+            {main && <div className="np-shots">{shots.map((s, i) => <figure key={s.id}><img src={s.url} alt={`تصويرة ${i + 1}`} /><figcaption>{i === 0 ? <b>الرئيسية</b> : <button type="button" onClick={() => first(s.id)}>ردها الأولى</button>}<button type="button" onClick={() => drop(s.id)} aria-label={`حيد تصويرة ${i + 1}`}>حيد</button></figcaption></figure>)}
+              {shots.length < MAX && <label className="np-more">{pick}<b>زيد أخرى</b></label>}</div>}
+          </>}
+          {step === 1 && <>
+            <h1>شنو سميتو؟</h1>
+            <label className="np-f">بالعربية<input name="nameAr" value={f.nameAr} placeholder="سي بريز" autoComplete="off" onChange={(e) => set({ nameAr: e.target.value })} /></label>
+            <label className="np-f">بالحروف اللاتينية<input name="name" dir="auto" value={f.name} placeholder="Sea Breeze" autoComplete="off" onChange={(e) => set({ name: e.target.value })} /></label>
+            <div className="np-ch" role="group" aria-label="العلامة">{brands.map((b) => <button key={b.id} type="button" aria-pressed={b.id === f.brandId} onClick={() => set({ brandId: b.id })}>{b.name}</button>)}</div>
+          </>}
+          {step === 2 && <>
+            <h1>شحال الثمن؟</h1>
+            <div className="np-money"><button type="button" aria-label="زيد 10 دراهم" onClick={() => set({ price: String(price / 100 + 10) })}>+</button><input name="price" inputMode="decimal" aria-label="الثمن بالدرهم" value={f.price} placeholder="0" onChange={(e) => set({ price: latin(e.target.value).replace(/[^\d.]/g, '').slice(0, 8) })} /><button type="button" aria-label="نقص 10 دراهم" onClick={() => set({ price: String(Math.max(0, price / 100 - 10) || '') })}>−</button><span>درهم</span></div>
+            <p>شحال فيه من مل؟</p>
+            <div className="np-ch" role="group" aria-label="الحجم بالمل">{SIZES.map((s) => <button key={s} type="button" aria-pressed={f.size === s} onClick={() => set({ size: s })}>{s}</button>)}<input name="size" inputMode="decimal" aria-label="حجم آخر بالمل" placeholder="حجم آخر" value={SIZES.includes(f.size) ? '' : f.size} onChange={(e) => set({ size: latin(e.target.value).replace(/[^\d.]/g, '').slice(0, 6) })} /></div>
+          </>}
+          {step === 3 && <>
+            <h1>كيفاش الريحة ديالو؟</h1>
+            <p>ضغط على شنو فيه، والوصف كيتكتب بوحدو. من بعد بدلو كيفما بغيتي.</p>
+            <div className="np-ch" role="group" aria-label="شنو فيه">{NOTES.map((x) => <button key={x} type="button" aria-pressed={notes.includes(x)} onClick={() => note(x)}>{x}</button>)}</div>
+            <label className="np-f">الوصف بالعربية<textarea name="descriptionAr" rows={3} value={f.descriptionAr} onChange={(e) => { set({ descriptionAr: e.target.value }); setOwn(!!e.target.value); }} /></label>
+          </>}
+          {step === 4 && <>
+            <h1>{left.length === 0 ? 'كلشي واجد' : left.length === 1 ? 'باقي حاجة وحدة' : left.length === 2 ? 'باقي جوج حوايج' : `باقي ${left.length} حوايج`}</h1>
+            {left.length > 0 ? <ul className="np-need">{left.map((i) => <li key={i}>{NEED[i]}<button type="button" onClick={() => setStep(i)}>كملها</button></li>)}</ul> : <p>{canPublish ? 'ضغط على «نشرو» والعطر كيبان فالموقع. من بعد دخّل شحال عندك منو.' : 'زيدو، والمسؤول هو اللي كينشرو.'}</p>}
+            <details className="np-det"><summary>تفاصيل أخرى: الباركود، النوع، المجموعة…</summary><div>
+              <label className="np-f">الباركود<input name="barcode" dir="ltr" value={f.barcode} onChange={(e) => set({ barcode: e.target.value })} /></label>
+              <label className="np-f">الرمز (كيتكتب بوحدو)<input name="code" dir="ltr" value={f.code} placeholder={brand && f.name ? codeFor(brand.slug, f.name, String(size || '')) : ''} onChange={(e) => set({ code: e.target.value })} /></label>
+              <label className="np-f">النوع<select name="kind" value={f.kind} onChange={(e) => set({ kind: e.target.value })}>{kinds.map((k) => { const [v, l] = Array.isArray(k) ? k : [k, k]; return <option key={v} value={v}>{l}</option>; })}</select></label>
+              <label className="np-f">المجموعة<select name="collectionId" value={f.collectionId} onChange={(e) => set({ collectionId: e.target.value })}><option value="">بلا مجموعة</option>{collections.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+              <label className="np-f">العائلات<input name="families" value={f.families} onChange={(e) => set({ families: e.target.value })} /></label>
+              <label className="np-f">المسارات<input name="moods" value={f.moods} onChange={(e) => set({ moods: e.target.value })} /></label>
+              <label className="np-f">الوزن بالغرام<input name="weightG" inputMode="numeric" value={f.weightG} onChange={(e) => set({ weightG: e.target.value })} /></label>
+            </div></details>
+          </>}
+        </fieldset>
+        {err && <p className="np-err" role="alert">{err}</p>}
+        <div className="np-bar">
+          <ol>{STEPS.map((s, i) => <li key={s} className={done[i] ? 'ok' : ''} aria-current={i === step ? 'step' : undefined}><button type="button" disabled={!!busy} onClick={() => setStep(i)}>{s}</button></li>)}</ol>
+          {busy ? <p role="status">{busy}</p> : step < 4 ? <button type="submit" className="np-next" key="next">اللي بعد</button> : <>
+            {(left.length > 0 || canPublish) && <button type="button" className={left.length ? 'np-next' : 'np-keep'} disabled={!named} onClick={() => void save(false)}>خليه مخبي</button>}
+            {left.length === 0 && <button type="button" className="np-next" onClick={() => void save(canPublish)}>{canPublish ? 'نشرو' : 'زيد العطر'}</button>}
+          </>}
+        </div>
+      </form>
+      <div className="np-pic" ref={pic}>
+        {main ? <img key={main.id} className={main.cut ? 'cut' : ''} src={main.url} alt="العطر الجديد" /> : <label className={`np-drop${over ? ' on' : ''}`}>{pick}<b>حط تصويرة العطر هنا</b><span>جرّها ولا ضغط. حتى {MAX} تصاور.</span></label>}
+        {main && <div className="np-card"><span><small>{brand?.name ?? 'العلامة'}{size ? `، ${size} مل` : ''}</small><b className={f.name || f.nameAr ? '' : 'e'} dir="auto">{f.name || f.nameAr || 'سمية العطر'}</b></span><strong className={price ? '' : 'e'}>{price ? price / 100 : '000'} درهم</strong></div>}
       </div>
-      {note && <div className="alert alert-warn" role="alert">{note}</div>}
-      <fieldset disabled={busy} className="np-f"><Act route="admin/products" label="زيد العطر" fields={fields} onDone={(r) => void created(r)} resultView={() => <p role="status">{shots.length ? 'كنطلعو التصاور…' : 'تزاد العطر…'}</p>} /></fieldset>
     </div>
   );
 }

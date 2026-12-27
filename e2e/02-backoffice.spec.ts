@@ -40,6 +40,10 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
   await page.locator('.ps-item:not([disabled])').first().click();
   const tender = page.getByLabel('المبلغ المستلم');
   await expect(tender).toBeVisible();
+  // the notes the customer gives add up, and the change is counted
+  await page.getByRole('button', { name: 'زيد 200 درهم' }).click();
+  await page.getByRole('button', { name: 'زيد 100 درهم' }).click();
+  await expect(tender).toHaveValue('300');
   await tender.fill('5000');
   await expect(page.locator('.ps-change')).toBeVisible();
   await expect(page.locator('.ps-paybtn')).toBeEnabled();
@@ -57,20 +61,33 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
   await expect(page.locator('.ps-sheet .alert-ok')).toContainText('تسجّل المرتجع');
 });
 
-test('owner adds a perfume with its pictures in one step', async ({ page }) => {
+test('owner makes a perfume one question at a time and publishes it', async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/admin/catalog');
   await page.getByRole('link', { name: 'زيد عطر' }).click();
-  await page.locator('.np-add input').setInputFiles(['public/hero-motion/balas-rose.webp', 'public/hero-motion/sea-breeze.webp']);
-  await expect(page.locator('.np figure')).toHaveCount(2);
-  await page.getByRole('button', { name: 'ردها الرئيسية' }).click(); // sea-breeze first
-  const code = `E2E-${Date.now()}`;
-  await page.locator('[name="product.brandId"]').selectOption({ index: 1 });
-  for (const [k, v] of [['product.nameAr', 'عطر تجربة'], ['product.nameFr', code], ['product.nameLatin', code], ['sku.code', code]]) await page.locator(`[name="${k}"]`).fill(v);
-  await page.getByRole('button', { name: 'زيد العطر', exact: true }).click();
-  await page.waitForURL(/p=\d+&pane=info/, { timeout: 20000 });
-  await page.goto(page.url().replace('pane=info', 'pane=photo'));
+  await page.locator('.np-drop input').setInputFiles(['public/hero-motion/balas-rose.webp', 'public/hero-motion/sea-breeze.webp']);
+  await expect(page.locator('.np-shots figure')).toHaveCount(2);
+  await page.getByRole('button', { name: 'ردها الأولى' }).click(); // sea-breeze first
+  const next = page.getByRole('button', { name: 'اللي بعد' }), name = `E2E ${Date.now()}`;
+  await next.click();
+  await page.getByLabel('بالعربية').fill('عطر تجربة');
+  await page.getByLabel('بالحروف اللاتينية').fill(name);
+  await page.getByRole('group', { name: 'العلامة' }).getByRole('button').first().click();
+  await next.click();
+  await page.getByLabel('الثمن بالدرهم').fill('٤٤٩');
+  await expect(page.locator('.np-card')).toContainText('449');
+  await page.getByRole('button', { name: 'النشر' }).click(); // straight to the end: it says what is missing
+  await page.getByRole('listitem').filter({ hasText: 'الوصف بالعربية' }).getByRole('button', { name: 'كملها' }).click();
+  await page.getByRole('button', { name: 'مسك', exact: true }).click();
+  await expect(page.getByLabel('الوصف بالعربية')).toHaveValue('عطر فيه مسك.');
+  await next.click();
+  await page.getByRole('button', { name: 'نشرو' }).click();
+  await page.waitForURL(/p=\d+&pane=stock/, { timeout: 20000 });
+  await page.goto(page.url().replace('pane=stock', 'pane=photo'));
   await expect(page.locator('.cg-photos figure')).toHaveCount(2);
+  await page.goto('/admin/catalog');
+  await page.getByLabel('قول شنو بغيتي').fill(name);
+  await expect(page.locator('.lp-hint button').first()).toContainText('449');
 });
 
 test('the «المزيد» menu says what is inside each page, and the command box finds pages by other words', async ({ page }) => {

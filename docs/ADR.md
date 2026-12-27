@@ -784,5 +784,11 @@ Owner: «اريد شيئ غير المتداول شيئ خاص بي فيه حر�
 - The full lists stay at `/admin/orders?view=list` and `/admin/catalog?view=list`; every other page is a white sheet over the same photo. With reduced motion nothing moves and every movement has a button.
 
 ## ADR-133 — Pictures in the new-perfume form, and a menu in the owner's words
-- **New perfume:** up to 8 pictures are chosen in the form itself. The draft is created first, then the pictures are uploaded and attached one by one, so the first stays the main one. If a picture fails, the draft stays and the page says which one to add again. Server rules for uploads and publishing are unchanged.
+- **New perfume:** one question at a time (photo, name, price, description, publish) while the perfume takes shape beside it; the page takes its colour from the photo, and that colour is saved as the product's accent. Nothing is written until the last step: the draft is created, up to 8 pictures are attached one by one so the first stays the main one, then it is published if asked. If a picture fails, the draft stays hidden and the page says which one to add again. The SKU code is written from the house, name and size, with a number added if it is taken. Server rules are unchanged.
 - **«المزيد»:** the five daily pages are pictures with what is waiting behind them; every other page has one line that says what is inside. `NAV` holds the name, the line and other words (old names, French) that the command box also finds. Page titles use the same names as the menu.
+
+## ADR-134 — The till: photos, a counter and real money (replaces the look of ADR-053)
+- The perfumes are photo tiles in their own colours; a tapped photo jumps on the counter, where quantity, price, promotions and shortages stand under it.
+- Cash is typed or tapped as dirham notes and coins; the change is shown as the notes and coins to give back. Centimes stay in the written amount.
+- Everything the till did stays: customer and points, codes, discount with approval, waiting customers, split payment, returns, drawer, day report, offline basket and the keys F2, F8, F9. Prices, stock and totals still come from the server only.
+- The other design tried (a menu made of bottles on a shelf) was turned down by the owner.

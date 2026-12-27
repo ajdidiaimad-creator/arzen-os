@@ -96,6 +96,11 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
     }
     await audit(sql, actor, 'product.update', 'product', id, { before: { name: before.name_latin, slug: before.slug }, after: { name: p.nameLatin, slug } });
   } else {
+    // the address comes from the name: the same name in another house gets the house in its address, in the same house it is the same perfume
+    const taken = async (x: string) => (await sql`SELECT brand_id FROM products WHERE slug = ${x}`)[0];
+    const other = await taken(slug);
+    if (other && !p.slug && Number(other.brand_id) !== Number(p.brandId)) slug = `${slug}-${(await sql`SELECT slug FROM brands WHERE id = ${p.brandId}`)[0]?.slug}`;
+    if (other && await taken(slug)) throw conflict('duplicate_product', 'كاين ديجا عطر بهاد السمية. بدّل السمية ولا حل العطر القديم من حيط العطور.');
     const [r] = await sql`INSERT INTO products (brand_id, collection_id, slug, name_ar, name_fr, name_latin, synonyms, description_ar, description_fr, gender, families, moods, occasions, seasons,
       intensity, concentration, notes, performance, faq, theme, seo, origin, is_test_fixture, product_type)
       VALUES (${p.brandId}, ${p.collectionId ?? null}, ${slug}, ${p.nameAr}, ${p.nameFr}, ${p.nameLatin}, ${p.synonyms ?? []}, ${p.descriptionAr ?? null}, ${p.descriptionFr ?? null}, ${p.gender ?? null},

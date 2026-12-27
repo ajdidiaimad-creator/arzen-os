@@ -1,13 +1,12 @@
-import { Alexandria } from 'next/font/google';
 import { requireStaff, navFor } from '@/server/http/admin';
 import { pulse } from '@/server/backoffice/pulse';
 import { shellLooks } from '@/server/backoffice/live';
 import { StaffProvider } from '@/components/admin/Act';
 import { LiveShell } from '@/components/admin/live/LiveShell';
+import { alexandria } from '@/app/alexandria';
 import '@/app/admin.css';
 import '@/app/live.css';
 
-const alexandria = Alexandria({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-live', display: 'swap', preload: false });
 export const metadata = { title: 'ARZEN OS', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 export default async function AdminShell({ children }: { children: React.ReactNode }) {

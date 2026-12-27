@@ -44,3 +44,13 @@ export const SCENES: Scene[] = [
   { img: 'osma-paudree', house: 'osma', name: 'Paudree F', t: '#543c27', a: '#8b663c' },
   { img: 'osma-musk-flower', house: 'osma', name: 'Musk Flower', t: '#533c28', a: '#92663f' },
 ];
+
+/** Two readable colours from one: `t` a dark page, `a` a button that carries white text (contrast 5 or more). */
+export function tints(hex: string | null | undefined): { t: string; a: string } {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex ?? '');
+  if (!m) return { t: '#2b2622', a: '#6b5644' };
+  const v = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+  const lum = (c: number[]) => { const l = c.map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
+  const upTo = (max: number) => { let c = v; while (lum(c) > max) c = c.map((x) => Math.floor(x * 0.94)); return '#' + c.map((x) => x.toString(16).padStart(2, '0')).join(''); };
+  return { t: upTo(0.035), a: upTo(0.16) };
+}

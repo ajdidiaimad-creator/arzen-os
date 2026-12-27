@@ -6,7 +6,8 @@
 import type { Sql } from '../core/db';
 import { can, requirePerm, type Actor } from '../core/actor';
 import { clock, moroccoDay } from '../core/clock';
-import { SCENES } from '../../lib/scenes';
+import { SCENES, tints } from '../../lib/scenes';
+export { tints };
 import { plainName } from '../storefront/hero-buy';
 import { briefing, type Task } from '../ai/service';
 import * as inv from '../inventory/service';
@@ -29,21 +30,11 @@ export type Job =
 const DEFAULT: Look = { pic: '/hero-motion/jamaican-tobacco.webp', cut: false, t: '#1d0a04', a: '#b8430b' };
 const N = (v: unknown) => Number(v ?? 0);
 
-/** Two readable colours from one: `t` a dark page, `a` a button that carries white text (contrast 5 or more). */
-export function tints(hex: string | null | undefined): { t: string; a: string } {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex ?? '');
-  if (!m) return { t: '#2b2622', a: '#6b5644' };
-  const v = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
-  const lum = (c: number[]) => { const l = c.map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
-  const upTo = (max: number) => { let c = v; while (lum(c) > max) c = c.map((x) => Math.floor(x * 0.94)); return '#' + c.map((x) => x.toString(16).padStart(2, '0')).join(''); };
-  return { t: upTo(0.035), a: upTo(0.16) };
-}
-
 interface Named { house?: string | null; house_latin?: string | null; name_latin?: string | null; accent?: string | null; thumb?: string | null }
 /** «IBRAQ Purple Heart Diamond» is said «Purple Heart Diamond» here: the panel shows the house beside it. */
 export const shortName = (name: string, house: string) => { const w = house.trim(); return w && name.toLowerCase().startsWith(w.toLowerCase() + ' ') ? name.slice(w.length).replace(/^[\s–—-]+/, '') : name; };
 const sceneOf = new Map(SCENES.flatMap((s) => [s.name, ...(s.also ?? [])].map((name) => [`${s.house}|${plainName(name, s.house)}`, s])));
-function lookOf(r: Named): Look {
+export function lookOf(r: Named): Look {
   const s = sceneOf.get(`${r.house}|${plainName(shortName(String(r.name_latin ?? ''), String(r.house_latin ?? '')), String(r.house ?? ''))}`);
   if (s) return { pic: `/hero-motion/${s.img}.webp`, cut: false, t: s.t, a: s.a };
   return { pic: r.thumb ? '/media/' + String(r.thumb).replace(/^public\//, '') : null, cut: !r.thumb || r.thumb.includes('/studio/'), ...tints(r.accent) };
