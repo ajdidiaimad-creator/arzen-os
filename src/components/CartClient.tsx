@@ -9,8 +9,10 @@ import { api, newKey } from './api';
 import { t, money, type Lang } from '@/lib/i18n';
 import { Bottle } from './Bottle';
 import { nowPrice } from '@/lib/price';
+import { TombolaPromise } from './Tombola';
+import type { TombolaOffer } from '@/lib/tombola';
 
-export function CartClient({ lang, initial, cities, webBranchId, stores, profile, freeOverMinor = null, decants = true }: { decants?: boolean; lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any; freeOverMinor?: number | null }) {
+export function CartClient({ lang, initial, cities, webBranchId, stores, profile, freeOverMinor = null, decants = true, tombola = null }: { tombola?: { offer: TombolaOffer; firstOrder: boolean | null } | null; decants?: boolean; lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any; freeOverMinor?: number | null }) {
   const d = t(lang);
   const router = useRouter();
   const [cart, setCart] = useState<any>(initial);
@@ -111,6 +113,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
             );
           })}
           {cart.discovery && <div className="alert">{lang === 'ar' ? `صندوق الاكتشاف: ${cart.discovery.componentSkuIds.length} عينات محجوزة لك` : (lang === 'en' ? `Discovery box: ${cart.discovery.componentSkuIds.length} samples reserved` : `Coffret découverte : ${cart.discovery.componentSkuIds.length} échantillons réservés`)} · <Link href="/discovery">{lang === 'ar' ? 'تعديل' : (lang === 'en' ? 'Edit' : 'Modifier')}</Link></div>}
+          {tombola && pr && (method === 'delivery' || tombola.offer.pickup) && <TombolaPromise lang={lang} offer={tombola.offer} firstOrder={tombola.firstOrder} netMinor={(pr.subtotalMinor ?? 0) - (pr.discountMinor ?? 0)} />}
           <SmartOffers lang={lang} pr={pr} freeOverMinor={freeOverMinor} sugg={sugg} onAdd={async (skuId: number) => { try { await api('POST', 'cart/line', { skuId, qty: 1 }); await refresh(); router.refresh(); } catch (e: any) { setErr(e.message); } }} />
           <GiftOptions lang={lang} gift={cart.gift} onChange={async (g) => { setErr(null); try { await api('POST', 'cart/gift', { gift: g }); await refresh(); } catch (e: any) { setErr(e.message); } }} />
           <div className="panel soft stack">

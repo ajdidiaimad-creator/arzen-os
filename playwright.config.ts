@@ -11,6 +11,6 @@ export default defineConfig({
     launchOptions: process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {} },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /storefront/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /storefront|tombola/ },
   ],
 });

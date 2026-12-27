@@ -42,6 +42,7 @@ import * as contests from '../social/contests';
 import * as purchasing from '../purchasing/service';
 import * as lab from '../lab/service';
 import * as loyalty from '../loyalty/service';
+import * as tombola from '../loyalty/tombola';
 import * as pulseSvc from '../backoffice/pulse';
 import * as live from '../backoffice/live';
 import * as referral from '../referral/service';
@@ -132,6 +133,8 @@ export const ROUTES: Record<string, Route> = {
       if (sk && !(res as any).duplicate) await analytics.record(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), { eventId: uuidFromOrder((res as any).orderId), sessionKey: sk, type: 'purchase', orderId: (res as any).orderId });
       return res;
     } },
+  // ADR-135: the tracking token is the shopper's key to their own order
+  'POST tombola/pick': { who: 'public', schema: z.object({ token: z.string().uuid(), box: z.coerce.number().int().min(0).max(2) }), run: (c, b) => tombola.pickBox(c.sql, b.token, b.box) },
   'GET track': { who: 'public', schema: z.object({ token: z.string().max(80).optional(), number: z.string().max(40).optional(), phone: phone.optional() }), run: (c, b) => orders.trackOrder(c.sql, b) },
   'POST auth/otp/start': { who: 'public', schema: z.object({ phone }), run: (c, b) => auth.customerOtpStart(c.sql, b.phone, c.ip) },
   'POST auth/otp/verify': { who: 'public', schema: z.object({ phone, code: z.string().min(4).max(8) }), run: async (c, b) => {
@@ -395,6 +398,7 @@ export const ROUTES: Record<string, Route> = {
   // ADR-123: the gift section's own page; words, visibility and rewards go live together or not at all
   'POST admin/gift/publish': { who: 'staff', schema: z.object({ section: z.record(z.string(), z.any()).optional(), rewards: rewardFields.optional(), on: z.boolean().optional() }),
     run: (c, b) => gift.publishGift(c.sql, c.staff, { section: b.section, on: b.on, rewards: b.rewards && rewardsForm(b.rewards) }) },
+  'POST admin/tombola/save': { who: 'staff', schema: z.object({ on: z.boolean(), first: z.boolean(), minMinor: minor.min(100), giftSkuIds: z.array(id).max(3) }), run: (c, b) => tombola.saveTombola(c.sql, c.staff, b) },
   'POST admin/loyalty/adjust': { who: 'staff', schema: z.object({ customerId: id, points: z.coerce.number().int(), reason: z.string().min(3).max(300) }), run: (c, b) => loyalty.manualAdjust(c.sql, c.staff, b.customerId, b.points, b.reason) },
   'POST data-request': { who: 'customer', schema: z.object({ type: z.enum(['access', 'correction', 'deletion', 'export']), details: z.string().max(1000).optional() }), run: (c, b) => customers.requestData(c.sql, c.customer, b.type, b.details) },
   'POST admin/customers/export': { who: 'staff', schema: z.object({ customerId: id }), run: (c, b) => customers.exportData(c.sql, c.staff, b.customerId) },

@@ -6,6 +6,7 @@ import { lang as getLang, cartToken, customerContext } from '@/server/http/conte
 import * as store from '@/server/storefront/service';
 import { decantsOnSale } from '@/server/discovery/service';
 import { CartClient } from '@/components/CartClient';
+import { tombolaForCart } from '@/server/loyalty/tombola';
 import { localize } from '@/lib/server-messages';
 import { publicDeliveryInfo } from '@/server/shipping/service';
 
@@ -22,5 +23,6 @@ export default async function CartPage() {
   const cust = await customerContext();
   let profile: any = null;
   if (cust.signedIn) [profile] = await sql`SELECT name, phone_e164, email, city FROM customers WHERE id = ${cust.actor.customerId!}`;
-  return <CartClient lang={lang} decants={await decantsOnSale(sql)} initial={localize(cart, lang)} cities={cities} webBranchId={web ? Number(web.id) : null} stores={stores.map((s) => ({ id: Number(s.id), name: lang === 'ar' ? s.name_ar : s.name_fr, city: s.city }))} profile={profile} freeOverMinor={(await publicDeliveryInfo(sql))?.freeOverMinor ?? null} />;
+  const tombola = await tombolaForCart(sql, web ? Number(web.id) : null, stores.map((s) => Number(s.id)), cust.signedIn ? cust.actor.customerId! : null);
+  return <CartClient lang={lang} tombola={tombola} decants={await decantsOnSale(sql)} initial={localize(cart, lang)} cities={cities} webBranchId={web ? Number(web.id) : null} stores={stores.map((s) => ({ id: Number(s.id), name: lang === 'ar' ? s.name_ar : s.name_fr, city: s.city }))} profile={profile} freeOverMinor={(await publicDeliveryInfo(sql))?.freeOverMinor ?? null} />;
 }

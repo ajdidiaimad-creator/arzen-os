@@ -792,3 +792,11 @@ Owner: «اريد شيئ غير المتداول شيئ خاص بي فيه حر�
 - Cash is typed or tapped as dirham notes and coins; the change is shown as the notes and coins to give back. Centimes stay in the written amount.
 - Everything the till did stays: customer and points, codes, discount with approval, waiting customers, split payment, returns, drawer, day report, offline basket and the keys F2, F8, F9. Prices, stock and totals still come from the server only.
 - The other design tried (a menu made of bottles on a shelf) was turned down by the owner.
+
+## ADR-135 — The gift tombola
+Owner: every order over 1000 MAD, and every customer's first order, gets three closed boxes to choose from; the gifts are a surprise and the same three for both. They approved the prototype («نزلها»).
+- **When:** the boxes open on the order page, after the order is confirmed, because the phone number is what tells a first order (none before that was not cancelled or refused). The amount is after discounts, without delivery, and must be above the limit. Web orders only, one pick per order.
+- **What the browser knows:** the boxes are filled and shuffled on the server when the order is placed (`tombola_draws`) and are never sent. Opening a box adds a free `gift` line, reserves its stock, and cannot be done twice. A gift that ran out is replaced by another of the three; with none left, nothing is promised.
+- **Never opened:** a box is opened by the store when preparing starts, so the gift is in the picking list; «خرّج الطلب» shows it and asks for it to be checked before packing.
+- **«الطومبولا»** (`/admin/tombola`): on or off, first orders, the amount, and the three gifts from the real stock. It is off until three gifts are chosen. Settings are versioned like the others (`tombola`).
+- **Law 31-08:** a gift with a sale must be a small object, a sample or the same product (art. 56), and an advertising lottery needs written rules filed with the administration and a list of the prizes with their value (art. 60–64). The store shows the conditions with the gifts and their value; the filing is the owner's to do.

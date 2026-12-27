@@ -29,6 +29,7 @@ export const NAV: { group: string; items: { href: string; label: string; hint: s
     { href: '/admin/customers', label: 'الزبناء', hint: 'كل زبون وطلباتو', also: 'العملاء clients', perm: 'customers.view' },
     { href: '/admin/marketing', label: 'رسائل للزبناء', hint: 'حملات واتساب والإيميل', also: 'الرسائل والحملات whatsapp email', perm: 'marketing.view' },
     { href: '/admin/loyalty', label: 'النقط والهدايا', hint: 'بطاقة 5+1 ودعوة الصحاب', also: 'الولاء والإحالات المكافآت', perm: 'loyalty.manage' },
+    { href: '/admin/tombola', label: 'الطومبولا', hint: 'ثلاثة الصناديق ديال الهدايا', also: 'tombola هدية مفاجأة صندوق cadeau', perm: 'loyalty.manage' },
     { href: '/pos', label: 'البيع فالمحل', hint: 'الكيسة والتيكي', also: 'نقطة البيع POS caisse', perm: 'pos.sell' },
     { href: '/admin/wholesale', label: 'البيع بالجملة', hint: 'المحلات والأثمنة ديالهم', also: 'gros', perm: 'partners.manage' },
   ] },

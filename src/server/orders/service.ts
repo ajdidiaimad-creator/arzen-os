@@ -18,6 +18,7 @@ import { bps } from '../core/money';
 import * as inv from '../inventory/service';
 import * as customers from '../customers/service';
 import * as loyalty from '../loyalty/service';
+import * as tombola from '../loyalty/tombola';
 import * as referral from '../referral/service';
 import * as flash from '../flash/service';
 import { priceCart } from '../pricing/service';
@@ -137,6 +138,7 @@ export async function placeOrder(sql: Sql, actor: Actor, i: PlaceOrderInput) {
     const [g] = await sql`SELECT cost_minor FROM skus WHERE id = ${i.sixthGiftSkuId}`;
     await sql`INSERT INTO order_lines (order_id, sku_id, qty, unit_price_minor, discount_minor, line_total_minor, unit_cost_minor, kind) VALUES (${orderId}, ${i.sixthGiftSkuId}, 1, 0, 0, 0, ${n(g.cost_minor)}, 'reward')`;
   }
+  if (i.channel === 'web') await tombola.onWebOrder(sql, { orderId, customerId, branchId: i.branchId, netMinor: pricing.subtotalMinor - pricing.discountMinor });
   await recordPromoUsage(sql, orderId, customerId, pricing, i.couponCode);
   if (pricing.creditUsedMinor > 0) await loyalty.useCredit(sql, customerId, orderId, pricing.creditUsedMinor, { skuIds: i.lines.map((l) => l.skuId), subtotalMinor: pricing.subtotalMinor });
   await loyalty.onOrderPlaced(sql, orderId);
@@ -207,6 +209,7 @@ export async function startPicking(sql: Sql, actor: Actor, orderId: number) {
   const o = await lockOrder(sql, orderId);
   requirePerm(actor, 'orders.manage', Number(o.branch_id));
   await setStatus(sql, actor, orderId, o.status, 'picking');
+  await tombola.openForPicking(sql, o);
   const lines = await sql`SELECT ol.*, s.code, s.barcode, p.name_latin FROM order_lines ol JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE ol.order_id = ${orderId}`;
   return lines.map((l) => ({ skuId: Number(l.sku_id), code: l.code, barcode: l.barcode, name: l.name_latin, qty: l.qty, kind: l.kind }));
 }

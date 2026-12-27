@@ -19,6 +19,8 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   search_verification: { google: '', bing: '' },
   // the gift section's words, look and what shows (ADR-123); its amounts live in loyalty and referral
   gift_section: {},
+  // the gift tombola (ADR-135): off until the owner has chosen its three gifts
+  tombola: { on: false, first: true, minMinor: 100000, giftSkuIds: [] as number[] },
   tax: { enabled: false, rate_bps: null, prices_include_tax: true },
   checkout: { guest_allowed: true, confirmation_policy: 'call', cod_enabled: true, online_payment_enabled: false, pickup_enabled: true },
   checkout_reservation_minutes: 30,

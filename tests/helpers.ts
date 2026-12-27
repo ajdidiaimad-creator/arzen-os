@@ -21,7 +21,7 @@ export async function resetData() {
   // wipe transactional & business rows but keep reference data; triggers on append-only tables are bypassed via TRUNCATE
   await s.unsafe(`TRUNCATE orders, order_lines, order_status_history, order_notes, payments, payment_events, shipments, shipment_events, returns, return_lines,
     cod_settlements, cod_settlement_lines, carts, cart_lines, flash_campaigns, flash_claims, flash_votes, promotions, coupons, coupon_redemptions, loyalty_ledger, loyalty_stamps,
-    reward_entitlements, credit_ledger, referral_attributions, partner_commission_ledger, partner_payouts, partner_codes, partners, employee_commission_ledger, shifts, cash_movements,
+    reward_entitlements, tombola_draws, credit_ledger, referral_attributions, partner_commission_ledger, partner_payouts, partner_codes, partners, employee_commission_ledger, shifts, cash_movements,
     pos_held_sales, journal_entries, journal_lines, expense_entries, stock_movements, stock_balances, reservations, inventory_lots, stock_transfers, stock_counts, opened_bottles,
     decant_recipes, decant_batches, bottle_liquid_events, purchase_orders, purchase_order_lines, inbound_shipments, landed_cost_items, landed_cost_allocations, supplier_payments,
     suppliers, supplier_prices, customers, customer_addresses, consent_events, customer_merge_log, otp_codes, favorites, stock_alerts, product_media, bundle_components, price_history,

@@ -50,6 +50,8 @@ const EXACT: Record<string, Pair> = {
   'تغيّر السعر أو التوفر منذ عرض السلة — يرجى مراجعة المجموع الجديد وتأكيده': ['Un prix ou une disponibilité a changé : vérifiez le nouveau total puis confirmez', 'A price or availability has changed: check the new total, then confirm'],
   'أضف صندوق الاكتشاف إلى السلة': ['Ajoutez le coffret découverte au panier', 'Add the discovery box to the cart'],
   'الرصيد غير كافٍ أو غير مؤهل لهذه السلة': ['Solde insuffisant ou non utilisable pour ce panier', 'Balance too low or not usable for this cart'],
+  'هاد الطلب ما بقاش يقبل هدية': ['Cette commande est déjà en préparation', 'This order is already being prepared'],
+  'الهدايا سالاو دابا. غادي نتاصلو بيك على هديتك': ['Les cadeaux sont épuisés : nous vous contacterons pour le vôtre', 'The gifts have run out: we will contact you about yours'],
   'الهدية غير متاحة': ['Ce cadeau n’est pas disponible', 'This gift is not available'],
   'الطلب غير موجود': ['Commande introuvable : vérifiez le numéro et le téléphone', 'Order not found: check the number and phone'],
   'لا يمكن إلغاء هذا الطلب': ['Cette commande ne peut plus être annulée', 'This order can no longer be cancelled'],

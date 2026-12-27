@@ -18,6 +18,7 @@ export default async function setup() {
   for (const role of ['owner', 'cashier']) {
     const email = `e2e.${role}@arzen.invalid`;
     const password = randomBytes(12).toString('base64url') + '9a';
+    await sql`DELETE FROM rate_limits WHERE bucket = ${`login:email:${email}`}`; // sign-ins of an earlier run do not lock this one out
     await sql`DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email = ${email})`;
     const [u] = await sql`INSERT INTO users (email, name, password_hash, mfa_enabled, mfa_secret_enc, failed_logins, locked_until) VALUES (${email}, ${'[E2E] ' + role}, ${await hash(password)}, false, NULL, 0, NULL)
       ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, mfa_enabled = false, mfa_secret_enc = NULL, failed_logins = 0, locked_until = NULL, status = 'active' RETURNING id`;
