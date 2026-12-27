@@ -43,6 +43,8 @@ import { quizPool } from '@/server/match/home-quiz';
 import { decantsOnSale } from '@/server/discovery/service';
 import { tr } from '@/lib/en';
 import { ldJson, pageMeta, withLang } from '@/lib/seo';
+import { cp } from '@/lib/site-copy';
+import { EditBridge } from '@/components/EditBridge';
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const lang = await getLang(), i = lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2, sp = await searchParams;
@@ -68,8 +70,8 @@ async function homeLd(lang: 'ar' | 'fr' | 'en') {
 
 /** Home: the owner's published page (CMS). Until a page is published, a default layout built only from live data is shown. */
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string; spray?: string; fx?: string; season?: string; scene?: string }> }) {
-  const { preview, bg, draft, brands: brandsV, dec: decV, hero: heroV, spray: sprayQ0, fx: fxQ, season: seasonQ, scene } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string; bg?: string; draft?: string; brands?: string; dec?: string; hero?: string; spray?: string; fx?: string; season?: string; scene?: string; edit?: string }> }) {
+  const { edit, preview, bg, draft, brands: brandsV, dec: decV, hero: heroV, spray: sprayQ0, fx: fxQ, season: seasonQ, scene } = await searchParams;
   const heroLook = heroV === 'carve' || heroV === 'callig' || heroV === 'thread' || heroV === 'monument' || heroV === 'print' || heroV === 'smoke' || heroV === 'amber' || heroV === 'door' || heroV === 'dunes' || heroV === 'magazine' || heroV === 'word' || heroV === 'stars' || heroV === 'seal' ? heroV : undefined; // ADR-098 previews
   const heroBg = bg === 'none' ? undefined : ('gallery' as const); // owner's five palace pictures rotate behind the logo (?bg=none: plain ivory)
   const sql = getSql();
@@ -81,7 +83,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   if (page && (page.published || preview) && page.blocks.length) return <><Blocks page={page} lang={lang} flashData={flashData} /><LoyaltyStrip lang={lang} /></>;
   // the owner's section order and show/hide (back office › المتجر الإلكتروني); ?draft=1 previews the unpublished layout for signed-in editors
   const editor = draft ? await staffContext() : null;
-  const layout = await homeLayout(sql, { draft: !!(editor?.signedIn && editor.actor.permissions.has('cms.edit')) });
+  const editing = !!(editor?.signedIn && editor.actor.permissions.has('cms.edit'));
+  const layout = await homeLayout(sql, { draft: editing });
   const ar = lang === 'ar';
   const liveFlash = flashData?.today?.status === 'live' ? flashData.today : null;
   const [dayPick, tiles, best, ibraq, newest] = await Promise.all([dayOffer(sql), brandTiles(sql), catalog.listProducts(sql, { sort: 'best', inStock: true }),
@@ -106,6 +109,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const moodBottles = (keys: string[]) => { const out: typeof allCut = []; for (const b of [...scenes.filter((x) => keys.includes(x.key)).flatMap((x) => x.items), ...allCut]) { if (out.length >= 3) break; if (!out.some((o) => o.slug === b.slug)) out.push(b); } return out; };
   // the owner's own wording for the three moods (back office), else the default
   for (const m of moods) { const o = layout.moods.find((x) => x.k === m.k); if (!o) continue; if (o.titleAr) m.t[0] = o.titleAr; if (o.titleFr) m.t[1] = o.titleFr; if (o.subAr) m.s[0] = o.subAr; if (o.subFr) m.s[1] = o.subFr; }
+  const moodEn = (k: string) => layout.moods.find((x) => x.k === k);
   const moodSet: Record<string, typeof allCut> = { seduction: moodBottles(['rose', 'musk']), prestige: moodBottles(['oud', 'prestige']), fresh: moodBottles(['fresh']) };
   // ADR-102: the owner's chosen hero (store editor); ?hero=film|spray|worlds|classic previews one without publishing
   const motion0 = heroV === 'film' || heroV === 'spray' || heroV === 'worlds' ? heroV : heroLook || heroV === 'classic' || heroV === 'now' || heroV === 'palace' || layout.hero.look === 'classic' || layout.hero.look === 'palace' ? null : layout.hero.look;
@@ -119,13 +123,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const mix = on('hero') && trio.length === 3; // ADR-111: the winter scene shares the first screen; it stands alone only when the hero is hidden
   const refined = !heroLook && heroV !== 'classic' && heroV !== 'now' && (heroV === 'palace' || layout.hero.look === 'palace');
   const parts: Record<string, React.ReactNode> = {
-    hero: motion === 'spray' && isPale(sprayV) ? <HeroPale lang={lang} set={sprayV} /> : motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} offers={offers} /> : (<>
+    hero: motion === 'spray' && isPale(sprayV) ? <HeroPale lang={lang} set={sprayV} /> : motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} offers={offers} line={cp(layout.copy, 'hero.line', lang)} /> : (<>
 {heroLook && <HeroSwitcher lang={lang} current={heroLook} />}
-<HeroLux lang={lang} bg={heroBg} look={heroLook} refined={refined} slides={layout.hero.slides} text={lang === 'en' ? {} : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
+<HeroLux lang={lang} bg={heroBg} look={heroLook} refined={refined} slides={layout.hero.slides} text={lang === 'en' ? { kick: layout.hero.kickEn, title: layout.hero.titleEn, cta: layout.hero.ctaEn, link: layout.hero.linkEn } : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),
-    winter: <WinterScene items={trio} lang={lang} />,
-    notes: facets && <ShopNotes counts={facets.notes} season={season} lang={lang} />,
-    genders: facets && <ShopGenders counts={facets.genders} season={season} lang={lang} />,
+    winter: <WinterScene copy={layout.copy} items={trio} lang={lang} />,
+    notes: facets && <ShopNotes copy={layout.copy} counts={facets.notes} season={season} lang={lang} />,
+    genders: facets && <ShopGenders copy={layout.copy} pics={layout.pics} counts={facets.genders} season={season} lang={lang} />,
     loyalty: on('loyalty') && <GiftClub {...await giftForStore(sql, (await customerContext()).actor.customerId ?? null)} lang={lang} />, // ADR-123
     brands: (!brandsV || brandsV === 'noir') ? <BrandNoir tiles={tiles} lang={lang} /> : brandsV === 'shelf' ? <BrandShelf tiles={tiles} photos={await brandShelfImages(sql)} lang={lang} /> : brandsV && ['arches', 'seals', 'index', 'spotlight'].includes(brandsV) ? <BrandStrips v={brandsV} tiles={tiles} ar={ar} /> : (<>
 <section className="a-marq a-marq-tiles" aria-label={ar ? 'الدور' : (lang === 'en' ? 'The houses' : 'Les maisons')}>
@@ -143,11 +147,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
     </>),
     day: (<>
-<DayPerfume p={dayPick} lang={lang} />
+<DayPerfume title={layout.copy['day.title']?.[lang]} p={dayPick} lang={lang} />
     </>),
     moods: (<>
 <section className="container a-sec">
-        <div className="a-head" data-reveal><h2>{ar ? 'اكتشف عالمك العطري' : (lang === 'en' ? 'Your scent world' : 'Votre univers olfactif')}</h2><p>{d.tasteQ}</p></div>
+        <div className="a-head" data-reveal><h2>{cp(layout.copy, 'moods.title', lang)}</h2><p>{cp(layout.copy, 'moods.sub', lang)}</p></div>
         <div className="a-moods" data-v="notes">
           {moods.map((m, k) => (
             <Link key={m.k} href={`/shop?mood=${m.k}`} className={`a-mood a-mood-${m.k}${(moodSet[m.k] ?? []).length ? '' : ' no-bottle'}`} data-reveal style={{ transitionDelay: `${k * 90}ms` }}>
@@ -157,8 +161,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                 {(moodSet[m.k] ?? []).map((b, j) => <img key={b.slug} className={`mv-b mv-b${j}`} src={b.url} alt="" loading="lazy" draggable={false} />)}
                 {m.s[0].split('…')[0].split(/[،,]\s*/).map((w, j) => <NoteArt key={w} word={w.trim()} label={ar ? w.trim() : ''} className={`mv-w mv-w${j}`} />)}
               </span>}
-              <span className="a-mood-t">{tr(lang, m.t[ar ? 0 : 1])}</span>
-              <span className="a-mood-s">{tr(lang, m.s[ar ? 0 : 1])}</span>
+              <span className="a-mood-t">{(lang === 'en' && moodEn(m.k)?.titleEn) || tr(lang, m.t[ar ? 0 : 1])}</span>
+              <span className="a-mood-s">{(lang === 'en' && moodEn(m.k)?.subEn) || tr(lang, m.s[ar ? 0 : 1])}</span>
               <span className="a-mood-go">{ar ? 'تسوق' : (lang === 'en' ? 'View' : 'Voir')} {ar ? '←' : '→'}</span>
             </Link>
           ))}
@@ -167,12 +171,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     best: (<>
 <section className="a-sec a-picks-wrap">
-        <div className="container"><div className="a-head" data-reveal><h2>{bestReal ? (ar ? 'اختياراتنا الأكثر مبيعا' : (lang === 'en' ? 'Our best sellers' : 'Nos meilleures ventes')) : (ar ? 'مختارات أرزن' : (lang === 'en' ? 'ARZEN selection' : 'La sélection ARZEN'))}</h2><Link href={bestReal ? '/shop?sort=best' : '/shop'} className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div></div>
+        <div className="container"><div className="a-head" data-reveal><h2>{cp(layout.copy, 'best.title', lang, bestReal ? undefined : ar ? 'مختارات أرزن' : lang === 'en' ? 'ARZEN selection' : 'La sélection ARZEN')}</h2><Link href={bestReal ? '/shop?sort=best' : '/shop'} className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div></div>
         <AtelierPicks items={[...best.items, ...newest.items.filter((n: any) => n.primary?.available > 0 && !best.items.some((b: any) => b.id === n.id))]} lang={lang} />
       </section>
     </>),
     // the section promises small sizes: it waits until the owner has priced at least one (?dec= still previews it)
-    decants: !hasDecants && !decV ? null : ['last-ivory', 'last-dial', 'last-cal'].includes(decV ?? '') ? <DecantLast2 look={(decV as string).slice(5) as LastLook} lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'last' ? <DecantLast lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (DREAMS as readonly string[]).includes(decV ?? '') ? <DecantDreams v={decV as Dream} lang={lang} bottle={{ url: '/decants/ibraq-balas-rose.webp', name: 'IBRAQ Balas Rose', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'pour' ? <DecantPour lang={lang} bottle={{ slug: 'ibraq-balas-rose', name: 'IBRAQ Balas Rose', url: '/decants/ibraq-balas-rose.webp', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV !== 'old' ? <DecantLast2 look="ivory" lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (<>
+    decants: !hasDecants && !decV ? null : ['last-ivory', 'last-dial', 'last-cal'].includes(decV ?? '') ? <DecantLast2 look={(decV as string).slice(5) as LastLook} lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'last' ? <DecantLast lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (DREAMS as readonly string[]).includes(decV ?? '') ? <DecantDreams v={decV as Dream} lang={lang} bottle={{ url: '/decants/ibraq-balas-rose.webp', name: 'IBRAQ Balas Rose', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV === 'pour' ? <DecantPour lang={lang} bottle={{ slug: 'ibraq-balas-rose', name: 'IBRAQ Balas Rose', url: '/decants/ibraq-balas-rose.webp', tint: '#9B1E2E' }} sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : decV !== 'old' ? <DecantLast2 copy={layout.copy} look="ivory" lang={lang} tint="#9B1E2E" sizes={[...new Set(((await getConfig<{ sizes_ml: number[] }>(sql, 'decants')).sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b)} /> : (<>
 <section className="container a-sec">
         <div className="a-story a-decants" data-reveal>
           <div className="a-story-copy">
@@ -187,50 +191,48 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     </>),
     new: (<>
 <section className="container a-sec">
-        <div className="a-head" data-reveal><h2>{ar ? 'وصل حديثاً' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div>
+        <div className="a-head" data-reveal><h2>{cp(layout.copy, 'new.title', lang)}</h2><Link href="/shop?sort=new" className="a-link">{ar ? 'عرض الكل' : (lang === 'en' ? 'View all' : 'Voir tout')}</Link></div>
         <div className="grid m-grid">{newest.items.slice(0, 10).map((p, i) => <div key={p.id} data-reveal style={{ transitionDelay: `${(i % 5) * 50}ms` }}><ProductCard p={p} lang={lang} i={i} /></div>)}</div>
       </section>
     </>),
     // ADR-103: three quiet editorial sections from the owner's plan; only facts the store really offers
     // ADR-110: the test itself on a fingerprint; with too few documented perfumes to answer with, the plain invitation to /match stays
-    quiz: pool.length >= 3 ? <ScentQuiz pool={pool} lang={lang} /> : (
+    quiz: pool.length >= 3 ? <ScentQuiz pool={pool} lang={lang} title={cp(layout.copy, 'quiz.title', lang)} lead={cp(layout.copy, 'quiz.sub', lang)} /> : (
       <section className="container a-sec hz">
         <div className="hz-in" data-reveal>
           <span className="hz-k">{ar ? '60 ثانية' : (lang === 'en' ? '60 seconds' : '60 secondes')}</span>
-          <h2>{ar ? 'شنو هي شخصيتك العطرية؟' : (lang === 'en' ? 'What is your scent personality?' : 'Quelle est votre personnalité olfactive ?')}</h2>
-          <p>{ar ? 'جاوب على أسئلة قصيرة على ذوقك، ونقترحو عليك العطور اللي كتشبه ليك من المجموعة.' : (lang === 'en' ? 'Answer a few short questions about your taste and we suggest the perfumes from the collection that suit you.' : 'Répondez à quelques questions sur vos goûts : nous vous proposons les parfums de la collection qui vous ressemblent.')}</p>
+          <h2>{cp(layout.copy, 'quiz.title', lang)}</h2>
+          <p>{layout.copy['quiz.sub']?.[lang] || (ar ? 'جاوب على أسئلة قصيرة على ذوقك، ونقترحو عليك العطور اللي كتشبه ليك من المجموعة.' : (lang === 'en' ? 'Answer a few short questions about your taste and we suggest the perfumes from the collection that suit you.' : 'Répondez à quelques questions sur vos goûts : nous vous proposons les parfums de la collection qui vous ressemblent.'))}</p>
           <Link href="/match" className="hz-btn">{ar ? 'ابدأ الاختبار' : (lang === 'en' ? 'Start the quiz' : 'Commencer le quiz')}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
         </div>
       </section>
     ),
     gifts: (
       <section className="container a-sec hg">
-        <div className="a-head" data-reveal><h2>{ar ? 'هدايا أرزن' : (lang === 'en' ? 'ARZEN gifts' : 'Cadeaux ARZEN')}</h2><p>{ar ? 'هدية كتبقى فالبال، بلا ما تحتار' : (lang === 'en' ? 'A gift that stays in mind, without the guesswork' : 'Un cadeau qui reste en mémoire, sans hésiter')}</p></div>
+        <div className="a-head" data-reveal><h2>{cp(layout.copy, 'gifts.title', lang)}</h2><p>{cp(layout.copy, 'gifts.sub', lang)}</p></div>
         <div className="hg-row">
-          {[
-            ['/gift', ar ? 'باحث الهدايا' : (lang === 'en' ? 'Gift finder' : 'Trouveur de cadeaux'), ar ? 'الميزانية، لمن، والمناسبة… ونقترحو عليك عطور متوفرة' : (lang === 'en' ? 'Budget, recipient, occasion: we suggest perfumes in stock' : 'Budget, destinataire, occasion : nous proposons des parfums en stock')],
-            ['/build', ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets'), ar ? 'جمع عطور فباقة وحدة' : (lang === 'en' ? 'Put several perfumes together in one set' : 'Réunissez plusieurs parfums en un coffret')],
-            ['/cart', ar ? 'تغليف ورسالة' : (lang === 'en' ? 'Wrap and message' : 'Emballage et message'), ar ? 'تغليف هدية، رسالة باسمك، وإخفاء الثمن، كتختارهم فالسلة' : (lang === 'en' ? 'Gift wrap, your message and hidden prices, chosen in the cart' : 'Emballage cadeau, votre message et prix masqués, au panier')],
-          ].map(([href, t1, t2], k) => (
-            <Link key={href} href={href} className="hg-card" data-reveal style={{ transitionDelay: `${k * 90}ms` }}><b>{t1}</b><span>{t2}</span><i aria-hidden>{ar ? '←' : '→'}</i></Link>
+          {([
+            ['/gift', 1], ['/build', 2], ['/cart', 3],
+          ] as [string, number][]).map(([href, n], k) => (
+            <Link key={href} href={href} className="hg-card" data-reveal style={{ transitionDelay: `${k * 90}ms` }}><b>{cp(layout.copy, `gifts.t${n}`, lang)}</b><span>{cp(layout.copy, `gifts.s${n}`, lang)}</span><i aria-hidden>{ar ? '←' : '→'}</i></Link>
           ))}
         </div>
       </section>
     ),
     story: (
       <section className="hst">
-        <div className="hst-img" aria-hidden />
+        <div className="hst-img" aria-hidden style={layout.pics.story ? { backgroundImage: `url('/_next/image?url=${encodeURIComponent(layout.pics.story)}&w=1200&q=75')`, backgroundPosition: '50% 50%' } : undefined} />
         <div className="container hst-in" data-reveal>
-          <span className="hst-k">{ar ? 'قصة أرزن' : (lang === 'en' ? 'The ARZEN story' : 'L’histoire d’ARZEN')}</span>
-          <h2>{ar ? 'دار مغربية، بروح الخليج' : (lang === 'en' ? 'A Moroccan house with a Gulf soul' : 'Une maison marocaine à l’âme du Golfe')}</h2>
-          <p>{ar ? `أرزن كتجمع ليك عطور ${tiles.length} ديال الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب.${hasDecants ? ' وبزاف ديال العطور كاينين حتى بالتقسيمات، باش تجرب قبل ما تختار.' : ''}` : (lang === 'en' ? `ARZEN brings together the perfumes of ${tiles.length} authentic Gulf houses in one place and delivers them to your door in Morocco.${hasDecants ? ' Many perfumes also come as decants, so you can try before you choose.' : ''}` : `ARZEN réunit les parfums de ${tiles.length} maisons authentiques du Golfe et les livre chez vous au Maroc.${hasDecants ? ' Beaucoup existent aussi en décant, pour essayer avant de choisir.' : ''}`)}</p>
-          <Link href="/brands" className="hz-btn">{ar ? 'تعرّف على الدور' : (lang === 'en' ? 'Meet the houses' : 'Découvrir les maisons')}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
+          <span className="hst-k">{cp(layout.copy, 'story.kick', lang)}</span>
+          <h2>{cp(layout.copy, 'story.title', lang)}</h2>
+          <p>{cp(layout.copy, 'story.text', lang, ar ? `أرزن كتجمع ليك عطور ${tiles.length} ديال الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب.${hasDecants ? ' وبزاف ديال العطور كاينين حتى بالتقسيمات، باش تجرب قبل ما تختار.' : ''}` : (lang === 'en' ? `ARZEN brings together the perfumes of ${tiles.length} authentic Gulf houses in one place and delivers them to your door in Morocco.${hasDecants ? ' Many perfumes also come as decants, so you can try before you choose.' : ''}` : `ARZEN réunit les parfums de ${tiles.length} maisons authentiques du Golfe et les livre chez vous au Maroc.${hasDecants ? ' Beaucoup existent aussi en décant, pour essayer avant de choisir.' : ''}`))}</p>
+          <Link href="/brands" className="hz-btn">{cp(layout.copy, 'story.btn', lang)}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
         </div>
       </section>
     ),
     reviews: (reviews.items.length > 0 && (
         <section className="container a-sec a-reviews" aria-label={ar ? 'آراء الزبناء' : (lang === 'en' ? 'Customer reviews' : 'Avis clients')}>
-          <div className="a-head" data-reveal><h2>{ar ? 'آراء الزبناء' : (lang === 'en' ? 'Customer reviews' : 'Avis clients')}</h2>{reviews.average != null && <p>★ {reviews.average}/5 · {reviews.count} {ar ? 'تقييم من مشتريات مؤكدة' : (lang === 'en' ? 'verified purchase reviews' : 'avis d’achats vérifiés')}</p>}</div>
+          <div className="a-head" data-reveal><h2>{cp(layout.copy, 'reviews.title', lang)}</h2>{reviews.average != null && <p>★ {reviews.average}/5 · {reviews.count} {ar ? 'تقييم من مشتريات مؤكدة' : (lang === 'en' ? 'verified purchase reviews' : 'avis d’achats vérifiés')}</p>}</div>
           <div className="a-reviews-row">
             {reviews.items.map((r, k) => (
               <figure key={k} className="a-review" data-reveal>
@@ -243,11 +245,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </section>
       )),
   };
-  if (mix) { parts.hero = <HeroMix lang={lang} main={parts.hero} winter={<WinterHero items={trio} lang={lang} />} start={scene === 'winter' ? 1 : 0} />; parts.winter = null; }
+  if (mix) { parts.hero = <HeroMix words={[cp(layout.copy, 'hero.tab', lang), cp(layout.copy, 'winter.tab', lang)]} lang={lang} main={parts.hero} winter={<WinterHero copy={layout.copy} items={trio} lang={lang} />} start={scene === 'winter' ? 1 : 0} />; parts.winter = null; }
   return (
     <div className="atelier">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(await homeLd(lang)) }} />
-      {layout.sections.filter((x) => x.on).map((x) => <Fragment key={x.key}>{parts[x.key]}</Fragment>)}
+      {layout.sections.filter((x) => x.on).map((x) => (editing && edit ? <div key={x.key} data-sec={x.key}>{parts[x.key]}</div> : <Fragment key={x.key}>{parts[x.key]}</Fragment>))}
+      {editing && edit && <EditBridge />}
     </div>
   );
 }

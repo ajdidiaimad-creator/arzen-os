@@ -757,3 +757,17 @@ Owner: «راجع اسالنا لانها كلها مشاكل مو شغالة م
 - Similar to a known perfume: only from the references the owner enters in the scent-twin pages.
 - With a key, only a choice of perfume or an unclear question goes to the model, which also gets the answer above; facts and complaints stay with the rules.
 - On phones the chat fills the screen above the keyboard. The talk is kept in the tab while a perfume is opened.
+
+## ADR-130 — The store editor: every word, picture, menu entry and section from the panel
+Owner: «في اشياء كثيرة ما اقدر اتحكم فيها من لوحة التحكم». Section titles, buttons, the header menu, the footer and several pictures were written in the code.
+- `src/lib/site-copy.ts` lists every editable text with its default in ar, fr and en. Only what the owner changes is stored (in `storefront_home`); an empty field shows the default, so an untouched store renders as before.
+- The editor shows the real store in an iframe (`?draft=1&edit=1`, signed-in cms.edit staff only). A press on a part opens its fields. Store pages may therefore be framed by the same origin; every other page stays `DENY`.
+- Changes save themselves to the draft. Publishing and restoring take two presses. A draft can be discarded, the last 8 versions restored, and the first look put back as a draft.
+- Own menu links: at most five, site paths or https only, never the back office or the API. Pictures only from our own library.
+- Stories can be hidden or removed and redirects removed (cms.publish, audited). Theme colours and pictures are picked by eye instead of typed as codes and ids.
+
+## ADR-131 — The back office gets a side menu (replaces the top bar of ADR-048)
+Owner: «الشكل مو عاجبني». Five daily pages stand first (home, orders, perfumes, stock, store); the others are in groups that open on press. On phones the same pages are a bottom bar with «المزيد».
+- Two colour sets, chosen in «حسابي» and kept in a cookie for that device: black menu, or white menu with green.
+- The home page opens with what needs doing today: sales, orders to confirm, orders to ship, perfumes running out.
+- Table columns given by database name are shown in Arabic.

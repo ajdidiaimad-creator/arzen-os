@@ -94,6 +94,14 @@ export async function publishConfig(sql: Sql, actor: Actor, key: string, reason:
   return Number(draft.version);
 }
 
+/** Throw the unpublished draft away; what is live does not change. */
+export async function discardConfigDraft(sql: Sql, actor: Actor, key: string) {
+  requirePerm(actor, CMS_KEYS.includes(key) ? 'cms.edit' : 'settings.manage');
+  const gone = await sql`DELETE FROM config_versions WHERE key = ${key} AND status = 'draft' RETURNING version, data`;
+  if (gone.length) await audit(sql, actor, 'config.discard', 'config', key, { before: gone[0].data });
+  return { ok: true };
+}
+
 /** Rollback = republish an older version as a new version (history is never rewritten). Transactions are unaffected. */
 export async function rollbackConfig(sql: Sql, actor: Actor, key: string, version: number, reason: string) {
   const [old] = await sql`SELECT data FROM config_versions WHERE key = ${key} AND version = ${version}`;

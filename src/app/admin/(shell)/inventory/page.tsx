@@ -42,7 +42,7 @@ async function StockTab({ actor, sql, q, low }: any) {
   const rows = await bo.stockOverview(sql, actor, q || undefined, low);
   return (
     <Section title={low ? 'مخزون منخفض' : 'الرصيد حسب الفرع'} actions={<form className="row"><input className="input" name="q" defaultValue={q} placeholder="SKU أو اسم" /><label className="check"><input type="checkbox" name="low" value="1" defaultChecked={low} /> المنخفض فقط</label><button className="btn btn-outline btn-sm">عرض</button></form>}>
-      <Table rows={rows} cols={[['SKU', (r) => <Link href={`/admin/inventory?tab=moves&sku=${r.id}`}>{r.code}</Link>], 'name', 'branch', ['قابل للبيع', (r) => Number(r.sellable)], ['محجوز', (r) => r.reserved], ['متاح', (r) => <b style={{ color: r.low ? 'var(--danger)' : undefined }}>{r.available}</b>], ['مواقع أخرى', (r) => Number(r.other)]]} empty="لا يوجد مخزون مسجل بعد" />
+      <Table rows={rows} cols={[['SKU', (r) => <Link href={`/admin/inventory?tab=moves&sku=${r.id}`}>{r.code}</Link>], ['العطر', (r) => r.name], ['الفرع', (r) => r.branch], ['قابل للبيع', (r) => Number(r.sellable)], ['محجوز', (r) => r.reserved], ['متاح', (r) => <b style={{ color: r.low ? 'var(--danger)' : undefined }}>{r.available}</b>], ['مواقع أخرى', (r) => Number(r.other)]]} empty="لا يوجد مخزون مسجل بعد" />
     </Section>
   );
 }

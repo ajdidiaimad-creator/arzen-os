@@ -1787,7 +1787,7 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 .hx-v { margin-top: 4px; font-family: var(--font-lat-fallback), var(--font-ar), serif; font-size: clamp(54px, 6vw, 84px); font-weight: 600; line-height: 1; color: #1B1815; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em; }
 .hx-sub { margin-top: 12px; font-size: 14px; color: #5A5146; line-height: 1.7; } .hx-sub b { color: #8A6630; font-weight: 700; }
 /* the fine two-tone gold icons */
-.hx .aic, .rw-bar .aic { color: #7A5A2E; } .hx .aic .m, .rw-bar .aic .m { stroke: #C9A15E; }
+.hx .aic { color: #7A5A2E; } .hx .aic .m { stroke: #C9A15E; }
 .hx-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .hx-card { padding: 20px 22px; border-radius: 22px; }
 .hx-card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
@@ -1803,33 +1803,12 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 .hx-row.off dd small { font-family: inherit; font-weight: 400; font-size: 12px; color: #7A6E5C; display: block; max-width: 320px; }
 .hx-ai { padding: 6px; } .hx-ai > * { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 
-.admin.admin-rw { display: block; background: #FAF7F1; }
-.admin-rw > main { max-width: 1332px; margin-inline: auto; }
-.rw-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 10px max(26px, calc((100% - 1280px) / 2)); background: rgba(255, 252, 247, .82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(176, 138, 80, .22); }
-.rw-logo { flex: none; } .rw-logo img { height: 30px; width: auto; display: block; }
-.rw-groups { display: flex; gap: 2px; margin-inline-start: 18px; flex-wrap: wrap; }
-.rw-g { position: relative; }
-.rw-g summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #2A2622; transition: background .2s; }
-.rw-g summary::-webkit-details-marker { display: none; }
-.rw-g summary:hover, .rw-g[open] summary { background: rgba(176, 138, 80, .12); }
-.rw-g.on summary { color: #8A6630; box-shadow: inset 0 -2px 0 #B08A50; border-radius: 999px 999px 0 0; }
-.rw-dot { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center; font-size: 10.5px; font-weight: 800; background: #C3A16A; color: #141210; }
-.rw-menu { position: absolute; top: calc(100% + 8px); inset-inline-start: 0; z-index: 60; min-width: 250px; display: grid; gap: 2px; padding: 8px; border-radius: 18px; background: rgba(255, 252, 247, .97); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 24px 50px -20px rgba(60, 44, 20, .45), inset 0 0 0 1px rgba(176, 138, 80, .22); }
-.rw-menu .nv { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; color: #2A2622; text-decoration: none; font-size: 14px; }
-.rw-menu .nv:hover { background: rgba(176, 138, 80, .1); } .rw-menu .nv[aria-current='page'] { background: rgba(176, 138, 80, .14); font-weight: 700; }
-.rw-menu .nv-ic { width: 30px; height: 30px; }
-.rw-me { margin-inline-start: auto; }
-.rw-me .rw-menu { inset-inline-start: auto; inset-inline-end: 0; }
 .hx { max-width: 1280px; }
 .hx :is(.hx-hello, .lx-t, .hx-card) { background: #fff; border: 1px solid #EEE6D7; box-shadow: 0 14px 30px -28px rgba(60, 44, 20, .55); }
 .hx .dpr { background: #FBF8F2; border: 1px solid #F0E8DA; }
 
 @media (max-width: 1000px) { .hx-two { grid-template-columns: 1fr; } }
 @media (max-width: 900px) {
-  .rw-bar { padding: 8px 12px; overflow-x: auto; scrollbar-width: none; }
-  .rw-groups { flex-wrap: nowrap; margin-inline-start: 6px; }
-  .rw-g summary { padding: 8px 10px; font-size: 13px; white-space: nowrap; }
-  .rw-menu { position: fixed; top: 58px; inset-inline: 10px; min-width: 0; }
 }
 
 /* home: today's sales beside the sections as large illustrated icons in gold medallions */

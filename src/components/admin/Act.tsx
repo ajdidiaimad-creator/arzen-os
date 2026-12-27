@@ -1,7 +1,7 @@
 'use client';
 /** Back-office building blocks. Every button calls a real API route (same services as the store/POS); errors from the
  * server are shown as-is, success refreshes the server-rendered data. Money fields are typed in MAD and sent as centimes. */
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, newKey } from '../api';
 
@@ -16,7 +16,7 @@ export function useStaffApi() {
 
 export type Field = {
   name: string; label: string;
-  type?: 'text' | 'number' | 'money' | 'select' | 'textarea' | 'date' | 'datetime' | 'checkbox' | 'json' | 'list' | 'password' | 'email' | 'idlist';
+  type?: 'text' | 'number' | 'money' | 'select' | 'textarea' | 'date' | 'datetime' | 'checkbox' | 'json' | 'list' | 'password' | 'email' | 'idlist' | 'color' | 'media';
   options?: (string | [string | number, string])[]; required?: boolean; def?: any; placeholder?: string; help?: string; min?: number; max?: number; wide?: boolean;
 };
 
@@ -35,7 +35,7 @@ function toBody(fields: Field[], f: FormData, fixed: Record<string, any>) {
     };
     if (fl.type === 'checkbox') { set(f.get(fl.name) === 'on'); continue; }
     if (v === '' || v == null) { if (fl.required) set(undefined); continue; }
-    if (fl.type === 'number') set(Number(v));
+    if (fl.type === 'number' || fl.type === 'media') set(Number(v));
     else if (fl.type === 'money') set(Math.round(Number(String(v).replace(',', '.')) * 100));
     else if (fl.type === 'json') set(JSON.parse(String(v)));
     else if (fl.type === 'list') set(String(v).split(/[,،\n]/).map((s) => s.trim()).filter(Boolean));
@@ -95,11 +95,35 @@ function FieldInput({ f, inline }: { f: Field; inline?: boolean }) {
   let el: React.ReactNode;
   if (f.type === 'select') el = <select {...common} defaultValue={f.def ?? ''}>{!f.required && <option value="">—</option>}{(f.options ?? []).map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return <option key={String(v)} value={v}>{l}</option>; })}</select>;
   else if (f.type === 'textarea' || f.type === 'json') el = <textarea {...common} rows={f.type === 'json' ? 8 : 3} defaultValue={f.type === 'json' && f.def != null ? JSON.stringify(f.def, null, 2) : f.def ?? ''} dir={f.type === 'json' ? 'ltr' : undefined} style={f.type === 'json' ? { fontFamily: 'monospace', fontSize: 12 } : undefined} />;
+  else if (f.type === 'color') return <ColorField f={f} />;
+  else if (f.type === 'media') return <MediaField f={f} />;
   else if (f.type === 'checkbox') return <label className="check"><input type="checkbox" name={f.name} defaultChecked={!!f.def} /> {f.label}</label>;
   else el = <input {...common} type={f.type === 'money' ? 'text' : f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : f.type === 'datetime' ? 'datetime-local' : f.type === 'password' ? 'password' : f.type === 'email' ? 'email' : 'text'}
     inputMode={f.type === 'money' ? 'decimal' : undefined} min={f.min} max={f.max} step={f.type === 'number' ? 'any' : undefined} defaultValue={f.def ?? ''} />;
   if (inline) return <>{el}</>;
   return <label className="field" style={f.wide || f.type === 'json' || f.type === 'textarea' ? { gridColumn: '1 / -1' } : undefined}>{f.label}{f.type === 'money' && <small className="muted"> (درهم)</small>}{el}{f.help && <small className="muted" style={{ fontWeight: 400 }}>{f.help}</small>}</label>;
+}
+
+/** A colour: pick it, or type its code. */
+function ColorField({ f }: { f: Field }) {
+  const [v, setV] = useState(String(f.def ?? ''));
+  const ok = /^#[0-9a-f]{6}$/i.test(v);
+  return <label className="field">{f.label}<span className="ad-color"><input type="color" value={ok ? v : '#ffffff'} onChange={(e) => setV(e.target.value.toUpperCase())} aria-label={f.label} /><input className="input" name={f.name} dir="ltr" value={v} required={f.required} pattern="#[0-9A-Fa-f]{6}" onChange={(e) => setV(e.target.value)} aria-label={`${f.label}: الرمز`} /></span></label>;
+}
+/** A picture of the library, chosen by eye instead of by number. */
+function MediaField({ f }: { f: Field }) {
+  const call = useStaffApi();
+  const [v, setV] = useState<number | ''>(f.def ? Number(f.def) : '');
+  const [list, setList] = useState<{ id: number; url: string; mime: string; alt_ar: string | null }[] | null>(null);
+  const [err, setErr] = useState(false);
+  const [open, setOpen] = useState(false);
+  const load = () => { if (!list) call('GET', 'admin/media').then(setList, () => setErr(true)); };
+  useEffect(() => { if (f.def) load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  const cur = list?.find((m) => m.id === v);
+  return <div className="field ad-media"><span>{f.label}</span><input type="hidden" name={f.name} value={v} />
+    <div className="row">{cur && <img src={cur.url} alt={cur.alt_ar ?? ''} />}<button type="button" className="btn btn-outline btn-sm" aria-expanded={open} onClick={() => { setOpen(!open); load(); }}>{v ? 'بدّل الصورة' : 'اختار صورة'}</button>{v !== '' && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setV('')}>بلا صورة</button>}</div>
+    {open && (err ? <small role="alert">ما قدرناش نجيبو الصور. عاود حل الصفحة.</small> : !list ? <small>كنجيبو الصور…</small> : !list.length ? <small>المكتبة خاوية. رفع الصور من «مكتبة الصور».</small> : <div className="ad-media-g">{list.filter((m) => m.mime.startsWith('image/')).map((m) => <button type="button" key={m.id} aria-pressed={m.id === v} aria-label={m.alt_ar ?? `صورة ${m.id}`} onClick={() => { setV(m.id); setOpen(false); }}><img src={m.url} alt="" loading="lazy" /></button>)}</div>)}
+  </div>;
 }
 
 export function Result({ r }: { r: any }) {

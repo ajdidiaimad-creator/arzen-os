@@ -10,7 +10,7 @@ import type { Actor } from '../core/actor';
 import { can } from '../core/actor';
 import { forbidden, invalid } from '../core/errors';
 import { docNumber } from '../core/util';
-import { saveConfigDraft, publishConfig, rollbackConfig, getConfig, CONFIG_DEFAULTS } from '../core/config';
+import { saveConfigDraft, discardConfigDraft, publishConfig, rollbackConfig, getConfig, CONFIG_DEFAULTS } from '../core/config';
 import * as auth from '../auth/service';
 import * as store from '../storefront/service';
 import * as catalog from '../catalog/service';
@@ -327,6 +327,7 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/articles/rollback': { who: 'staff', schema: z.object({ id, version: z.coerce.number().int().positive() }), run: (c, b) => cms.rollbackArticle(c.sql, c.staff, b.id, b.version) },
   'POST admin/config/draft': { who: 'staff', schema: z.object({ key: z.string().refine((k) => k in CONFIG_DEFAULTS && k !== 'theme', 'unknown key'), data: z.record(z.string(), z.any()), reason: z.string().max(200).optional() }),
     run: (c, b) => saveConfigDraft(c.sql, c.staff, b.key, b.data, b.reason) },
+  'POST admin/config/discard': { who: 'staff', schema: z.object({ key: z.string().refine((k) => k in CONFIG_DEFAULTS, 'unknown key') }), run: (c, b) => discardConfigDraft(c.sql, c.staff, b.key) },
   'POST admin/config/publish': { who: 'staff', schema: z.object({ key: z.string(), reason: z.string().min(2).max(200) }), run: (c, b) => publishConfig(c.sql, c.staff, b.key, b.reason) },
   'POST admin/config/rollback': { who: 'staff', schema: z.object({ key: z.string(), version: z.coerce.number().int().positive(), reason: z.string().min(2) }), run: (c, b) => rollbackConfig(c.sql, c.staff, b.key, b.version, b.reason) },
   'GET admin/config': { who: 'staff', schema: z.object({ key: z.string() }), run: async (c, b) => { if (!(b.key in CONFIG_DEFAULTS)) throw invalid('unknown_key', 'إعداد غير معروف'); return getConfig(c.sql, b.key); } },
@@ -380,6 +381,9 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/promotions/status': { who: 'staff', schema: z.object({ id, status: z.enum(['active', 'paused', 'ended']) }), run: (c, b) => bo.setPromotionStatus(c.sql, c.staff, b.id, b.status) },
   'POST admin/coupons': { who: 'staff', schema: z.object({ promotionId: id, code: z.string().min(3).max(30), maxRedemptions: z.coerce.number().int().positive().nullish(), perCustomer: z.coerce.number().int().positive().default(1) }), run: (c, b) => bo.addCoupon(c.sql, c.staff, b.promotionId, b.code, b.maxRedemptions, b.perCustomer) },
   'POST admin/redirects': { who: 'staff', schema: z.object({ from: z.string(), to: z.string() }), run: (c, b) => bo.saveRedirect(c.sql, c.staff, b.from, b.to) },
+  'POST admin/redirects/delete': { who: 'staff', schema: z.object({ from: z.string() }), run: (c, b) => bo.deleteRedirect(c.sql, c.staff, b.from) },
+  'POST admin/stories/active': { who: 'staff', schema: z.object({ id, active: z.boolean() }), run: (c, b) => bo.setStoryActive(c.sql, c.staff, b.id, b.active) },
+  'POST admin/stories/delete': { who: 'staff', schema: z.object({ id }), run: (c, b) => bo.deleteStory(c.sql, c.staff, b.id) },
   'POST admin/stories': { who: 'staff', schema: z.object({ titleAr: z.string().min(2).max(120), titleFr: z.string().max(120).optional(), kind: z.enum(['product', 'video', 'tip', 'poll', 'flash']), mediaId: id.nullish(), ctaUrl: z.string().max(300).nullish(), ctaProductId: id.nullish(), startsAt: z.coerce.date().nullish(), endsAt: z.coerce.date().nullish(), sort: z.coerce.number().int().optional() }), run: (c, b) => bo.saveStory(c.sql, c.staff, b) },
   'POST admin/attendance': { who: 'staff', schema: z.object({ branchId: id, kind: z.enum(['in', 'out']) }), run: (c, b) => bo.clock_(c.sql, c.staff, b.branchId, b.kind) },
   'POST admin/targets': { who: 'staff', schema: z.object({ userId: id.nullish(), branchId: id.nullish(), month: z.string(), targetMinor: minor }), run: (c, b) => bo.setTarget(c.sql, c.staff, b) },

@@ -59,7 +59,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const hex = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const mix = (a: string, b: string, t: number) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`; };
 
-export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers }: { lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx; offers?: Record<string, HeroOffer> }) {
+export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, line }: { /** the small line under the name */ line?: string; lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx; offers?: Record<string, HeroOffer> }) {
   const root = useRef<HTMLElement>(null);
   const link = useRef<HeroBuyLink>({}); // ADR-117: the clock tells the buy bar which bottle is up; the bar tells the clock to stay on one
   const rtl = lang === 'ar';
@@ -434,7 +434,7 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers }: 
         <div className={look === 'film' ? 'hmo-fin' : 'hmo-body'}>
           {/* the heading says what the shop sells, then the slogan; on small screens the first line is read, not shown */}
           <h1 className="hmo-h1">
-            <span className="hmo-lat">{rtl ? 'أرزن · عطور خليجية بالمغرب' : lang === 'en' ? 'Arzen · Gulf perfumes in Morocco' : 'Arzen · Parfums du Golfe au Maroc'}</span>
+            <span className="hmo-lat">{line ?? (rtl ? 'أرزن · عطور خليجية بالمغرب' : lang === 'en' ? 'Arzen · Gulf perfumes in Morocco' : 'Arzen · Parfums du Golfe au Maroc')}</span>
             <span className="hmo-ln" aria-hidden />
             <span className="hmo-h">{c.title.map((x: string) => <span key={x}>{x}</span>)}</span>
           </h1>

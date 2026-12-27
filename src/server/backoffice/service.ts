@@ -184,6 +184,28 @@ export async function saveStory(sql: Sql, actor: Actor, s: { titleAr: string; ti
   return { id: Number(r.id) };
 }
 
+export async function setStoryActive(sql: Sql, actor: Actor, id: number, active: boolean) {
+  requirePerm(actor, 'cms.publish');
+  const [r] = await sql`UPDATE stories SET active = ${active} WHERE id = ${id} RETURNING id`;
+  if (!r) throw invalid('no_story', 'القصة غير موجودة');
+  await audit(sql, actor, 'story.active', 'story', id, { after: { active } });
+  return { ok: true };
+}
+export async function deleteStory(sql: Sql, actor: Actor, id: number) {
+  requirePerm(actor, 'cms.publish');
+  const [r] = await sql`DELETE FROM stories WHERE id = ${id} RETURNING title_ar, title_fr, kind, media_id, cta_url`;
+  if (!r) throw invalid('no_story', 'القصة غير موجودة');
+  await audit(sql, actor, 'story.delete', 'story', id, { before: r });
+  return { ok: true };
+}
+export async function deleteRedirect(sql: Sql, actor: Actor, from: string) {
+  requirePerm(actor, 'cms.publish');
+  const [r] = await sql`DELETE FROM redirects WHERE from_path = ${from} RETURNING from_path, to_path`;
+  if (!r) throw invalid('no_redirect', 'التحويل غير موجود');
+  await audit(sql, actor, 'redirect.delete', 'redirect', from, { before: r });
+  return { ok: true };
+}
+
 // ===== HR & control (R21): attendance, targets, tasks =====
 export async function clock_(sql: Sql, actor: Actor, branchId: number, kind: 'in' | 'out') {
   if (actor.kind !== 'staff' || !actor.userId) throw invalid('staff_only', 'للموظفين فقط');

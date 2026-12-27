@@ -1,130 +1,262 @@
 'use client';
 /**
- * The store's home page, arranged by the owner: each section as a row with its icon, a show/hide switch and up/down,
- * plus the announcement bar. Saving makes a draft; «معاينة» opens the store with the draft; «نشر» puts it live.
+ * ADR-130: the store's editor. The real store stands beside the fields: a press on any part of it opens that part's words,
+ * pictures and place. Every change goes to an unpublished draft by itself; visitors see it only after «نشر».
  */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { COPY, FOOT_LINKS, MENU_ITEMS, PICS, okHref, type Words } from '@/lib/site-copy';
+import type { Lang } from '@/lib/i18n';
+import type { HomeLayout } from '@/server/cms/storefront';
 import { useStaffApi } from './Act';
 import { AIcon } from './Icons';
-import { LuxIcon } from './LuxIcons';
-import type { HomeLayout } from '@/server/cms/storefront';
-import { Upload } from './Upload';
+import '@/app/store-editor.css';
 
 type Sec = { key: string; label: string; hint: string; icon: string; manage: string | null };
-const QUICK: [string, string, string][] = [['/admin/catalog', 'الكتالوج', 'catalog'], ['/admin/promotions', 'Flash والعروض', 'flash'], ['/admin/gift', 'قسم الهدية', 'gift'], ['/admin/site?tab=theme', 'الألوان والخطوط', 'site'], ['/admin/site', 'الصفحات والمقالات', 'setup'], ['/admin/site?tab=store', 'بيانات المتجر', 'settings']];
+type Media = { url: string; alt: string };
+type State = { live: HomeLayout; draft: HomeLayout | null; liveAt: string | null; draftVersion: number | null; base: HomeLayout; older: { version: number; at: string; by: string }[] };
+type Change = (f: (l: HomeLayout) => HomeLayout) => void;
+const LANGS: [Lang, string][] = [['fr', 'الفرنسية'], ['ar', 'العربية'], ['en', 'الإنجليزية']];
+const SUF = { ar: 'Ar', fr: 'Fr', en: 'En' } as const;
+const FRAME: [string, string, string][] = [['announce', 'شريط الإعلان', 'الشريط الفوق ديال الموقع'], ['menu', 'القائمة الفوقانية', 'السميات، الترتيب، وروابط ديالك'], ['footer', 'أسفل الموقع', 'الجملة والروابط اللي لتحت']];
+const MORE: [string, string][] = [['/admin/site?tab=theme', 'الألوان والخطوط والشعار'], ['/admin/site?tab=store', 'واتساب والهاتف والحسابات'], ['/admin/site', 'الصفحات والمقالات'], ['/admin/gift', 'قسم الهدية']];
+const EMPTY: Record<string, string> = {
+  winter: 'خاص 3 عطور فالستوك عندهم صورة شفافة.', notes: 'كتب النوتات ديال العطور فالكتالوج.', genders: 'حدد فالكتالوج واش العطر رجالي، نسائي ولا للجنسين.',
+  day: 'خاص عطر منشور، بالثمن والصورة.', reviews: 'كيبان ملي يكتب شي زبون تقييم.', decants: 'حط الثمن ديال تقسيمة وحدة على الأقل.', loyalty: 'شعّل القسم من صفحة قسم الهدية.',
+};
+const setCookie = (on: boolean) => { document.cookie = `arzen_home_draft=${on ? 1 : ''}; path=/; max-age=${on ? 3600 : 0}; samesite=lax`; };
 
-export function StoreBuilder({ state, sections, canPublish, published, media, bottles, csrf }: { bottles: { slug: string; name: string }[]; state: { live: HomeLayout; draft: HomeLayout | null; liveAt: string | null; draftVersion: number | null }; sections: Sec[]; canPublish: boolean; published: number; media: { url: string; alt: string }[]; csrf: string | null }) {
+export function StoreBuilder({ state, sections, canPublish, published, media, bottles, csrf }: { bottles: { slug: string; name: string }[]; state: State; sections: Sec[]; canPublish: boolean; published: number; media: Media[]; csrf: string | null }) {
   const api = useStaffApi();
   const router = useRouter();
   const [L, setL] = useState<HomeLayout>(state.draft ?? state.live);
-  const [dirty, setDirty] = useState(false);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [draft, setDraft] = useState(!!state.draftVersion);
+  const [save, setSave] = useState<'ok' | 'wait' | 'bad'>('ok');
+  const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState<'publish' | 'discard' | number | null>(null);
   const [msg, setMsg] = useState<{ t: string; ok?: boolean } | null>(null);
-  const [openEd, setOpenEd] = useState<string | null>(null);
-  const meta = (k: string) => sections.find((s) => s.key === k)!;
-  const change = (f: (l: HomeLayout) => HomeLayout) => { setL((l) => f(structuredClone(l))); setDirty(true); setMsg(null); };
-  const move = (i: number, d: number) => change((l) => { const j = i + d; if (j < 0 || j >= l.sections.length) return l; [l.sections[i], l.sections[j]] = [l.sections[j], l.sections[i]]; return l; });
-  const hasDraft = !!state.draftVersion && !dirty;
-  const visible = L.sections.filter((s) => s.on).length;
+  const [open, setOpen] = useState<string | null>(null);
+  const [lang, setLang] = useState<Lang>('fr');
+  const [phone, setPhone] = useState(true);
+  const [side, setSide] = useState<'edit' | 'view'>('edit'); // on a phone one of the two fills the screen
+  const [src, setSrc] = useState<string | null>(null);
+  const [gone, setGone] = useState<string[]>([]); // shown by the owner, but the store has nothing to put in them yet
+  const [lib, setLib] = useState(media);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const latest = useRef(L), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), chain = useRef<Promise<boolean>>(Promise.resolve(true)), seq = useRef(0), openRef = useRef(open), keep = useRef<number | null>(null);
+  openRef.current = open;
 
-  async function save(): Promise<boolean> {
-    setBusy('save');
-    try { await api('POST', 'admin/config/draft', { key: 'storefront_home', data: L, reason: 'ترتيب الصفحة الرئيسية للمتجر' }); }
-    catch (e: any) { setBusy(null); setMsg({ t: e?.message ?? 'ما تسجلش' }); return false; }
-    setBusy(null); setDirty(false); setMsg({ t: 'تسجلات المسودة. شوف المعاينة ومن بعد انشر.', ok: true }); router.refresh(); return true;
+  // the draft cookie lets the store's header and footer read the draft too; it goes away with the editor
+  useEffect(() => { setCookie(true); return () => setCookie(false); }, []);
+  useEffect(() => { setSrc(`${lang === 'fr' ? '/' : `/${lang}`}?draft=1&edit=1`); }, [lang]);
+  const show = useCallback((part: string, jump = false) => frame.current?.contentWindow?.postMessage({ arzen: 'show', part, jump }, location.origin), []);
+  useEffect(() => {
+    const heard = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow || e.data?.arzen !== 'edit') return;
+      if (e.data.part) { setOpen(String(e.data.part)); setSide('edit'); }
+      if (e.data.ready) { setGone(Array.isArray(e.data.gone) ? e.data.gone.map(String) : []); if (keep.current != null) frame.current?.contentWindow?.scrollTo({ top: keep.current, behavior: 'instant' }); else if (openRef.current) show(openRef.current, true); keep.current = null; }
+    };
+    window.addEventListener('message', heard);
+    return () => window.removeEventListener('message', heard);
+  }, [show]);
+  const refresh = () => { const w = frame.current?.contentWindow; if (!w) return; try { keep.current = w.scrollY; w.location.reload(); } catch { /* still loading */ } };
+
+  const push = useCallback((): Promise<boolean> => {
+    clearTimeout(timer.current); timer.current = undefined;
+    const n = ++seq.current;
+    // one save after the other, so an older one can never land last
+    chain.current = chain.current.then(async () => {
+      if (n !== seq.current) return true;
+      try { await api('POST', 'admin/config/draft', { key: 'storefront_home', data: latest.current, reason: 'تعديل المتجر من المحرر' }); }
+      catch (e: any) { setSave('bad'); setMsg({ t: e?.message ?? 'ما تسجلش. شوف الأنترنيت وعاود.' }); return false; }
+      if (n === seq.current && !timer.current) { setSave('ok'); setDraft(true); refresh(); }
+      return true;
+    });
+    return chain.current;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const change: Change = (f) => {
+    const next = f(structuredClone(latest.current)); latest.current = next; setL(next); setSave('wait'); setMsg(null); setAsk(null);
+    clearTimeout(timer.current); timer.current = setTimeout(push, 700);
+  };
+  // leaving with an unsaved word: the browser asks
+  useEffect(() => { const h = (e: BeforeUnloadEvent) => { if (save !== 'ok') e.preventDefault(); }; window.addEventListener('beforeunload', h); return () => window.removeEventListener('beforeunload', h); }, [save]);
+  // …and going to another back-office page saves what is still waiting
+  useEffect(() => () => { if (timer.current) void push(); }, [push]);
+
+  async function act(what: 'publish' | 'discard' | number) {
+    if (ask !== what) { setAsk(what); return; }
+    setBusy(true); setMsg(null);
+    try {
+      if (what === 'publish') {
+        if (save !== 'ok' && !(await push())) { setBusy(false); return; }
+        await api('POST', 'admin/config/publish', { key: 'storefront_home', reason: 'نشر من محرر المتجر' });
+        setMsg({ t: 'تنشر. الزبناء كيشوفو التغييرات دابا.', ok: true });
+      } else {
+        clearTimeout(timer.current); timer.current = undefined; seq.current++; await chain.current;
+        if (what === 'discard') await api('POST', 'admin/config/discard', { key: 'storefront_home' });
+        else await api('POST', 'admin/config/rollback', { key: 'storefront_home', version: what, reason: 'رجوع من محرر المتجر' });
+        setMsg({ t: what === 'discard' ? 'رجعنا للي كاين فالموقع.' : 'رجعات النسخة القديمة للموقع.', ok: true });
+      }
+      // the page is read again, and the fields follow what the server has now
+      setSave('ok'); setDraft(false); reload.current = true; router.refresh(); refresh();
+    } catch (e: any) { setMsg({ t: e?.message ?? 'ما خدمتش. عاود جرب.' }); }
+    setBusy(false); setAsk(null);
   }
-  async function preview() {
-    const w = window.open('about:blank', '_blank');
-    if (dirty && !(await save())) { w?.close(); return; }
-    document.cookie = 'arzen_home_draft=1; path=/; max-age=900; samesite=lax';
-    if (w) w.location.href = '/?draft=1';
-  }
-  async function publish() {
-    if (dirty && !(await save())) return;
-    if (!window.confirm('التغييرات غادي يشوفوها الزبناء دابا. ننشرو؟')) return;
-    setBusy('pub');
-    try { await api('POST', 'admin/config/publish', { key: 'storefront_home', reason: 'نشر ترتيب الصفحة الرئيسية' }); }
-    catch (e: any) { setBusy(null); setMsg({ t: e?.message ?? 'ما تنشرش' }); return; }
-    document.cookie = 'arzen_home_draft=; path=/; max-age=0';
-    setBusy(null); setMsg({ t: 'تنشر! المتجر تبدل.', ok: true }); router.refresh();
-  }
+  const reload = useRef(false);
+  const fromServer = JSON.stringify(state.draft ?? state.live);
+  useEffect(() => { if (reload.current && !timer.current) { reload.current = false; const v = JSON.parse(fromServer); latest.current = v; setL(v); } }, [state, fromServer]);
+
+  const move = (i: number, d: number) => change((l) => { const j = i + d; if (j < 0 || j >= l.sections.length) return l; [l.sections[i], l.sections[j]] = [l.sections[j], l.sections[i]]; return l; });
+  const go = (k: string | null) => { setOpen(k); if (k) show(k); };
+  const sec = sections.find((s) => s.key === open), fr = FRAME.find(([k]) => k === open);
+  const at = L.sections.findIndex((s) => s.key === open);
+  const added = (u: string) => setLib((m) => [{ url: u, alt: '' }, ...m]);
+  const tabs = <div className="se-langs" role="radiogroup" aria-label="لغة الكلام والمعاينة">{LANGS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={lang === k} onClick={() => { setLang(k); }}>{l}</button>)}</div>;
+  const fields = (k: string) => COPY.filter((c) => c.sec === k).map((c) => {
+    const p = { className: 'input', dir: lang === 'ar' ? 'rtl' : 'ltr', maxLength: c.max, value: L.copy[c.key]?.[lang] ?? '', placeholder: c.d[lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2], onChange: (e: { target: { value: string } }) => { const v = e.target.value; change((l) => { (l.copy[c.key] ??= { ar: '', fr: '', en: '' })[lang] = v; return l; }); } } as const;
+    return <label key={c.key} className="se-f"><span>{c.label}</span>{c.area ? <textarea rows={4} {...p} /> : <input {...p} />}</label>;
+  });
 
   return (
-    <div className="sb">
-      <section className="sb-hero">
-        <span className="sb-med"><LuxIcon name="store" size={78} /></span>
-        <div className="sb-hero-t">
-          <h1>المتجر الإلكتروني</h1>
-          <p>{published} عطر ظاهر فالمتجر · {visible} أجزاء فالصفحة الرئيسية{state.liveAt ? ` · آخر نشر ${new Date(state.liveAt).toLocaleDateString('ar-MA', { day: 'numeric', month: 'long' })}` : ''}</p>
-        </div>
-        <div className="sb-hero-a">
-          <a href="/" target="_blank" rel="noopener" className="btn btn-gold">افتح المتجر ↗</a>
-        </div>
-      </section>
+    <div className={`se is-${side}`}>
+      <header className="se-bar">
+        <div className="se-title"><h1>المتجر الإلكتروني</h1><small>{published} عطر ظاهر{state.liveAt ? ` · آخر نشر ${state.liveAt}` : ''}</small></div>
+        <p className={`se-state ${save}`} role="status">{save === 'wait' ? 'كنسجلو…' : save === 'bad' ? 'ما تسجلش' : draft ? 'مسودة مسجلة، مازال ما تنشراتش' : 'الموقع فيه آخر نسخة'}</p>
+        {draft && <button type="button" className={`btn btn-sm ${ask === 'discard' ? 'btn-danger' : 'btn-ghost'}`} disabled={busy} onClick={() => act('discard')}>{ask === 'discard' ? 'متأكد؟ حيد المسودة' : 'حيد التغييرات'}</button>}
+        {canPublish && <button type="button" className="btn btn-gold" disabled={busy || (!draft && save === 'ok')} onClick={() => act('publish')}>{ask === 'publish' ? 'متأكد؟ انشر دابا' : 'نشر فالموقع'}</button>}
+        {msg && <p className={`se-msg${msg.ok ? ' ok' : ''}`} role={msg.ok ? 'status' : 'alert'}>{msg.t}</p>}
+      </header>
+      <div className="se-sw" role="radiogroup" aria-label="العرض"><button type="button" role="radio" aria-checked={side === 'edit'} onClick={() => setSide('edit')}>التعديل</button><button type="button" role="radio" aria-checked={side === 'view'} onClick={() => setSide('view')}>شوف الموقع</button></div>
 
-      <nav className="sb-quick" aria-label="التحكم فالمتجر">
-        {QUICK.map(([h, l, ic]) => <Link key={h} href={h} className="sb-q"><span className="sb-q-ic"><AIcon name={ic} size={22} /></span><span>{l}</span></Link>)}
-      </nav>
+      <div className="se-two">
+        <section className="se-panel" aria-label="التعديل">
+          {!open && <>
+            <p className="se-hint">ضغط على أي بلاصة فالموقع باش تبدلها، ولا اختارها من هنا.</p>
+            <h2>الإطار ديال الموقع</h2>
+            <ul className="se-list">{FRAME.map(([k, l, h]) => <li key={k}><button type="button" className="se-open" onClick={() => go(k)}><b>{l}</b><small>{h}</small></button></li>)}</ul>
+            <h2>الصفحة الرئيسية</h2>
+            <ol className="se-list">
+              {L.sections.map((s, i) => { const m = sections.find((x) => x.key === s.key)!; return (
+                <li key={s.key} className={s.on ? '' : 'off'}>
+                  <span className="se-ic"><AIcon name={m.icon} size={20} /></span>
+                  <button type="button" className="se-open" onClick={() => go(s.key)}><b>{m.label}</b><small>{s.on ? m.hint : 'مخبي'}</small></button>
+                  <button type="button" className="se-ar" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`طلّع ${m.label}`}>↑</button>
+                  <button type="button" className="se-ar" onClick={() => move(i, 1)} disabled={i === L.sections.length - 1} aria-label={`هبّط ${m.label}`}>↓</button>
+                  <Switch on={s.on} label={m.label} set={(v) => change((l) => { l.sections[i].on = v; return l; })} />
+                </li>); })}
+            </ol>
+            <h2>حوايج أخرى فالموقع</h2>
+            <ul className="se-more">{MORE.map(([h, l]) => <li key={h}><Link href={h}>{l}<span aria-hidden="true">←</span></Link></li>)}</ul>
+            <details className="se-old"><summary>النسخ القديمة</summary><ul>{state.older.map((v) => <li key={v.version}><span>{v.at}{v.by ? ` · ${v.by}` : ''}</span>{canPublish && <button type="button" className={`btn btn-sm ${ask === v.version ? 'btn-danger' : 'btn-outline'}`} disabled={busy} onClick={() => act(v.version)}>{ask === v.version ? 'متأكد؟ كتنشر دابا' : 'رجّعها'}</button>}</li>)}<li><span>الشكل الأصلي ديال المتجر</span><button type="button" className="btn btn-sm btn-outline" disabled={busy} onClick={() => change(() => structuredClone(state.base))}>حطو فالمسودة</button></li></ul></details>
+          </>}
 
-      <div className="sb-two">
-        <section className="sb-card">
-          <div className="sb-card-h"><h2>الصفحة الرئيسية</h2><small>رتّب الأجزاء وخبّي اللي ما بغيتيش</small></div>
-          <ol className="sb-list">
-            {L.sections.map((s, i) => {
-              const m = meta(s.key);
-              return (
-                <li key={s.key} className={`sb-row${s.on ? '' : ' off'}`}>
-                  <span className="sb-n">{i + 1}</span>
-                  <span className="sb-ic"><AIcon name={m.icon} size={22} /></span>
-                  <span className="sb-t"><b>{m.label}</b><small>{m.hint}</small></span>
-                  <span className="sb-ctl">
-                    <button type="button" className="sb-arrow" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`طلّع ${m.label}`}>↑</button>
-                    <button type="button" className="sb-arrow" onClick={() => move(i, 1)} disabled={i === L.sections.length - 1} aria-label={`هبّط ${m.label}`}>↓</button>
-                    {m.manage === 'edit' && <button type="button" className={`sb-edit${openEd === s.key ? ' on' : ''}`} onClick={() => setOpenEd(openEd === s.key ? null : s.key)} aria-expanded={openEd === s.key}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><span>المحتوى</span></button>}
-                    {m.manage && m.manage !== 'edit' && <Link href={m.manage} className="sb-edit" title="بدّل المحتوى"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg><span>المحتوى</span></Link>}
-                    <button type="button" role="switch" aria-checked={s.on} aria-label={`${m.label}: ${s.on ? 'ظاهر' : 'مخبي'}`} className={`cg-sw${s.on ? ' on' : ''}`} onClick={() => change((l) => { l.sections[i].on = !l.sections[i].on; return l; })}>
-                      <span className="cg-knob" /><span className="cg-swl">{s.on ? 'ظاهر' : 'مخبي'}</span>
-                    </button>
-                  </span>
-                  {openEd === s.key && s.key === 'hero' && <HeroEditor L={L} change={change} media={media} csrf={csrf} />}
-                  {openEd === s.key && s.key === 'winter' && <WinterEditor L={L} change={change} bottles={bottles} />}
-                  {openEd === s.key && s.key === 'moods' && <MoodEditor L={L} change={change} />}
-                </li>
-              );
-            })}
-          </ol>
+          {open && <>
+            <div className="se-back"><button type="button" onClick={() => go(null)}>→ كل الأقسام</button>{sec && at >= 0 && <Switch on={L.sections[at].on} label={sec.label} set={(v) => change((l) => { l.sections[at].on = v; return l; })} />}</div>
+            <h2 className="se-h">{sec?.label ?? fr?.[1]}</h2>
+            <p className="se-hint">{sec?.hint ?? fr?.[2]}</p>
+            {sec && L.sections[at]?.on && gone.includes(sec.key) && <p className="se-msg">هاد القسم ما كيبانش دابا فالموقع، حيت مازال ما كاينش اللي يتعرض فيه. {EMPTY[sec.key] ?? ''}</p>}
+            {sec?.manage && sec.manage !== 'edit' && <Link href={sec.manage} className="btn btn-outline btn-sm">{sec.key === 'loyalty' ? 'بدّل الكلام والمكافآت' : 'المنتجات والبيانات ديال هاد القسم'}</Link>}
+
+            {open === 'announce' && <>
+              <Switch on={L.announcement.on} label="شريط الإعلان" set={(v) => change((l) => { l.announcement.on = v; return l; })} />
+              {tabs}<label className="se-f"><span>النص</span><textarea className="input" rows={2} dir={lang === 'ar' ? 'rtl' : 'ltr'} maxLength={160} value={L.announcement[lang]} placeholder="خليه خاوي: التوصيل والدفع عند الاستلام كيتكتبو بوحدهم" onChange={(e) => { const v = e.target.value; change((l) => { l.announcement[lang] = v; return l; }); }} /></label>
+            </>}
+            {open === 'menu' && <>{tabs}<MenuEditor L={L} change={change} lang={lang} /></>}
+            {(COPY.some((c) => c.sec === open) || open === 'moods') && <>{tabs}<p className="se-hint">خلي الخانة خاوية باش يبقى الكلام المكتوب فيها بالرمادي.</p>{fields(open)}</>}
+            {open === 'footer' && <><h3>الروابط اللي كيبانو</h3><ul className="se-list">{FOOT_LINKS.map(([k, l]) => <li key={k}><span className="se-open"><b>{l}</b></span><Switch on={!L.footHide.includes(k)} label={l} set={(v) => change((x) => { x.footHide = v ? x.footHide.filter((y) => y !== k) : [...x.footHide, k]; return x; })} /></li>)}</ul><Link href="/admin/site?tab=store" className="btn btn-outline btn-sm">واتساب، الهاتف، والحسابات</Link></>}
+            {PICS.filter((p) => p.sec === open).map((p) => <PicField key={p.key} label={p.label} size={p.size} value={L.pics[p.key]} def={p.d} media={lib} csrf={csrf} added={added} set={(u) => change((l) => { if (u) l.pics[p.key] = u; else delete l.pics[p.key]; return l; })} />)}
+            {open === 'hero' && <HeroEditor L={L} change={change} media={lib} csrf={csrf} lang={lang} added={added} />}
+            {open === 'winter' && <WinterEditor L={L} change={change} bottles={bottles} />}
+            {open === 'moods' && <MoodEditor L={L} change={change} lang={lang} />}
+          </>}
         </section>
 
-        <div className="sb-side">
-          <section className="sb-card">
-            <div className="sb-card-h"><h2>شريط الإعلان</h2>
-              <button type="button" role="switch" aria-checked={L.announcement.on} className={`cg-sw${L.announcement.on ? ' on' : ''}`} onClick={() => change((l) => { l.announcement.on = !l.announcement.on; return l; })}><span className="cg-knob" /><span className="cg-swl">{L.announcement.on ? 'ظاهر' : 'مخبي'}</span></button>
-            </div>
-            <label className="sb-f"><span>بالعربية</span><input className="input" maxLength={160} value={L.announcement.ar} placeholder="خليه خاوي: «توصيل… · الدفع عند الاستلام · عطور أصلية 100%»" onChange={(e) => change((l) => { l.announcement.ar = e.target.value; return l; })} /></label>
-            <label className="sb-f"><span>بالفرنسية</span><input className="input" dir="ltr" maxLength={160} value={L.announcement.fr} placeholder="Vide : texte automatique" onChange={(e) => change((l) => { l.announcement.fr = e.target.value; return l; })} /></label>
-            <label className="sb-f"><span>بالإنجليزية</span><input className="input" dir="ltr" maxLength={160} value={L.announcement.en} placeholder="Empty: automatic text" onChange={(e) => change((l) => { l.announcement.en = e.target.value; return l; })} /></label>
-          </section>
-
-          <section className="sb-card sb-pub">
-            <p className="sb-state">{dirty ? 'عندك تغييرات ما تسجلاتش' : hasDraft ? 'عندك مسودة ما تنشراتش' : 'المتجر فيه آخر نسخة'}</p>
-            <div className="sb-btns">
-              <button type="button" className="btn btn-outline" onClick={save} disabled={!dirty || !!busy}>حفظ المسودة</button>
-              <button type="button" className="btn btn-outline" onClick={preview} disabled={!!busy || (!dirty && !hasDraft)}>معاينة ↗</button>
-              {canPublish && <button type="button" className="btn btn-gold" onClick={publish} disabled={!!busy || (!dirty && !hasDraft)}>نشر فالمتجر</button>}
-            </div>
-            {msg && <p className={`cg-msg${msg.ok ? ' ok' : ''}`} role="status">{msg.t}</p>}
-          </section>
-        </div>
+        <section className="se-view" aria-label="المعاينة">
+          <div className="se-view-h">
+            <div className="se-langs" role="radiogroup" aria-label="حجم المعاينة"><button type="button" role="radio" aria-checked={phone} onClick={() => setPhone(true)}>تلفون</button><button type="button" role="radio" aria-checked={!phone} onClick={() => setPhone(false)}>كمبيوتر</button></div>
+            {tabs}
+            <a href="/" target="_blank" rel="noopener" className="btn btn-ghost btn-sm">افتح الموقع ↗</a>
+          </div>
+          <Stage phone={phone}>{src && <iframe key={src} ref={frame} src={src} title="المتجر" />}</Stage>
+        </section>
       </div>
     </div>
   );
 }
 
-const DEF_HERO = { kickAr: 'دار العطور الخليجية · المغرب', kickFr: 'Maison de parfums du Golfe · Maroc', titleAr: 'عطرك\nبصمتك', titleFr: 'Votre parfum,\nvotre empreinte', ctaAr: 'اكتشف المجموعة', ctaFr: 'Découvrir la collection', linkAr: 'لقى عطرك ف60 ثانية', linkFr: 'Votre parfum en 60 s' };
-type Change = (f: (l: HomeLayout) => HomeLayout) => void;
+/** The store at its real width, scaled down to the room there is. */
+function Stage({ phone, children }: { phone: boolean; children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [s, setS] = useState({ w: 0, h: 0 });
+  useEffect(() => { const el = box.current; if (!el) return; const o = new ResizeObserver(() => setS({ w: el.clientWidth, h: el.clientHeight })); o.observe(el); return () => o.disconnect(); }, []);
+  const w = phone ? 390 : 1366, k = s.w ? Math.min(1, s.w / w) : 1;
+  return <div ref={box} className={`se-stage${phone ? ' phone' : ''}`}><div className="se-dev" style={{ width: w, height: s.h / k || 700, transform: `scale(${k})`, marginInline: `0 ${-(w - w * k)}px` }}>{children}</div></div>;
+}
 
+function Switch({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) {
+  return <button type="button" role="switch" aria-checked={on} aria-label={label} className={`cg-sw${on ? ' on' : ''}`} onClick={() => set(!on)}><span className="cg-knob" /><span className="cg-swl">{on ? 'ظاهر' : 'مخبي'}</span></button>;
+}
+
+/** Header entries: order, name, shown, and the owner's own links. */
+function MenuEditor({ L, change, lang }: { L: HomeLayout; change: Change; lang: Lang }) {
+  const own = L.menu.filter((m) => m.href !== undefined).length;
+  const move = (i: number, d: number) => change((l) => { const j = i + d; if (j >= 0 && j < l.menu.length) [l.menu[i], l.menu[j]] = [l.menu[j], l.menu[i]]; return l; });
+  return <>
+    <ol className="se-menu">
+      {L.menu.map((m, i) => { const d = MENU_ITEMS.find((x) => x.key === m.key), name = d?.d[lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2] ?? ''; return (
+        <li key={m.key}>
+          <div className="se-menu-r">
+            <input className="input" dir={lang === 'ar' ? 'rtl' : 'ltr'} maxLength={30} aria-label="السمية" value={m.label[lang]} placeholder={name || 'السمية'} onChange={(e) => { const v = e.target.value; change((l) => { l.menu[i].label[lang] = v; return l; }); }} />
+            <button type="button" className="se-ar" onClick={() => move(i, -1)} disabled={i === 0} aria-label="قبل">↑</button>
+            <button type="button" className="se-ar" onClick={() => move(i, 1)} disabled={i === L.menu.length - 1} aria-label="من بعد">↓</button>
+            <Switch on={m.on} label={name || m.label[lang] || 'رابط'} set={(v) => change((l) => { l.menu[i].on = v; return l; })} />
+          </div>
+          {d?.hint && <small>{d.hint}</small>}
+          {m.href !== undefined && <OwnLink href={m.href} named={!!(m.label.ar || m.label.fr || m.label.en)} set={(v) => change((l) => { l.menu[i].href = v; return l; })} remove={() => change((l) => { l.menu.splice(i, 1); return l; })} />}
+        </li>); })}
+    </ol>
+    {own < 5 && <button type="button" className="btn btn-outline btn-sm" onClick={() => change((l) => { l.menu.push({ key: `x${Date.now().toString(36)}`, on: true, label: { ar: '', fr: '', en: '' } satisfies Words, href: '' }); return l; })}>+ زيد رابط</button>}
+  </>;
+}
+function OwnLink({ href, named, set, remove }: { href: string; named: boolean; set: (v: string) => void; remove: () => void }) {
+  const [v, setV] = useState(href);
+  return <div className="se-own"><input className="input" dir="ltr" value={v} placeholder="/brand/ibraq" aria-label="الرابط" onChange={(e) => { setV(e.target.value); set(okHref(e.target.value.trim()) ? e.target.value.trim() : ''); }} /><button type="button" className="btn btn-ghost btn-sm" onClick={remove}>حيدو</button>
+    <small>{v && !okHref(v.trim()) ? 'الرابط خاصو يبدا بـ / ولا https://' : !v || !named ? 'كيبان ملي تعمّر السمية والرابط' : 'واجد'}</small></div>;
+}
+
+/** Choose a picture from the library, or send a new one from the device. */
+function PicPick({ media, csrf, added, pick }: { media: Media[]; csrf: string | null; added: (u: string) => void; pick: (u: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function send(file: File | undefined) {
+    if (!file) return;
+    setBusy(true); setErr(null);
+    try {
+      const f = new FormData(); f.set('file', file); f.set('altAr', file.name.replace(/\.\w+$/, '').slice(0, 100) || 'صورة'); f.set('altFr', 'ARZEN');
+      const r = await fetch('/api/upload', { method: 'POST', body: f, headers: { 'x-csrf': csrf ?? '' }, credentials: 'same-origin' }).then((x) => x.json());
+      if (!r.ok) throw new Error(r.error?.message);
+      if (!String(r.data.mime).startsWith('image/')) throw new Error('خاص تكون صورة');
+      added(r.data.url); pick(r.data.url);
+    } catch (e: any) { setErr(e?.message || 'ما تطلعاتش الصورة. عاود جرب.'); }
+    setBusy(false);
+  }
+  return <div className="se-pick">
+    <label className="btn btn-outline btn-sm">{busy ? 'كتطلع…' : 'صورة جديدة من الجهاز'}<input type="file" className="sr" accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy} onChange={(e) => { void send(e.target.files?.[0]); e.target.value = ''; }} /></label>
+    {err && <p className="se-msg" role="alert">{err}</p>}
+    <div className="se-pick-g">{media.map((m) => <button type="button" key={m.url} onClick={() => pick(m.url)} aria-label={m.alt || 'صورة'}><img src={m.url} alt="" loading="lazy" /></button>)}</div>
+  </div>;
+}
+function PicField({ label, size, value, def, media, csrf, added, set }: { label: string; size: string; value?: string; def: string; media: Media[]; csrf: string | null; added: (u: string) => void; set: (u: string | null) => void }) {
+  const [on, setOn] = useState(false);
+  return <div className="se-pic"><img src={value ?? def} alt="" /><div><b>{label}</b><small>{size}</small><div className="row"><button type="button" className="btn btn-outline btn-sm" aria-expanded={on} onClick={() => setOn(!on)}>بدّل الصورة</button>{value && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set(null)}>رجّع الأصلية</button>}</div></div>
+    {on && <PicPick media={media} csrf={csrf} added={added} pick={(u) => { set(u); setOn(false); }} />}</div>;
+}
+
+const DEF_HERO = { kickAr: 'دار العطور الخليجية · المغرب', kickFr: 'Maison de parfums du Golfe · Maroc', kickEn: 'House of Gulf perfumes · Morocco', titleAr: 'عطرك\nبصمتك', titleFr: 'Votre parfum,\nvotre empreinte', titleEn: 'Your perfume,\nyour signature', ctaAr: 'اكتشف المجموعة', ctaFr: 'Découvrir la collection', ctaEn: 'Discover the collection', linkAr: 'لقى عطرك ف60 ثانية', linkFr: 'Votre parfum en 60 s', linkEn: 'Your perfume in 60 s' };
+
+const PALACE = [1, 2, 3, 4, 5].map((n) => `/brand/hero-s${n}.jpg`);
 const LOOKS: [HomeLayout['hero']['look'], string, string, string][] = [
   ['film', 'فيلم قصير', 'لقطات قريبة: ذهب، زجاج، ضوء… ثم أنت', '/hero-motion/jamaican-tobacco.webp'],
   ['spray', 'الرشّة', 'رذاذ ناعم كيجيب عطر جديد مع كل رشة', '/hero-motion/emerald-soul-diamond.webp'],
@@ -144,16 +276,16 @@ const FXS: [HomeLayout['hero']['fx'], string, string][] = [
   ['both', 'بجوج', 'الرشّة، ومن بعدها المكونات'],
 ];
 /** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
-function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change; media: { url: string; alt: string }[]; csrf: string | null }) {
+function HeroEditor({ L, change, media, csrf, lang, added }: { L: HomeLayout; change: Change; media: Media[]; csrf: string | null; lang: Lang; added: (u: string) => void }) {
+  const still = L.hero.look === 'classic' || L.hero.look === 'palace';
   const [pick, setPick] = useState(false);
   const sl = L.hero.slides;
   const mv = (i: number, d: number) => change((l) => { const j = i + d; if (j < 0 || j >= l.hero.slides.length) return l; [l.hero.slides[i], l.hero.slides[j]] = [l.hero.slides[j], l.hero.slides[i]]; return l; });
-  const f = (k: keyof typeof DEF_HERO, label: string, opts: { ltr?: boolean; area?: boolean } = {}) => (
-    <label className="sb-f"><span>{label}</span>
-      {opts.area ? <textarea className="input" rows={2} dir={opts.ltr ? 'ltr' : undefined} value={(L.hero as any)[k]} placeholder={DEF_HERO[k]} onChange={(e) => change((l) => { (l.hero as any)[k] = e.target.value; return l; })} />
-        : <input className="input" dir={opts.ltr ? 'ltr' : undefined} value={(L.hero as any)[k]} placeholder={DEF_HERO[k]} onChange={(e) => change((l) => { (l.hero as any)[k] = e.target.value; return l; })} />}
-    </label>
-  );
+  const f = (name: 'kick' | 'title' | 'cta' | 'link', label: string, area = false) => {
+    const k = `${name}${SUF[lang]}` as keyof typeof DEF_HERO;
+    const p = { className: 'input', dir: lang === 'ar' ? 'rtl' : 'ltr', value: L.hero[k], placeholder: DEF_HERO[k], onChange: (e: { target: { value: string } }) => { const v = e.target.value; change((l) => { l.hero[k] = v; return l; }); } } as const;
+    return <label className="se-f"><span>{label}</span>{area ? <textarea rows={2} {...p} /> : <input {...p} />}</label>;
+  };
   return (
     <div className="sb-ed">
       <h3>شكل الواجهة <small>اختار وحدة، شوفها فالمعاينة، ومن بعد انشر</small></h3>
@@ -182,7 +314,7 @@ function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change;
           ))}
         </div>
       </>}
-      {L.hero.look !== 'classic' && L.hero.look !== 'palace' && <p className="muted">الصور والكلام اللي لتحت خاصين بالواجهة الكلاسيكية. الواجهات المتحركة كتستعمل صور العطور الرسمية وكلامها.</p>}
+      {still && <>
       <h3>الصور ({sl.length}) <small>كيتبدلو كل 6 ثواني، بهاد الترتيب</small></h3>
       <div className="sb-slides">
         {sl.map((u, i) => (
@@ -198,52 +330,28 @@ function HeroEditor({ L, change, media, csrf }: { L: HomeLayout; change: Change;
         ))}
         {sl.length < 8 && <button type="button" className="sb-slide add" onClick={() => setPick(!pick)}>+<span>زيد صورة</span></button>}
       </div>
-      {pick && (
-        <div className="sb-pick">
-          <p className="muted">اختار من مكتبة الصور، ولا رفع صورة جديدة (عريضة، بحال 2000×770).</p>
-          <div className="sb-pick-grid">
-            {['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s4.jpg', '/brand/hero-s5.jpg', ...media.map((m) => m.url)].filter((u) => !sl.includes(u)).map((u) => (
-              <button type="button" key={u} onClick={() => { change((l) => { l.hero.slides.push(u); return l; }); setPick(false); }}><img src={u} alt="" loading="lazy" /></button>
-            ))}
-          </div>
-          <Upload csrf={csrf} label="رفع صورة للمكتبة" />
-        </div>
-      )}
-      <h3>الكلام <small>خليه خاوي باش يبقى الكلام الحالي</small></h3>
-      <div className="sb-grid2">
-        {f('kickAr', 'السطر الصغير الفوق')}{f('kickFr', 'Petite ligne', { ltr: true })}
-        {f('titleAr', 'العنوان (سطرين: Enter بيناتهم)', { area: true })}{f('titleFr', 'Titre (2 lignes)', { ltr: true, area: true })}
-        {f('ctaAr', 'الزر')}{f('ctaFr', 'Bouton', { ltr: true })}
-        {f('linkAr', 'الرابط حدا الزر')}{f('linkFr', 'Lien', { ltr: true })}
-      </div>
+      {pick && <PicPick media={[...PALACE.map((url) => ({ url, alt: 'القصر' })), ...media].filter((m) => !sl.includes(m.url))} csrf={csrf} added={added} pick={(u) => { change((l) => { l.hero.slides.push(u); return l; }); setPick(false); }} />}
+      <h3>الكلام</h3>
+      {f('kick', 'السطر الصغير الفوق')}{f('title', 'العنوان (سطرين: Enter بيناتهم)', true)}{f('cta', 'الزر')}{f('link', 'الرابط حدا الزر')}
+      </>}
     </div>
   );
 }
 
-const DEF_MOODS: Record<string, [string, string, string, string]> = {
-  seduction: ['جاذبية', 'Séduction', 'ورد، فواكه، فانيلا… حضور ما يتنساش', 'Rose, fruits, vanille'],
-  prestige: ['هيبة', 'Prestige', 'عود، جلد، عنبر… توقيع الكبار', 'Oud, cuir, ambre'],
-  fresh: ['انتعاش', 'Fraîcheur', 'حمضيات، بحر، مسك أبيض… خفة كل يوم', 'Agrumes, marine, musc blanc'],
+const DEF_MOODS: Record<string, Record<Lang, [string, string]>> = {
+  seduction: { ar: ['جاذبية', 'ورد، فواكه، فانيلا… حضور ما يتنساش'], fr: ['Séduction', 'Rose, fruits, vanille'], en: ['Seduction', 'Rose, fruits, vanilla'] },
+  prestige: { ar: ['هيبة', 'عود، جلد، عنبر… توقيع الكبار'], fr: ['Prestige', 'Oud, cuir, ambre'], en: ['Prestige', 'Oud, leather, amber'] },
+  fresh: { ar: ['انتعاش', 'حمضيات، بحر، مسك أبيض… خفة كل يوم'], fr: ['Fraîcheur', 'Agrumes, marine, musc blanc'], en: ['Freshness', 'Citrus, marine, white musk'] },
 };
 /** Moods: the three cards' names and lines (the perfumes in each still come from the declared notes). */
-function MoodEditor({ L, change }: { L: HomeLayout; change: Change }) {
-  return (
-    <div className="sb-ed">
-      <h3>الأمزجة <small>العطور اللي فكل مزاج كتجي من النوتات ديالهم</small></h3>
-      {L.moods.map((m, i) => {
-        const d = DEF_MOODS[m.k];
-        const set = (k: 'titleAr' | 'titleFr' | 'subAr' | 'subFr', v: string) => change((l) => { l.moods[i][k] = v; return l; });
-        return (
-          <div key={m.k} className="sb-grid2 sb-mood">
-            <label className="sb-f"><span>الاسم</span><input className="input" value={m.titleAr} placeholder={d[0]} onChange={(e) => set('titleAr', e.target.value)} /></label>
-            <label className="sb-f"><span>Nom</span><input className="input" dir="ltr" value={m.titleFr} placeholder={d[1]} onChange={(e) => set('titleFr', e.target.value)} /></label>
-            <label className="sb-f"><span>الوصف</span><input className="input" value={m.subAr} placeholder={d[2]} onChange={(e) => set('subAr', e.target.value)} /></label>
-            <label className="sb-f"><span>Description</span><input className="input" dir="ltr" value={m.subFr} placeholder={d[3]} onChange={(e) => set('subFr', e.target.value)} /></label>
-          </div>
-        );
-      })}
-    </div>
-  );
+function MoodEditor({ L, change, lang }: { L: HomeLayout; change: Change; lang: Lang }) {
+  return <>
+    <h3>البطاقات الثلاثة <small>العطور اللي فكل وحدة كتجي من النوتات ديالهم</small></h3>
+    {L.moods.map((m, i) => (['title', 'sub'] as const).map((n, j) => {
+      const k = `${n}${SUF[lang]}` as const;
+      return <label key={m.k + n} className="se-f"><span>{DEF_MOODS[m.k].ar[0]}: {j ? 'الوصف' : 'الاسم'}</span><input className="input" dir={lang === 'ar' ? 'rtl' : 'ltr'} maxLength={j ? 80 : 30} value={m[k]} placeholder={DEF_MOODS[m.k][lang][j]} onChange={(e) => { const v = e.target.value; change((l) => { l.moods[i][k] = v; return l; }); }} /></label>;
+    }))}
+  </>;
 }
 
 /** Winter (ADR-109): the seasonal look of the home sections, and which three bottles stand in the snow scene. */

@@ -14,11 +14,11 @@ import '@/app/day-perfume.css';
  * «عطر اليوم»: one perfume per day, shown by what is in it (ADR-118, owner's pick), at the owner's daily discount when one is set.
  * When an ARZEN FLASH is live on /flash it shows that offer.
  */
-export function DayPerfume({ p, flash, lang, page = false }: { p: any; flash?: any; lang: Lang; /** on its own page the title is the page's main heading */ page?: boolean }) {
+export function DayPerfume({ title, p, flash, lang, page = false }: { /** the owner's own title */ title?: string; p: any; flash?: any; lang: Lang; /** on its own page the title is the page's main heading */ page?: boolean }) {
   if (!p) return null;
   const live = flash && flash.status === 'live' && flash.slug === p.slug ? flash : null;
   if (live) return <FlashDay p={p} live={live} lang={lang} />;
-  return <DayInside p={p} lang={lang} page={page} />;
+  return <DayInside title={title} p={p} lang={lang} page={page} />;
 }
 
 /** Live ARZEN FLASH on the same spot (/flash): real reference price, flash price, server countdown, quota. */
@@ -51,7 +51,7 @@ function FlashDay({ p, live, lang }: { p: any; live: any; lang: Lang }) {
 const CUTOUT: Record<string, string> = { 'ibraq-emerald-soul-diamond-150ml': '/cutouts/ibraq-emerald-soul-diamond.webp', 'ibraq-ocean-whisper': '/cutouts/ibraq-ocean-whisper.webp' };
 
 /** «شنو فيه اليوم؟» (ADR-118): the day's perfume with its declared notes as photos round the bottle, and the owner's one-day price. */
-function DayInside({ p, lang, page }: { p: any; lang: Lang; page: boolean }) {
+function DayInside({ title, p, lang, page }: { title?: string; p: any; lang: Lang; page: boolean }) {
   const Title = page ? 'h1' : 'h2';
   const d = t(lang);
   const say = (ar: string, fr: string, en: string) => (lang === 'ar' ? ar : lang === 'en' ? en : fr);
@@ -72,7 +72,7 @@ function DayInside({ p, lang, page }: { p: any; lang: Lang; page: boolean }) {
   const strip = (x: string) => String(x ?? '').replace(/^\S+\s+/, '');
   return (
     <section className="container a-sec di" id="today" aria-labelledby="dd-h">
-      <div className="a-head"><Title id="dd-h">{inside ? say('شنو فيه اليوم؟', 'Que contient-il aujourd’hui ?', 'What’s inside today?') : say('عطر اليوم', 'Parfum du jour', 'Perfume of the day')}</Title>
+      <div className="a-head"><Title id="dd-h">{title ? title : inside ? say('شنو فيه اليوم؟', 'Que contient-il aujourd’hui ?', 'What’s inside today?') : say('عطر اليوم', 'Parfum du jour', 'Perfume of the day')}</Title>
         <p>{inside ? `${say('عطر اليوم', 'Parfum du jour', 'Perfume of the day')} · ${date}` : date}</p></div>
       {pct ? <p className="di-ribbon"><b>{say('فرصة اليوم فقط', 'Aujourd’hui seulement', 'Today only')}</b><span>{say('الثمن كيرجع عادي مع نص الليل', 'Le prix redevient normal à minuit', 'Back to the regular price at midnight')}</span></p> : null}
       <div className="di-body" data-reveal>
