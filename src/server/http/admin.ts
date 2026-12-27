@@ -13,7 +13,7 @@ export async function requireStaff(perm?: string) {
 }
 
 export const NAV: { group: string; items: { href: string; label: string; perm: string }[] }[] = [
-  { group: 'القيادة', items: [{ href: '/admin', label: 'لوحة المالك', perm: 'reports.view' }, { href: '/admin/ai', label: 'ARZEN AI', perm: 'ai.use' }, { href: '/admin/setup', label: 'معالج الإعداد', perm: 'settings.manage' }] },
+  { group: 'القيادة', items: [{ href: '/admin', label: 'اليوم', perm: 'reports.view' }, { href: '/admin/numbers', label: 'الأرقام', perm: 'reports.view' }, { href: '/admin/ai', label: 'ARZEN AI', perm: 'ai.use' }, { href: '/admin/setup', label: 'معالج الإعداد', perm: 'settings.manage' }] },
   { group: 'المبيعات', items: [{ href: '/admin/orders', label: 'الطلبات', perm: 'orders.view' }, { href: '/admin/shipping', label: 'COD والتوصيل', perm: 'shipping.manage' }, { href: '/admin/support', label: 'خدمة العملاء', perm: 'tickets.manage' }, { href: '/admin/customers', label: 'العملاء', perm: 'customers.view' }, { href: '/pos', label: 'نقطة البيع', perm: 'pos.sell' }] },
   { group: 'المنتجات', items: [{ href: '/admin/catalog', label: 'الكتالوج', perm: 'catalog.view' }, { href: '/admin/inventory', label: 'المخزون والفروع', perm: 'inventory.view' }, { href: '/admin/lab', label: 'مختبر التقسيمات', perm: 'lab.produce' }, { href: '/admin/purchasing', label: 'الموردون والاستيراد', perm: 'purchasing.view' }] },
   { group: 'المتجر', items: [{ href: '/admin/store', label: 'المتجر الإلكتروني', perm: 'cms.edit' }, { href: '/admin/gift', label: 'قسم الهدية', perm: 'cms.edit' }, { href: '/admin/site', label: 'الصفحات والمظهر', perm: 'cms.edit' }] },

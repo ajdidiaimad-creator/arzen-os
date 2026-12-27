@@ -249,6 +249,8 @@ export async function markShipped(sql: Sql, actor: Actor, orderId: number, shipm
   const o = await lockOrder(sql, orderId);
   requirePerm(actor, 'orders.manage', Number(o.branch_id));
   if (!shipment.trackingNumber?.trim()) throw invalid('tracking_required', 'رقم التتبع مطلوب قبل الشحن');
+  const [used] = await sql`SELECT o.number FROM shipments s JOIN orders o ON o.id = s.order_id WHERE s.carrier = ${shipment.carrier} AND s.tracking_number = ${shipment.trackingNumber} LIMIT 1`;
+  if (used) throw conflict('tracking_used', `رقم التتبع هادا مسجل ديجا فالطلب ${used.number}`);
   const branch = Number(o.branch_id);
   const lines = await sql`SELECT * FROM order_lines WHERE order_id = ${orderId} AND kind IN ('sale','gift','reward')`;
   const sell = await inv.locationId(sql, branch, 'SELL'), out = await inv.locationId(sql, branch, 'OUTSHIP');

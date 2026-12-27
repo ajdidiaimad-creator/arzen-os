@@ -8,13 +8,22 @@ import * as bo from '@/server/backoffice/service';
 import * as scent from '@/server/scent/service';
 import { Act, Btn } from '@/components/admin/Act';
 import { Upload } from '@/components/admin/Upload';
+import * as live from '@/server/backoffice/live';
+import { clock, moroccoDay } from '@/server/core/clock';
+import { Wall } from '@/components/admin/live/Wall';
 import { CatalogGrid } from '@/components/admin/CatalogGrid';
 import { Table, Section, Tabs, mad, dt } from '@/components/admin/ui';
 
 const KINDS: [string, string][] = [['full', 'قارورة كاملة'], ['decant', 'مقسّم'], ['official_sample', 'عينة رسمية'], ['mini', 'ميني'], ['discovery_box', 'صندوق اكتشاف'], ['bundle', 'باقة'], ['gift_card', 'بطاقة هدية'], ['packaging', 'تغليف'], ['tester', 'تستر']];
-export default async function Catalog({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; p?: string; pane?: string }> }) {
+export default async function Catalog({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; p?: string; pane?: string; view?: string }> }) {
   const { actor, sql, csrf } = await requireStaff('catalog.view');
   const sp = await searchParams;
+  // the wall is the page (ADR-132); «القائمة والأدوات» and every tab keep the full tools
+  if (!sp.p && !sp.tab && !sp.view && !sp.q) {
+    const [perfumes, helpers] = await Promise.all([live.wall(sql, actor), live.helpers(sql, actor)]);
+    return <Wall perfumes={perfumes} helpers={helpers} tomorrow={moroccoDay(new Date(clock.now().getTime() + 86400000))}
+      can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish') && can(actor, 'catalog.edit'), edit: can(actor, 'catalog.edit'), stock: helpers.branches.length > 0, day: can(actor, 'promotions.manage') }} />;
+  }
   const tab = sp.p ? 'perfumes' : sp.tab ?? 'perfumes';
   const pane = sp.pane ?? 'info';
   const brands = await sql`SELECT id, name_ar, name_fr, name_latin, slug, published, description_ar, description_fr FROM brands ORDER BY sort, id`;
@@ -25,8 +34,9 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const product = sp.p ? (await sql`SELECT * FROM products WHERE id = ${Number(sp.p)}`)[0] : null;
   return (
     <>
-      <h1>الكتالوج</h1>
-      <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'العطور'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
+      <h1>العطور</h1>
+      <p style={{ margin: '0 0 6px' }}><Link href="/admin/catalog">رجع لحيط العطور</Link></p>
+      <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'القائمة'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
       {tab === 'perfumes' && <CatalogGrid rows={await catalog.adminGrid(sql, actor)} can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish'), edit }}
         open={product ? { id: Number(product.id), pane } : null}
         panel={product ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={pane} colOpts={colOpts} /> : null} />}

@@ -260,7 +260,7 @@ export async function briefing(sql: Sql, actor: Actor) {
   }
   if (can(actor, 'catalog.view')) {
     const [np] = await sql`SELECT COUNT(DISTINCT p.id)::int AS c FROM products p JOIN skus s ON s.product_id = p.id WHERE p.status = 'published' AND s.status = 'active' AND s.kind <> 'decant' AND s.price_minor IS NULL AND NOT p.is_test_fixture`;
-    if (np.c) add({ key: 'noprice', priority: 2, level: 'today', icon: 'catalog', title: 'عطور ظاهرين بلا ثمن', reason: 'الزبون ما يقدرش يشريهم حتى تحط الثمن', metric: `${np.c} عطر`, count: np.c, link: '/admin/catalog', action: 'حط الأثمنة' });
+    if (np.c) add({ key: 'noprice', priority: 2, level: 'today', icon: 'catalog', title: 'عطور ظاهرين بلا ثمن', reason: 'الزبون ما يقدرش يشريهم حتى تحط الثمن', metric: `${np.c} عطر`, count: np.c, link: '/admin/catalog?view=list', action: 'حط الأثمنة' });
     const [dn] = await sql`SELECT COUNT(*)::int AS c FROM skus s JOIN products p ON p.id = s.product_id WHERE s.kind = 'decant' AND s.status = 'active' AND s.price_minor IS NULL AND p.status = 'published' AND NOT p.is_test_fixture`;
     if (dn.c) add({ key: 'decants', priority: 3, level: 'soon', icon: 'catalog', title: 'تقسيمات مخبية حيت ما عندهاش ثمن', reason: 'حط الثمن وكتبان فالمتجر وفنقطة البيع', metric: `${dn.c} تقسيمة`, count: dn.c, link: '/admin/catalog?tab=decants', action: 'حط الأثمنة' });
   }

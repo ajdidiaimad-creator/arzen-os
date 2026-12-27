@@ -771,3 +771,14 @@ Owner: «الشكل مو عاجبني». Five daily pages stand first (home, ord
 - Two colour sets, chosen in «حسابي» and kept in a cookie for that device: black menu, or white menu with green.
 - The home page opens with what needs doing today: sales, orders to confirm, orders to ship, perfumes running out.
 - Table columns given by database name are shown in Arabic.
+
+## ADR-132 — The live panel (replaces the side menu and the two colour sets of ADR-131)
+Owner: «اريد شيئ غير المتداول شيئ خاص بي فيه حركات تساعدني بكل شيء». They approved the prototype («حلو كمل»), so it is built on the real services.
+- The perfume in hand fills the page: its campaign photo (`public/hero-motion`, matched by house and name in `src/lib/scenes.ts`) gives the page colour `--t` and the button colour `--a`. A perfume with a photo on white stands on a wall of its own accent colour. White text stays readable on both (tested).
+- «اليوم» (`/admin`) is a pile of real jobs, one at a time: orders to confirm (longest wait first), perfumes that sell and run out, orders to send, then the other tasks of the briefing. Swipe right = done, left = later. The figures moved to `/admin/numbers`.
+- «الطلبات» is a road of four stops. A backward drag is refused with the reason, because the order service has no way back. Sending an order asks for each perfume to be checked and for the tracking number, then runs confirm, pick, pack and ship; a refused step can be continued.
+- «العطور» is a wall; a tile grows into the perfume with its price, stock, visibility and «عطر الغد». Stock only goes up here (with the purchase price, for the profit); it goes down by the stock count, as before.
+- «رجّعها»: a quick change waits five seconds in the browser before it is sent, because a confirmation or a price cannot be undone on the server. A new change, another page, another app or closing the tab sends the waiting one at once.
+- «قول شنو بغيتي» finds perfumes, customers, cities, order numbers and pages; a name followed by a number is a new price.
+- `src/server/backoffice/live.ts` only reads. Every change uses the existing routes, permissions and audit. `admin/inventory/receive` now checks `inventory.receive` or `inventory.adjust` itself; before, only the button was hidden.
+- The full lists stay at `/admin/orders?view=list` and `/admin/catalog?view=list`; every other page is a white sheet over the same photo. With reduced motion nothing moves and every movement has a button.

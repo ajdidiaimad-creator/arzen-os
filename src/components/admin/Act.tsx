@@ -9,6 +9,7 @@ const Csrf = createContext<string | null>(null);
 export function StaffProvider({ csrf, children }: { csrf: string | null; children: React.ReactNode }) {
   return <Csrf.Provider value={csrf}>{children}</Csrf.Provider>;
 }
+export const useCsrf = () => useContext(Csrf);
 export function useStaffApi() {
   const csrf = useContext(Csrf);
   return (method: 'GET' | 'POST', path: string, body?: any) => api(method, path, body, csrf);

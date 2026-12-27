@@ -7,7 +7,7 @@ import { normalizeMoroccanPhone } from '../core/phone';
 import { z } from 'zod';
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
-import { can } from '../core/actor';
+import { can, requirePerm } from '../core/actor';
 import { forbidden, invalid } from '../core/errors';
 import { docNumber } from '../core/util';
 import { saveConfigDraft, discardConfigDraft, publishConfig, rollbackConfig, getConfig, CONFIG_DEFAULTS } from '../core/config';
@@ -43,6 +43,7 @@ import * as purchasing from '../purchasing/service';
 import * as lab from '../lab/service';
 import * as loyalty from '../loyalty/service';
 import * as pulseSvc from '../backoffice/pulse';
+import * as live from '../backoffice/live';
 import * as referral from '../referral/service';
 import * as scent from '../scent/service';
 import * as day from '../catalog/day';
@@ -267,7 +268,7 @@ export const ROUTES: Record<string, Route> = {
 
   // ======================= inventory =======================
   'POST admin/inventory/receive': { who: 'staff', schema: z.object({ skuId: id, branchId: id, qty: z.coerce.number().positive(), unitCostMinor: minor, reason: z.string().min(3).max(200) }),
-    run: (c, b) => inv.receive(c.sql, c.staff, { skuId: b.skuId, branchId: b.branchId, qty: b.qty, unitCostMinor: b.unitCostMinor, refType: 'manual_receipt', refId: b.reason, locationKind: 'sellable' }) },
+    run: (c, b) => { if (!can(c.staff, 'inventory.adjust', b.branchId)) requirePerm(c.staff, 'inventory.receive', b.branchId); return inv.receive(c.sql, c.staff, { skuId: b.skuId, branchId: b.branchId, qty: b.qty, unitCostMinor: b.unitCostMinor, refType: 'manual_receipt', refId: b.reason, locationKind: 'sellable' }); } },
   'POST admin/inventory/cost': { who: 'staff', schema: z.object({ skuId: id, unitCostMinor: minor }), run: (c, b) => inv.setMissingCost(c.sql, c.staff, b) },
   'POST admin/inventory/transfer': { who: 'staff', schema: z.object({ fromBranchId: id, toBranchId: id, lines: z.array(z.object({ skuId: id, qty: z.coerce.number().int().positive() })).min(1) }), run: (c, b) => inv.createTransfer(c.sql, c.staff, b) },
   'POST admin/inventory/count/open': { who: 'staff', schema: z.object({ branchId: id }), run: (c, b) => inv.openCount(c.sql, c.staff, b.branchId) },
@@ -312,6 +313,7 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/ai/rate': { who: 'staff', schema: z.object({ conversationId: id, rating: z.union([z.literal(1), z.literal(-1)]) }), run: (c, b) => ai.rate(c.sql, c.staff, b.conversationId, b.rating) },
   'GET admin/ai/briefing': { who: 'staff', run: (c) => ai.briefing(c.sql, c.staff) },
   'GET admin/pulse': { who: 'staff', run: (c) => pulseSvc.pulse(c.sql, c.staff) },
+  'GET admin/live/find': { who: 'staff', schema: z.object({ q: z.string().max(60) }), run: (c, b) => live.find(c.sql, c.staff, b.q) },
 
   // ======================= CMS & settings =======================
   'POST admin/theme/draft': { who: 'staff', schema: z.object({ theme: z.any(), reason: z.string().max(200).optional() }), run: (c, b) => cms.saveThemeDraft(c.sql, c.staff, b.theme, b.reason) },
