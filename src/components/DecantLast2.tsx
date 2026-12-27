@@ -7,7 +7,6 @@
  *  cal   — emerald, the days fill a calendar of small squares, month by month
  */
 import { useState } from 'react';
-import { cp, type Copy } from '@/lib/site-copy';
 import Link from './LLink';
 
 const ML_PER_SPRAY = 0.1;
@@ -35,7 +34,7 @@ export function Vial({ h, tint, ml, dim, id }: { h: number; tint: string; ml?: n
   );
 }
 
-export function DecantLast2({ copy, look, sizes, tint, lang }: { copy?: Copy; look: LastLook; sizes: number[]; tint: string; lang: 'ar' | 'fr' | 'en' }) {
+export function DecantLast2({ look, sizes, tint, lang }: { look: LastLook; sizes: number[]; tint: string; lang: 'ar' | 'fr' | 'en' }) {
   const L = (a: string, f: string, e: string) => (lang === 'ar' ? a : lang === 'fr' ? f : e);
   const list = sizes.length ? sizes : [5, 10];
   const hi = list[list.length - 1];
@@ -45,7 +44,7 @@ export function DecantLast2({ copy, look, sizes, tint, lang }: { copy?: Copy; lo
   const days = Math.max(1, Math.round(sprays / perDay));
   const maxDays = Math.round(hi / ML_PER_SPRAY); // the biggest size at 1 spray a day
   const vh = (s: number, big = 1) => Math.round((60 + (s / hi) * 110) * big);
-  const title = cp(copy, 'decants.title', lang);
+  const title = L('شحال تكفيك؟', 'Combien de temps il vous dure ?', 'How long will it last you?');
   const daysWord = L('يوم', days > 1 ? 'jours' : 'jour', days > 1 ? 'days' : 'day');
   const approx = <p className="lv-approx">{L('تقريبًا · الرشة ≈ ', 'Environ · 1 pulvérisation ≈ ', 'Approx. · 1 spray ≈ ')}<bdi className="latin">0.1 ml</bdi></p>;
   const stepper = (
@@ -60,7 +59,7 @@ export function DecantLast2({ copy, look, sizes, tint, lang }: { copy?: Copy; lo
       {list.map((s) => <button key={s} type="button" role="radio" aria-checked={s === ml} className={s === ml ? 'on' : ''} onClick={() => setMl(s)}><bdi className="latin"><b>{s}</b><small> ml</small></bdi></button>)}
     </div>
   );
-  const cta = <Link href="/discovery" className="lv-cta">{cp(copy, 'decants.btn', lang)}</Link>;
+  const cta = <Link href="/discovery" className="lv-cta">{L('اختار عطر وجربو', 'Choisir et essayer', 'Pick one and try it')}</Link>;
   const big = (
     <div className="lv-hero" aria-live="polite">
       <b className="latin">{days}</b><span>{daysWord}</span>
@@ -71,7 +70,7 @@ export function DecantLast2({ copy, look, sizes, tint, lang }: { copy?: Copy; lo
     <section className="container a-sec" aria-label={L('التقسيمات', 'Décants', 'Decants')}>
       <div className={`lv lv-${look}`}>
         {look === 'ivory' && <>
-          <div className="lv-head"><span className="lv-kick">{cp(copy, 'decants.kick', lang)}</span><h2>{title}</h2></div>
+          <div className="lv-head"><span className="lv-kick">{L('التقسيمات', 'Décants', 'Decants')}</span><h2>{title}</h2></div>
           <div className="lv-row" role="radiogroup" aria-label={L('الحجم', 'Taille', 'Size')}>
             {list.map((s) => (
               <button key={s} type="button" role="radio" aria-checked={s === ml} className={`lv-pick${s === ml ? ' on' : ''}`} onClick={() => setMl(s)}>
@@ -82,7 +81,7 @@ export function DecantLast2({ copy, look, sizes, tint, lang }: { copy?: Copy; lo
           <div className="lv-side lv-noSp">{big}{stepper}{approx}{cta}</div>
         </>}
         {look === 'dial' && <>
-          <div className="lv-head"><span className="lv-kick">{cp(copy, 'decants.kick', lang)}</span><h2>{title}</h2>{chips}{stepper}{cta}</div>
+          <div className="lv-head"><span className="lv-kick">{L('التقسيمات', 'Décants', 'Decants')}</span><h2>{title}</h2>{chips}{stepper}{cta}</div>
           <div className="lv-gauge">
             <svg viewBox="0 0 200 200" className="lv-ring" aria-hidden>
               <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(233,213,166,.14)" strokeWidth="10" />
@@ -94,7 +93,7 @@ export function DecantLast2({ copy, look, sizes, tint, lang }: { copy?: Copy; lo
           {approx}
         </>}
         {look === 'cal' && <>
-          <div className="lv-head"><span className="lv-kick">{cp(copy, 'decants.kick', lang)}</span><h2>{title}</h2>{chips}{stepper}</div>
+          <div className="lv-head"><span className="lv-kick">{L('التقسيمات', 'Décants', 'Decants')}</span><h2>{title}</h2>{chips}{stepper}</div>
           <div className="lv-calwrap">
             <div className="lv-calv"><Vial id="cal" h={vh(ml, .9)} tint={tint} ml={ml} />{big}</div>
             <div className="lv-days" aria-hidden key={`${ml}-${perDay}`}>

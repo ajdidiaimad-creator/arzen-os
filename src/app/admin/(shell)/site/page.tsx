@@ -16,7 +16,7 @@ export default async function Site({ searchParams }: { searchParams: Promise<{ t
   const tab = sp.slug ? 'page' : sp.article ? 'article' : sp.tab ?? 'pages';
   return (
     <>
-      <h1>الصفحات والمظهر</h1>
+      <h1>محرر الموقع</h1>
       <Tabs base="/admin/site" current={tab} tabs={[['pages', 'الصفحات'], ['theme', 'المظهر'], ['articles', 'المقالات'], ['stories', 'القصص'], ['media', 'مكتبة الصور'], ['redirects', 'التحويلات'], ['store', 'بيانات المتجر'], ...(sp.slug ? [['page', `تحرير: ${sp.slug}`] as [string, string]] : [])]} />
       {tab === 'pages' && <Pages sql={sql} />}
       {tab === 'page' && sp.slug && <PageEdit actor={actor} sql={sql} slug={sp.slug} />}
@@ -80,16 +80,17 @@ async function Theme({ actor, sql }: any) {
   const t = await getConfig(sql, 'theme');
   const history = (await cms.themeHistory(sql, actor)) as any[];
   const c = t.colors ?? {};
-  const color = (k: string, label: string) => ({ name: `theme.colors.${k}`, label, type: 'color' as const, def: c[k], required: ['background', 'surface', 'text', 'accent', 'border'].includes(k), placeholder: '#RRGGBB' });
+  const color = (k: string, label: string) => ({ name: `theme.colors.${k}`, label: `${label} (${k})`, def: c[k], required: ['background', 'surface', 'text', 'accent', 'border'].includes(k), placeholder: '#RRGGBB' });
   return (
     <>
       <Section title="الألوان والخطوط والشعار">
+        <div className="row" style={{ gap: 6, marginBottom: 10 }}>{Object.entries(c).map(([k, v]) => <span key={k} className="chip" title={k}><span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 4, background: String(v), border: '1px solid #ccc', verticalAlign: 'middle' }} /> {k}</span>)}</div>
         <Act route="admin/theme/draft" label="حفظ كمسودة (يُفحص التباين تلقائيًا)" kind="outline" fields={[
           color('background', 'الخلفية'), color('surface', 'الأسطح'), color('text', 'النص'), color('accent', 'الذهبي'), color('border', 'الحدود'), color('accentText', 'نص الأزرار'), color('success', 'النجاح'), color('danger', 'الخطر'),
           { name: 'theme.fonts.arabic', label: 'الخط العربي', type: 'select', options: [...cms.FONTS], def: t.fonts?.arabic, required: true },
           { name: 'theme.fonts.latin', label: 'الخط اللاتيني', type: 'select', options: [...cms.FONTS], def: t.fonts?.latin, required: true },
           { name: 'theme.radius', label: 'استدارة الزوايا (0–28)', type: 'number', def: t.radius },
-          { name: 'theme.logoMediaId', label: 'الشعار', type: 'media', def: t.logoMediaId ?? undefined },
+          { name: 'theme.logoMediaId', label: 'رقم صورة الشعار من المكتبة', type: 'number', def: t.logoMediaId ?? undefined },
           { name: 'reason', label: 'السبب' },
         ]} />
         {can(actor, 'cms.publish') && history.some((h) => h.status === 'draft') && <div style={{ marginTop: 10 }}><Act route="admin/theme/publish" label="نشر المظهر" confirm="سيتغير مظهر المتجر فورًا" inline fields={[{ name: 'reason', label: 'السبب', required: true, placeholder: 'سبب النشر' }]} /></div>}
@@ -111,7 +112,7 @@ async function Articles({ actor, sql }: any) {
     { name: 'data.body.ar', label: 'النص (عربي)', type: 'textarea' as const, required: true }, { name: 'data.body.fr', label: 'Texte (FR)', type: 'textarea' as const },
     { name: 'data.seo.title.ar', label: 'العنوان فـ Google (عربي)' }, { name: 'data.seo.title.fr', label: 'Titre Google (FR)' },
     { name: 'data.seo.description.ar', label: 'الوصف فـ Google (عربي)' }, { name: 'data.seo.description.fr', label: 'Description Google (FR)' },
-    { name: 'data.coverMediaId', label: 'صورة الغلاف', type: 'media' as const },
+    { name: 'data.coverMediaId', label: 'رقم صورة الغلاف', type: 'number' as const },
   ];
   // a new version starts from the last one, so changing one line never empties the rest
   const filled = (data: any) => fields.map((f) => ({ ...f, def: f.name.split('.').slice(1).reduce((v: any, k) => v?.[k], data) ?? undefined }));
@@ -133,10 +134,9 @@ async function Stories({ sql }: any) {
   return (
     <>
       <Section title="القصص (تظهر في كتلة القصص بالصفحة الرئيسية)">
-        <Table rows={rows} cols={[['العنوان', (s) => s.title_ar], ['النوع', (s) => ({ product: 'منتج', video: 'فيديو', tip: 'نصيحة', poll: 'تصويت', flash: 'Flash' } as Record<string, string>)[s.kind] ?? s.kind], ['الصورة', (s) => (s.storage_key ? <img src={'/media/' + String(s.storage_key).replace(/^public\//, '')} alt="" style={{ height: 40, borderRadius: 6 }} /> : '—')], ['من', (s) => dt(s.starts_at)], ['إلى', (s) => dt(s.ends_at)], ['الترتيب', (s) => s.sort], ['الحالة', (s) => (s.active ? 'كتبان' : 'مخبية')],
-          ['', (s) => <div className="row"><Btn route="admin/stories/active" fixed={{ id: Number(s.id), active: !s.active }} label={s.active ? 'خبّيها' : 'بيّنها'} kind="outline" /><Btn route="admin/stories/delete" fixed={{ id: Number(s.id) }} label="حيدها" kind="ghost" confirm="القصة غادي تتحيد نهائيا" /></div>]]} empty="لا قصص." />
+        <Table rows={rows} cols={['title_ar', 'kind', ['الصورة', (s) => (s.storage_key ? <img src={'/media/' + String(s.storage_key).replace(/^public\//, '')} alt="" style={{ height: 40, borderRadius: 6 }} /> : '—')], ['من', (s) => dt(s.starts_at)], ['إلى', (s) => dt(s.ends_at)], 'sort', ['نشطة', (s) => (s.active ? 'نعم' : 'لا')]]} empty="لا قصص." />
       </Section>
-      <Section title="قصة جديدة"><Act route="admin/stories" label="إضافة" fields={[{ name: 'titleAr', label: 'العنوان (عربي)', required: true }, { name: 'titleFr', label: 'Titre (FR)' }, { name: 'kind', label: 'النوع', type: 'select', required: true, options: [['product', 'منتج'], ['video', 'فيديو'], ['tip', 'نصيحة'], ['poll', 'تصويت'], ['flash', 'Flash']] }, { name: 'mediaId', label: 'الصورة', type: 'media' }, { name: 'ctaProductId', label: 'رقم المنتج', type: 'number' }, { name: 'ctaUrl', label: 'رابط' }, { name: 'startsAt', label: 'تبدأ', type: 'datetime' }, { name: 'endsAt', label: 'تنتهي', type: 'datetime' }, { name: 'sort', label: 'الترتيب', type: 'number' }]} /></Section>
+      <Section title="قصة جديدة"><Act route="admin/stories" label="إضافة" fields={[{ name: 'titleAr', label: 'العنوان (عربي)', required: true }, { name: 'titleFr', label: 'Titre (FR)' }, { name: 'kind', label: 'النوع', type: 'select', required: true, options: [['product', 'منتج'], ['video', 'فيديو'], ['tip', 'نصيحة'], ['poll', 'تصويت'], ['flash', 'Flash']] }, { name: 'mediaId', label: 'رقم الصورة/الفيديو', type: 'number' }, { name: 'ctaProductId', label: 'رقم المنتج', type: 'number' }, { name: 'ctaUrl', label: 'رابط' }, { name: 'startsAt', label: 'تبدأ', type: 'datetime' }, { name: 'endsAt', label: 'تنتهي', type: 'datetime' }, { name: 'sort', label: 'الترتيب', type: 'number' }]} /></Section>
     </>
   );
 }
@@ -162,7 +162,7 @@ async function Redirects({ sql }: any) {
   const rows = await sql`SELECT * FROM redirects ORDER BY created_at DESC LIMIT 200`;
   return (
     <>
-      <Section title="تحويلات الروابط (301)"><Table rows={rows} cols={[['من', (r) => <span dir="ltr">{r.from_path}</span>], ['إلى', (r) => <span dir="ltr">{r.to_path}</span>], ['التاريخ', (r) => dt(r.created_at)], ['', (r) => <Btn route="admin/redirects/delete" fixed={{ from: r.from_path }} label="حيدو" kind="ghost" confirm="الرابط القديم ما يبقاش كيدي لحتى بلاصة" />]]} empty="لا تحويلات." /></Section>
+      <Section title="تحويلات الروابط (301)"><Table rows={rows} cols={[['من', (r) => <span dir="ltr">{r.from_path}</span>], ['إلى', (r) => <span dir="ltr">{r.to_path}</span>], 'code', ['', (r) => dt(r.created_at)]]} empty="لا تحويلات." /></Section>
       <Section title="تحويل جديد"><Act route="admin/redirects" label="حفظ" fields={[{ name: 'from', label: 'المسار القديم (مثل /old-page)', required: true }, { name: 'to', label: 'المسار الجديد', required: true }]} /></Section>
     </>
   );

@@ -11,7 +11,7 @@ import { QuizPrint } from './QuizPrint';
 import { track } from './Tracker';
 import '@/app/scent-quiz.css';
 
-export function ScentQuiz({ pool, lang, title, lead }: { title: string; lead: string; pool: QuizPerfume[]; lang: Lang }) {
+export function ScentQuiz({ pool, lang }: { pool: QuizPerfume[]; lang: Lang }) {
   const L = (ar: string, fr: string, en: string) => (lang === 'ar' ? ar : lang === 'fr' ? fr : en);
   const [ans, setAns] = useState<number[]>([]);
   const [hover, setHover] = useState<string | null>(null);
@@ -45,8 +45,8 @@ export function ScentQuiz({ pool, lang, title, lead }: { title: string; lead: st
         </div>
         <div className="sq-copy">
           {!res ? <>
-            <h2 id="sq-h">{title}</h2>
-            <p className="sq-lead">{lead}</p>
+            <h2 id="sq-h">{L('شنو هي شخصيتك العطرية؟', 'Quelle est votre personnalité olfactive ?', 'What is your scent personality?')}</h2>
+            <p className="sq-lead">{L('كل جواب كيلوّن جزء من البصمة. فالرابع كتكمل، وكيبان العطر اللي كيشبه ليك.', 'Chaque réponse colore une partie de l’empreinte. À la quatrième, elle est complète et votre parfum apparaît.', 'Each answer inks part of the print. With the fourth it is complete, and your perfume appears.')}</p>
             <div key={step} className="sq-q">
               <h3 ref={head} tabIndex={-1} id="sq-q">{pick(QUESTIONS[step].q, lang)}</h3>
               <ul className={`sq-opts${QUESTIONS[step].options[0].pic ? '' : ' is-plain'}`} aria-labelledby="sq-q">

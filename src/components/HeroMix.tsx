@@ -10,8 +10,9 @@ import './HeroMix.css';
 
 const STAY = [12000, 10500]; // ms on the hero, on the snow
 const HDR = ['hdr-over-motion', 'hdr-over-light', 'hdr-over-pale']; // dark lettering in the see-through header
+const LABELS = { ar: ['المجموعة', 'الشتا'], fr: ['La collection', 'L’hiver'], en: ['Collection', 'Winter'] } as const;
 
-export function HeroMix({ words, lang, main, winter, start = 0 }: { /** names of the two scenes */ words: string[]; lang: Lang; main: ReactNode; winter: ReactNode; start?: 0 | 1 }) {
+export function HeroMix({ lang, main, winter, start = 0 }: { lang: Lang; main: ReactNode; winter: ReactNode; start?: 0 | 1 }) {
   const box = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState<number>(start);
   const [auto, setAuto] = useState(false); // stops for good once the visitor chooses or touches the snow scene
@@ -57,6 +58,7 @@ export function HeroMix({ words, lang, main, winter, start = 0 }: { /** names of
 
   // ADR-117: a visitor on the hero's buy bar must not have the snow come up under the finger
   const buying = (e: { target: EventTarget }) => { if ((e.target as HTMLElement).closest('.hb')) setAuto(false); };
+  const words = LABELS[lang] ?? LABELS.fr;
   return (
     <div ref={box} className={`hmix${on ? ' is-winter' : ''}${ready ? ' is-ready' : ''}`}>
       <div className="hmix-clip">
@@ -64,7 +66,7 @@ export function HeroMix({ words, lang, main, winter, start = 0 }: { /** names of
         <div className="hmix-winter" inert={on === 0} onPointerDown={() => setAuto(false)} onFocus={() => setAuto(false)}>{winter}</div>
       </div>
       <div className="hmix-tabs" role="group" aria-label={lang === 'ar' ? 'مشهد الواجهة' : lang === 'fr' ? 'Scène d’accueil' : 'Opening scene'}>
-        {words.map((w, i) => <button key={i} type="button" aria-pressed={on === i} onClick={() => { setAuto(false); setReady(true); setOn(i); }}>{w}</button>)}
+        {words.map((w, i) => <button key={w} type="button" aria-pressed={on === i} onClick={() => { setAuto(false); setReady(true); setOn(i); }}>{w}</button>)}
       </div>
     </div>
   );

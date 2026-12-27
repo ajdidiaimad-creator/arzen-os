@@ -43,7 +43,7 @@ export async function proxy(req: NextRequest) {
   }
   res.headers.set('X-Content-Type-Options', 'nosniff');
   res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.headers.set('X-Frame-Options', store ? 'SAMEORIGIN' : 'DENY'); // the back office shows the store beside its editor
+  res.headers.set('X-Frame-Options', 'DENY');
   res.headers.set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
   if (/^\/(admin|pos|partner|api)(\/|$)/.test(pathname) || /^\/(cart|account|order|track|unsubscribe)(\/|$)/.test(path)) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;

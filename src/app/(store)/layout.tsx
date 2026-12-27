@@ -27,8 +27,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   store.delivery = await publicDeliveryInfo(sql);
   // back office › المتجر الإلكتروني; an editor previewing a draft (short-lived cookie set by «معاينة») sees the draft bar
   const previewing = (await cookies()).get('arzen_home_draft')?.value === '1' ? await staffContext() : null;
-  const layout = await homeLayout(sql, { draft: !!(previewing?.signedIn && previewing.actor.permissions.has('cms.edit')) });
-  Object.assign(store, { announce: layout.announcement, menu: layout.menu, copy: layout.copy, footHide: layout.footHide });
+  store.announce = (await homeLayout(sql, { draft: !!(previewing?.signedIn && previewing.actor.permissions.has('cms.edit')) })).announcement;
   const token = await cartToken();
   let count = 0;
   if (token && /^[0-9a-f-]{36}$/i.test(token)) {

@@ -4,14 +4,12 @@ export const mad = (minor: number | string | null | undefined) => (minor == null
 export const dt = (d: any) => (d ? new Date(d).toLocaleString('fr-MA', { timeZone: 'Africa/Casablanca', dateStyle: 'short', timeStyle: 'short' }) : '—');
 export const day = (d: any) => (d ? new Date(d).toLocaleDateString('fr-MA', { timeZone: 'Africa/Casablanca' }) : '—');
 
-/** A column given by its database name still reads in Arabic. */
-const HEAD: Record<string, string> = { name: 'الاسم', name_ar: 'الاسم بالعربية', name_latin: 'الاسم باللاتينية', branch: 'الفرع', city: 'المدينة', district: 'الحي', country: 'البلد', action: 'العملية', kind: 'النوع', type: 'النوع', status: 'الحالة', code: 'الرمز', channel: 'القناة', email: 'البريد', number: 'الرقم', reason: 'السبب', reference: 'المرجع', source: 'المصدر', tier: 'المستوى', title: 'العنوان', subject: 'الموضوع', supplier: 'المورد', carrier: 'شركة التوصيل', category: 'الفئة', currency: 'العملة', description: 'الوصف', details: 'التفاصيل', platform: 'المنصة', priority: 'الأولوية', purpose: 'الغرض', clicks: 'النقرات', purchases: 'المشتريات', sessions: 'الزيارات', samples: 'العينات', bottle: 'القارورة', decant: 'التقسيمة', format: 'الشكل', metric: 'المؤشر', target: 'الهدف', target_path: 'الرابط', basis: 'الأساس', memo: 'البيان', payment_terms: 'شروط الدفع', delivery_terms: 'شروط التسليم', qc_status: 'الفحص', template_code: 'القالب', failed_logins: 'محاولات فاشلة', variant: 'النسخة', utm_source: 'مصدر الحملة', utm_medium: 'وسيلة الحملة', utm_campaign: 'اسم الحملة' };
 export function Table({ cols, rows, empty = 'لا توجد بيانات بعد' }: { cols: (string | [string, (r: any) => React.ReactNode])[]; rows: any[]; empty?: string }) {
   if (!rows.length) return <p className="muted">{empty}</p>;
   return (
     <div style={{ overflowX: 'auto' }}>
       <table className="table">
-        <thead><tr>{cols.map((c, k) => <th key={k}>{Array.isArray(c) ? HEAD[c[0]] ?? c[0] : HEAD[c] ?? c}</th>)}</tr></thead>
+        <thead><tr>{cols.map((c, k) => <th key={k}>{Array.isArray(c) ? c[0] : c}</th>)}</tr></thead>
         <tbody>{rows.map((r, i) => <tr key={i}>{cols.map((c, k) => <td key={k}>{Array.isArray(c) ? c[1](r) : String(r[c] ?? '—')}</td>)}</tr>)}</tbody>
       </table>
     </div>
