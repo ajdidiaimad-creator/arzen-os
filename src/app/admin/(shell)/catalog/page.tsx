@@ -7,6 +7,7 @@ import * as inv from '@/server/inventory/service';
 import * as bo from '@/server/backoffice/service';
 import * as scent from '@/server/scent/service';
 import { Act, Btn } from '@/components/admin/Act';
+import { NewPerfume } from '@/components/admin/NewPerfume';
 import { Upload } from '@/components/admin/Upload';
 import * as live from '@/server/backoffice/live';
 import { clock, moroccoDay } from '@/server/core/clock';
@@ -36,20 +37,20 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
     <>
       <h1>العطور</h1>
       <p style={{ margin: '0 0 6px' }}><Link href="/admin/catalog">رجع لحيط العطور</Link></p>
-      <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'القائمة'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
+      <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'القائمة'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'عطر جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
       {tab === 'perfumes' && <CatalogGrid rows={await catalog.adminGrid(sql, actor)} can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish'), edit }}
         open={product ? { id: Number(product.id), pane } : null}
         panel={product ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={pane} colOpts={colOpts} /> : null} />}
       {tab === 'skus' && <SkuTab actor={actor} sql={sql} q={sp.q} />}
       {tab === 'decants' && <DecantTab actor={actor} sql={sql} />}
-      {tab === 'new' && edit && <Section title="منتج جديد">
-        <Act route="admin/products" label="إنشاء المنتج كمسودة" fields={[
+      {tab === 'new' && edit && <Section title="عطر جديد">
+        <NewPerfume fields={[
           { name: 'product.brandId', label: 'العلامة', type: 'select', options: brandOpts, required: true }, { name: 'product.collectionId', label: 'المجموعة', type: 'select', options: colOpts },
           { name: 'product.nameAr', label: 'الاسم بالعربية', required: true }, { name: 'product.nameFr', label: 'الاسم بالفرنسية', required: true }, { name: 'product.nameLatin', label: 'الاسم اللاتيني', required: true },
           { name: 'product.families', label: 'العائلات', type: 'list' }, { name: 'product.moods', label: 'المسارات', type: 'list' }, { name: 'product.descriptionAr', label: 'الوصف بالعربية', type: 'textarea' },
           { name: 'sku.code', label: 'رمز SKU', required: true }, { name: 'sku.barcode', label: 'الباركود' }, { name: 'sku.kind', label: 'النوع', type: 'select', options: KINDS, def: 'full', required: true }, { name: 'sku.sizeMl', label: 'الحجم مل', type: 'number' }, { name: 'sku.priceMinor', label: 'السعر', type: 'money' }, { name: 'sku.weightG', label: 'الوزن غ', type: 'number' },
         ]} />
-        <p className="muted" style={{ fontSize: 13 }}>المنتج يبقى مسودة حتى تضيف صورة وسعرًا وتنشره. لا يظهر في المتجر أي منتج بلا سعر.</p>
+        <p className="muted" style={{ fontSize: 13 }}>العطر كيبقى مخبي حتى تنشرو. باش يتنشر خاصو تصويرة، ثمن ووصف بالعربية.</p>
       </Section>}
       {tab === 'import' && edit && <Section title="استيراد/تحديث من CSV (معاينة قبل التطبيق)">
         <p className="muted" style={{ fontSize: 13 }}>الأعمدة: <code dir="ltr">{catalog.importTemplate('ibraq').split('\n')[0]}</code></p>
@@ -176,7 +177,7 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
       <div className="cg-photos">{pMedia.length === 0 && <p className="muted">مازال ما عندو حتى صورة. بلا صورة ما يمكنش يبان فالمتجر.</p>}
         {pMedia.map((m: any, i: number) => <figure key={m.id}><img src={'/media/' + String(m.storage_key).replace(/^public\//, '')} alt={m.alt_ar ?? ''} />{i === 0 && <figcaption>الرئيسية</figcaption>}
           {edit && <div className="row" style={{ gap: 4 }}>{i > 0 && <Btn route="admin/products/media/first" fixed={{ productId: Number(product.id), mediaId: Number(m.id) }} label="خليها الرئيسية" kind="ghost" />}<Btn route="admin/products/media/remove" fixed={{ productId: Number(product.id), mediaId: Number(m.id) }} label="حيد الصورة" kind="ghost" confirm="تحيد من هاد العطر" /></div>}</figure>)}</div>
-      {edit ? <Upload productId={Number(product.id)} csrf={csrf} label="زيد صورة" /> : none}
+      {edit ? <Upload productId={Number(product.id)} name={{ ar: product.name_ar, fr: product.name_fr }} csrf={csrf} label="زيد صورة" /> : none}
     </div>;
   }
   if (pane === 'price') {
@@ -216,7 +217,7 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
       <h3 className="cg-h3">عطر النهار</h3>
       <Act route="admin/day/choose" label="ديرو عطر النهار" kind="outline" fixed={{ productId: Number(product.id) }} fields={[{ name: 'day', label: 'النهار (YYYY-MM-DD)', required: true, placeholder: 'من غدا فما فوق' }]} />
       {!mk && <p className="muted" style={{ fontSize: 13 }}>عروض Flash كتحتاج صلاحية Flash؛ بلاها النظام غادي يرفض الطلب.</p>}
-      <p className="muted" style={{ fontSize: 13 }}>الباقات والتخفيضات العامة فـ <Link href="/admin/promotions">Flash والعروض ←</Link></p>
+      <p className="muted" style={{ fontSize: 13 }}>الباقات والتخفيضات العامة فـ <Link href="/admin/promotions">العروض والتخفيضات ←</Link></p>
     </div>;
   }
   if (pane === 'delete') return <div className="stack">

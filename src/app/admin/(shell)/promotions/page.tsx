@@ -17,7 +17,7 @@ export default async function Promotions({ searchParams }: { searchParams: Promi
   const branches = await sql`SELECT id, name_ar FROM branches WHERE kind IN ('online','warehouse','store') ORDER BY id`;
   return (
     <>
-      <h1>العروض وFlash</h1>
+      <h1>العروض والتخفيضات</h1>
       <Section title="ARZEN FLASH — عرض يومي حقيقي" id="flash">
         <p className="muted" style={{ fontSize: 13 }}>السعر المرجعي يجب أن يكون سعرًا حقيقيًا معروضًا سابقًا مع مصدره. الكمية محجوزة من مخزون فعلي ولا يتجاوز البيع الحصة. المعاينة تعرض الهامش بعد العرض.</p>
         <Act route="admin/flash/preview" label="معاينة الهامش والمخزون" kind="outline" fields={[{ name: 'skuId', label: 'SKU', type: 'select', options: skus.map((s) => [Number(s.id), `${s.code} (${mad(s.price_minor)})`] as [number, string]), required: true }, { name: 'branchId', label: 'مصدر المخزون', type: 'select', options: branches.map((b) => [Number(b.id), b.name_ar] as [number, string]), required: true },

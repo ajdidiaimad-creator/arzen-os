@@ -14,7 +14,7 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
   const branchOpts = [['', 'كل الفروع'] as [string, string], ...branches.map((b) => [String(b.id), b.name_ar] as [string, string])];
   return (
     <>
-      <h1>الموظفون والفروع</h1>
+      <h1>الخدامة والفروع</h1>
       <Tabs base="/admin/staff" current={tab} tabs={[['users', 'الموظفون'], ['branches', 'الفروع والصناديق'], ['targets', 'الأهداف'], ['tasks', 'المهام'], ['attendance', 'الحضور'], ['security', 'سياسة الأمان']]} />
       {tab === 'users' && <Users sql={sql} roleOpts={roleOpts} branchOpts={branchOpts} />}
       {tab === 'branches' && <Branches sql={sql} branches={branches} />}

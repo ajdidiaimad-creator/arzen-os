@@ -14,7 +14,7 @@ export default async function Marketing({ searchParams }: { searchParams: Promis
   const conn = await sql`SELECT provider, status FROM integration_connections WHERE provider IN ('whatsapp_cloud','sms','smtp')`;
   return (
     <>
-      <h1>الرسائل والحملات</h1>
+      <h1>رسائل للزبناء</h1>
       <div className="row" style={{ marginBottom: 10 }}>{conn.map((c) => <span key={c.provider} className="status">{c.provider}: {c.status === 'connected' ? 'مربوط' : 'يحتاج ربطًا — الرسائل تذهب إلى «الإرسال اليدوي»'}</span>)}</div>
       <Tabs base="/admin/marketing" current={tab} tabs={[['campaigns', 'الحملات'], ['templates', 'القوالب'], ['journeys', 'الرحلات الآلية'], ['manual', 'الإرسال اليدوي'], ['log', 'سجل الرسائل']]} />
       {tab === 'campaigns' && <Campaigns actor={actor} sql={sql} tOpts={tOpts} segOpts={segOpts} />}

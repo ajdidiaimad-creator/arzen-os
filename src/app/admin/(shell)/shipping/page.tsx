@@ -13,7 +13,7 @@ export default async function Shipping({ searchParams }: { searchParams: Promise
   const [carrier] = await sql`SELECT status FROM integration_connections WHERE provider = 'carrier'`;
   return (
     <>
-      <h1>COD والتوصيل</h1>
+      <h1>التوصيل وفلوسو</h1>
       {carrier?.status !== 'connected' && <Blocked what="ربط شركة التوصيل عبر API" needs="اسم الشركة + مفتاح API + سر Webhook (الإعدادات ← التكاملات)" manual="أدخل رقم التتبع عند الشحن، واستورد ملف الحالات CSV من الشركة، وسجّل تسوية COD من كشفها — كل ذلك من هذه الصفحة." />}
       <Tabs base="/admin/shipping" current={tab} tabs={[['board', 'الشحنات'], ['cod', 'تسوية COD'], ['zones', 'المناطق والأسعار'], ['import', 'استيراد حالات'], ['perf', 'أداء الشركات']]} />
       {tab === 'board' && <Board sql={sql} />}

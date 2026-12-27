@@ -21,7 +21,7 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
   };
   return (
     <>
-      <h1>ARZEN AI</h1>
+      <h1>المساعد ARZEN AI</h1>
       {!enabled && <Blocked what="المساعد الذكي (Claude)" needs="مفتاح Anthropic API في الإعدادات ← التكاملات، وتفعيل ai.enabled" manual="لوحة المالك والتقارير والتنبيهات تعمل كاملة دون ذكاء اصطناعي؛ الموجز اليومي يُبنى من القواعد." />}
       <Tabs base="/admin/ai" current={tab} tabs={[['owner', 'مساعد المالك'], ['marketing', 'مساعد التسويق'], ['operations', 'مساعد العمليات'], ...(panel ? [['manage', 'الإدارة والجودة'] as [string, string]] : [])]} />
       {tab !== 'manage' && (

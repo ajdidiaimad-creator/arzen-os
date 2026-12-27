@@ -782,3 +782,7 @@ Owner: «اريد شيئ غير المتداول شيئ خاص بي فيه حر�
 - «قول شنو بغيتي» finds perfumes, customers, cities, order numbers and pages; a name followed by a number is a new price.
 - `src/server/backoffice/live.ts` only reads. Every change uses the existing routes, permissions and audit. `admin/inventory/receive` now checks `inventory.receive` or `inventory.adjust` itself; before, only the button was hidden.
 - The full lists stay at `/admin/orders?view=list` and `/admin/catalog?view=list`; every other page is a white sheet over the same photo. With reduced motion nothing moves and every movement has a button.
+
+## ADR-133 — Pictures in the new-perfume form, and a menu in the owner's words
+- **New perfume:** up to 8 pictures are chosen in the form itself. The draft is created first, then the pictures are uploaded and attached one by one, so the first stays the main one. If a picture fails, the draft stays and the page says which one to add again. Server rules for uploads and publishing are unchanged.
+- **«المزيد»:** the five daily pages are pictures with what is waiting behind them; every other page has one line that says what is inside. `NAV` holds the name, the line and other words (old names, French) that the command box also finds. Page titles use the same names as the menu.

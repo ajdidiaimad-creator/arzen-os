@@ -20,7 +20,7 @@ export default async function Support({ searchParams }: { searchParams: Promise<
   const msgs = id ? await bo.ticketMessages(sql, actor, id) : [];
   return (
     <>
-      <h1>خدمة العملاء</h1>
+      <h1>مشاكل الزبناء</h1>
       <div className="kpis">
         <div className="kpi"><div className="l">مفتوحة</div><div className="v">{Number(counts.open)}</div></div>
         <div className="kpi"><div className="l">عاجلة/عالية</div><div className="v">{Number(counts.hot)}</div></div>

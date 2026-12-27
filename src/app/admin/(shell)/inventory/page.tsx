@@ -17,11 +17,11 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
   const sOpts = skus.map((s) => [Number(s.id), `${s.name} (${s.code})`] as [number, string]);
   return (
     <>
-      <h1>المخزون والفروع</h1>
+      <h1>الستوك</h1>
       <Tabs base="/admin/inventory" current={tab} tabs={[['stock', 'الرصيد'], ['receive', 'استلام'], ['transfers', 'التحويلات'], ['counts', 'الجرد'], ['inspect', 'سلعة رجعات (للفحص)'], ['moves', 'الحركات'], ['value', 'قيمة المخزون'], ...(can(actor, 'catalog.cost.view') ? [['cost', 'ثمن الشراء الناقص'] as [string, string]] : [])]} />
       {tab === 'stock' && <StockTab actor={actor} sql={sql} q={sp.q} low={!!sp.low} />}
       {tab === 'receive' && can(actor, 'inventory.receive') && <Section title="استلام يدوي (بدون أمر شراء)">
-        <p className="muted" style={{ fontSize: 13 }}>للبضاعة المستوردة استعمل «الموردون والاستيراد» لتوزيع تكاليف الشحن والجمارك على التكلفة الحقيقية.</p>
+        <p className="muted" style={{ fontSize: 13 }}>للبضاعة المستوردة استعمل «شرا السلعة» لتوزيع تكاليف الشحن والجمارك على التكلفة الحقيقية.</p>
         <Act route="admin/inventory/receive" label="استلام" fields={[{ name: 'skuId', label: 'SKU', type: 'select', options: sOpts, required: true }, { name: 'branchId', label: 'الفرع', type: 'select', options: bOpts, required: true }, { name: 'qty', label: 'الكمية', type: 'number', required: true, min: 1 }, { name: 'unitCostMinor', label: 'تكلفة الوحدة', type: 'money', required: true }, { name: 'reason', label: 'المرجع/السبب', required: true }]} />
       </Section>}
       {tab === 'transfers' && <TransfersTab actor={actor} sql={sql} bOpts={bOpts} sOpts={sOpts} />}

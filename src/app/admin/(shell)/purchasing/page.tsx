@@ -18,7 +18,7 @@ export default async function Purchasing({ searchParams }: { searchParams: Promi
   const branches = (await sql`SELECT id, name_ar FROM branches WHERE active ORDER BY id`).map((b: any) => [String(b.id), b.name_ar] as [string, string]);
   return (
     <>
-      <h1>الموردون والاستيراد</h1>
+      <h1>شرا السلعة</h1>
       <Tabs base="/admin/purchasing" current={tab} tabs={[['pos', 'أوامر الشراء'], ['new', 'أمر شراء جديد'], ['suppliers', 'الموردون'], ...(sp.po ? [['po', 'تفاصيل الأمر'] as [string, string]] : [])]} />
       {tab === 'pos' && <PoList sql={sql} />}
       {tab === 'new' && (

@@ -8,7 +8,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
   const tab = sp.tab ?? 'log';
   return (
     <>
-      <h1>الأمن والتدقيق</h1>
+      <h1>الأمان</h1>
       <Tabs base="/admin/audit" current={tab} tabs={[['log', 'سجل التدقيق'], ['alerts', 'تنبيهات الأمان'], ['sessions', 'الجلسات النشطة'], ['logins', 'محاولات الدخول']]} />
       {tab === 'log' && <Log sql={sql} q={sp.q} entity={sp.entity} />}
       {tab === 'alerts' && <Alerts sql={sql} />}

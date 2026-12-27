@@ -30,7 +30,7 @@ function OpenShift({ call, registers, me }: any) {
         <img src="/brand/arzen-wordmark.png" alt="ARZEN" className="pos-mark" width={1200} height={212} />
         <h1 style={{ margin: 0 }}>فتح الوردية</h1>
         <p className="muted">{me}</p>
-        {!registers.length && <div className="alert alert-error">لا يوجد صندوق في فرعك. اطلب من المدير إضافة فرع/صندوق من «الموظفون والفروع».</div>}
+        {!registers.length && <div className="alert alert-error">لا يوجد صندوق في فرعك. اطلب من المدير إضافة فرع/صندوق من «الخدامة والفروع».</div>}
         <label className="field">الصندوق<select className="input" value={reg} onChange={(e) => setReg(e.target.value)}>{registers.map((r: any) => <option key={r.id} value={r.id}>{r.branch} — {r.name}</option>)}</select></label>
         <label className="field">النقد الافتتاحي في الدرج (درهم)<input className="input" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} /></label>
         <button className="btn btn-gold" disabled={!reg || cash === ''} onClick={async () => { setErr(null); try { await call('POST', 'pos/shift/open', { registerId: Number(reg), openingCashMinor: toMinor(cash) }); location.reload(); } catch (e: any) { setErr(e.message); } }}>فتح الوردية</button>

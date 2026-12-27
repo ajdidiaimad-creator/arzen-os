@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStaffApi } from './Act';
 
-export function Upload({ productId, csrf, label = 'رفع صورة' }: { productId?: number; csrf: string | null; label?: string }) {
+export function Upload({ productId, name, csrf, label = 'رفع صورة' }: { productId?: number; name?: { ar: string; fr: string }; csrf: string | null; label?: string }) {
   const call = useStaffApi();
   const router = useRouter();
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -24,8 +24,8 @@ export function Upload({ productId, csrf, label = 'رفع صورة' }: { product
     <form className="stack" onSubmit={submit} style={{ gap: 8 }}>
       <div className="form-grid">
         <label className="field">الملف<input className="input" type="file" name="file" required accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,application/pdf" /></label>
-        <label className="field">النص البديل (عربي)<input className="input" name="altAr" /></label>
-        <label className="field">النص البديل (فرنسي)<input className="input" name="altFr" /></label>
+        <label className="field">النص البديل (عربي)<input className="input" name="altAr" defaultValue={name?.ar} /></label>
+        <label className="field">النص البديل (فرنسي)<input className="input" name="altFr" defaultValue={name?.fr} /></label>
         <label className="field">الترخيص/المصدر<input className="input" name="licenseNote" placeholder="صورة رسمية من العلامة / تصوير ARZEN" /></label>
       </div>
       <button className="btn btn-outline btn-sm" disabled={busy} style={{ justifySelf: 'start' }}>{busy ? '…' : label}</button>

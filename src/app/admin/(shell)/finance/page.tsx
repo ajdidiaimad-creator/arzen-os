@@ -17,7 +17,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
   const branches = await sql`SELECT id, name_ar FROM branches ORDER BY id`;
   return (
     <>
-      <h1>المالية</h1>
+      <h1>الحسابات</h1>
       <Tabs base="/admin/finance" current={tab} tabs={[['pl', 'الأرباح والخسائر'], ['expenses', 'المصروفات'], ['journal', 'القيود'], ['periods', 'إقفال الفترات']]} />
       {tab === 'pl' && <PL actor={actor} sql={sql} from={from} to={to} />}
       {tab === 'expenses' && <Section title="المصروفات (تسجيل ← اعتماد ← دفع)">

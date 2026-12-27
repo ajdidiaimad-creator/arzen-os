@@ -74,3 +74,8 @@
 @media (max-width:900px){.ad .cg-name b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 @media (max-width:900px){.ad .row>.status{white-space:normal;max-width:100%}}
 .ad .row>.input{width:auto;flex:0 1 240px}.ad .form-grid>*{min-width:0}.ad .form-grid .input{max-width:100%}
+/* pictures of a new perfume */
+.ad .np{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,46%),1fr));gap:12px}.ad .np figure{margin:0;border:1px solid var(--ad-line);border-radius:4px;overflow:hidden}.ad .np img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+.ad .np figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 10px;min-height:44px;font-size:14px;border-top:1px solid var(--ad-line)}.ad .np figcaption button{border:0;background:none;min-height:44px;padding:0;cursor:pointer;color:var(--ad-act);font-weight:600}
+.ad .np-add{position:relative;display:grid;place-content:center;gap:6px;min-height:194px;padding:16px;text-align:center;border:2px dashed #a79e99;border-radius:4px;cursor:pointer;background:var(--ad-soft)}.ad .np-add:only-child{grid-column:1/-1}.ad .np-add b{font-size:18px;color:var(--ad-act)}.ad .np-add small{color:var(--ad-mute);font-size:14px}.ad .np-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.ad .np.on .np-add,.ad .np-add:hover,.ad .np-add:focus-within{border-color:var(--ad-act)}.ad .np-add:focus-within{outline:2px solid var(--ad-act);outline-offset:2px}.ad .np-f{border:0;padding:0;margin:0;min-width:0}

@@ -19,7 +19,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const tab = (await searchParams).tab ?? 'integrations';
   return (
     <>
-      <h1>الإعدادات والتكاملات</h1>
+      <h1>الإعدادات</h1>
       <Tabs base="/admin/settings" current={tab} tabs={[['integrations', 'التكاملات'], ...GROUPS.map(([k, l]) => [k, l] as [string, string]), ['backups', 'النسخ الاحتياطي']]} />
       {tab === 'integrations' && (can(actor, 'integrations.manage') ? <Integrations actor={actor} sql={sql} /> : <div className="alert alert-error">تحتاج صلاحية إدارة التكاملات.</div>)}
       {GROUPS.map(([k, , keys]) => tab === k && <div key={k}>{keys.map(([key, title, help]) => <ConfigBlock key={key} sql={sql} k={key} title={title} help={help} />)}</div>)}

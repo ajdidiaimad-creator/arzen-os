@@ -56,3 +56,33 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
   await page.locator('.ps-sheet .btn-gold').click();
   await expect(page.locator('.ps-sheet .alert-ok')).toContainText('تسجّل المرتجع');
 });
+
+test('owner adds a perfume with its pictures in one step', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/admin/catalog');
+  await page.getByRole('link', { name: 'زيد عطر' }).click();
+  await page.locator('.np-add input').setInputFiles(['public/hero-motion/balas-rose.webp', 'public/hero-motion/sea-breeze.webp']);
+  await expect(page.locator('.np figure')).toHaveCount(2);
+  await page.getByRole('button', { name: 'ردها الرئيسية' }).click(); // sea-breeze first
+  const code = `E2E-${Date.now()}`;
+  await page.locator('[name="product.brandId"]').selectOption({ index: 1 });
+  for (const [k, v] of [['product.nameAr', 'عطر تجربة'], ['product.nameFr', code], ['product.nameLatin', code], ['sku.code', code]]) await page.locator(`[name="${k}"]`).fill(v);
+  await page.getByRole('button', { name: 'زيد العطر', exact: true }).click();
+  await page.waitForURL(/p=\d+&pane=info/, { timeout: 20000 });
+  await page.goto(page.url().replace('pane=info', 'pane=photo'));
+  await expect(page.locator('.cg-photos figure')).toHaveCount(2);
+});
+
+test('the «المزيد» menu says what is inside each page, and the command box finds pages by other words', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/admin/numbers');
+  await page.getByRole('button', { name: /^المزيد/ }).click();
+  await expect(page.locator('.lp-daily a')).toHaveCount(5);
+  await expect(page.locator('.lp-rest a')).toHaveCount(18);
+  await page.locator('.lp-rest a', { hasText: 'التقسيمات' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'التقسيمات' })).toBeVisible();
+  await expect(page.locator('.lp-more')).toHaveCount(0);
+  await page.getByLabel('قول شنو بغيتي').fill('COD');
+  await page.locator('.lp-hint button', { hasText: 'التوصيل وفلوسو' }).click();
+  await expect(page).toHaveURL(/admin\/shipping/);
+});

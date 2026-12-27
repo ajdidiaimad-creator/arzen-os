@@ -25,9 +25,10 @@ interface Live {
 const Ctx = createContext<Live | null>(null);
 export const useLive = () => useContext(Ctx)!;
 
-type Group = { group: string; items: { href: string; label: string }[] };
+type Item = { href: string; label: string; hint: string; also: string };
+type Group = { group: string; items: Item[] };
 const MAIN: [href: string, label: string][] = [['/admin', 'اليوم'], ['/admin/orders', 'الطلبات'], ['/admin/catalog', 'العطور'], ['/admin/store', 'الموقع']];
-const WAIT = 5000;
+const DAILY = 'كل نهار', WAIT = 5000;
 
 /** The perfume itself: a campaign photo fills its box, a photo on white stands on a wall of the perfume's colour. */
 export function Pic({ look, size = 384, className = '', alt = '' }: { look: Look; size?: 256 | 384 | 640 | 828 | 1200; className?: string; alt?: string }) {
@@ -141,7 +142,7 @@ export function LiveShell({ nav, name, pulse, looks, children }: { nav: Group[];
           </nav>
           <Command nav={all} onAsk={openAsk} />
         </header>
-        {more && <More groups={rest} count={count} here={here} name={name} close={() => setMore(false)} />}
+        {more && <More groups={rest} looks={looks} count={count} here={here} name={name} close={() => setMore(false)} />}
         <main id="main">{children}</main>
         <div className="lp-toast" role="status" hidden={!toast} key={toast?.n}>{toast && <><span>{toast.text}</span>{toast.undo && <button type="button" onClick={undo}>رجّعها</button>}</>}</div>
       </div>
@@ -149,8 +150,10 @@ export function LiveShell({ nav, name, pulse, looks, children }: { nav: Group[];
   );
 }
 
-/** Every other page of the back office, by group. */
-function More({ groups, count, here, name, close }: { groups: Group[]; count: (h: string) => number; here: (h: string) => boolean; name: string; close: () => void }) {
+/** What is waiting behind a daily page, said in words on its picture. */
+const WAITING: Record<string, string> = { '/admin/shipping': 'كتسنى تخرج', '/admin/support': 'كتسنى الجواب', '/admin/inventory': 'قرب يسالي' };
+/** «المزيد»: the daily pages as pictures, then every other page with one line that says what is inside. */
+function More({ groups, looks, count, here, name, close }: { groups: Group[]; looks: Look[]; count: (h: string) => number; here: (h: string) => boolean; name: string; close: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ani(box.current, [{ opacity: 0, transform: 'translateY(-14px)' }, {}], { duration: 320 });
@@ -159,18 +162,24 @@ function More({ groups, count, here, name, close }: { groups: Group[]; count: (h
     return () => document.removeEventListener('keydown', esc);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const daily = groups.find((g) => g.group === DAILY)?.items ?? [];
+  const cur = (h: string) => (here(h) ? 'page' as const : undefined);
   return <>
     <button type="button" className="lp-veil" aria-label="سد القائمة" onClick={close} />
     <div className="lp-more" ref={box}>
-      {groups.map((g) => <section key={g.group}><h2>{g.group}</h2>{g.items.map((i) => { const n = count(i.href); return <Link key={i.href} href={i.href} onClick={close} aria-current={here(i.href) ? 'page' : undefined}>{i.label}{n > 0 && <b title={BADGE[i.href]?.t}>{n}</b>}</Link>; })}</section>)}
-      <section><h2>{name || 'أنت'}</h2><Link href="/admin/account" onClick={close} aria-current={here('/admin/account') ? 'page' : undefined}>حسابي</Link><Link href="/" target="_blank" onClick={close}>شوف الموقع</Link></section>
+      {daily.length > 0 && <div className="lp-daily">{daily.map((i, k) => {
+        const look = looks[Math.floor((k * looks.length) / daily.length)], n = WAITING[i.href] ? count(i.href) : 0;
+        return <Link key={i.href} href={i.href} onClick={close} aria-current={cur(i.href)} style={{ '--c': look.t } as React.CSSProperties}><Pic look={look} size={384} /><span><strong>{i.label}</strong><small>{n > 0 ? <><b>{n}</b> {WAITING[i.href]}</> : i.hint}</small></span></Link>;
+      })}</div>}
+      <div className="lp-rest">{groups.filter((g) => g.group !== DAILY).map((g) => <section key={g.group}><h2>{g.group}</h2>{g.items.map((i) => <Link key={i.href} href={i.href} onClick={close} aria-current={cur(i.href)}><strong>{i.label}</strong><small>{i.hint}</small></Link>)}</section>)}</div>
+      <footer><Link href="/admin/account" onClick={close} aria-current={cur('/admin/account')}>حسابي{name && ` (${name})`}</Link><Link href="/" target="_blank" onClick={close}>شوف الموقع كيفما كيشوفو الزبون</Link></footer>
     </div>
   </>;
 }
 
 type Row = { key: string; look: Look | null; title: string; sub: string; ltr?: boolean; run: () => void };
 /** «قول شنو بغيتي»: a perfume, a perfume and its new price, a customer, a city, an order number or a page. */
-function Command({ nav, onAsk }: { nav: { href: string; label: string }[]; onAsk: (a: Ask) => void }) {
+function Command({ nav, onAsk }: { nav: Item[]; onAsk: (a: Ask) => void }) {
   const staff = useStaffApi(), router = useRouter();
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<{ q: string; list: Hit[] } | null>(null);
@@ -185,7 +194,7 @@ function Command({ nav, onAsk }: { nav: { href: string; label: string }[]; onAsk
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
   const go = (href: string) => () => router.push(href);
-  const pages: Row[] = text.length < 2 ? [] : nav.filter((i) => i.label.toLowerCase().includes(text.toLowerCase())).slice(0, 3).map((i) => ({ key: i.href, look: null, title: i.label, sub: 'صفحة', run: go(i.href) }));
+  const pages: Row[] = text.length < 2 ? [] : nav.filter((i) => `${i.label} ${i.hint} ${i.also}`.toLowerCase().includes(text.toLowerCase())).slice(0, 3).map((i) => ({ key: i.href, look: null, title: i.label, sub: i.hint, run: go(i.href) }));
   const size = (s?: WallSize) => (s ? `${s.priceMinor != null ? dh(s.priceMinor) : 'بلا ثمن'}، ${left(s.stock)}` : '');
   const found: Row[] = (hits?.q === text ? hits.list : []).map((h) => h.type === 'perfume'
     ? priceMinor && h.sku ? { key: 'p' + h.id, look: h.look, title: `رد الثمن ${dh(priceMinor)}`, sub: `${h.title} · دابا ${h.sku.priceMinor != null ? dh(h.sku.priceMinor) : 'بلا ثمن'}`, run: () => onAsk({ perfume: h.id, priceMinor }) }
