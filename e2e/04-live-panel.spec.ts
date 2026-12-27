@@ -15,7 +15,7 @@ test.beforeAll(async () => {
   const { systemActor } = await import('../src/server/core/actor');
   const [web] = await sql`SELECT id FROM branches WHERE kind = 'online' AND active ORDER BY id LIMIT 1`;
   const [s] = await sql`SELECT s.id, s.price_minor, p.name_latin FROM skus s JOIN products p ON p.id = s.product_id WHERE s.kind = 'full' AND s.status = 'active' AND s.track_inventory AND s.price_minor > 0
-    AND p.status = 'published' AND NOT p.is_test_fixture AND (SELECT count(*) FROM products x WHERE x.name_latin ILIKE p.name_latin || '%') = 1 ORDER BY s.id LIMIT 1`;
+    AND p.status = 'published' AND (SELECT count(*) FROM products x WHERE x.name_latin ILIKE p.name_latin || '%') = 1 ORDER BY s.id LIMIT 1`;
   skuId = Number(s.id); perfume = s.name_latin; price = Number(s.price_minor);
   const [zone] = await sql`SELECT city FROM delivery_zones WHERE active ORDER BY id LIMIT 1`;
   await sql.begin((t) => receive(t as any, systemActor(), { skuId, branchId: Number(web.id), qty: 10, unitCostMinor: 100, refType: 'e2e', refId: 'live', locationKind: 'sellable' }));
