@@ -17,7 +17,7 @@ export function Full({ look, label, back, onClose, from, children }: { look: Loo
     if (t) t.scrollIntoView({ block: 'nearest' });
     await ani(box.current, t ? [{ clipPath: 'inset(0)' }, { clipPath: clipOf(t.getBoundingClientRect()) }] : [{}, { opacity: 0 }], { duration: t ? 460 : 220 });
     close.current();
-    (t as HTMLElement | undefined)?.focus?.({ preventScroll: true });
+    ((t?.querySelector('[data-open]') ?? t) as HTMLElement | undefined)?.focus?.({ preventScroll: true });
   }
   useLayoutEffect(() => {
     const t = origin.current?.();

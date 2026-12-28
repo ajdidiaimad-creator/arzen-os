@@ -89,6 +89,31 @@ test('the orders board and the perfume wall work on real data', async ({ page })
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
+  // everything the list offers is on the wall: search, filters, the price and the eye on the photo, and the tools of a perfume (ADR-140)
+  await page.getByLabel('بحث').fill(short);
+  await expect(page.locator('.pf').first()).toContainText(short);
+  const tile = page.locator('.pf', { hasText: short }).first();
+  await tile.locator('.pf-price').click();
+  await tile.getByRole('textbox').fill(String(next));
+  await page.keyboard.press('Enter');
+  await expect.poll(now, { timeout: 12000 }).toBe(next * 100);
+  await tile.locator('.pf-price').click();
+  await tile.getByRole('textbox').fill(String(price / 100));
+  await page.keyboard.press('Enter');
+  await expect.poll(now, { timeout: 12000 }).toBe(price);
+  await tile.getByRole('switch').click();
+  await expect(tile.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+  await page.getByRole('button', { name: 'رجّعها' }).click();
+  await expect(tile.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+  await tile.locator('.pf-open').click();
+  for (const [tool, has] of [['المعلومات', 'الاسم بالعربية'], ['الصور', 'زيد صورة'], ['الأثمنة', 'سجّل الثمن'], ['المخزون', 'المتوفر للبيع'], ['التقسيمات', 'زيد أحجام'], ['النوتات', 'نوتات القمة'], ['العروض', 'عطر النهار'], ['حذف', 'الحذف كيخبي']]) {
+    await page.getByRole('dialog').locator('.bd-tools button', { hasText: tool }).click();
+    await expect(page.getByRole('dialog').locator('.bd-pane')).toContainText(has);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/admin\/catalog$/);
+  await expect(page.getByLabel('بحث')).toHaveValue(short); // the search is still there
+
   // leaving the site at once still sends the change
   await page.goto('/admin/orders');
   await page.locator(`[data-o="${three}"] button`).click();

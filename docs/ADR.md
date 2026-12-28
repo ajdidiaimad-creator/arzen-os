@@ -827,3 +827,10 @@ Owner: «عايز اغير الوان اللوحة بس اعطني اختيار�
 - The styles stay written in cream. `scripts/admin-tones.ts` reads them and writes `src/app/tones.generated.css`: each colour that a back-office or till page uses becomes a variable with one value for each set. The store never loads it. A test fails when a colour was changed and the script was not run again. What is more than a colour (bar, full buttons, dark set) is in `src/app/tone.css`.
 - Red and green keep their meaning in every set. Printing is always dark on white.
 - On phones the top bar no longer blurs what is behind it: the blur made the bar cut off the menus that open under it.
+
+## ADR-140 — The wall does everything the list does
+Owner, with a picture of the catalogue list: add what this one offers to the wall.
+- The wall has the tabs of the catalogue, the search (name, house, code) and the counted filters and houses of the list, with the same rules. On each photo: size, price (press to change), stock and an eye to show or hide.
+- An open perfume has the eight tools of the list. They are the same server panes, routes and permissions; the address holds the perfume and the tool (`?p=…&pane=…`), so links from other pages open the wall.
+- The list stays at `?view=list`.
+- The buttons under each photo of a perfume («خليها الرئيسية», «حيد الصورة») were cut off by the frame; they show now.

@@ -14,12 +14,12 @@ type Size = { id: number; code: string; kind: string; ml: number | null; price: 
 type Row = { id: number; name: string; nameAr: string; status: string; test: boolean; slug: string; brandId: number; brand: string; brandLatin: string; thumb: string | null; decants: number; sizes: Size[] };
 
 const KIND: Record<string, string> = { full: '', mini: 'ميني', official_sample: 'عينة', discovery_box: 'صندوق', bundle: 'باقة', gift_card: 'بطاقة', packaging: 'تغليف', tester: 'تستر' };
-const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F]/g, '').replace(/[أإآ]/g, 'ا');
+export const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F]/g, '').replace(/[أإآ]/g, 'ا');
 const dh = (m: number) => (m / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 type Filter = 'all' | 'shown' | 'hidden' | 'noprice' | 'low';
 
 /** The per-perfume tools, each one opens in the perfume's row. */
-const TOOLS: [string, string, React.ReactNode][] = [
+export const TOOLS: [string, string, React.ReactNode][] = [
   ['info', 'المعلومات', <><rect x="4" y="3.5" width="16" height="17" rx="2.5" /><path className="m" d="M8 8.5h8M8 12h8M8 15.5h5" /></>],
   ['photo', 'الصور', <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle className="m" cx="9" cy="10" r="1.8" /><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17" /></>],
   ['price', 'الأثمنة', <><path d="M3.5 12.5l8-8H20v8.5l-8 8z" /><circle className="m" cx="15.8" cy="8.2" r="1.6" /></>],
@@ -111,11 +111,11 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
       <ul className="cg-list">
         {list.map((r) => (
           <li key={r.id} id={`pf-${r.id}`} className={`cg-row${r.status === 'published' ? '' : ' off'}${open?.id === r.id ? ' open' : ''}`}>
-            <Link href={`/admin/catalog?p=${r.id}`} className="cg-img" aria-label={`تفاصيل ${r.name}`}>
+            <Link href={`/admin/catalog?view=list&p=${r.id}`} className="cg-img" aria-label={`تفاصيل ${r.name}`}>
               {r.thumb ? <img src={r.thumb} alt="" loading="lazy" width={64} height={64} /> : <LuxIcon name="catalog" size={40} />}
             </Link>
             <div className="cg-name">
-              <Link href={`/admin/catalog?p=${r.id}`}><b>{r.name}</b></Link>
+              <Link href={`/admin/catalog?view=list&p=${r.id}`}><b>{r.name}</b></Link>
               <small>{r.brand}{r.test && <span className="pill">TEST</span>}{r.decants > 0 && <> · {r.decants} تقسيمات</>}</small>
             </div>
             <div className="cg-sizes">
@@ -150,7 +150,7 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
               {TOOLS.map(([k, l, ic]) => {
                 const on = open?.id === r.id && open.pane === k;
                 return (
-                  <Link key={k} href={on ? '/admin/catalog?view=list' : `/admin/catalog?p=${r.id}&pane=${k}`} scroll={false} className={`cg-tool${on ? ' on' : ''}${k === 'delete' ? ' danger' : ''}`} aria-current={on ? 'true' : undefined}>
+                  <Link key={k} href={on ? '/admin/catalog?view=list' : `/admin/catalog?view=list&p=${r.id}&pane=${k}`} scroll={false} className={`cg-tool${on ? ' on' : ''}${k === 'delete' ? ' danger' : ''}`} aria-current={on ? 'true' : undefined}>
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ic}</svg>
                     <span>{l}</span>
                   </Link>

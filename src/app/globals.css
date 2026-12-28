@@ -1983,9 +1983,9 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 .cg-panel-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
 .cg-x { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid #EEE6D7; text-decoration: none; font-size: 18px; color: #5A5146; }
 .cg-photos { display: flex; flex-wrap: wrap; gap: 10px; }
-.cg-photos figure { margin: 0; position: relative; width: 110px; height: 110px; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid #EEE6D7; }
-.cg-photos img { width: 100%; height: 100%; object-fit: contain; }
-.cg-photos figcaption { position: absolute; bottom: 6px; inset-inline-start: 6px; font-size: 11px; padding: 2px 7px; border-radius: 8px; background: #1B1815; color: #F4ECD8; }
+.cg-photos figure { margin: 0; position: relative; width: 126px; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid #EEE6D7; }
+.cg-photos img { display: block; width: 100%; height: 126px; object-fit: contain; } .cg-photos figure > .row { padding: 6px; } .cg-photos figure .row > * { width: 100%; } .cg-photos figure .row .row { padding: 0; } .cg-photos .btn { width: 100%; min-height: 34px; padding: 2px 4px; font-size: 12px; white-space: nowrap; }
+.cg-photos figcaption { position: absolute; top: 6px; inset-inline-start: 6px; font-size: 11px; padding: 2px 7px; border-radius: 8px; background: #1B1815; color: #F4ECD8; }
 .cg-h3 { margin: 4px 0 0; font-size: 15px; }
 @media (max-width: 900px) { .cg-tool span { font-size: 11.5px; } .cg-tool { padding: 6px 8px; } .admin .cg-tool.danger { margin-inline-start: 0; } }
 @media (prefers-reduced-motion: reduce) { .cg-panel { animation: none; } }

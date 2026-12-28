@@ -17,8 +17,8 @@ export interface BoardOrder {
   id: number; number: string; stage: 0 | 1 | 2 | 3; status: string; name: string; city: string | null; phone: string | null; ago: string; address: string | null; totalMinor: number;
   pay: string; pickup: boolean; branchId: number; manage: boolean; late: boolean; tracking: string | null; look: Look; lines: BoardLine[];
 }
-export interface WallSize { id: number; label: string; priceMinor: number | null; compareAtMinor: number | null; stock: number; low: number; costMinor: number | null }
-export interface WallPerfume { id: number; name: string; nameAr: string; brand: string; brandLatin: string; status: string; sold: number; day: 'today' | 'tomorrow' | null; look: Look; sizes: WallSize[] }
+export interface WallSize { id: number; label: string; priceMinor: number | null; compareAtMinor: number | null; stock: number; low: number; costMinor: number | null; code: string; active: boolean }
+export interface WallPerfume { id: number; slug: string; name: string; nameAr: string; decants: number; brand: string; brandLatin: string; status: string; sold: number; day: 'today' | 'tomorrow' | null; look: Look; sizes: WallSize[] }
 const DEFAULT: Look = { pic: '/hero-motion/jamaican-tobacco.webp', cut: false, a: '#b8430b' };
 const N = (v: unknown) => Number(v ?? 0);
 
@@ -108,13 +108,14 @@ export async function road(sql: Sql, actor: Actor) {
 export async function wall(sql: Sql, actor: Actor): Promise<WallPerfume[]> {
   requirePerm(actor, 'catalog.view');
   const today = moroccoDay(), next = moroccoDay(new Date(clock.now().getTime() + 86400000));
-  const rows = await sql`SELECT p.id, p.name_latin, p.name_ar, p.status, p.theme->>'accent' AS accent, b.slug AS house, b.name_ar AS brand, b.name_latin AS brand_latin, b.name_latin AS house_latin,
+  const rows = await sql`SELECT p.id, p.slug, p.name_latin, p.name_ar, p.status, p.theme->>'accent' AS accent, b.slug AS house, b.name_ar AS brand, b.name_latin AS brand_latin, b.name_latin AS house_latin,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id ORDER BY pm.sort LIMIT 1) AS thumb,
       (SELECT COALESCE(SUM(ol.qty), 0) FROM order_lines ol JOIN skus s ON s.id = ol.sku_id JOIN orders o ON o.id = ol.order_id
         WHERE s.product_id = p.id AND ol.kind = 'sale' AND o.status NOT IN ('cancelled', 'refused', 'returned') AND NOT o.is_test_fixture AND o.created_at >= ${new Date(clock.now().getTime() - 30 * 86400000)}) AS sold,
+      (SELECT count(*) FROM skus s WHERE s.product_id = p.id AND s.kind = 'decant' AND s.status <> 'archived') AS decants,
       (SELECT array_agg(d.day::text) FROM day_perfumes d WHERE d.product_id = p.id AND d.day IN (${today}::date, ${next}::date)) AS days
     FROM products p JOIN brands b ON b.id = p.brand_id WHERE p.status <> 'archived' AND (NOT p.is_test_fixture OR ${showTestFixtures()}) ORDER BY b.sort NULLS LAST, b.id, p.name_latin`;
-  const skus = await sql`SELECT id, product_id, kind, size_ml, price_minor, compare_at_minor, cost_minor, low_stock_threshold FROM skus
+  const skus = await sql`SELECT id, product_id, code, kind, status, size_ml, price_minor, compare_at_minor, cost_minor, low_stock_threshold FROM skus
     WHERE product_id = ANY(${rows.map((r) => r.id)}) AND status <> 'archived' AND kind <> 'decant' AND (NOT is_test_fixture OR ${showTestFixtures()}) ORDER BY (kind = 'full') DESC, size_ml DESC NULLS LAST, id`;
   const stock = await stockOf(sql, skus.map((s) => N(s.id)));
   const cost = can(actor, 'catalog.cost.view');
@@ -122,10 +123,10 @@ export async function wall(sql: Sql, actor: Actor): Promise<WallPerfume[]> {
   for (const s of skus) {
     const list = by.get(N(s.product_id)) ?? [];
     list.push({ id: N(s.id), label: s.size_ml != null ? `${N(s.size_ml)} مل` : 'القنينة', priceMinor: s.price_minor != null ? N(s.price_minor) : null, compareAtMinor: s.compare_at_minor != null ? N(s.compare_at_minor) : null,
-      stock: stock.get(N(s.id)) ?? 0, low: N(s.low_stock_threshold), costMinor: cost && N(s.cost_minor) > 0 ? N(s.cost_minor) : null });
+      stock: stock.get(N(s.id)) ?? 0, low: N(s.low_stock_threshold), costMinor: cost && N(s.cost_minor) > 0 ? N(s.cost_minor) : null, code: s.code, active: s.status === 'active' });
     by.set(N(s.product_id), list);
   }
-  return rows.map((r) => ({ id: N(r.id), name: shortName(r.name_latin, r.brand_latin), nameAr: r.name_ar, brand: r.brand, brandLatin: r.brand_latin, status: r.status, sold: N(r.sold),
+  return rows.map((r) => ({ id: N(r.id), slug: r.slug, name: shortName(r.name_latin, r.brand_latin), nameAr: r.name_ar, decants: N(r.decants), brand: r.brand, brandLatin: r.brand_latin, status: r.status, sold: N(r.sold),
     day: r.days?.includes(today) ? 'today' as const : r.days?.includes(next) ? 'tomorrow' as const : null, look: lookOf(r as Named), sizes: by.get(N(r.id)) ?? [] }));
 }
 

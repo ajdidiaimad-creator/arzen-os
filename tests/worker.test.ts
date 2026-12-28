@@ -11,7 +11,8 @@ import * as flash from '@/server/flash/service';
 import { runOnce, processOutbox } from '@/server/ops/worker';
 import { resetData, makeBranch, makeUser, makeSku, stock, zone, sql, SYS, placeWeb, deliverOrder } from './helpers';
 
-const DAY = new Date('2026-12-28T10:00:00Z');
+// tomorrow at 10:00: rows take their time from the database, so a fixed day stops working once it has passed
+const DAY = new Date(Math.floor(Date.now() / 86400000 + 1) * 86400000 + 10 * 3600000);
 
 describe('worker', () => {
   let web: any, owner: any, sku: number, cust: any;

@@ -46,6 +46,7 @@ describe('board and wall', () => {
     expect(r.stops.map((s) => s.count)).toEqual([1, 1, 0, 1]);
     const w = await boards.wall(sql(), owner), one = w.find((p) => p.name.includes('Live One'))!;
     expect(one.sizes[0]).toMatchObject({ stock: 19, priceMinor: 30000, costMinor: 10000 }); // one is reserved
+    expect(one).toMatchObject({ slug: expect.any(String), decants: 0 }); expect(one.sizes[0]).toMatchObject({ code: expect.any(String), active: true });
     expect(w.find((p) => p.name.includes('Live Gone'))).toMatchObject({ sold: 1 });
   });
   it('someone from another branch sees no order, phone or cost', async () => {

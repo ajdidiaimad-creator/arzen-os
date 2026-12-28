@@ -20,11 +20,6 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const { actor, sql, csrf } = await requireStaff('catalog.view');
   const sp = await searchParams;
   const tab = sp.p ? 'perfumes' : sp.tab ?? 'perfumes';
-  if (!sp.p && !sp.tab && !sp.view) {
-    const [perfumes, helpers] = await Promise.all([boards.wall(sql, actor), boards.helpers(sql, actor)]);
-    return <Wall perfumes={perfumes} helpers={helpers} tomorrow={moroccoDay(new Date(clock.now().getTime() + 86400000))}
-      can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish') && can(actor, 'catalog.edit'), edit: can(actor, 'catalog.edit'), stock: helpers.branches.length > 0, day: can(actor, 'promotions.manage') }} />;
-  }
   const pane = sp.pane ?? 'info';
   const brands = await sql`SELECT id, name_ar, name_fr, name_latin, slug, published, description_ar, description_fr FROM brands ORDER BY sort, id`;
   const cols = await sql`SELECT c.id, c.name_ar, b.name_latin AS brand FROM collections c JOIN brands b ON b.id = c.brand_id ORDER BY b.sort, c.sort`;
@@ -33,10 +28,18 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const edit = can(actor, 'catalog.edit');
   const product = sp.p ? (await sql`SELECT * FROM products WHERE id = ${Number(sp.p)}`)[0] : null;
   if (tab === 'new' && edit) return <NewPerfume brands={brands.map((b) => ({ id: Number(b.id), name: b.name_ar as string, slug: b.slug as string }))} collections={colOpts} kinds={KINDS} canPublish={can(actor, 'catalog.publish')} />;
+  const tabs = <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'العطور'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'عطر جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />;
+  if (tab === 'perfumes' && sp.view !== 'list') {
+    const [perfumes, helpers] = await Promise.all([boards.wall(sql, actor), boards.helpers(sql, actor)]);
+    const at = product && sp.pane ? sp.pane : null;
+    return <Wall perfumes={perfumes} helpers={helpers} tabs={tabs} tomorrow={moroccoDay(new Date(clock.now().getTime() + 86400000))} open={product ? { id: Number(product.id), pane: at } : null}
+      panel={product && at ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={at} colOpts={colOpts} /> : null}
+      can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish') && can(actor, 'catalog.edit'), edit, stock: helpers.branches.length > 0, day: can(actor, 'promotions.manage') }} />;
+  }
   return (
     <>
-      <div className="bd-bar"><h1>الكتالوج</h1><Link className="btn btn-outline btn-sm" href="/admin/catalog">حيط العطور</Link></div>
-      <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'العطور'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'عطر جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
+      <div className="bd-bar"><h1>الكتالوج</h1>{sp.view === 'list' && <Link className="btn btn-outline btn-sm" href="/admin/catalog">حيط العطور</Link>}</div>
+      {tabs}
       {tab === 'perfumes' && <CatalogGrid rows={await catalog.adminGrid(sql, actor)} can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish'), edit }}
         open={product ? { id: Number(product.id), pane } : null}
         panel={product ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={pane} colOpts={colOpts} /> : null} />}
