@@ -87,7 +87,7 @@ test('owner makes a perfume one question at a time and publishes it', async ({ p
   await expect(page.locator('.cg-row')).toContainText('449');
 });
 
-test('the menu across the top opens one group at a time and leads to every page', async ({ page }) => {
+test('the menu across the top opens one group at a time and leads to every page, and changes the colours', async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/admin');
   await expect(page.locator('.lx-t')).toHaveCount(8);
@@ -97,10 +97,8 @@ test('the menu across the top opens one group at a time and leads to every page'
   await page.locator('.rw-g[open] a', { hasText: 'الطومبولا' }).click();
   await expect(page).toHaveURL(/admin\/tombola/);
   await expect(page.getByRole('heading', { level: 1, name: 'الطومبولا' })).toBeVisible();
-});
 
-test('the colours change at once, stay after a reload and reach the till', async ({ page }) => {
-  await signIn(page, 'owner');
+  // the colours change at once, stay after a reload and reach the till (same sign-in: an account signs in ten times in ten minutes at most)
   await page.goto('/admin');
   await expect(page.locator('[data-tone=emerald]')).toHaveCount(1);
   await page.locator('.rw-tone summary').click();
