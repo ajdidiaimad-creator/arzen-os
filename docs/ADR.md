@@ -812,4 +812,4 @@ Owner: «رجع التصميم لي كان قبل يومين», confirmed on a s
 Owner sent an 18-point checklist for the live store. What it found:
 - Customers sign in with a code sent by SMS or WhatsApp, and neither is connected. Until one is, the account page says that no account is needed and gives order tracking and WhatsApp; the favourites button, the Flash reminder and «sign in to save your taste» are hidden, as the back-in-stock alert already was. All come back by themselves when a sender is connected (`signInReady`).
 - The partner form listed its business types in French on the English page.
-- Three spelling mistakes in the catalogue are corrected by migration `0018_name_typos` (exact text, links unchanged).
+- Three spelling mistakes in the catalogue are corrected by migrations `0018_name_typos` and `0019_description_typos` (exact text, links unchanged).
