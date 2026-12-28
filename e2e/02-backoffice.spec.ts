@@ -60,7 +60,7 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
 test('owner makes a perfume one question at a time and publishes it', async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/admin/catalog');
-  await page.getByRole('link', { name: 'عطر جديد' }).click();
+  await page.getByRole('link', { name: 'زيد عطر' }).click();
   await page.locator('.np-drop input').setInputFiles(['public/hero-motion/balas-rose.webp', 'public/hero-motion/sea-breeze.webp']);
   await expect(page.locator('.np-shots figure')).toHaveCount(2);
   await page.getByRole('button', { name: 'ردها الأولى' }).click(); // sea-breeze first
@@ -81,7 +81,7 @@ test('owner makes a perfume one question at a time and publishes it', async ({ p
   await page.waitForURL(/p=\d+&pane=stock/, { timeout: 20000 });
   await page.goto(page.url().replace('pane=stock', 'pane=photo'));
   await expect(page.locator('.cg-photos figure')).toHaveCount(2);
-  await page.goto('/admin/catalog');
+  await page.goto('/admin/catalog?view=list');
   await page.locator('.cg-search input').fill(name);
   await expect(page.locator('.cg-row')).toHaveCount(1);
   await expect(page.locator('.cg-row')).toContainText('449');

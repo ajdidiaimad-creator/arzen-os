@@ -2,31 +2,39 @@ import Link from 'next/link';
 import { requireStaff } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
 import * as orders from '@/server/orders/service';
+import * as boards from '@/server/backoffice/boards';
 import * as bo from '@/server/backoffice/service';
 import { Act, Btn } from '@/components/admin/Act';
 import { ReturnForm } from '@/components/admin/GoodsForms';
 import { waNumber } from '@/lib/wa';
 import { CHANNEL as CH, NOTE_KIND as NOTE, ORDER_STATUS as ST, PARCEL_STATUS as SHIP, PAYMENT as PAY } from '@/lib/admin-labels';
 import { PackStation } from '@/components/admin/PackStation';
+import { Road } from '@/components/admin/boards/Road';
 import { Table, Section, mad, dt } from '@/components/admin/ui';
 
-export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; channel?: string; id?: string; late?: string }> }) {
+export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; channel?: string; id?: string; late?: string; view?: string }> }) {
   const { actor, sql } = await requireStaff('orders.view');
   const sp = await searchParams;
+  // the menu opens the board; a search, a filter or one order opens the list
+  if (!sp.id && !sp.view && !sp.status && !sp.q && !sp.channel && !sp.late) {
+    const [b, helpers] = await Promise.all([boards.road(sql, actor), boards.helpers(sql, actor)]);
+    return <Road orders={b.orders} stops={b.stops} helpers={helpers} />;
+  }
   const list = await orders.listOrders(sql, actor, { status: sp.status || undefined, late: sp.late === '1', q: sp.q || undefined, channel: sp.channel || undefined, limit: 150 });
   const o = sp.id ? await bo.orderDetail(sql, actor, Number(sp.id)).catch(() => null) : null;
   const manage = can(actor, 'orders.manage');
-  const qs = (extra: Record<string, string>) => '?' + new URLSearchParams({ ...(sp.status ? { status: sp.status } : {}), ...(sp.q ? { q: sp.q } : {}), ...(sp.channel ? { channel: sp.channel } : {}), ...(sp.late ? { late: sp.late } : {}), ...extra }).toString();
+  const qs = (extra: Record<string, string>) => '?' + new URLSearchParams({ view: 'list', ...(sp.status ? { status: sp.status } : {}), ...(sp.q ? { q: sp.q } : {}), ...(sp.channel ? { channel: sp.channel } : {}), ...(sp.late ? { late: sp.late } : {}), ...extra }).toString();
   return (
     <>
-      <h1>الطلبات</h1>
+      <div className="bd-bar"><h1>الطلبات</h1><Link className="btn btn-outline btn-sm" href="/admin/orders">الأعمدة</Link></div>
       <form className="row" style={{ marginBottom: 10 }}>
+        <input type="hidden" name="view" value="list" />
         <input className="input" name="q" defaultValue={sp.q} placeholder="رقم الطلب أو الهاتف" style={{ maxWidth: 260 }} />
         <select className="input" name="status" defaultValue={sp.status ?? ''} style={{ maxWidth: 200 }}><option value="">كل الحالات</option>{Object.entries(ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <select className="input" name="channel" defaultValue={sp.channel ?? ''} style={{ maxWidth: 140 }}><option value="">كل القنوات</option><option value="web">الموقع</option><option value="pos">المتجر</option><option value="b2b">جملة</option></select>
         <button className="btn btn-outline btn-sm">بحث</button>
       </form>
-      {sp.late === '1' && <div className="alert alert-warn" style={{ marginBottom: 10 }}>الطلبات المؤكدة من أكثر من 48 ساعة وما تشحناتش · <Link href="/admin/orders">كل الطلبات</Link></div>}
+      {sp.late === '1' && <div className="alert alert-warn" style={{ marginBottom: 10 }}>الطلبات المؤكدة من أكثر من 48 ساعة وما تشحناتش · <Link href="/admin/orders?view=list">كل الطلبات</Link></div>}
       <div className={o ? 'two-col ord-open' : ''}>
         <Section title={`${list.length} طلب`}>
           <Table rows={list as any[]} cols={[

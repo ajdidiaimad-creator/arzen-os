@@ -813,3 +813,10 @@ Owner sent an 18-point checklist for the live store. What it found:
 - Customers sign in with a code sent by SMS or WhatsApp, and neither is connected. Until one is, the account page says that no account is needed and gives order tracking and WhatsApp; the favourites button, the Flash reminder and «sign in to save your taste» are hidden, as the back-in-stock alert already was. All come back by themselves when a sender is connected (`signInReady`).
 - The partner form listed its business types in French on the English page.
 - Three spelling mistakes in the catalogue are corrected by migrations `0018_name_typos` and `0019_description_typos` (exact text, links unchanged).
+
+## ADR-138 — The orders board and the perfume wall, in the look of the back office
+Owner: «حافظ على نفس لوحة التحكم غير بس هدول», with the two pages of ADR-132 on screenshots, then «لازم يكون متناسق مع تصميم لوحة التحكم». The panel of ADR-136 stays as it is; only these two pages come back, in its colours, type, cards and buttons (`src/app/boards.css`).
+- `/admin/orders` opens on four columns (new, confirmed, on the way, delivered in the last 14 days). An order moves by its button or by dragging its photo. «خرّج الطلب» asks for each perfume to be checked and for the tracking number, then runs confirm, pick, pack and ship; a gift that joins while packing must be checked too. A search, a filter or one order still opens the list (`?view=list`).
+- `/admin/catalog` opens on the photo wall: best sellers, running out or price, and one house. A perfume opens over the page with its price, stock, visibility and «عطر الغد». The rows and every other tool are at `?view=list` and the tabs, as before.
+- Quick changes wait five seconds with «رجّعها» (`Desk`, around every page so a change is not lost by going to another one). Leaving the site or the tab sends the waiting one at once.
+- `src/server/backoffice/boards.ts` only reads. Every change uses the existing routes, permissions and audit. The live photo page, the pile of jobs and the command box of ADR-132 stay removed.

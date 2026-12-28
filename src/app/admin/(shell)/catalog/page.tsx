@@ -2,21 +2,29 @@ import Link from 'next/link';
 import { requireStaff } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
 import * as catalog from '@/server/catalog/service';
+import { clock, moroccoDay } from '@/server/core/clock';
 import { getConfig } from '@/server/core/config';
 import * as inv from '@/server/inventory/service';
+import * as boards from '@/server/backoffice/boards';
 import * as bo from '@/server/backoffice/service';
 import * as scent from '@/server/scent/service';
 import { Act, Btn } from '@/components/admin/Act';
 import { NewPerfume } from '@/components/admin/NewPerfume';
 import { Upload } from '@/components/admin/Upload';
+import { Wall } from '@/components/admin/boards/Wall';
 import { CatalogGrid } from '@/components/admin/CatalogGrid';
 import { Table, Section, Tabs, mad, dt } from '@/components/admin/ui';
 
 const KINDS: [string, string][] = [['full', 'قارورة كاملة'], ['decant', 'مقسّم'], ['official_sample', 'عينة رسمية'], ['mini', 'ميني'], ['discovery_box', 'صندوق اكتشاف'], ['bundle', 'باقة'], ['gift_card', 'بطاقة هدية'], ['packaging', 'تغليف'], ['tester', 'تستر']];
-export default async function Catalog({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; p?: string; pane?: string }> }) {
+export default async function Catalog({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; p?: string; pane?: string; view?: string }> }) {
   const { actor, sql, csrf } = await requireStaff('catalog.view');
   const sp = await searchParams;
   const tab = sp.p ? 'perfumes' : sp.tab ?? 'perfumes';
+  if (!sp.p && !sp.tab && !sp.view) {
+    const [perfumes, helpers] = await Promise.all([boards.wall(sql, actor), boards.helpers(sql, actor)]);
+    return <Wall perfumes={perfumes} helpers={helpers} tomorrow={moroccoDay(new Date(clock.now().getTime() + 86400000))}
+      can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish') && can(actor, 'catalog.edit'), edit: can(actor, 'catalog.edit'), stock: helpers.branches.length > 0, day: can(actor, 'promotions.manage') }} />;
+  }
   const pane = sp.pane ?? 'info';
   const brands = await sql`SELECT id, name_ar, name_fr, name_latin, slug, published, description_ar, description_fr FROM brands ORDER BY sort, id`;
   const cols = await sql`SELECT c.id, c.name_ar, b.name_latin AS brand FROM collections c JOIN brands b ON b.id = c.brand_id ORDER BY b.sort, c.sort`;
@@ -27,7 +35,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   if (tab === 'new' && edit) return <NewPerfume brands={brands.map((b) => ({ id: Number(b.id), name: b.name_ar as string, slug: b.slug as string }))} collections={colOpts} kinds={KINDS} canPublish={can(actor, 'catalog.publish')} />;
   return (
     <>
-      <h1>الكتالوج</h1>
+      <div className="bd-bar"><h1>الكتالوج</h1><Link className="btn btn-outline btn-sm" href="/admin/catalog">حيط العطور</Link></div>
       <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'العطور'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'عطر جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />
       {tab === 'perfumes' && <CatalogGrid rows={await catalog.adminGrid(sql, actor)} can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish'), edit }}
         open={product ? { id: Number(product.id), pane } : null}

@@ -12,7 +12,7 @@ import type { Pulse } from '@/server/backoffice/pulse';
 
 type Tile = { href: string; icon: string; label: string; go?: string; k?: keyof Pulse; hint?: string; warn?: boolean };
 const TILES: Tile[] = [
-  { href: '/admin/orders', go: '/admin/orders?status=awaiting_confirmation', icon: 'orders', label: 'الطلبات', k: 'ordersNew', hint: 'تنتظر التأكيد' },
+  { href: '/admin/orders', icon: 'orders', label: 'الطلبات', k: 'ordersNew', hint: 'تنتظر التأكيد' },
   { href: '/admin/shipping', icon: 'shipping', label: 'الشحن', k: 'toShip', hint: 'جاهزة للشحن' },
   { href: '/admin/support', icon: 'support', label: 'خدمة العملاء', k: 'tickets', hint: 'رسائل تنتظر' },
   { href: '/admin/inventory', go: '/admin/inventory?low=1', icon: 'inventory', label: 'المخزون', k: 'lowStock', hint: 'قرب تسالي', warn: true },
