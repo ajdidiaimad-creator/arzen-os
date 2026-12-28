@@ -807,3 +807,9 @@ Owner: «رجع التصميم لي كان قبل يومين», confirmed on a s
 - Removed: the live panel (road, wall, cards, command box), its read-only server module and `/admin/numbers` (the figures are on the home page), and the photo till with its notes and coins.
 - Kept, in this look (`admin.css`): the new-perfume form with pictures (ADR-133), the store editor (ADR-130), the tombola page (ADR-135), colour and picture fields, and every server rule added since (a tracking number is used once, receiving stock checks the permission of the branch, a perfume name is unique in its house).
 - The packing list has a button on each line, for a store without a scanner. A tombola gift is a line like the others and must be put in the box before packing.
+
+## ADR-137 — Nothing on the store that cannot answer yet
+Owner sent an 18-point checklist for the live store. What it found:
+- Customers sign in with a code sent by SMS or WhatsApp, and neither is connected. Until one is, the account page says that no account is needed and gives order tracking and WhatsApp; the favourites button, the Flash reminder and «sign in to save your taste» are hidden, as the back-in-stock alert already was. All come back by themselves when a sender is connected (`signInReady`).
+- The partner form listed its business types in French on the English page.
+- Three spelling mistakes in the catalogue are corrected by migration `0018_name_typos` (exact text, links unchanged).

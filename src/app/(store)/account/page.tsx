@@ -12,14 +12,30 @@ import { ReviewForms } from '@/components/ReviewForms';
 import { money, t } from '@/lib/i18n';
 import { OtpLogin, ConsentToggles, LogoutButton, DataRequests } from '@/components/AccountClient';
 import { statusLabel } from '@/components/OrderView';
+import { WhatsAppLink } from '@/components/WhatsApp';
+import { getConfig } from '@/server/core/config';
 
 const loyaltyTiers = { silver: 'Silver', gold: 'Gold', vip: 'VIP' };
 export async function generateMetadata() { return metaFor('account'); }
+/** Until codes can be sent by SMS or WhatsApp there is no account to open: say what works today instead of a form that cannot answer. */
+async function NoSignIn({ lang }: { lang: 'ar' | 'fr' | 'en' }) {
+  const { contact } = await getConfig(getSql(), 'store');
+  const L = (a: string, f: string, e: string) => (lang === 'ar' ? a : lang === 'fr' ? f : e);
+  return <div className="panel stack">
+    <p style={{ margin: 0 }}>{L('ما خاصكش حساب باش تطلب من ARZEN. تبع الطلب ديالك برقم الطلب ورقم الهاتف.', 'Pas besoin de compte pour commander chez ARZEN. Suivez votre commande avec son numéro et votre téléphone.', 'You do not need an account to order from ARZEN. Follow your order with its number and your phone.')}</p>
+    <Link href="/track" className="btn btn-gold">{t(lang).trackOrder}</Link>
+    <Link href="/shop" className="btn btn-outline">{t(lang).continueShopping}</Link>
+    <WhatsAppLink number={contact?.whatsapp} lang={lang} />
+  </div>;
+}
+
 export default async function Account() {
   const lang = await getLang();
   const d = t(lang);
   const ctx = await customerContext();
-  if (!ctx.signedIn) return <div className="container page" style={{ maxWidth: 480 }}><h1>{d.login}</h1><OtpLogin lang={lang} devVisible={(process.env.APP_ENV ?? 'development') !== 'production'} /></div>;
+  const devVisible = (process.env.APP_ENV ?? 'development') !== 'production';
+  if (!ctx.signedIn) return <div className="container page stack" style={{ maxWidth: 480 }}><h1>{d.account}</h1>
+    {devVisible || await customers.signInReady(getSql()) ? <OtpLogin lang={lang} devVisible={devVisible} /> : <NoSignIn lang={lang} />}</div>;
   const sql = getSql();
   const id = ctx.actor.customerId!;
   const [c] = await sql`SELECT name, phone_e164, referral_code, tier, tier_expires_at, loyalty_token FROM customers WHERE id = ${id}`;

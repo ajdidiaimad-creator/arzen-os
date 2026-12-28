@@ -3957,3 +3957,5 @@ html[dir=ltr] .hg h2{font-family:inherit;font-weight:800}
 .cf-sub { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 0; } .cf-sub > legend { font-weight: 700; padding-inline: 6px; }
 /* back office on a phone: the opened order comes before the list, not under it */
 @media (max-width: 899px) { .ord-open { display: flex; flex-direction: column; } .ord-open > :last-child { order: -1; min-width: 0; } .ord-open > * { width: 100%; } }
+/* pages of text (contact, delivery, returns…): the section's own padding took away the side margin, so the box touched the edges of a phone */
+.container.section:has(> .panel) { padding-inline: 20px; }

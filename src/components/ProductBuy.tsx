@@ -9,7 +9,7 @@ import { withLang } from '@/lib/seo';
 import Link from './LLink';
 
 type Sku = { id: number; code: string; kind: string; sizeMl: number | null; priceMinor: number; compareAtMinor: number | null; dayPriceMinor?: number | null; available: number };
-export function ProductBuy({ skus, labels, lang, signedIn, productId, canAlert = true }: { /** can this customer really ask for the back-in-stock alert? */ canAlert?: boolean; skus: Sku[]; lang: 'ar' | 'fr' | 'en'; signedIn: boolean; productId: number;
+export function ProductBuy({ skus, labels, lang, signedIn, productId, canAlert = true }: { /** can this customer sign in? The back-in-stock alert and the favourites need an account */ canAlert?: boolean; skus: Sku[]; lang: 'ar' | 'fr' | 'en'; signedIn: boolean; productId: number;
   labels: { size: string; add: string; added: string; out: string; notify: string; fav: string; inStock: string; login: string } }) {
   useEffect(() => { track('product_view', { productId }); }, [productId]);
   const [sel, setSel] = useState(skus.find((s) => s.available > 0) ?? skus[0]);
@@ -38,7 +38,7 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId, canAlert =
         {sel.available > 0
           ? <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { const c = await api('GET', 'cart'); const q = c?.items?.find((i: any) => i.skuId === sel.id)?.qty ?? 0; await api('POST', 'cart/line', { skuId: sel.id, qty: q + 1 }); track('add_to_cart', { skuId: sel.id }); }, labels.added, true)}><CartIcon /> {labels.add}</button>
           : canAlert && <button className="btn btn-outline" disabled={busy} onClick={() => run(() => api('POST', 'stock-alert', { skuId: sel.id, channel: 'whatsapp' }), '✓')}>{labels.notify}</button>}
-        <button className="btn btn-ghost" disabled={busy} onClick={() => run(() => api('POST', 'favorites/toggle', { productId }), '✓')} aria-label={labels.fav}><span aria-hidden className="fav-i">♡</span> <span className="fav-t">{labels.fav}</span></button>
+        {canAlert && <button className="btn btn-ghost" disabled={busy} onClick={() => run(() => api('POST', 'favorites/toggle', { productId }), '✓')} aria-label={labels.fav}><span aria-hidden className="fav-i">♡</span> <span className="fav-t">{labels.fav}</span></button>}
       </div>
       <div aria-live="polite">{msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-error'}`}>{msg.text}{msg.cart && <> <Link href="/cart" className="to-cart">{lang === 'ar' ? 'شوف السلة وكمّل الطلب' : lang === 'en' ? 'View cart and check out' : 'Voir le panier et commander'}</Link></>}{!msg.ok && msg.text === labels.login && <> — <a href={withLang('/account', lang)} style={{ textDecoration: 'underline' }}>{lang === 'ar' ? 'حسابي' : lang === 'en' ? 'My account' : 'Mon compte'}</a></>}</div>}</div>
     </div>

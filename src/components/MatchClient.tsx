@@ -17,7 +17,7 @@ const LBL: Record<string, { ar: string; fr: string }> = {
 /** server texts come as { ar, fr } (sometimes en): English readers get en, else the French label through the table */
 const pickText = (x: any, lang: Lang) => (x ? x[lang] ?? (lang === 'en' ? tr(lang, x.fr) : undefined) ?? x.fr ?? x.ar : x);
 
-export function MatchClient({ lang, options, signedIn, initial }: { lang: Lang; options: { families: string[]; occasions: string[]; minPriceMinor: number | null; maxPriceMinor: number | null }; signedIn: boolean; initial?: Answers | null }) {
+export function MatchClient({ lang, options, signedIn, canSignIn, initial }: { lang: Lang; options: { families: string[]; occasions: string[]; minPriceMinor: number | null; maxPriceMinor: number | null }; signedIn: boolean; /** false hides the invitation to sign in while customers have no way to */ canSignIn: boolean; initial?: Answers | null }) {
   const d = t(lang);
   const ar = lang === 'ar';
   const L = (k: string) => (lang === 'ar' ? LBL[k]?.ar : tr(lang, LBL[k]?.fr)) ?? k;
@@ -79,7 +79,7 @@ export function MatchClient({ lang, options, signedIn, initial }: { lang: Lang; 
       <div className="row">
         <button type="button" className="btn btn-outline btn-sm" disabled={cmp.length < 2} onClick={doCompare}>{ar ? `قارن (${cmp.length})` : (lang === 'en' ? `Compare (${cmp.length})` : `Comparer (${cmp.length})`)}</button>
         <Link href="/discovery" className="btn btn-ghost btn-sm">{ar ? 'جرّبها في صندوق الاكتشاف' : (lang === 'en' ? 'Try in a discovery box' : 'Essayer en coffret découverte')}</Link>
-        {signedIn ? <button type="button" className="btn btn-ghost btn-sm" onClick={saveTaste}>{ar ? 'احفظ ذوقي في حسابي' : (lang === 'en' ? 'Save my taste' : 'Enregistrer mon goût')}</button> : <Link href="/account" className="btn btn-ghost btn-sm">{ar ? 'سجّل الدخول لحفظ ذوقك' : (lang === 'en' ? 'Sign in to save' : 'Connectez-vous pour enregistrer')}</Link>}
+        {signedIn ? <button type="button" className="btn btn-ghost btn-sm" onClick={saveTaste}>{ar ? 'احفظ ذوقي في حسابي' : (lang === 'en' ? 'Save my taste' : 'Enregistrer mon goût')}</button> : canSignIn && <Link href="/account" className="btn btn-ghost btn-sm">{ar ? 'سجّل الدخول لحفظ ذوقك' : (lang === 'en' ? 'Sign in to save' : 'Connectez-vous pour enregistrer')}</Link>}
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setRes(null); setStep(0); setCmp([]); setCmpData(null); }}>{ar ? 'غيّر الإجابات' : (lang === 'en' ? 'Edit my answers' : 'Modifier mes réponses')}</button>
       </div>
       {saved && <div className="alert alert-ok" role="status">{saved}</div>}

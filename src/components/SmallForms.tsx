@@ -17,7 +17,7 @@ export function UnsubscribeButton({ lang, token }: { lang: Lang; token: string }
   );
 }
 
-const TYPES = [['salon', 'صالون', 'Salon'], ['boutique', 'محل', 'Boutique'], ['beauty', 'تجميل', 'Institut de beauté'], ['influencer', 'مؤثر', 'Influenceur'], ['sales_rep', 'مندوب مبيعات', 'Commercial'], ['distributor', 'موزع', 'Distributeur'], ['wholesale', 'جملة', 'Grossiste']] as const;
+const TYPES = [['salon', 'صالون', 'Salon', 'Salon'], ['boutique', 'محل', 'Boutique', 'Shop'], ['beauty', 'تجميل', 'Institut de beauté', 'Beauty salon'], ['influencer', 'مؤثر', 'Influenceur', 'Influencer'], ['sales_rep', 'مندوب مبيعات', 'Commercial', 'Sales representative'], ['distributor', 'موزع', 'Distributeur', 'Distributor'], ['wholesale', 'جملة', 'Grossiste', 'Wholesaler']] as const;
 export function PartnerApplyForm({ lang, defaultType }: { lang: Lang; defaultType?: string }) {
   const ar = lang === 'ar';
   const d = t(lang);
@@ -30,14 +30,14 @@ export function PartnerApplyForm({ lang, defaultType }: { lang: Lang; defaultTyp
     try {
       await api('POST', 'partners/apply', { name: f.get('name'), type: f.get('type'), city: f.get('city') || undefined, phone: f.get('phone'), email: f.get('email') || undefined, message: f.get('message') || undefined });
       setDone(true);
-    } catch (x: any) { setErr(x.details?.map?.((i: any) => i.path).join(', ') ? `${x.message}: ${x.details.map((i: any) => i.path).join(', ')}` : x.message); }
+    } catch (x: any) { setErr(x.details?.map?.((i: any) => `${({ name: d.name, phone: d.phone, city: d.city, email: d.email } as Record<string, string>)[i.path] ?? ''}: ${i.message}`.replace(/^: /, '')).join(' · ') || x.message); }
     setBusy(false);
   }
   if (done) return <div className="alert alert-ok" role="status">{ar ? 'توصلنا بطلبك. سيتواصل معك فريق ARZEN بعد مراجعته.' : (lang === 'en' ? 'Request received. The ARZEN team will contact you after review.' : 'Demande reçue. L’équipe ARZEN vous contactera après étude.')}</div>;
   return (
     <form className="panel stack" onSubmit={submit} style={{ maxWidth: 620 }}>
       <label className="field">{d.name}<input className="input" name="name" required minLength={2} maxLength={120} /></label>
-      <label className="field">{ar ? 'نوع النشاط' : (lang === 'en' ? 'Type of business' : "Type d'activité")}<select className="input" name="type" required defaultValue={defaultType}>{TYPES.map(([k, a, f]) => <option key={k} value={k}>{ar ? a : f}</option>)}</select></label>
+      <label className="field">{ar ? 'نوع النشاط' : (lang === 'en' ? 'Type of business' : "Type d'activité")}<select className="input" name="type" required defaultValue={defaultType}>{TYPES.map(([k, a, f, e]) => <option key={k} value={k}>{ar ? a : lang === 'en' ? e : f}</option>)}</select></label>
       <label className="field">{d.city}<input className="input" name="city" maxLength={60} /></label>
       <label className="field">{d.phone}<input className="input" name="phone" required inputMode="tel" dir="ltr" /></label>
       <label className="field">{d.email}<input className="input" name="email" type="email" dir="ltr" /></label>

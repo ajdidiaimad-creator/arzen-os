@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { api } from './api';
-export function FlashExtras({ lang, tomorrow }: { lang: 'ar' | 'fr' | 'en'; tomorrow: any }) {
+export function FlashExtras({ lang, tomorrow, canSubscribe }: { lang: 'ar' | 'fr' | 'en'; tomorrow: any; /** the reminder needs an account, so it shows only when customers can sign in */ canSubscribe: boolean }) {
   const [msg, setMsg] = useState('');
   const ar = lang === 'ar';
   return (
@@ -17,9 +17,9 @@ export function FlashExtras({ lang, tomorrow }: { lang: 'ar' | 'fr' | 'en'; tomo
           </div>
         </div>
       )}
-      <button className="btn btn-outline" onClick={async () => { try { await api('POST', 'flash/subscribe', {}); setMsg(ar ? 'سنذكّرك بعروض Flash (حسب موافقتك على القناة)' : (lang === 'en' ? 'We will let you know' : 'Vous serez prévenu(e)')); } catch (e: any) { setMsg(e.status === 401 ? (ar ? 'سجّل الدخول برقم هاتفك أولًا من صفحة الحساب' : (lang === 'en' ? 'Sign in from your account' : 'Connectez-vous depuis votre compte')) : e.message); } }}>
+      {canSubscribe && <button className="btn btn-outline" onClick={async () => { try { await api('POST', 'flash/subscribe', {}); setMsg(ar ? 'سنذكّرك بعروض Flash (حسب موافقتك على القناة)' : (lang === 'en' ? 'We will let you know' : 'Vous serez prévenu(e)')); } catch (e: any) { setMsg(e.status === 401 ? (ar ? 'سجّل الدخول برقم هاتفك أولًا من صفحة الحساب' : (lang === 'en' ? 'Sign in from your account' : 'Connectez-vous depuis votre compte')) : e.message); } }}>
         {ar ? 'ذكّرني بعروض Flash' : (lang === 'en' ? 'Remind me of Flash offers' : 'Me rappeler les offres Flash')}
-      </button>
+      </button>}
       <div aria-live="polite">{msg && <div className="alert">{msg}</div>}</div>
     </div>
   );
