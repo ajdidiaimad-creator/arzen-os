@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { requireStaff } from '@/server/http/admin';
 import { can } from '@/server/core/actor';
 import * as orders from '@/server/orders/service';
-import * as live from '@/server/backoffice/live';
-import { Road } from '@/components/admin/live/Road';
 import * as bo from '@/server/backoffice/service';
 import { Act, Btn } from '@/components/admin/Act';
 import { ReturnForm } from '@/components/admin/GoodsForms';
@@ -12,40 +10,32 @@ import { CHANNEL as CH, NOTE_KIND as NOTE, ORDER_STATUS as ST, PARCEL_STATUS as 
 import { PackStation } from '@/components/admin/PackStation';
 import { Table, Section, mad, dt } from '@/components/admin/ui';
 
-export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; channel?: string; id?: string; late?: string; view?: string }> }) {
+export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; channel?: string; id?: string; late?: string }> }) {
   const { actor, sql } = await requireStaff('orders.view');
   const sp = await searchParams;
-  // the road is the page (ADR-132); a search, a filter or «القائمة» opens the full list, and an order opens by itself
-  const asList = !!(sp.view || sp.q || sp.status || sp.channel || sp.late);
-  if (!asList && !sp.id) {
-    const [r, helpers] = await Promise.all([live.road(sql, actor), live.helpers(sql, actor)]);
-    return <Road orders={r.orders} stops={r.stops} helpers={helpers} />;
-  }
-  const list = !asList ? [] : await orders.listOrders(sql, actor, { status: sp.status || undefined, late: sp.late === '1', q: sp.q || undefined, channel: sp.channel || undefined, limit: 150 });
+  const list = await orders.listOrders(sql, actor, { status: sp.status || undefined, late: sp.late === '1', q: sp.q || undefined, channel: sp.channel || undefined, limit: 150 });
   const o = sp.id ? await bo.orderDetail(sql, actor, Number(sp.id)).catch(() => null) : null;
   const manage = can(actor, 'orders.manage');
-  const qs = (extra: Record<string, string>) => '?' + new URLSearchParams({ ...(asList ? { view: 'list' } : {}), ...(sp.status ? { status: sp.status } : {}), ...(sp.q ? { q: sp.q } : {}), ...(sp.channel ? { channel: sp.channel } : {}), ...(sp.late ? { late: sp.late } : {}), ...extra }).toString();
+  const qs = (extra: Record<string, string>) => '?' + new URLSearchParams({ ...(sp.status ? { status: sp.status } : {}), ...(sp.q ? { q: sp.q } : {}), ...(sp.channel ? { channel: sp.channel } : {}), ...(sp.late ? { late: sp.late } : {}), ...extra }).toString();
   return (
     <>
-      <h1>{asList || !o ? 'الطلبات' : `طلب ${o.contact.name ?? o.number}`}</h1>
-      <p style={{ margin: '0 0 14px' }}><Link href="/admin/orders">رجع للطريق</Link></p>
-      {asList && <form className="row" style={{ marginBottom: 10 }}>
-        <input type="hidden" name="view" value="list" /><input className="input" name="q" defaultValue={sp.q} placeholder="رقم الطلب أو الهاتف" style={{ maxWidth: 260 }} />
+      <h1>الطلبات</h1>
+      <form className="row" style={{ marginBottom: 10 }}>
+        <input className="input" name="q" defaultValue={sp.q} placeholder="رقم الطلب أو الهاتف" style={{ maxWidth: 260 }} />
         <select className="input" name="status" defaultValue={sp.status ?? ''} style={{ maxWidth: 200 }}><option value="">كل الحالات</option>{Object.entries(ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <select className="input" name="channel" defaultValue={sp.channel ?? ''} style={{ maxWidth: 140 }}><option value="">كل القنوات</option><option value="web">الموقع</option><option value="pos">المتجر</option><option value="b2b">جملة</option></select>
         <button className="btn btn-outline btn-sm">بحث</button>
-      </form>}
-      {!asList && !o && <div className="alert alert-warn">ما لقيناش هاد الطلب.</div>}
+      </form>
       {sp.late === '1' && <div className="alert alert-warn" style={{ marginBottom: 10 }}>الطلبات المؤكدة من أكثر من 48 ساعة وما تشحناتش · <Link href="/admin/orders">كل الطلبات</Link></div>}
-      <div className={o && asList ? 'two-col ord-open' : ''}>
-        {asList && <Section title={`${list.length} طلب`}>
+      <div className={o ? 'two-col ord-open' : ''}>
+        <Section title={`${list.length} طلب`}>
           <Table rows={list as any[]} cols={[
             ['الرقم', (r) => <Link href={qs({ id: String(r.id) })}><b>{r.number}</b></Link>], ['الحالة', (r) => <span className="status">{ST[r.status] ?? r.status}</span>],
             ['العميل', (r) => r.name ?? '—'], ['المدينة', (r) => r.city ?? '—'], ['القناة', (r) => CH[r.channel] ?? r.channel], ['المجموع', (r) => mad(r.total_minor)], ['التاريخ', (r) => dt(r.created_at)],
           ]} />
-        </Section>}
+        </Section>
         {o && <div className="stack">
-          <Section title={`طلب ${o.number}`} actions={asList && <Link href={qs({})} className="btn btn-ghost btn-sm">إغلاق</Link>}>
+          <Section title={`طلب ${o.number}`} actions={<Link href={qs({})} className="btn btn-ghost btn-sm">إغلاق</Link>}>
             <div className="row"><span className="status">{ST[o.status] ?? o.status}</span><span className="muted">{CH[o.channel] ?? o.channel} · {o.branch} · {PAY[o.paymentMethod] ?? o.paymentMethod} · {dt(o.createdAt)}</span></div>
             <div><b>{o.contact.name}</b> · {o.contact.full && o.contact.phone ? <a href={`tel:${o.contact.phone}`} dir="ltr">{o.contact.phone}</a> : <span dir="ltr">{o.contact.phone}</span>}{o.address && <> · {o.address.city} — {o.address.district ?? ''} {o.address.line1}</>}</div>
             {o.address?.instructions && <div className="alert">ملاحظة الزبون للتوصيل: <b>{o.address.instructions}</b></div>}

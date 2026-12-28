@@ -16,7 +16,7 @@ export default async function Site({ searchParams }: { searchParams: Promise<{ t
   const tab = sp.slug ? 'page' : sp.article ? 'article' : sp.tab ?? 'pages';
   return (
     <>
-      <h1>الصفحات والألوان</h1>
+      <h1>الصفحات والمظهر</h1>
       <Tabs base="/admin/site" current={tab} tabs={[['pages', 'الصفحات'], ['theme', 'المظهر'], ['articles', 'المقالات'], ['stories', 'القصص'], ['media', 'مكتبة الصور'], ['redirects', 'التحويلات'], ['store', 'بيانات المتجر'], ...(sp.slug ? [['page', `تحرير: ${sp.slug}`] as [string, string]] : [])]} />
       {tab === 'pages' && <Pages sql={sql} />}
       {tab === 'page' && sp.slug && <PageEdit actor={actor} sql={sql} slug={sp.slug} />}

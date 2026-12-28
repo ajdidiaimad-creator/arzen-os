@@ -1,5 +1,5 @@
 'use client';
-/** Packing station (R09.04): scan each barcode; the order can only be packed when every line is scanned the right number of times. */
+/** Packing station (R09.04): scan each barcode, or press the line when there is no scanner; the order can only be packed when every line is scanned the right number of times. */
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStaffApi } from './Act';
@@ -36,7 +36,7 @@ export function PackStation({ orderId, lines }: { orderId: number; lines: { skuI
         <input className="input" style={{ flex: 1 }} autoFocus value={scan} onChange={(e) => setScan(e.target.value)} placeholder="امسح الباركود أو اكتب رمز SKU" aria-label="مسح الباركود" dir="ltr" />
         <button className="btn btn-outline btn-sm">تحقق</button>
       </form>
-      <ul style={{ margin: 0, paddingInlineStart: 18 }}>{[...need].map(([k, v]) => { const l = lines.find((x) => x.skuId === k)!; return <li key={k} style={{ color: (got[k] ?? 0) === v ? 'var(--success)' : undefined }}>{l.name} — {got[k] ?? 0}/{v}</li>; })}</ul>
+      <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none', gap: 6 }}>{[...need].map(([k, v]) => { const l = lines.find((x) => x.skuId === k)!; return <li key={k} className="row between" style={{ color: (got[k] ?? 0) === v ? 'var(--success)' : undefined }}><span>{l.name} — {got[k] ?? 0}/{v}</span>{(got[k] ?? 0) < v && <button type="button" className="btn btn-outline btn-sm" aria-label={`حطيتو فالعلبة: ${l.name}`} onClick={() => onScan(l.code)}>حطيتو فالعلبة</button>}</li>; })}</ul>
       {msg && <div className={`alert ${msg.ok ? 'alert-ok' : 'alert-error'}`} role="status">{msg.t}</div>}
       <label className="check"><input type="checkbox" checked={qc} onChange={(e) => setQc(e.target.checked)} /> فحص الجودة: العبوة سليمة، الختم، البطاقة والهدية</label>
       <button type="button" className="btn btn-gold btn-sm" disabled={!complete || !qc || busy} onClick={pack}>تم التغليف</button>

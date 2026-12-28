@@ -16,7 +16,7 @@ export default async function Partners({ searchParams }: { searchParams: Promise
   const tab = sp.id ? 'detail' : sp.tab ?? 'list';
   return (
     <>
-      <h1>الشركاء والمؤثرين</h1>
+      <h1>الشركاء</h1>
       <Tabs base="/admin/partners" current={tab} tabs={[['list', 'الشركاء'], ['payouts', 'طلبات الدفع'], ['requests', 'طلبات المواد'], ['rules', 'القواعد'], ...(sp.id ? [['detail', 'ملف الشريك'] as [string, string]] : [])]} />
       {tab === 'list' && <List actor={actor} sql={sql} />}
       {tab === 'detail' && sp.id && <Detail actor={actor} sql={sql} id={Number(sp.id)} />}

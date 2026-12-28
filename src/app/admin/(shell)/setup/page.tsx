@@ -46,7 +46,7 @@ export default async function Setup() {
   const pct = Math.round((100 * req.filter((s) => s.done).length) / req.length);
   return (
     <>
-      <h1>شنو ناقص فالمتجر</h1>
+      <h1>معالج الإعداد</h1>
       <div className="kpis"><div className="kpi"><div className="l">جاهزية الإطلاق (الخطوات الإلزامية)</div><div className="v">{pct}%</div></div><div className="kpi"><div className="l">البيئة</div><div className="v" style={{ fontSize: 18 }}>{process.env.APP_ENV ?? 'development'}</div><div className="muted">النشر للإنتاج يتم فقط بعد موافقتك</div></div></div>
       <section className="panel">
         <ol className="stack" style={{ gap: 10, paddingInlineStart: 18 }}>

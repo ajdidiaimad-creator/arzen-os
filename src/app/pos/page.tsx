@@ -1,7 +1,5 @@
 import { requireStaff } from '@/server/http/admin';
 import { PosApp } from '@/components/pos/PosApp';
-import { alexandria } from '@/app/alexandria';
-import '@/app/pos.css';
 
 export const metadata = { title: 'ARZEN POS', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -18,7 +16,7 @@ export default async function Pos() {
   const brands = await sql`SELECT b.slug, b.name_ar, b.name_latin, m.storage_key AS logo FROM brands b LEFT JOIN media m ON m.id = b.logo_media_id
     WHERE b.published AND EXISTS (SELECT 1 FROM products p JOIN skus s ON s.product_id = p.id WHERE p.brand_id = b.id AND p.status = 'published' AND s.status = 'active' AND s.channel_pos) ORDER BY b.sort, b.id`;
   return (
-    <div dir="rtl" className={`till ${alexandria.variable}`}>
+    <div dir="rtl">
       <PosApp csrf={csrf} me={actor.name ?? ''} brands={brands.map((b: any) => ({ slug: b.slug, nameAr: b.name_ar, nameLatin: b.name_latin, logo: b.logo ? '/media/' + String(b.logo).replace(/^public\//, '') : null }))} shift={open ? { id: Number(open.id), branch: open.branch, register: open.register, openedAt: String(open.opened_at) } : null}
         registers={registers.map((r: any) => ({ id: Number(r.id), name: r.name, branch: r.branch }))} />
     </div>

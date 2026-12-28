@@ -13,7 +13,7 @@ export default async function Social({ searchParams }: { searchParams: Promise<{
   const manage = can(actor, 'marketing.manage'), approve = can(actor, 'marketing.approve');
   return (
     <>
-      <h1>إنستغرام وتيك توك</h1>
+      <h1>Social Studio</h1>
       <div className="row" style={{ marginBottom: 10 }}>{accounts.map((a) => <span key={a.id} className="status">{a.platform} @{a.handle}: {a.conn === 'connected' ? 'مربوط (نشر تلقائي بعد الموافقة)' : 'يحتاج ربطًا — نشر يدوي'}</span>)}</div>
       <Tabs base="/admin/social" current={tab} tabs={[['calendar', 'التقويم والمنشورات'], ['ideas', 'أفكار AI'], ['contests', 'المسابقات'], ['ads', 'الإعلانات'], ['inbox', 'الوارد'], ['links', 'روابط UTM']]} />
       {tab === 'calendar' && <Posts sql={sql} accounts={accounts} manage={manage} approve={approve} />}

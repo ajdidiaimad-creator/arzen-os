@@ -1,24 +1,21 @@
 'use client';
 /**
- * ADR-133: a new perfume, one question at a time, while it takes shape on the screen. The page takes its colour from the photo.
+ * ADR-133: a new perfume, one question at a time, while it takes shape beside the questions. The main colour of the photo is kept as the perfume's accent.
  * Nothing is saved until the last step: then the perfume is created as a draft, its pictures are put on it in order, and it is published if asked.
  */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { tints } from '@/lib/scenes';
 import { useCsrf, useStaffApi } from './Act';
-import { useLive } from './live/LiveShell';
-import { ani } from './live/fx';
 
-type Shot = { id: number; file: File; url: string; t: string; a: string; hex: string; cut: boolean };
+type Shot = { id: number; file: File; url: string; hex: string; cut: boolean };
 type Opt = [number, string];
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], MAX = 8;
 const STEPS = ['التصويرة', 'السمية', 'الثمن', 'الوصف', 'النشر'];
 const NOTES = ['ورد', 'ياسمين', 'عود', 'مسك', 'عنبر', 'فانيلا', 'تبغ', 'جلد', 'حمضيات', 'فواكه', 'توابل', 'خشب', 'نسيم البحر'];
 const SIZES = ['30', '50', '75', '100', '125'];
-const REST = { t: '#26141d', a: '#8c2f5c' };
 const EMPTY = { nameAr: '', name: '', brandId: 0, price: '', size: '100', descriptionAr: '', code: '', barcode: '', kind: 'full', collectionId: '', families: '', moods: '', weightG: '' };
+const ani = (el: Element | null, frames: Keyframe[], o: KeyframeAnimationOptions) => { if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate(frames, { easing: 'cubic-bezier(.2,.8,.2,1)', ...o }); };
 const latin = (s: string) => s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[،,٫]/g, '.');
 const list = (s: string) => s.split(/[,،\n]/).map((x) => x.trim()).filter(Boolean);
 /** A code the staff never has to invent: the house and the name, as the other products have. */
@@ -32,7 +29,7 @@ function read(url: string): Promise<{ hex: string; cut: boolean } | null> {
     im.onload = () => {
       const c = document.createElement('canvas'); c.width = c.height = 40;
       const x = c.getContext('2d');
-      if (!x) { done({ hex: REST.a, cut: false }); return; }
+      if (!x) { done({ hex: '#4a4a4a', cut: false }); return; }
       x.fillStyle = '#fff'; x.fillRect(0, 0, 40, 40); x.drawImage(im, 0, 0, 40, 40);
       const d = x.getImageData(0, 0, 40, 40).data, bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
       let white = 0;
@@ -51,17 +48,16 @@ function read(url: string): Promise<{ hex: string; cut: boolean } | null> {
 }
 
 export function NewPerfume({ brands, collections, kinds, canPublish }: { brands: { id: number; name: string; slug: string }[]; collections: Opt[]; kinds: (string | [string | number, string])[]; canPublish: boolean }) {
-  const call = useStaffApi(), csrf = useCsrf(), router = useRouter(), live = useLive();
+  const call = useStaffApi(), csrf = useCsrf(), router = useRouter();
   const [f, setF] = useState(EMPTY), [step, setStep] = useState(0), [shots, setShots] = useState<Shot[]>([]), [notes, setNotes] = useState<string[]>([]);
   const [own, setOwn] = useState(false); // the description was written by hand: the notes no longer change it
+  const [saved, setSaved] = useState<{ to: string; text: string } | null>(null);
   const [over, setOver] = useState(false), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState('');
   const n = useRef(0), kept = useRef<Shot[]>([]), pic = useRef<HTMLDivElement>(null), ask = useRef<HTMLFieldSetElement>(null);
   const set = (p: Partial<typeof EMPTY>) => setF((x) => ({ ...x, ...p }));
   const main = shots[0], brand = brands.find((b) => b.id === f.brandId), price = Math.round(Number(latin(f.price)) * 100) || 0, size = Number(latin(f.size)) || 0;
   kept.current = shots;
   useEffect(() => () => kept.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
-  const { t, a } = main ?? REST;
-  useEffect(() => { live.scene({ pic: null, cut: false, t, a }); }, [live, t, a]);
   useEffect(() => { if (main) ani(pic.current?.querySelector('img') ?? null, [{ clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)' }], { duration: 800 }); }, [main?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     [...(ask.current?.children ?? [])].forEach((el, i) => ani(el as HTMLElement, [{ opacity: 0, transform: 'translateY(26px)' }, {}], { duration: 420, delay: i * 55, fill: 'backwards' }));
@@ -74,7 +70,7 @@ export function NewPerfume({ brands, collections, kinds, canPublish }: { brands:
     for (const file of ok) {
       const url = URL.createObjectURL(file), c = await read(url);
       if (!c) { URL.revokeObjectURL(url); bad++; continue; }
-      got.push({ id: ++n.current, file, url, cut: c.cut, hex: c.hex, ...tints(c.hex) });
+      got.push({ id: ++n.current, file, url, cut: c.cut, hex: c.hex });
     }
     setErr(bad ? `كاين تصاور ما تزادوش. خاصهم يكونو JPG، PNG، WebP ولا AVIF، و${MAX} على الأكثر.` : null);
     if (got.length) setShots((l) => [...l, ...got].slice(0, MAX));
@@ -118,26 +114,28 @@ export function NewPerfume({ brands, collections, kinds, canPublish }: { brands:
         await call('POST', 'admin/products/media', { productId: id, mediaId: j.data.id });
       } catch (e) { failed.push(`${s.file.name}${(e as Error).message ? ` (${(e as Error).message})` : ''}`); }
     }
-    let pane = shots.length ? 'info' : 'photo', text = 'العطر تزاد، ومازال مخبي حتى تنشرو';
-    if (failed.length) { pane = 'photo'; text = `العطر تزاد ومخبي، ولكن هاد التصاور ما طلعوش: ${failed.join('، ')}. عاودهم من هنا.`; }
+    let pane = shots.length ? 'info' : 'photo', text = '';
+    if (failed.length) { pane = 'photo'; text = `العطر تزاد ومخبي، ولكن هاد التصاور ما طلعوش: ${failed.join('، ')}. عاودهم من صفحة العطر.`; }
     else if (publish) {
-      try { await call('POST', 'admin/products/status', { productId: id, status: 'published' }); pane = 'stock'; text = 'العطر تنشر فالموقع. دابا دخّل شحال عندك منو.'; }
+      try { await call('POST', 'admin/products/status', { productId: id, status: 'published' }); pane = 'stock'; }
       catch (e) { text = `العطر تزاد ومخبي. ${(e as Error).message}`; }
     }
-    live.say(text);
-    router.push(`/admin/catalog?p=${id}&pane=${pane}`); router.refresh();
+    const to = `/admin/catalog?p=${id}&pane=${pane}`;
+    if (text) { setBusy(''); setSaved({ to, text }); return; } // something is left to do: say it before leaving the form
+    router.push(to); router.refresh();
   }
   const next = () => setStep((s) => Math.min(4, s + 1));
   const pick = <input type="file" accept={TYPES.join(',')} multiple aria-label="تصاور العطر" onChange={(e) => { void add(e.target.files ?? []); e.target.value = ''; }} />;
 
+  if (saved) return <div className="panel stack np-end"><h1>العطر تزاد</h1><p role="alert">{saved.text}</p><Link href={saved.to} className="btn btn-gold">حل صفحة العطر</Link></div>;
   return (
-    <div className="lp-live np" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) void add(e.dataTransfer.files); }}>
+    <div className="np" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) void add(e.dataTransfer.files); }}>
       <form className="np-say" onSubmit={(e) => { e.preventDefault(); if (step < 4) next(); }}>
-        <Link href="/admin/catalog" className="np-back">رجع لحيط العطور</Link>
+        <Link href="/admin/catalog" className="np-back">رجع للكتالوج</Link>
         <fieldset className="np-ask" disabled={!!busy} ref={ask} key={step}>
           {step === 0 && <>
             <h1>{main ? 'هادي هي التصويرة؟' : 'بدا بالتصويرة'}</h1>
-            <p>{main ? 'الأولى هي الرئيسية. تقدر تزيد تصاور أخرى.' : 'الصفحة كتاخد اللون ديالها. الأحسن تكون على خلفية بيضاء.'}</p>
+            <p>{main ? 'الأولى هي الرئيسية. تقدر تزيد تصاور أخرى.' : 'الأحسن تكون على خلفية بيضاء.'}</p>
             {main && <div className="np-shots">{shots.map((s, i) => <figure key={s.id}><img src={s.url} alt={`تصويرة ${i + 1}`} /><figcaption>{i === 0 ? <b>الرئيسية</b> : <button type="button" onClick={() => first(s.id)}>ردها الأولى</button>}<button type="button" onClick={() => drop(s.id)} aria-label={`حيد تصويرة ${i + 1}`}>حيد</button></figcaption></figure>)}
               {shots.length < MAX && <label className="np-more">{pick}<b>زيد أخرى</b></label>}</div>}
           </>}

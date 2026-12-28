@@ -150,7 +150,7 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
               {TOOLS.map(([k, l, ic]) => {
                 const on = open?.id === r.id && open.pane === k;
                 return (
-                  <Link key={k} href={on ? '/admin/catalog?view=list' : `/admin/catalog?p=${r.id}&pane=${k}`} scroll={false} className={`cg-tool${on ? ' on' : ''}${k === 'delete' ? ' danger' : ''}`} aria-current={on ? 'true' : undefined}>
+                  <Link key={k} href={on ? '/admin/catalog' : `/admin/catalog?p=${r.id}&pane=${k}`} scroll={false} className={`cg-tool${on ? ' on' : ''}${k === 'delete' ? ' danger' : ''}`} aria-current={on ? 'true' : undefined}>
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ic}</svg>
                     <span>{l}</span>
                   </Link>
@@ -160,7 +160,7 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
             {msg?.id === r.id && <p className={`cg-msg${msg.ok ? ' ok' : ''}`} role="status">{msg.t}</p>}
             {open?.id === r.id && panel && (
               <div className="cg-panel">
-                <div className="cg-panel-h"><b>{TOOLS.find(([k]) => k === open.pane)?.[1]} · {r.name}</b><Link href="/admin/catalog?view=list" scroll={false} className="cg-x" aria-label="سد">×</Link></div>
+                <div className="cg-panel-h"><b>{TOOLS.find(([k]) => k === open.pane)?.[1]} · {r.name}</b><Link href="/admin/catalog" scroll={false} className="cg-x" aria-label="سد">×</Link></div>
                 {panel}
               </div>
             )}

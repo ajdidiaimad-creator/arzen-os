@@ -800,3 +800,10 @@ Owner: every order over 1000 MAD, and every customer's first order, gets three c
 - **Never opened:** a box is opened by the store when preparing starts, so the gift is in the picking list; «خرّج الطلب» shows it and asks for it to be checked before packing.
 - **«الطومبولا»** (`/admin/tombola`): on or off, first orders, the amount, and the three gifts from the real stock. It is off until three gifts are chosen. Settings are versioned like the others (`tombola`).
 - **Law 31-08:** a gift with a sale must be a small object, a sample or the same product (art. 56), and an advertising lottery needs written rules filed with the administration and a list of the prizes with their value (art. 60–64). The store shows the conditions with the gifts and their value; the filing is the owner's to do.
+
+## ADR-136 — The back office and the till go back to the look of 26 December (replaces the looks of ADR-131, ADR-132 and ADR-134)
+Owner: «رجع التصميم لي كان قبل يومين», confirmed on a screenshot («اي هذا»).
+- Back as they were: the menu across the top in groups (ADR-048), the home page with the large icons, today's priorities and the figures, the orders and catalogue lists, and the till of ADR-053. Their styles are in `globals.css` again.
+- Removed: the live panel (road, wall, cards, command box), its read-only server module and `/admin/numbers` (the figures are on the home page), and the photo till with its notes and coins.
+- Kept, in this look (`admin.css`): the new-perfume form with pictures (ADR-133), the store editor (ADR-130), the tombola page (ADR-135), colour and picture fields, and every server rule added since (a tracking number is used once, receiving stock checks the permission of the branch, a perfume name is unique in its house).
+- The packing list has a button on each line, for a store without a scanner. A tombola gift is a line like the others and must be put in the box before packing.

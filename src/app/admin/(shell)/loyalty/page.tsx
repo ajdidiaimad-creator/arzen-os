@@ -12,7 +12,7 @@ export default async function Loyalty({ searchParams }: { searchParams: Promise<
   const tab = (await searchParams).tab ?? 'rewards';
   return (
     <>
-      <h1>النقط والهدايا</h1>
+      <h1>الولاء والإحالات</h1>
       <Tabs base="/admin/loyalty" current={tab} tabs={[['rewards', 'المكافآت'], ['overview', 'نظرة عامة'], ['referrals', 'الإحالات'], ['rules', 'القواعد']]} />
       {tab === 'rewards' && <Rewards sql={sql} />}
       {tab === 'overview' && <Overview sql={sql} />}

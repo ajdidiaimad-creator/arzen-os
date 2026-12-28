@@ -16,7 +16,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   const pii = can(actor, 'customers.view_pii');
   return (
     <>
-      <h1>الزبناء</h1>
+      <h1>العملاء</h1>
       <Tabs base="/admin/customers" current={tab} tabs={[['list', 'البحث'], ['segments', 'الشرائح'], ...(sp.id ? [['profile', 'ملف العميل'] as [string, string]] : [])]} />
       {tab === 'list' && <List sql={sql} q={sp.q} pii={pii} />}
       {tab === 'segments' && <Segments actor={actor} sql={sql} seg={sp.seg} city={sp.city} />}
@@ -52,7 +52,7 @@ async function Segments({ actor, sql, seg, city }: any) {
     <>
       <Section title="الشرائح (قواعد واضحة، تتحدث تلقائيًا)">
         <Table rows={counts} cols={[['الشريحة', (r) => <Link href={`/admin/customers?tab=segments&seg=${r.key}`}>{r.label}</Link>], ['القاعدة', (r) => r.explain], ['العدد', (r) => r.n]]} />
-        <p className="muted">لإرسال رسالة لشريحة: رسائل للزبناء ← حملة جديدة. الإرسال يحترم الموافقات وحدود التكرار وساعات الهدوء.</p>
+        <p className="muted">لإرسال رسالة لشريحة: الرسائل والحملات ← حملة جديدة. الإرسال يحترم الموافقات وحدود التكرار وساعات الهدوء.</p>
       </Section>
       {members && (
         <Section title={`أعضاء: ${members.label}`}>

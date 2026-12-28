@@ -20,7 +20,7 @@ export default async function Lab({ searchParams }: { searchParams: Promise<{ ta
   const recipeOpts = recipes.map((r) => [String(r.id), `${r.decant} ← ${r.source} (${r.size_ml}ml)`] as [string, string]);
   return (
     <>
-      <h1>التقسيمات</h1>
+      <h1>مختبر التقسيمات</h1>
       <Tabs base="/admin/lab" current={tab} tabs={[['bottles', 'القوارير المفتوحة'], ['produce', 'إنتاج دفعة'], ['recipes', 'الوصفات'], ['batches', 'الدفعات']]} />
       {tab === 'bottles' && (
         <>

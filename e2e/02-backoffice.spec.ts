@@ -17,7 +17,7 @@ test('owner opens every back-office screen without errors', async ({ page }) => 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await signIn(page, 'owner');
-  for (const p of ['/admin', '/admin/numbers', '/admin/ai', '/admin/setup', '/admin/orders', '/admin/shipping', '/admin/support', '/admin/customers', '/admin/catalog', '/admin/inventory', '/admin/lab', '/admin/purchasing',
+  for (const p of ['/admin', '/admin/ai', '/admin/setup', '/admin/orders', '/admin/shipping', '/admin/support', '/admin/customers', '/admin/catalog', '/admin/inventory', '/admin/lab', '/admin/purchasing',
     '/admin/promotions', '/admin/marketing', '/admin/social', '/admin/loyalty', '/admin/gift', '/admin/tombola', '/admin/partners', '/admin/finance', '/admin/reports', '/admin/site', '/admin/staff', '/admin/settings', '/admin/audit', '/admin/account']) {
     const r = await page.goto(p);
     expect(r?.status(), p).toBe(200);
@@ -40,10 +40,6 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
   await page.locator('.ps-item:not([disabled])').first().click();
   const tender = page.getByLabel('المبلغ المستلم');
   await expect(tender).toBeVisible();
-  // the notes the customer gives add up, and the change is counted
-  await page.getByRole('button', { name: 'زيد 200 درهم' }).click();
-  await page.getByRole('button', { name: 'زيد 100 درهم' }).click();
-  await expect(tender).toHaveValue('300');
   await tender.fill('5000');
   await expect(page.locator('.ps-change')).toBeVisible();
   await expect(page.locator('.ps-paybtn')).toBeEnabled();
@@ -64,7 +60,7 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
 test('owner makes a perfume one question at a time and publishes it', async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/admin/catalog');
-  await page.getByRole('link', { name: 'زيد عطر' }).click();
+  await page.getByRole('link', { name: 'عطر جديد' }).click();
   await page.locator('.np-drop input').setInputFiles(['public/hero-motion/balas-rose.webp', 'public/hero-motion/sea-breeze.webp']);
   await expect(page.locator('.np-shots figure')).toHaveCount(2);
   await page.getByRole('button', { name: 'ردها الأولى' }).click(); // sea-breeze first
@@ -86,20 +82,19 @@ test('owner makes a perfume one question at a time and publishes it', async ({ p
   await page.goto(page.url().replace('pane=stock', 'pane=photo'));
   await expect(page.locator('.cg-photos figure')).toHaveCount(2);
   await page.goto('/admin/catalog');
-  await page.getByLabel('قول شنو بغيتي').fill(name);
-  await expect(page.locator('.lp-hint button').first()).toContainText('449');
+  await page.locator('.cg-search input').fill(name);
+  await expect(page.locator('.cg-row')).toHaveCount(1);
+  await expect(page.locator('.cg-row')).toContainText('449');
 });
 
-test('the «المزيد» menu says what is inside each page, and the command box finds pages by other words', async ({ page }) => {
+test('the menu across the top opens one group at a time and leads to every page', async ({ page }) => {
   await signIn(page, 'owner');
-  await page.goto('/admin/numbers');
-  await page.getByRole('button', { name: /^المزيد/ }).click();
-  await expect(page.locator('.lp-daily a')).toHaveCount(5);
-  await expect(page.locator('.lp-rest a')).toHaveCount(19);
-  await page.locator('.lp-rest a', { hasText: 'التقسيمات' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'التقسيمات' })).toBeVisible();
-  await expect(page.locator('.lp-more')).toHaveCount(0);
-  await page.getByLabel('قول شنو بغيتي').fill('COD');
-  await page.locator('.lp-hint button', { hasText: 'التوصيل وفلوسو' }).click();
-  await expect(page).toHaveURL(/admin\/shipping/);
+  await page.goto('/admin');
+  await expect(page.locator('.lx-t')).toHaveCount(8);
+  await page.locator('.rw-g summary', { hasText: 'المبيعات' }).click();
+  await page.locator('.rw-g summary', { hasText: 'النمو' }).click();
+  await expect(page.locator('.rw-g[open]')).toHaveCount(1);
+  await page.locator('.rw-g[open] a', { hasText: 'الطومبولا' }).click();
+  await expect(page).toHaveURL(/admin\/tombola/);
+  await expect(page.getByRole('heading', { level: 1, name: 'الطومبولا' })).toBeVisible();
 });

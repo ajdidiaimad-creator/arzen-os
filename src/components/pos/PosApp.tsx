@@ -1,25 +1,17 @@
 'use client';
-/** ARZEN POS — touch-first till for the boutique (ADR-134: photos on the wall, the counter, and the real notes and coins the customer gives). Every number comes from the server: search (branch stock), live quote
+/** ARZEN POS — touch-first till for the boutique. Every number comes from the server: search (branch stock), live quote
  * (same pricing engine as the web), sale (atomic stock + ledger), receipt. Cash in/out, hold/resume, shift close with variance. R05.* */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, newKey } from '../api';
-import { Pic } from '../admin/live/LiveShell';
-import { ani, calm } from '../admin/live/fx';
-import type { Look } from '@/server/backoffice/live';
+import { LuxIcon } from '../admin/LuxIcons';
 
-type Sku = { skuId: number; code: string; barcode: string | null; kind?: string; name: string; nameAr: string | null; brand: string | null; brandSlug?: string | null; image?: string | null; look: Look; sizeMl: number | null; priceMinor: number; available: number; exact: boolean };
+type Sku = { skuId: number; code: string; barcode: string | null; kind?: string; name: string; nameAr: string | null; brand: string | null; brandSlug?: string | null; image?: string | null; sizeMl: number | null; priceMinor: number; available: number; exact: boolean };
 type Brand = { slug: string; nameAr: string; nameLatin: string; logo: string | null };
-type Line = { skuId: number; qty: number; name: string; code: string; priceMinor: number; available: number; image?: string | null; look?: Look; brand?: string | null; sizeMl?: number | null; kind?: string; flashCampaignId?: number | null };
+type Line = { skuId: number; qty: number; name: string; code: string; priceMinor: number; available: number; image?: string | null; brand?: string | null; sizeMl?: number | null; kind?: string; flashCampaignId?: number | null };
 type Pay = { method: 'cash' | 'card_pos' | 'bank_transfer'; amount: string; tendered?: string; reference?: string };
 const mad = (m: number | null | undefined) => (m == null ? '—' : (m / 100).toLocaleString('en-US', { minimumFractionDigits: m % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' د');
 const ml = (v: unknown) => (v == null ? '' : `${Number(v)}ml`);
 const bare = (name: string, brand?: string | null) => (brand && name.toUpperCase().startsWith(brand.toUpperCase() + ' ') ? name.slice(brand.length + 1) : name);
-/** Dirham notes and coins, with the colour each one has in the drawer. */
-const CASH: [value: number, colour: string][] = [[200, '#2b5fa5'], [100, '#8a5a34'], [50, '#2f7a4d'], [20, '#74488f'], [10, '#d9c27a'], [5, '#d3cfc8'], [2, '#cfa869'], [1, '#c9c5be']];
-/** The fewest notes and coins that make a change; centimes stay out (no coin for them here). */
-const inCash = (minor: number) => { let rest = Math.floor(minor / 100); return CASH.flatMap(([v, c]) => { const k = Math.floor(rest / v); rest -= k * v; return k ? [{ v, c, k }] : []; }); };
-const plain: Look = { pic: null, cut: true, t: '#2b0d20', a: '#6b5644' };
-const lookFor = (l: { look?: Look; image?: string | null }): Look => l.look ?? { ...plain, pic: l.image ?? null };
 const toMinor = (s: string | undefined) => Math.round(Number(String(s ?? '').replace(',', '.')) * 100) || 0;
 
 export function PosApp({ csrf, shift, registers, me, brands = [] }: { csrf: string | null; shift: { id: number; branch: string; register: string; openedAt: string } | null; registers: { id: number; name: string; branch: string }[]; me: string; brands?: Brand[] }) {
@@ -38,7 +30,7 @@ function OpenShift({ call, registers, me }: any) {
         <img src="/brand/arzen-wordmark.png" alt="ARZEN" className="pos-mark" width={1200} height={212} />
         <h1 style={{ margin: 0 }}>فتح الوردية</h1>
         <p className="muted">{me}</p>
-        {!registers.length && <div className="alert alert-error">لا يوجد صندوق في فرعك. اطلب من المدير إضافة فرع/صندوق من «الخدامة والفروع».</div>}
+        {!registers.length && <div className="alert alert-error">لا يوجد صندوق في فرعك. اطلب من المدير إضافة فرع/صندوق من «الموظفون والفروع».</div>}
         <label className="field">الصندوق<select className="input" value={reg} onChange={(e) => setReg(e.target.value)}>{registers.map((r: any) => <option key={r.id} value={r.id}>{r.branch} — {r.name}</option>)}</select></label>
         <label className="field">النقد الافتتاحي في الدرج (درهم)<input className="input" inputMode="decimal" value={cash} onChange={(e) => setCash(e.target.value)} /></label>
         <button className="btn btn-gold" disabled={!reg || cash === ''} onClick={async () => { setErr(null); try { await call('POST', 'pos/shift/open', { registerId: Number(reg), openingCashMinor: toMinor(cash) }); location.reload(); } catch (e: any) { setErr(e.message); } }}>فتح الوردية</button>
@@ -99,24 +91,8 @@ function Till({ call, shift, me, brands }: any) {
     else localStorage.removeItem(draftKey);
   }, [lines, codes, key, draftKey]);
 
-  // a tapped photo jumps on the counter
-  const fly = useRef<{ skuId: number; pic: Element; isNew: boolean } | null>(null);
-  useEffect(() => {
-    const f = fly.current; fly.current = null;
-    const to = f && document.querySelector(`[data-line="${f.skuId}"]`);
-    if (!f || !to) return;
-    to.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    if (calm()) return;
-    const a = f.pic.getBoundingClientRect(), b = to.getBoundingClientRect(), g = f.pic.cloneNode(true) as HTMLElement, x = b.x - a.x, y = b.y - a.y, k = b.width / a.width;
-    Object.assign(g.style, { position: 'fixed', left: `${a.x}px`, top: `${a.y}px`, width: `${a.width}px`, height: `${a.height}px`, zIndex: '70', transformOrigin: '0 0', pointerEvents: 'none', borderRadius: '4px' });
-    document.querySelector('.ps')?.append(g);
-    void ani(g, [{}, { transform: `translate(${x * 0.55}px,${Math.min(y, 0) - 60}px) scale(${(1 + k) / 2}) rotate(-6deg)`, offset: 0.5 }, { transform: `translate(${x}px,${y}px) scale(${k})` }], { duration: 480, easing: 'ease-in-out' }).then(() => g.remove());
-    if (f.isNew) void ani(to, [{ opacity: 0 }, { opacity: 0, offset: 0.9 }, {}], { duration: 500, easing: 'linear' });
-  }, [lines]);
-
-  const add = (s: Sku, from?: Element | null) => {
-    if (from) fly.current = { skuId: s.skuId, pic: from, isNew: !lines.some((l) => l.skuId === s.skuId) };
-    setLines((ls) => { const ex = ls.find((l) => l.skuId === s.skuId); return ex ? ls.map((l) => (l.skuId === s.skuId ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { skuId: s.skuId, qty: 1, name: s.name, code: s.code, priceMinor: s.priceMinor, available: s.available, image: s.image, look: s.look, brand: s.brand, sizeMl: s.sizeMl, kind: s.kind }]; });
+  const add = (s: Sku) => {
+    setLines((ls) => { const ex = ls.find((l) => l.skuId === s.skuId); return ex ? ls.map((l) => (l.skuId === s.skuId ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { skuId: s.skuId, qty: 1, name: s.name, code: s.code, priceMinor: s.priceMinor, available: s.available, image: s.image, brand: s.brand, sizeMl: s.sizeMl, kind: s.kind }]; });
     setBump(s.skuId); setTimeout(() => setBump(null), 450);
     setQ(''); setResults([]); searchRef.current?.focus();
   };
@@ -158,7 +134,7 @@ function Till({ call, shift, me, brands }: any) {
   const cashPay = payments.find((p) => p.method === 'cash');
   const change = cashPay && cashPay.tendered ? toMinor(cashPay.tendered) - toMinor(cashPay.amount) : 0;
   const short = cashPay && cashPay.tendered ? change < 0 : false;
-  const got = toMinor(tendered);
+  const quick = due ? Array.from(new Set([due, ...[5000, 10000, 20000].map((u) => Math.ceil(due / u) * u)])).filter((v) => v >= due).slice(0, 4) : [];
 
   async function lookup() {
     setErr(null);
@@ -173,9 +149,7 @@ function Till({ call, shift, me, brands }: any) {
     });
     if (wc.couponCode) setCodes((c) => ({ ...c, coupon: wc.couponCode }));
   }
-  // the server refuses a card or transfer without its number: the button waits for it
-  const noRef = payments.some((p) => p.method !== 'cash' && !p.reference?.trim());
-  const canPay = !busy && !noRef && online && !!quote?.pricing && paid === due && !short && (quote?.shortages?.length ?? 0) === 0 && !(quote?.manualNeedsApproval && !(manual.approverEmail && manual.approverPin)) && !(cust === null && !!phone && !newCust.privacy);
+  const canPay = !busy && online && !!quote?.pricing && paid === due && !short && (quote?.shortages?.length ?? 0) === 0 && !(quote?.manualNeedsApproval && !(manual.approverEmail && manual.approverPin)) && !(cust === null && !!phone && !newCust.privacy);
   async function pay() {
     if (!canPay) return;
     setBusy(true); setErr(null);
@@ -218,13 +192,14 @@ function Till({ call, shift, me, brands }: any) {
 
   if (receipt) return (
     <div className="pos-center">
-      <div className="pos-done">
+      <div className="pos-done stack">
         <div className="pos-done-head">
-          <h2>{receipt.change > 0 ? <>رجّع للزبون {mad(receipt.change)}</> : 'تخلصات'}</h2>
-          {receipt.change > 0 && <Notes minor={receipt.change} />}
-          <div className="pos-done-btns"><button className="btn btn-gold" onClick={reset} autoFocus>بيع جديد</button><button className="btn btn-outline" onClick={() => window.print()}>طباعة الفاتورة</button></div>
+          <span className="ps-tick" aria-hidden><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg></span>
+          <h2>تم البيع</h2>
+          {receipt.change > 0 && <div className="pos-change">الباقي للزبون <b>{mad(receipt.change)}</b></div>}
         </div>
         <Receipt r={receipt.data} />
+        <div className="row pos-done-btns"><button className="btn btn-outline" onClick={() => window.print()}>طباعة الفاتورة</button><button className="btn btn-gold" onClick={reset} autoFocus>بيع جديد</button></div>
       </div>
     </div>
   );
@@ -233,15 +208,15 @@ function Till({ call, shift, me, brands }: any) {
   const shelf = (q.trim().length >= 2 ? results : browse).filter((s) => kind === 'all' || (kind === 'decant' ? s.kind === 'decant' : s.kind !== 'decant'));
   const count = lines.reduce((t, l) => t + l.qty, 0);
   const giftName = (id: number) => { const s = browse.find((b) => b.skuId === id); return s ? `${bare(s.name, s.brand)}${s.sizeMl ? ' · ' + ml(s.sizeMl) : ''}` : `#${id}`; };
-  const TOP: [typeof panel, string][] = [['held', 'كيتسناو'], ['return', 'إرجاع / تبديل'], ['cash', 'الصندوق'], ['close', 'تقرير اليوم']];
+  const TOP: [typeof panel, string, string][] = [['held', 'المعلّقة', 'held'], ['return', 'إرجاع / تبديل', 'return'], ['cash', 'الصندوق', 'cash'], ['close', 'تقرير اليوم', 'report']];
   return (
     <div className="ps">
       <header className="ps-top">
-        <img className="ps-logo" src="/brand/arzen-logo.png" alt="ARZEN" width={1200} height={330} /><b className="ps-t">البيع فالمحل</b>
+        <span className="ps-brand"><img src="/brand/arzen-wordmark.png" alt="ARZEN" width={1200} height={212} /><b>نقطة البيع</b></span>
         <span className="ps-who"><i className={online ? 'on' : ''} aria-hidden />{shift.branch} · {shift.register} · {me}</span>
         <nav className="ps-acts" aria-label="أدوات المحل">
-          {TOP.map(([k, label]) => <button key={k} className={`ps-act${panel === k ? ' on' : ''}`} onClick={() => setPanel(panel === k ? 'none' : k)}><span>{label}</span></button>)}
-          <a className="ps-act" href="/admin"><span>اللوحة</span></a>
+          {TOP.map(([k, label, ic]) => <button key={k} title={label} aria-label={label} className={`ps-act${panel === k ? ' on' : ''}`} onClick={() => setPanel(panel === k ? 'none' : k)}><PsIcon name={ic} /><span>{label}</span></button>)}
+          <a className="ps-act" href="/admin" title="الإدارة" aria-label="الإدارة"><PsIcon name="admin" /><span>الإدارة</span></a>
         </nav>
       </header>
       {!online && <div className="alert alert-error ps-alert" role="alert">ما كاينش الاتصال. السلة محفوظة فهاد الجهاز، وتقدر تكمل تجهيزها، ولكن البيع ما كيتأكدش حتى يرجع الانترنت.</div>}
@@ -260,6 +235,7 @@ function Till({ call, shift, me, brands }: any) {
       <div className="ps-grid">
         <section className="ps-shelf" aria-label="العطور">
           <div className="ps-search">
+            <svg viewBox="0 0 24 24" aria-hidden><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8" /></svg>
             <input ref={searchRef} autoFocus placeholder="امسح الباركود ولا كتب سمية العطر / الماركة / SKU" value={q}
               onChange={(e) => doSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(q, true); } }} aria-label="بحث العطور" />
             {q && <button className="ps-clear" aria-label="مسح" onClick={() => { setQ(''); setResults([]); searchRef.current?.focus(); }}>×</button>}
@@ -275,15 +251,15 @@ function Till({ call, shift, me, brands }: any) {
             </div>
           </div>
           <div className="ps-items">
-            {shelf.map((s) => {
+            {shelf.map((s, i) => {
               const inCart = lines.find((l) => l.skuId === s.skuId)?.qty ?? 0;
               return (
-                <button key={s.skuId} style={{ ['--c' as any]: s.look.t }} className={`ps-item${inCart ? ' in' : ''}${bump === s.skuId ? ' bump' : ''}`} onClick={(e) => add(s, e.currentTarget.querySelector('.lp-pic'))} disabled={s.available <= 0}>
-                  <span className="ps-img"><Pic look={s.look} size={384} />{inCart > 0 && <em>{inCart}</em>}{s.kind === 'decant' && <u>ديكونت</u>}</span>
+                <button key={s.skuId} style={{ ['--i' as any]: Math.min(i, 20) }} className={`ps-item${inCart ? ' in' : ''}${bump === s.skuId ? ' bump' : ''}`} onClick={() => add(s)} disabled={s.available <= 0}>
+                  <span className="ps-img">{s.image ? <img src={s.image} alt="" loading="lazy" /> : <i aria-hidden>{(s.brand ?? s.name).slice(0, 1)}</i>}{inCart > 0 && <em>{inCart}</em>}{s.kind === 'decant' && <u>ديكونت</u>}</span>
                   <span className="ps-it">
                     {s.brand && <small>{s.brand}</small>}
                     <b>{bare(s.name, s.brand)}</b>
-                    <span className="ps-it-f"><span className="p">{mad(s.priceMinor)}</span>{s.sizeMl ? <span className="ml">{ml(s.sizeMl)}</span> : null}<span className={s.available > 0 ? (s.available <= 3 ? 'st low' : 'st') : 'st out'}>{s.available > 0 ? `باقي ${s.available}` : 'سالا'}</span></span>
+                    <span className="ps-it-f"><span className="p">{mad(s.priceMinor)}</span>{s.sizeMl ? <span className="ml">{ml(s.sizeMl)}</span> : null}<span className={s.available > 0 ? (s.available <= 3 ? 'st low' : 'st') : 'st out'}>{s.available > 0 ? s.available : 'نفد'}</span></span>
                   </span>
                 </button>
               );
@@ -293,30 +269,31 @@ function Till({ call, shift, me, brands }: any) {
         </section>
 
         <section className="ps-cart" aria-label="السلة">
-          <div className="ps-sum"><span>{count === 0 ? 'زبون جديد' : count === 1 ? 'عطر واحد' : count === 2 ? 'جوج عطور' : `${count} قطع`}</span><strong>{mad(count ? (pr ? due : lines.reduce((t, l) => t + l.priceMinor * l.qty, 0)) : 0)}</strong></div>
           <CustomerBox phone={phone} setPhone={setPhone} cust={cust} setCust={setCust} lookup={lookup} newCust={newCust} setNewCust={setNewCust}
             points={points} setPoints={setPoints} credit={credit} setCredit={setCredit} codes={codes} setCodes={setCodes} loadWebCart={loadWebCart} />
 
+          <div className="ps-cart-h"><b>السلة</b>{count > 0 && <span>{count} قطعة</span>}</div>
           <div className="ps-lines">
-            {!lines.length && <p className="ps-empty">ضغط على العطر اللي بغا الزبون، ولا امسح الباركود.</p>}
+            {!lines.length && <div className="ps-empty"><LuxIcon name="pos" size={64} /><span>اختار عطر ولا امسح الباركود</span><small><kbd>F2</kbd> بحث · <kbd>F8</kbd> تعليق · <kbd>F9</kbd> دفع</small></div>}
             {lines.map((l) => {
               const ql = pr?.lines?.find((x: any) => x.skuId === l.skuId && x.kind === 'sale');
               const sh = quote?.shortages?.find((s: any) => s.skuId === l.skuId);
               return (
-                <div key={l.skuId} data-line={l.skuId} className={`ps-line${sh ? ' bad' : ''}`}>
-                  <Pic look={lookFor(l)} size={256} />
-                  <button className="ps-del" aria-label={`حيد ${l.name}`} onClick={() => setQty(l.skuId, 0)}>×</button>
+                <div key={l.skuId} className={`ps-line${sh ? ' bad' : ''}`}>
+                  <span className="ps-thumb">{l.image ? <img src={l.image} alt="" /> : null}</span>
                   <div className="ps-line-t">
-                    <b dir="ltr">{bare(l.name, l.brand)}</b>{l.sizeMl ? <span>{ml(l.sizeMl)}</span> : null}
-                    <span className="ps-line-p">{ql ? <>{ql.discountMinor ? <s>{mad(ql.grossMinor)}</s> : null}<b>{mad(ql.netMinor)}</b></> : <b>{mad(l.priceMinor * l.qty)}</b>}</span>
+                    {l.brand && <small>{l.brand}</small>}
+                    <b>{bare(l.name, l.brand)}{l.sizeMl ? <span> · {ml(l.sizeMl)}</span> : null}</b>
                     {ql?.promos?.length ? <span className="ps-promo">{ql.promos.map((p: any) => p.name).join('، ')}</span> : null}
-                    {sh && <span className="ps-warn">باقي غير {sh.available}</span>}
+                    {sh && <span className="ps-warn">المتوفر {sh.available} فقط</span>}
                   </div>
                   <div className="ps-qty">
                     <button aria-label="نقص" onClick={() => setQty(l.skuId, l.qty - 1)}>−</button>
                     <b>{l.qty}</b>
                     <button aria-label="زيد" onClick={() => setQty(l.skuId, l.qty + 1)}>+</button>
                   </div>
+                  <div className="ps-line-p">{ql ? <>{ql.discountMinor ? <s>{mad(ql.grossMinor)}</s> : null}<b>{mad(ql.netMinor)}</b></> : <b>{mad(l.priceMinor * l.qty)}</b>}</div>
+                  <button className="ps-del" aria-label={`حيد ${l.name}`} onClick={() => setQty(l.skuId, 0)}>×</button>
                 </div>
               );
             })}
@@ -324,10 +301,10 @@ function Till({ call, shift, me, brands }: any) {
 
           {lines.length > 0 && (
             <div className="ps-tools">
-              <button className={tool === 'codes' || codes.coupon || codes.referral || codes.partner ? 'on' : ''} onClick={() => setTool(tool === 'codes' ? 'none' : 'codes')}>كوبون</button>
-              <button className={tool === 'discount' || manual.bps || manual.amount ? 'on' : ''} onClick={() => setTool(tool === 'discount' ? 'none' : 'discount')}>تخفيض</button>
-              <button onClick={hold}>خليه يتسنى</button>
-              <button onClick={reset}>إلغاء</button>
+              <button className={tool === 'codes' || codes.coupon || codes.referral || codes.partner ? 'on' : ''} onClick={() => setTool(tool === 'codes' ? 'none' : 'codes')}><PsIcon name="ticket" />كوبون / كود</button>
+              <button className={tool === 'discount' || manual.bps || manual.amount ? 'on' : ''} onClick={() => setTool(tool === 'discount' ? 'none' : 'discount')}><PsIcon name="percent" />خصم</button>
+              <button onClick={hold}><PsIcon name="held" />تعليق</button>
+              <button onClick={reset}><PsIcon name="trash" />إلغاء</button>
             </div>
           )}
           {lines.length > 0 && tool === 'codes' && (
@@ -353,36 +330,38 @@ function Till({ call, shift, me, brands }: any) {
             </div>
           )}
           {quote?.sixthGift?.eligible && (
-            <label className="ps-gift"><span>هدية الطلب السادس متاحة</span>
+            <label className="ps-gift"><LuxIcon name="loyalty" size={34} /><span>هدية الطلب السادس متاحة</span>
               <select className="input" value={gift ?? ''} onChange={(e) => setGift(e.target.value ? Number(e.target.value) : null)}><option value="">اختار الهدية</option>{quote.sixthGift.giftSkuIds.map((g: number) => <option key={g} value={g}>{giftName(g)}</option>)}</select>
             </label>
           )}
 
-          {pr && (pr.subtotalMinor !== due || pr.applied?.length > 0 || pr.rejected?.length > 0) && (
+          {pr && (
             <div className="ps-totals">
               <div><span>المجموع</span><span>{mad(pr.subtotalMinor)}</span></div>
               {pr.applied?.map((a: any) => <div key={String(a.id)} className="ok"><span>{a.name}</span><span>− {mad(a.amountMinor)}</span></div>)}
               {(codes.coupon || codes.referral || codes.partner) && pr.rejected?.filter((r: any) => r.id !== 'manual').map((r: any) => <div key={String(r.id)} className="bad sm"><span>{r.name}</span><span>{r.reason}</span></div>)}
               {pr.creditUsedMinor > 0 && <div className="ok"><span>الرصيد</span><span>− {mad(pr.creditUsedMinor)}</span></div>}
+              <div className="grand"><span>المستحق</span><span>{mad(pr.amountDueMinor)}</span></div>
             </div>
           )}
 
           {pr && (
             <div className="ps-pay">
               <div className="ps-methods" role="tablist" aria-label="طريقة الدفع">
-                {([['cash', 'كاش'], ['card_pos', 'كارط'], ['bank_transfer', 'تحويل'], ['split', 'مقسوم']] as const).map(([k, l]) => (
-                  <button key={k} role="tab" aria-selected={mode === k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>
+                {([['cash', 'كاش', 'cash'], ['card_pos', 'بطاقة', 'card'], ['bank_transfer', 'تحويل', 'bank'], ['split', 'مجزأ', 'split']] as const).map(([k, l, ic]) => (
+                  <button key={k} role="tab" aria-selected={mode === k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}><PsIcon name={ic} />{l}</button>
                 ))}
               </div>
               {mode === 'cash' && (
                 <div className="ps-cash">
-                  <div className="ps-got"><label>عطاك<input className="input" inputMode="decimal" placeholder="0" aria-label="المبلغ المستلم" value={tendered} onChange={(e) => setTendered(e.target.value)} /></label>
-                    <button className={got === due ? 'on' : ''} onClick={() => setTendered(String(due / 100))}>بالضبط</button>{tendered && <button onClick={() => setTendered('')}>عاود الحساب</button>}</div>
-                  <div className="ps-notes" role="group" aria-label="الفلوس اللي عطاك الزبون">{CASH.map(([v, c]) => <button key={v} className={v < 20 ? 'c' : ''} style={{ ['--n' as any]: c }} aria-label={`زيد ${v} درهم`} onClick={() => setTendered(String((got + v * 100) / 100))}>{v}</button>)}</div>
+                  <div className="ps-quick">{quick.map((v) => <button key={v} className={toMinor(tendered) === v ? 'on' : ''} onClick={() => setTendered(String(v / 100))}>{v === due ? 'بالضبط' : mad(v)}</button>)}</div>
+                  <input className="input" inputMode="decimal" placeholder="شحال عطاك الزبون؟" aria-label="المبلغ المستلم" value={tendered} onChange={(e) => setTendered(e.target.value)} />
+                  {change > 0 && <div className="ps-change">الباقي <b>{mad(change)}</b></div>}
+                  {short && <div className="ps-warn">المبلغ ناقص {mad(-change)}</div>}
                 </div>
               )}
               {(mode === 'card_pos' || mode === 'bank_transfer') && (
-                <input className="input" dir="ltr" placeholder={mode === 'card_pos' ? 'رقم العملية من جهاز TPE (ضروري)' : 'مرجع التحويل (ضروري)'} value={ref} onChange={(e) => setRef(e.target.value)} />
+                <input className="input" dir="ltr" placeholder={mode === 'card_pos' ? 'رقم العملية من جهاز TPE (اختياري)' : 'مرجع التحويل (اختياري)'} value={ref} onChange={(e) => setRef(e.target.value)} />
               )}
               {mode === 'split' && (
                 <div className="stack" style={{ gap: 6 }}>
@@ -406,22 +385,13 @@ function Till({ call, shift, me, brands }: any) {
             </div>
           )}
           {err && <div className="alert alert-error" role="alert">{err}</div>}
-          <div className="ps-foot">
-            {pr && mode === 'cash' && change > 0 && <div className="ps-change"><b>رجّع ليه {mad(change)}</b><Notes minor={change} /></div>}
-            {pr && mode === 'cash' && short && <div className="ps-change"><b>باقي {mad(-change)}</b></div>}
-            <button className="ps-paybtn" disabled={!canPay} onClick={pay}>
-            {busy ? 'كنسجلو البيع…' : <>تخلصات<kbd>F9</kbd></>}
+          <button className="ps-paybtn" disabled={!canPay} onClick={pay}>
+            {busy ? '…' : pr ? <><span>دفع</span><b>{mad(due)}</b><kbd>F9</kbd></> : <span>دفع</span>}
           </button>
-          </div>
         </section>
       </div>
     </div>
   );
-}
-
-/** An amount shown as the notes and coins to take out of the drawer. */
-function Notes({ minor }: { minor: number }) {
-  return <span className="ps-back">{inCash(minor).map(({ v, c, k }) => <span key={v}><i className={v < 20 ? 'c' : ''} style={{ ['--n' as any]: c }}>{v}</i>{k > 1 && ` ×${k}`}</span>)}</span>;
 }
 
 /** The customer, linked to the website account: same phone, points, vouchers, coupons and open web basket. */
@@ -429,7 +399,7 @@ function CustomerBox({ phone, setPhone, cust, setCust, lookup, newCust, setNewCu
   const [open, setOpen] = useState(false);
   if (!cust && cust !== null) return (
     <div className="ps-cust">
-      
+      <LuxIcon name="customers" size={38} />
       <input className="input" dir="ltr" placeholder="رقم الزبون 06… ولا امسح بطاقة العضوية" aria-label="هاتف الزبون أو بطاقة العضوية" value={phone}
         onChange={(e) => { setPhone(e.target.value); setCust(undefined); }} onKeyDown={(e) => { if (e.key === 'Enter' && phone.length >= 9) { e.preventDefault(); lookup(); } }} />
       <button className="btn btn-outline btn-sm" disabled={phone.length < 9} onClick={lookup}>لقا</button>
@@ -437,7 +407,7 @@ function CustomerBox({ phone, setPhone, cust, setCust, lookup, newCust, setNewCu
   );
   if (cust === null) return (
     <div className="ps-cust-card">
-      <div className="ps-cust-h"><div><b>زبون جديد</b><small dir="ltr">{phone}</small></div><button className="ps-x" aria-label="بدّل الزبون" onClick={() => { setPhone(''); setCust(undefined); }}>×</button></div>
+      <div className="ps-cust-h"><LuxIcon name="customers" size={38} /><div><b>زبون جديد</b><small dir="ltr">{phone}</small></div><button className="ps-x" aria-label="بدّل الزبون" onClick={() => { setPhone(''); setCust(undefined); }}>×</button></div>
       {phone.startsWith('ARZEN-M:') ? <div className="alert alert-error">بطاقة عضوية ما معروفاش ولا موقوفة.</div> : (
         <div className="stack" style={{ gap: 6 }}>
           <small className="muted">كيتصاوب ليه حساب فالموقع بنفس الرقم ملي تخلص.</small>
@@ -453,21 +423,21 @@ function CustomerBox({ phone, setPhone, cust, setCust, lookup, newCust, setNewCu
   return (
     <div className="ps-cust-card">
       <div className="ps-cust-h">
-        
+        <LuxIcon name="customers" size={38} />
         <div><b>{c.name ?? 'زبون'}</b><small><span dir="ltr">{c.phone}</span> · {c.tier}</small></div>
         <button className="ps-x" aria-label="بدّل الزبون" onClick={() => { setPhone(''); setCust(undefined); setPoints(''); setCredit(''); }}>×</button>
       </div>
       <div className="ps-wallet">
         {c.pointsUsable > 0 ? (
-          <button className={`ps-w${points ? ' on' : ''}`} onClick={() => setPoints(points ? '' : String(c.pointsUsable))}><span><b>{c.points.available} نقطة</b><small>{points ? 'مستعملة ✓' : `تسوى ${mad(c.pointsValueMinor)}`}</small></span></button>
-        ) : <span className="ps-w off"><span><b>{c.points.available} نقطة</b><small>{c.points.pending ? `${c.points.pending} معلّقة` : 'ما كافياش دابا'}</small></span></span>}
+          <button className={`ps-w${points ? ' on' : ''}`} onClick={() => setPoints(points ? '' : String(c.pointsUsable))}><PsIcon name="star" /><span><b>{c.points.available} نقطة</b><small>{points ? 'مستعملة ✓' : `تسوى ${mad(c.pointsValueMinor)}`}</small></span></button>
+        ) : <span className="ps-w off"><PsIcon name="star" /><span><b>{c.points.available} نقطة</b><small>{c.points.pending ? `${c.points.pending} معلّقة` : 'ما كافياش دابا'}</small></span></span>}
         {c.creditMinor > 0 ? (
-          <button className={`ps-w${credit ? ' on' : ''}`} onClick={() => setCredit(credit ? '' : String(c.creditMinor / 100))}><span><b>{mad(c.creditMinor)}</b><small>{credit ? 'مستعمل ✓' : `رصيد · ${c.vouchers?.length ?? 0} قسيمة`}</small></span></button>
-        ) : <span className="ps-w off"><span><b>0 د</b><small>رصيد</small></span></span>}
-        <span className="ps-w off"><span><b>{c.stamps}/{c.stampsRequired ?? '—'}</b><small>{c.giftAvailable ? 'عندو هدية' : 'الأختام'}</small></span></span>
+          <button className={`ps-w${credit ? ' on' : ''}`} onClick={() => setCredit(credit ? '' : String(c.creditMinor / 100))}><PsIcon name="wallet" /><span><b>{mad(c.creditMinor)}</b><small>{credit ? 'مستعمل ✓' : `رصيد · ${c.vouchers?.length ?? 0} قسيمة`}</small></span></button>
+        ) : <span className="ps-w off"><PsIcon name="wallet" /><span><b>0 د</b><small>رصيد</small></span></span>}
+        <span className="ps-w off"><PsIcon name="stamp" /><span><b>{c.stamps}/{c.stampsRequired ?? '—'}</b><small>{c.giftAvailable ? 'عندو هدية 🎁' : 'الأختام'}</small></span></span>
       </div>
       {c.webCart && (
-        <button className="ps-webcart" onClick={loadWebCart}><span><b>سلة الموقع: {c.webCart.lines.reduce((t: number, l: any) => t + l.qty, 0)} قطعة</b><small>{c.webCart.lines.slice(0, 2).map((l: any) => bare(l.name, l.brand)).join('، ')}{c.webCart.couponCode ? ` · كوبون ${c.webCart.couponCode}` : ''}</small></span><em>زيدها للسلة</em></button>
+        <button className="ps-webcart" onClick={loadWebCart}><PsIcon name="cartweb" /><span><b>سلة الموقع: {c.webCart.lines.reduce((t: number, l: any) => t + l.qty, 0)} قطعة</b><small>{c.webCart.lines.slice(0, 2).map((l: any) => bare(l.name, l.brand)).join('، ')}{c.webCart.couponCode ? ` · كوبون ${c.webCart.couponCode}` : ''}</small></span><em>زيدها للسلة</em></button>
       )}
       {(c.coupons?.length > 0 || c.referralCode || c.recentOrders?.length > 0) && <button className="ps-more" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'خبّي' : `الكوبونات (${c.coupons?.length ?? 0}) والطلبات`}</button>}
       {open && (
@@ -486,6 +456,27 @@ function CustomerBox({ phone, setPhone, cust, setCust, lookup, newCust, setNewCu
   );
 }
 const VOUCHER: Record<string, string> = { referral: 'مكافأة الإحالة', refund: 'رصيد مرتجع', discovery: 'رصيد علبة الاكتشاف', manual: 'رصيد يدوي', gift_card: 'بطاقة هدية', birthday: 'هدية عيد الميلاد' };
+
+function PsIcon({ name }: { name: string }) {
+  const p: Record<string, React.ReactNode> = {
+    held: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4v3h6V4M9 12h6M9 16h4" /></>,
+    return: <><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></>,
+    cash: <><rect x="2.5" y="6" width="19" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v5M18 9.5v5" /></>,
+    report: <><path d="M4 20V10M10 20V4M16 20v-7M21 20H3" /></>,
+    admin: <><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></>,
+    card: <><rect x="2.5" y="5" width="19" height="14" rx="2" /><path d="M2.5 10h19M6 15h4" /></>,
+    bank: <><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" /></>,
+    split: <><circle cx="8" cy="12" r="5" /><circle cx="16" cy="12" r="5" /></>,
+    ticket: <><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)" /><path d="M14 6v12" strokeDasharray="2 2" /></>,
+    percent: <><path d="M19 5 5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>,
+    trash: <><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></>,
+    star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
+    wallet: <><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7l13-3v3" /><circle cx="16.5" cy="13.5" r="1.4" /></>,
+    stamp: <><circle cx="12" cy="9" r="5" /><path d="M8 13.5 7 21l5-2.5 5 2.5-1-7.5" /></>,
+    cartweb: <><path d="M5.5 8.5h13l-.9 10.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8L5.5 8.5Z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /><path d="M9.5 14.5a2.5 2.5 0 0 0 5 0" /></>,
+  };
+  return <svg className="psi" viewBox="0 0 24 24" aria-hidden>{p[name]}</svg>;
+}
 
 function CashPanel({ call, shiftId, onDone }: any) {
   const [f, setF] = useState({ type: 'cash_out', amount: '', reason: '', destination: 'bank' });
@@ -567,8 +558,8 @@ function HeldPanel({ call, shiftId, onResume }: any) {
   return (
     <div className="ps-held">
       {rows === null ? <p className="muted">…</p> : rows.length ? rows.map((r) => (
-        <button key={r.id} className="ps-held-i" onClick={async () => onResume(await call('POST', 'pos/resume', { id: Number(r.id) }))}><span><b>{r.label}</b><small>{new Date(r.created_at).toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' })}</small></span><em>رجّعها</em></button>
-      )) : <p className="muted">ما كاين حتى زبون كيتسنى. استعمل «خليه يتسنى» (F8) باش تخلي زبون ينتظر وتخدم الآخر.</p>}
+        <button key={r.id} className="ps-held-i" onClick={async () => onResume(await call('POST', 'pos/resume', { id: Number(r.id) }))}><PsIcon name="held" /><span><b>{r.label}</b><small>{new Date(r.created_at).toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' })}</small></span><em>رجّعها</em></button>
+      )) : <p className="muted">ما كاين حتى بيع معلّق. استعمل «تعليق» (F8) باش تخلي زبون ينتظر وتخدم الآخر.</p>}
     </div>
   );
 }
