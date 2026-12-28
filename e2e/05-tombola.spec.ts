@@ -55,7 +55,8 @@ test('the tombola, from the owner’s page to the opened box', async ({ page, br
   expect(errors).toEqual([]);
 });
 
-test('a box nobody opened: the gift shows on the packing list and leaves with the order', async ({ page }, info) => {
+// the gift is drawn at random, so each case is set: another item (a line of its own), or the item that was ordered (one line to put in the box twice)
+for (const same of [false, true]) test(`a box nobody opened, gift ${same ? 'the same item' : 'another item'}: it shows on the packing list and leaves with the order`, async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const sql = postgres((process.env.E2E_DATABASE_URL ?? process.env.DATABASE_URL)!, { max: 1 });
   const { placeOrder } = await import('../src/server/orders/service');
@@ -65,6 +66,9 @@ test('a box nobody opened: the gift shows on the packing list and leaves with th
   const [zone] = await sql`SELECT city FROM delivery_zones WHERE active ORDER BY id LIMIT 1`;
   const r = await sql.begin((t) => placeOrder(t as any, systemActor(), { channel: 'web', branchId: Number(web.id), lines: [{ skuId: Number(s.id), qty: 1 }], contact: { name: 'E2E زبون', phone: '0663' + String(Date.now()).slice(-6) },
     address: { city: zone.city, line1: 'E2E' }, paymentMethod: 'cod', deliveryMethod: 'delivery', idempotencyKey: `e2e-tb-${Date.now()}` } as any)) as any;
+  const gifts = (await sql`SELECT data->'giftSkuIds' AS ids FROM config_versions WHERE key = 'tombola' AND status = 'published'`)[0].ids.map(Number) as number[];
+  const gift = same ? Number(s.id) : gifts.find((id) => id !== Number(s.id))!;
+  expect(await sql`UPDATE tombola_draws SET boxes = ${[gift, gift, gift]}::bigint[] WHERE order_id = ${r.orderId} AND box IS NULL RETURNING order_id`).toHaveLength(1);
   const { confirmOrder } = await import('../src/server/orders/service');
   await sql.begin((t) => confirmOrder(t as any, systemActor(), r.orderId));
   await sql`UPDATE orders SET created_at = now() - interval '500 days' WHERE id = ${r.orderId}`;
@@ -72,7 +76,8 @@ test('a box nobody opened: the gift shows on the packing list and leaves with th
   await page.goto(`/admin/orders?id=${r.orderId}`);
   const packed = page.getByRole('button', { name: 'تم التغليف' }), put = page.getByRole('button', { name: /حطيتو فالعلبة/ });
   await page.getByRole('button', { name: 'بدء التجهيز' }).click();
-  await expect(put).toHaveCount(2); // the perfume and the gift
+  await expect(put).toHaveCount(same ? 1 : 2); // the perfume and the gift
+  if (same) await expect(page.locator('li', { has: put })).toContainText('0/2');
   await put.first().click();
   await page.getByLabel(/فحص الجودة/).check();
   await expect(packed).toBeDisabled(); // the gift is not in the box yet
