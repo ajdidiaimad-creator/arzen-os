@@ -1826,7 +1826,8 @@ html[dir='ltr'] .hp h1 { font-family: var(--font-lat); font-weight: 600; font-si
 
 @media (max-width: 1000px) { .hx-two { grid-template-columns: 1fr; } }
 @media (max-width: 900px) {
-  .rw-bar { padding: 8px 12px; overflow-x: auto; scrollbar-width: none; }
+  /* no blur here: it would make the bar hold, and cut, the menus that open under it */
+  .rw-bar { padding: 8px 12px; overflow-x: auto; scrollbar-width: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: #FFFCF7; }
   .rw-groups { flex-wrap: nowrap; margin-inline-start: 6px; }
   .rw-g summary { padding: 8px 10px; font-size: 13px; white-space: nowrap; }
   .rw-menu { position: fixed; top: 58px; inset-inline: 10px; min-width: 0; }

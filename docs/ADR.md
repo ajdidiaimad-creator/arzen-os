@@ -820,3 +820,10 @@ Owner: «حافظ على نفس لوحة التحكم غير بس هدول», wi
 - `/admin/catalog` opens on the photo wall: best sellers, running out or price, and one house. A perfume opens over the page with its price, stock, visibility and «عطر الغد». The rows and every other tool are at `?view=list` and the tabs, as before.
 - Quick changes wait five seconds with «رجّعها» (`Desk`, around every page so a change is not lost by going to another one). Leaving the site or the tab sends the waiting one at once.
 - `src/server/backoffice/boards.ts` only reads. Every change uses the existing routes, permissions and audit. The live photo page, the pile of jobs and the command box of ADR-132 stay removed.
+
+## ADR-139 — Colours the owner can change
+Owner: «عايز اغير الوان اللوحة بس اعطني اختيارات», then «خليهم ي4 واغير بينهم».
+- Emerald (first), navy, burgundy and black, each with gold; the cream look of ADR-136 stays as a fifth. «الألوان» in the top bar changes the page at once. The choice is kept in a cookie (`arzen_tone`) for that device, and the till follows it. The layout is the same in all of them.
+- The styles stay written in cream. `scripts/admin-tones.ts` reads them and writes `src/app/tones.generated.css`: each colour that a back-office or till page uses becomes a variable with one value for each set. The store never loads it. A test fails when a colour was changed and the script was not run again. What is more than a colour (bar, full buttons, dark set) is in `src/app/tone.css`.
+- Red and green keep their meaning in every set. Printing is always dark on white.
+- On phones the top bar no longer blurs what is behind it: the blur made the bar cut off the menus that open under it.

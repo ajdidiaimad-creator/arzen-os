@@ -98,3 +98,22 @@ test('the menu across the top opens one group at a time and leads to every page'
   await expect(page).toHaveURL(/admin\/tombola/);
   await expect(page.getByRole('heading', { level: 1, name: 'الطومبولا' })).toBeVisible();
 });
+
+test('the colours change at once, stay after a reload and reach the till', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/admin');
+  await expect(page.locator('[data-tone=emerald]')).toHaveCount(1);
+  await page.locator('.rw-tone summary').click();
+  await page.getByRole('button', { name: 'أسود وذهبي' }).click();
+  await expect(page.locator('[data-tone=black]')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('[data-tone=black]')).toHaveCount(1);
+  await page.goto('/pos');
+  await expect(page.locator('[data-tone=black]')).toHaveCount(1);
+  // on a phone the menu opens inside the screen
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/admin');
+  await page.locator('.rw-tone summary').click();
+  await page.getByRole('button', { name: 'الكريمي' }).click();
+  await expect(page.locator('[data-tone]')).toHaveCount(0);
+});

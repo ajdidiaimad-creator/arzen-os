@@ -1,0 +1,35 @@
+/* ADR-139: what each colour set changes beyond single colours (those are in tones.generated.css), and the picker. */
+.tone{--ic:#1b1815;--ic-on:#e9d3a4;--ic-soft:#f4e9d3;--ic-line:#7a5a2e}
+.tone[data-tone=emerald]{--bar:#0f3d2e;--bar-on:#e3c078;--ic:#0f4433;--ic-on:#edcf90;--ic-soft:#dcebdf;--ic-line:#0f4433}
+.tone[data-tone=navy]{--bar:#14254a;--bar-on:#e6c88e;--ic:#1a2f5a;--ic-on:#edcf90;--ic-soft:#dbe4f3;--ic-line:#1a2f5a}
+.tone[data-tone=burgundy]{--bar:#5a1526;--bar-on:#f0bfa8;--ic:#6b1a2e;--ic-on:#f6cdb8;--ic-soft:#f3dfe2;--ic-line:#6b1a2e}
+.tone[data-tone=black]{--bar:#0c0b09;--bar-on:#e4c482;--ic:#c9a15e;--ic-on:#17130d;--ic-soft:#332a1b;--ic-line:#e4c482;color-scheme:dark}
+body:has([data-tone=emerald]){background:#f6faf6}body:has([data-tone=navy]){background:#f3f6fb}body:has([data-tone=burgundy]){background:#fbf5f5}body:has([data-tone=black]){background:#12100d}
+@media screen{
+/* the bar across the top */
+[data-tone] .rw-bar{background:var(--bar);border-bottom-color:color-mix(in srgb,var(--bar-on) 35%,transparent)}[data-tone] .rw-logo img{filter:brightness(0) invert(1)}
+[data-tone] .rw-g>summary{color:#fff}[data-tone] .rw-g.on>summary{color:var(--bar-on);box-shadow:inset 0 -2px 0 var(--bar-on)}[data-tone] .rw-g>summary:hover,[data-tone] .rw-g[open]>summary{background:#ffffff1f}[data-tone] .rw-dot{background:var(--bar-on);color:#141210}
+/* full buttons take the main colour of the set */
+[data-tone]:not([data-tone=black]) :is(.btn-gold,.chip.on,.chip[aria-pressed=true]):not(.btn-danger){background:var(--ic);border-color:var(--ic)}
+[data-tone]:not([data-tone=black]) .admin .btn-outline{color:var(--ic);border-color:var(--ic)}
+[data-tone] .admin .pf .cap{background:linear-gradient(transparent,rgba(20,18,16,.88) 62%)}[data-tone] .admin .pf{color:#fff}
+/* the dark set: gold buttons carry dark words */
+[data-tone=black] :is(.btn-gold,.chip.on,.chip[aria-pressed=true],.pr-go,.np .np-next,.bd-sz [aria-pressed=true],.np-ch button[aria-pressed=true]):not(.btn-danger){background:linear-gradient(180deg,#e4c482,#c39a55);border-color:#c39a55;color:#17130d;box-shadow:none}
+[data-tone=black] :is(.btn-gold,.pr-go):hover{filter:brightness(1.07)}
+[data-tone=black] :is(.btn-outline,.btn-ghost){background:#1d1a15;color:#f6efe1;border-color:#5c4e35}[data-tone=black] :is(.btn-outline,.btn-ghost):hover{background:#2a251d}
+[data-tone=black] .pf.low i{background:#e4c482;color:#17130d}[data-tone=black] .sw i::after{background:#fff}
+[data-tone=black] :is(.ps-act.on,.ps-seg button.on,.ps-img em,.ps-w.on,.ps-pct button.on,.ps-quick button.on,.ps-methods button.on,.ps-paybtn){background:linear-gradient(180deg,#e4c482,#c39a55);border-color:#c39a55;color:#17130d}[data-tone=black] .ps-paybtn :is(b,kbd,span){color:#17130d}
+[data-tone=black] .admin,[data-tone=black] .admin.admin-rw{background:#12100d}
+/* photos on white and dark logos need a light ground */
+[data-tone=black] :is(.ps-img,.ps-thumb){background:#f6f1e6}[data-tone=black] .ps-brand img{filter:brightness(0) invert(1)}[data-tone=black] .ps-brands button img{padding:1px 4px;border-radius:5px;background:#f6f1e6}
+[data-tone=black] .btn-danger{background:#a83a36;color:#fff}[data-tone=black] .admin a.cg-tool.on,[data-tone=black] .admin a.cg-tool.on *{color:#17130d}
+/* a preview of the store keeps the store's own colours */
+[data-tone] .gc{color-scheme:light;color:#1b1815}[data-tone=black] .admin .gc:not(.gc-noir) h2{color:#1b1815}[data-tone=black] .gc:not(.gc-noir){background:#fbf8f2;border-radius:20px}
+[data-tone=black] .bd-toast{background:#2a241b;color:#fff}
+[data-tone=black] .hx .hx-hello{background:linear-gradient(160deg,#26211a,#1a1712)}[data-tone=black] .hx-hello::after{display:none}
+}
+/* the picker */
+.tone-pick{display:grid;gap:2px}.tone-pick button{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 10px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer}.tone-pick button:hover{background:color-mix(in srgb,var(--ic) 10%,transparent)}.tone-pick button[aria-pressed=true]{font-weight:700;background:color-mix(in srgb,var(--ic) 14%,transparent)}
+.tone-pick i{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px rgba(120,100,60,.35)}.tone-pick button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--ic-line),0 0 0 4px var(--ic-soft)}
+.rw-who .rw-menu,.rw-tone .rw-menu{inset-inline-start:auto;inset-inline-end:0}@media(min-width:901px){.rw-tone .rw-menu{min-width:200px}}
+

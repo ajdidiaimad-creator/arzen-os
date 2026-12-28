@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { AIcon, NAV_ICON } from './Icons';
+import { TonePicker } from './Tone';
 import { BADGE, usePulse } from './AdminNav';
 import type { Pulse } from '@/server/backoffice/pulse';
 
@@ -45,7 +46,11 @@ export function TopNav({ nav, name, pulse }: { nav: { group: string; items: { hr
           );
         })}
       </div>
-      <details className="rw-g rw-me">
+      <details className="rw-g rw-tone rw-me">
+        <summary>الألوان</summary>
+        <div className="rw-menu"><TonePicker /></div>
+      </details>
+      <details className="rw-g rw-who">
         <summary>{name || 'حسابي'}</summary>
         <div className="rw-menu">
           <Link href="/admin/account" className="nv"><span className="nv-ic"><AIcon name="account" /></span><span className="nv-l">حسابي والأمان</span></Link>

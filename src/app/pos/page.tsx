@@ -1,4 +1,9 @@
 import { requireStaff } from '@/server/http/admin';
+import { cookies } from 'next/headers';
+import { TONE_COOKIE, toneOf } from '@/lib/tones';
+import { ToneRoot } from '@/components/admin/Tone';
+import '@/app/tones.generated.css';
+import '@/app/tone.css';
 import { PosApp } from '@/components/pos/PosApp';
 
 export const metadata = { title: 'ARZEN POS', robots: { index: false, follow: false } };
@@ -15,10 +20,11 @@ export default async function Pos() {
       AND NOT EXISTS (SELECT 1 FROM shifts s WHERE s.register_id = r.id AND s.status = 'open') ORDER BY b.id, r.id`;
   const brands = await sql`SELECT b.slug, b.name_ar, b.name_latin, m.storage_key AS logo FROM brands b LEFT JOIN media m ON m.id = b.logo_media_id
     WHERE b.published AND EXISTS (SELECT 1 FROM products p JOIN skus s ON s.product_id = p.id WHERE p.brand_id = b.id AND p.status = 'published' AND s.status = 'active' AND s.channel_pos) ORDER BY b.sort, b.id`;
+  const tone = toneOf((await cookies()).get(TONE_COOKIE)?.value);
   return (
-    <div dir="rtl">
+    <div dir="rtl"><ToneRoot tone={tone}>
       <PosApp csrf={csrf} me={actor.name ?? ''} brands={brands.map((b: any) => ({ slug: b.slug, nameAr: b.name_ar, nameLatin: b.name_latin, logo: b.logo ? '/media/' + String(b.logo).replace(/^public\//, '') : null }))} shift={open ? { id: Number(open.id), branch: open.branch, register: open.register, openedAt: String(open.opened_at) } : null}
         registers={registers.map((r: any) => ({ id: Number(r.id), name: r.name, branch: r.branch }))} />
-    </div>
+    </ToneRoot></div>
   );
 }
