@@ -1,0 +1,32 @@
+/* ADR-141: emerald ground and the perfume's own ingredients rising behind the bottle */
+.hair{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:
+  radial-gradient(circle at var(--bx,25%) calc(var(--by,90%) - var(--bt,60%) * .56),rgba(233,190,112,.30),rgba(233,190,112,.09) calc(var(--bt,400px) * .42),transparent calc(var(--bt,400px) * .8)),
+  radial-gradient(ellipse 85% 105% at var(--bx,25%) 46%,#17634a 0,#0e4433 34%,#07281e 68%,#041812 100%)}
+/* what the bottle stands on: a pool of light with the bottle's own shadow in it */
+.hair-floor{position:absolute;left:var(--bx);top:var(--by);width:calc(var(--bt) * 1.15);height:calc(var(--bt) * .13);transform:translate(-50%,-56%);background:
+  radial-gradient(closest-side,rgba(0,10,6,.85),rgba(0,10,6,.5) 26%,transparent 52%),radial-gradient(closest-side,rgba(240,200,124,.34),transparent)}
+.hair-s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.5s ease,visibility 0s 1.5s}
+.hair-s.on{opacity:1;visibility:visible;transition:opacity 1.5s ease .25s,visibility 0s}
+/* a lane is as tall as the hero, so its percentages carry the piece from under the floor to over the top */
+.hair-l{--a:1;position:absolute;top:0;height:100%;width:calc(var(--bt) * var(--s));left:var(--x);animation:hair-rise var(--d) linear infinite;animation-delay:calc(var(--d) * var(--o) * -1);will-change:transform}
+.hmo-ltr .hair-l{left:auto;right:var(--x)}
+.hair-l img{display:block;width:100%;height:auto;max-width:none;transform:rotate(var(--r));animation:hair-sway calc(var(--d) / 7) ease-in-out infinite alternate}
+.hair-l.dim{--a:.28}
+.hair-l.far{--a:.6}.hair-l.far.dim{--a:.28}
+/* gone before the menu, so nothing passes behind its words */
+@keyframes hair-rise{0%{transform:translate3d(0,104%,0);opacity:var(--a)}80%{opacity:var(--a)}100%{transform:translate3d(0,9%,0);opacity:0}}
+@keyframes hair-sway{from{transform:translate3d(-7%,-5%,0) rotate(calc(var(--r) - 9deg))}to{transform:translate3d(7%,5%,0) rotate(calc(var(--r) + 9deg))}}
+.hmo-ph .hair-l,.hmo-ph.hmo-ltr .hair-l{left:var(--xp);right:auto}
+/* a phone gets nine pieces, enough for six ingredients */
+.hmo-ph .hair-l:nth-child(n+10){display:none}
+.hmo-ph .hair-l.dim{--a:.85}.hmo-ph .hair-l.far{--a:.6}
+.hmo-off .hair-l,.hmo-off .hair-l img,.hair-s.wait .hair-l,.hair-s.wait .hair-l img{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.hair-l{animation:none!important;transform:translate3d(0,calc(94% - 74% * var(--o)),0);opacity:var(--a)}.hair-l img{animation:none!important}.hair-s,.hair-s.on{transition:none}}
+
+/* once the wipe is over the bottle needs no mask */
+.hmo-spray.hmo-air .hmo-L[data-out="0"][style*="--wp: 300%"]{-webkit-mask-image:none!important;mask-image:none!important}
+/* the bottle is a cut-out here: nothing of it may fade, only the wipe of the mist shows on it. The last bottle leaves by the same line */
+.hmo-spray.hmo-air .hmo-L,.hmo-spray.hmo-air.hmo-ph .hmo-L{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--wp) - 36%),transparent var(--wp));mask-image:linear-gradient(90deg,#000 calc(var(--wp) - 36%),transparent var(--wp))}
+.hmo-spray.hmo-air .hmo-L[data-out="1"]{-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--wp) - 36%),#000 var(--wp));mask-image:linear-gradient(90deg,transparent calc(var(--wp) - 36%),#000 var(--wp))}
+.hmo-spray.hmo-air.hmo-ltr:not(.hmo-ph) .hmo-L{-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--wp) - 36%),transparent var(--wp));mask-image:linear-gradient(270deg,#000 calc(var(--wp) - 36%),transparent var(--wp))}
+.hmo-spray.hmo-air.hmo-ltr:not(.hmo-ph) .hmo-L[data-out="1"]{-webkit-mask-image:linear-gradient(270deg,transparent calc(var(--wp) - 36%),#000 var(--wp));mask-image:linear-gradient(270deg,transparent calc(var(--wp) - 36%),#000 var(--wp))}

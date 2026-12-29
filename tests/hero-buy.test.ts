@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { sql, resetData } from './helpers';
 import { heroOffers, plainName } from '@/server/storefront/hero-buy';
 import { SPRAY_SETS } from '@/lib/spray-sets';
+import { CUT_BOX } from '@/lib/hero-cut';
+import { NOTE_PHOTOS } from '@/lib/note-photos';
+import { parseNotes } from '@/lib/scent';
 import { SPRAY_KEYS } from '@/server/cms/storefront';
 
 describe('the moving hero sells the bottle it shows (ADR-117)', () => {
@@ -50,5 +53,18 @@ describe('the moving hero sells the bottle it shows (ADR-117)', () => {
     expect(Object.keys(o).sort()).toEqual(['black-diamond-incense', 'jamaican-tobacco']);
     expect(o['jamaican-tobacco'].available).toBe(false);
     expect(o['black-diamond-incense'].available).toBe(true);
+  });
+  it('gives each bottle the ingredients recorded on its own product, and no other (ADR-141)', async () => {
+    const s = sql();
+    expect((await heroOffers(s, 'ibraq', 'ar'))['jamaican-tobacco'].notes).toEqual([]);
+    await s`UPDATE products SET notes = ${s.json({ source: 'supplier', top: parseNotes('كاكاو، تبغ كوبي'), heart: parseNotes('جلد'), base: parseNotes('عسل، جوز الهند') } as any)} WHERE slug = 'ibraq-jamaican-tobacco-100ml'`;
+    const o = await heroOffers(s, 'ibraq', 'ar');
+    expect([...o['jamaican-tobacco'].notes].sort()).toEqual(['cacao', 'honey', 'leather', 'tobacco']); // coconut has no photo: left out
+    expect(o['black-diamond-incense'].notes).toEqual([]);
+  });
+  it('has a cut-out and its place for every bottle of the dark sets, and both pictures of every note (ADR-141)', () => {
+    const has = (f: string) => expect(existsSync(join(process.cwd(), 'public', f)), f).toBe(true);
+    for (const set of Object.values(SPRAY_SETS)) if (!set.light) for (const s of set.shots) { has(`hero-cut/${s.img}.webp`); has(`hero-cut/${s.img}-m.webp`); expect(CUT_BOX[s.img], s.img).toHaveLength(3); }
+    for (const n of NOTE_PHOTOS) { has(`hero-notes-air/${n}.webp`); has(`hero-notes-air/${n}-far.webp`); }
   });
 });

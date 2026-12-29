@@ -834,3 +834,10 @@ Owner, with a picture of the catalogue list: add what this one offers to the wal
 - An open perfume has the eight tools of the list. They are the same server panes, routes and permissions; the address holds the perfume and the tool (`?p=…&pane=…`), so links from other pages open the wall.
 - The list stays at `?view=list`.
 - The buttons under each photo of a perfume («خليها الرئيسية», «حيد الصورة») were cut off by the frame; they show now.
+
+## ADR-141 — The perfume's own ingredients behind the bottle in the home hero
+Owner chose the fifth of six moving grounds, then: «مكونات العطر تكون خاصة بكل عطر», «لا تركبها على لوحة التحكم», «ركبها بس فالواجهة الرئيسية», «وضبط القوس اللي فوق العطر».
+- The spray hero of the home page stands on emerald, and up to six ingredients of the bottle on show rise slowly behind it. They are read from the notes recorded on that product (`HeroOffer.notes`), so changing the notes changes the hero. A note without a photo is left out; nothing the perfume does not declare is ever shown. No other page and no part of the back office changes.
+- The bottles are cut out of the campaign photos in the same square (`public/hero-cut`, `scripts/hero-cut.py`), and their place in it is measured (`src/lib/hero-cut.ts`). The movement is CSS transforms; only the perfume on show, the last and the next are in the page. With reduced motion everything stands still.
+- The arch is 1.2 bottles high, centred on the bottle, and its point starts under the header. The bottle is about a tenth smaller to leave that room (`HeroMotion`, `HeroEarly` and `HeroBuy.css` hold the same number).
+- «الخلفية ورا القرعة» in the store editor goes back to the campaign scenes (`hero.ground: photo`).

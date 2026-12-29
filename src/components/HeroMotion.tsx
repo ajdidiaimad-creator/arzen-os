@@ -14,9 +14,11 @@ import Link from 'next/link';
 import type { Lang } from '@/lib/i18n';
 import { withLang } from '@/lib/seo';
 import { SPRAY_SETS } from '@/lib/spray-sets';
+import { CUT_BOX } from '@/lib/hero-cut';
 import type { HeroOffer } from '@/server/storefront/hero-buy';
 import { HeroArch } from './HeroArch';
 import { HeroBuy, type HeroBuyLink } from './HeroBuy';
+import { HeroNotes, type HeroAir } from './HeroNotes';
 
 export type MotionLook = 'film' | 'spray' | 'worlds';
 type Shot = { img: string; bg: string; name: string; brand?: string; box?: readonly number[]; glow?: string; tone?: Record<Lang, string> };
@@ -30,7 +32,9 @@ export type SpraySet = keyof typeof SPRAY_SETS;
 export const NOTES: Record<string, number[]> = {'jamaican-tobacco': [0.16, 0.26, 0.34, 0.31, 0.25, 0.14], 'mexican-tobacco': [0.19, 0.22, 0.21, 0.38], 'cuban-tobacco': [0.25, 0.23, 0.21, 0.27, 0.14, 0.25], 'emerald-soul-diamond': [0.13, 0.15], 'sapphire-leather': [0.2, 0.21], 'balas-rose': [0.15, 0.14, 0.24], 'spanish-tobacco': [0.41, 0.23, 0.29, 0.21, 0.38], 'brazilian-tobacco': [0.14, 0.34, 0.11, 0.1, 0.28, 0.1], 'dukhni-private': [0.21, 0.23, 0.14, 0.14], 'dukhni-kahilan': [0.18, 0.2, 0.16, 0.17, 0.13], 'osma-amalfi': [0.24, 0.13, 0.25, 0.26]};
 export type SprayFx = 'spray' | 'notes' | 'both';
 
-const SRCSET = (s: string) => `/hero-motion/${s}-m.webp 860w, /hero-motion/${s}.webp 1254w`;
+const SRCSET = (s: string, dir = 'hero-motion') => `/${dir}/${s}-m.webp 860w, /${dir}/${s}.webp 1254w`;
+/** ADR-141: the scene colour behind the cut-out bottles, the same for all of them. */
+const EMERALD = '#041812';
 const WORLDS: Shot[] = [
   { img: 'jamaican-tobacco', box: [.5,.08,.93], glow: '255,180,110', bg: '#140703', name: 'Jamaican Tobacco', tone: { ar: 'كهرمانٌ دافئ', fr: 'Ambre chaud', en: 'Warm amber' } },
   { img: 'spanish-tobacco', box: [.5,.08,.89], glow: '255,205,140', bg: '#020714', name: 'Spanish Tobacco', tone: { ar: 'أزرقُ الليل', fr: 'Bleu nuit', en: 'Midnight blue' } },
@@ -59,7 +63,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const hex = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const mix = (a: string, b: string, t: number) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')})`; };
 
-export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, line }: { /** the small line under the name */ line?: string; lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx; offers?: Record<string, HeroOffer> }) {
+export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', ground = 'photo', offers, line }: { /** `air`: the bottle cut out on an emerald ground with its own ingredients rising behind it (ADR-141); `photo`: the campaign scenes */ ground?: 'air' | 'photo'; /** the small line under the name */ line?: string; lang: Lang; look: MotionLook; set?: SpraySet; fx?: SprayFx; offers?: Record<string, HeroOffer> }) {
   const root = useRef<HTMLElement>(null);
   const link = useRef<HeroBuyLink>({}); // ADR-117: the clock tells the buy bar which bottle is up; the bar tells the clock to stay on one
   const rtl = lang === 'ar';
@@ -75,6 +79,8 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, li
   const NOTE = mode !== 'spray', MIST = mode !== 'notes';
   const buy = look === 'spray' && !light && !!offers && shots.some((s) => offers[s.img]);
   const shop = withLang('/shop', lang);
+  const air = ground === 'air' && look === 'spray' && !light && mode === 'spray';
+  const notes = useRef<HeroAir>({});
   // the spray over a dark scene opens on its first bottle, already there, and the first mist brings the second (ADR-128): one picture to load
   // before the page is complete. With ingredients or on a pale wall it opens on the last bottle, which turns into the first.
   // a long set (ADR-121) only loads the bottle on show and the next one, or the one the visitor picks
@@ -83,7 +89,7 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, li
   const [rest, setRest] = useState(false);
   const long = shots.length > 5;
   const [want, setWant] = useState<string[]>([]);
-  const box = (s: Shot): readonly [number, number, number] => (s.box ?? [.5, .08, .9]) as [number, number, number];
+  const box = (s: Shot): readonly [number, number, number] => ((air && CUT_BOX[s.img]) || (s.box ?? [.5, .08, .9])) as [number, number, number];
 
   useEffect(() => {
     const el = root.current!;
@@ -110,12 +116,13 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, li
 
     // ---- spray framing (ADR-105): every bottle stands on the same base line, at the same height and centre, so one
     // perfume turns into the next without a double outline. The photo's edges dissolve into the scene colour (CSS mask).
-    const SB = shots.map((s) => s.box ?? [.5, .08, .9]);
+    const SB = shots.map(box);
     let BX = 0, BY = 0, BT = 0, BW = 0; // bottle centre x, base y, height, half width (screen px)
     const frameOf = (j: number) => {
       const [c, t, b] = SB[j];
       const base = PH ? H * 0.6 : H * 0.93, top = T0 + (PH ? 14 : H * 0.05);
-      const tgt = Math.min(base - top, PH ? W * 0.82 : H * 0.8);
+      // with the arch, its point must clear the cap and still stay under the header (ADR-141): HeroBuy.css draws it 1.2 bottles high
+      const tgt = Math.min(base - top, PH ? W * 0.82 : H * 0.8, buy ? (base - T0 - 4) / 1.2 : Infinity);
       const hmin = Math.min(...SB.map((x) => x[2] - x[1]));
       const szMax = tgt / hmin, cx = PH ? W / 2 : (rtl ? 1 : -1) * Math.min(W * 0.3, Math.max(W * 0.2, szMax * 0.5)) + (rtl ? 0 : W);
       const sz = tgt / (b - t);
@@ -297,14 +304,15 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, li
         if (look === 'spray') {
           // the next bottle appears inside the mist: a soft wipe that follows the plume, no blur, no jump
           const cyc = Math.floor(t / CY), pv = came.cyc === cyc ? came.from : (i - 1 + n) % n, w = ease((u - 0.3) / 2.1), front = -10 + w * 160;
-          el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
+          if (air) notes.current.show?.(i); else el.style.setProperty('--hmo-bg', mix(S[pv].bg, S[i].bg, w));
           const set = (im: HTMLElement, k: string, v: string) => { if ((im as any)['_' + k] !== v) { (im as any)['_' + k] = v; k === 'wp' ? im.style.setProperty('--wp', v) : ((im.style as any)[k] = v); } };
           ahead(i);
           link.current.show?.(due < 0 ? i : due); // from the first drop, so a pointer that stops the clock never sees the price change later
           const bo = ease(u / 0.7), cf = bo, kz = 1.03 - 0.03 * ease((u - 0.3) / 3.2); // ingredients alone: the next bottle dissolves in over the last, on the same base and height
           imgs.forEach((im, j) => {
+            if (air) { const out = j === pv && j !== i ? '1' : '0'; if (im.dataset.out !== out) im.dataset.out = out; }
             if (j === i) { put(im, j, kz); set(im, 'zIndex', '2'); if (MIST) { set(im, 'opacity', '1'); set(im, 'wp', w >= 1 ? '300%' : (WIDE ? (60 + front) / 3.5 : front).toFixed(0) + '%'); } else { set(im, 'opacity', cf.toFixed(3)); set(im, 'wp', '300%'); } }
-            else if (j === pv && (MIST ? w < 1 : bo < 1)) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', '300%'); }
+            else if (j === pv && (MIST ? w < 1 : bo < 1)) { put(im, j); set(im, 'opacity', '1'); set(im, 'zIndex', '1'); set(im, 'wp', air ? front.toFixed(0) + '%' : '300%'); }
             else set(im, 'opacity', '0');
           });
           if (!light) { const pk = MIST ? w : ease(u / 0.6); plates.forEach((pl, j) => { if (j === i) { putPlate(pl, j); set(pl, 'zIndex', '1'); set(pl, 'opacity', pk.toFixed(3)); } else if (j === pv && pk < 1) { putPlate(pl, j); set(pl, 'zIndex', '0'); set(pl, 'opacity', '1'); } else set(pl, 'opacity', '0'); }); }
@@ -365,7 +373,7 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, li
     const frame = () => { R(now()); raf = visible && !reduce ? requestAnimationFrame(frame) : 0; };
     const resume = () => { if (begun && !raf && visible && !document.hidden) { t0 = performance.now() - held * 1000; raf = requestAnimationFrame(frame); } };
     const pause = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; held = now(); } };
-    const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? resume() : pause(); });
+    const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; el.classList.toggle('hmo-off', !visible); visible ? resume() : pause(); });
     io.observe(el);
     const vis = () => (document.hidden ? pause() : resume());
     document.addEventListener('visibilitychange', vis);
@@ -396,9 +404,9 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, li
     });
     R(held);
     return () => { gone = true; clearTimeout(later); clearTimeout(first); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis); el.removeEventListener('click', onTap); };
-  }, [look, lang, rtl, shots, light, mode, lead, long, still]);
+  }, [look, lang, rtl, shots, light, mode, lead, long, still, air, buy]);
 
-  const bg = shots[0].bg;
+  const bg = air ? EMERALD : shots[0].bg;
   // the bar, header and menu go see-through over the moving hero until the visitor scrolls (owner, ADR-104)
   useEffect(() => {
     const html = document.documentElement, hdr = document.querySelector<HTMLElement>('.m-header');
@@ -411,16 +419,17 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', offers, li
     return () => { html.classList.remove('hdr-over-motion', 'hdr-over-light'); html.style.removeProperty('--hdr-h'); hdr.classList.remove('hdr-solid'); ro.disconnect(); window.removeEventListener('scroll', scroll); };
   }, [light]);
   return (
-    <section ref={root} suppressHydrationWarning className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}${buy ? ' hmo-buy' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
-      <HeroEarly cls={light ? ['hdr-over-motion', 'hdr-over-light'] : ['hdr-over-motion']} rtl={rtl} lead={look === 'spray' && !light ? box(shots[lead]) : null} hmin={Math.min(...shots.map((s) => box(s)[2] - box(s)[1]))} />
+    <section ref={root} suppressHydrationWarning className={`hmo hmo-${look}${rtl ? '' : ' hmo-ltr'}${light ? ' hmo-light' : ''}${buy ? ' hmo-buy' : ''}${air ? ' hmo-air' : ''}`} style={{ ['--hmo-bg' as any]: bg }} aria-label={c.title.join(' ')}>
+      <HeroEarly cls={light ? ['hdr-over-motion', 'hdr-over-light'] : ['hdr-over-motion']} rtl={rtl} lead={look === 'spray' && !light ? box(shots[lead]) : null} hmin={Math.min(...shots.map((s) => box(s)[2] - box(s)[1]))} arch={buy} />
       <div className="hmo-stage" aria-hidden>
-        {look === 'spray' && !kit.light && shots.map((s, k) => <img key={'z' + s.img} className="hmo-Z" src={k === 0 || k === lead || rest || want.includes(s.img) ? `/hero-motion/${s.img}-${rtl ? 'pr' : 'pl'}.webp` : undefined} alt="" decoding="async" />)}
-        {look === 'spray' && !kit.light && <canvas className="hmo-amb" />}
+        {air && <HeroNotes air={notes} notes={shots.map((s) => offers?.[s.img]?.notes ?? [])} />}
+        {look === 'spray' && !kit.light && !air && shots.map((s, k) => <img key={'z' + s.img} className="hmo-Z" src={k === 0 || k === lead || rest || want.includes(s.img) ? `/hero-motion/${s.img}-${rtl ? 'pr' : 'pl'}.webp` : undefined} alt="" decoding="async" />)}
+        {look === 'spray' && !kit.light && !air && <canvas className="hmo-amb" />}
         {look === 'film'
           ? [0, 1].map((k) => <img key={k} className="hmo-L" src={IMG(shots[0].img)} alt="" fetchPriority={k === 0 ? 'high' : 'auto'} decoding="async" />)
           : shots.map((s, k) => {
             const now = k === 0 || k === lead || rest || want.includes(s.img);
-            const img = <img key={s.img} className={`hmo-L${k === lead && look === 'spray' && !light ? ' hmo-lead' : ''}`} src={now ? IMG(s.img) : undefined} srcSet={now && look === 'spray' ? SRCSET(s.img) : undefined} sizes={look === 'spray' ? '(max-width: 700px) 92vw, 115vh' : undefined} alt="" fetchPriority={k === lead ? 'high' : 'low'} decoding="async" />;
+            const img = <img key={s.img} className={`hmo-L${k === lead && look === 'spray' && !light ? ' hmo-lead' : ''}`} src={now ? (air ? `/hero-cut/${s.img}.webp` : IMG(s.img)) : undefined} srcSet={now && look === 'spray' ? SRCSET(s.img, air ? 'hero-cut' : undefined) : undefined} sizes={look === 'spray' ? '(max-width: 700px) 92vw, 115vh' : undefined} alt="" fetchPriority={k === lead ? 'high' : 'low'} decoding="async" />;
             return light ? <picture key={s.img}>{now && <source media="(min-width: 700px)" srcSet={`/hero-motion/${s.img}-${rtl ? 'wl' : 'wr'}.webp`} />}{img}</picture> : img;
           })}
         {NOTE && shots.map((s, j) => <img key={'b' + s.img} className="hmo-B" src={`/hero-motion/${s.img}-bottle.webp`} alt="" loading="lazy" decoding="async" />)}

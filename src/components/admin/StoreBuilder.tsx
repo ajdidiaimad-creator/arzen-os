@@ -275,6 +275,10 @@ const FXS: [HomeLayout['hero']['fx'], string, string][] = [
   ['notes', 'المكونات', 'مكونات العطر كيطيرو ويدورو بالقرعة (غير العطور اللي عندها صورة نوتات رسمية)'],
   ['both', 'بجوج', 'الرشّة، ومن بعدها المكونات'],
 ];
+const GROUNDS: [HomeLayout['hero']['ground'], string, string, string][] = [
+  ['air', 'مكونات العطر', 'خلفية زمردية، ومكونات كل عطر كيطلعو بشوية ورا القرعة ديالو', '/hero-notes-air/rose.webp'],
+  ['photo', 'صور الحملة', 'كل قرعة فالصورة ديالها (اللي كانت قبل)', '/hero-motion/emerald-soul-diamond-m.webp'],
+];
 /** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
 function HeroEditor({ L, change, media, csrf, lang, added }: { L: HomeLayout; change: Change; media: Media[]; csrf: string | null; lang: Lang; added: (u: string) => void }) {
   const still = L.hero.look === 'classic' || L.hero.look === 'palace';
@@ -305,6 +309,16 @@ function HeroEditor({ L, change, media, csrf, lang, added }: { L: HomeLayout; ch
             </button>
           ))}
         </div>
+        {L.hero.fx === 'spray' && <>
+          <h3>الخلفية ورا القرعة</h3>
+          <div className="sb-looks" role="radiogroup" aria-label="الخلفية ورا القرعة">
+            {GROUNDS.map(([k, label, hint, img]) => (
+              <button type="button" key={k} role="radio" aria-checked={L.hero.ground === k} className={`sb-look${L.hero.ground === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.ground = k; return l; })}>
+                <img src={img} alt="" loading="lazy" style={k === 'air' ? { objectFit: 'contain', background: '#0e4433' } : undefined} /><b>{label}</b><small>{hint}</small>
+              </button>
+            ))}
+          </div>
+        </>}
         <h3>عطور الرشّة <small>كل مجموعة بعطورها وألوانها</small></h3>
         <div className="sb-looks" role="radiogroup" aria-label="عطور الرشّة">
           {SPRAYS.map(([k, label, hint, img]) => (

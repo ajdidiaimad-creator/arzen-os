@@ -123,7 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const mix = on('hero') && trio.length === 3; // ADR-111: the winter scene shares the first screen; it stands alone only when the hero is hidden
   const refined = !heroLook && heroV !== 'classic' && heroV !== 'now' && (heroV === 'palace' || layout.hero.look === 'palace');
   const parts: Record<string, React.ReactNode> = {
-    hero: motion === 'spray' && isPale(sprayV) ? <HeroPale lang={lang} set={sprayV} /> : motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} offers={offers} line={cp(layout.copy, 'hero.line', lang)} /> : (<>
+    hero: motion === 'spray' && isPale(sprayV) ? <HeroPale lang={lang} set={sprayV} /> : motion ? <HeroMotion lang={lang} look={motion} set={sprayV} fx={fxV} ground={layout.hero.ground} offers={offers} line={cp(layout.copy, 'hero.line', lang)} /> : (<>
 {heroLook && <HeroSwitcher lang={lang} current={heroLook} />}
 <HeroLux lang={lang} bg={heroBg} look={heroLook} refined={refined} slides={layout.hero.slides} text={lang === 'en' ? { kick: layout.hero.kickEn, title: layout.hero.titleEn, cta: layout.hero.ctaEn, link: layout.hero.linkEn } : ar ? { kick: layout.hero.kickAr, title: layout.hero.titleAr, cta: layout.hero.ctaAr, link: layout.hero.linkAr } : { kick: layout.hero.kickFr, title: layout.hero.titleFr, cta: layout.hero.ctaFr, link: layout.hero.linkFr }} />
     </>),

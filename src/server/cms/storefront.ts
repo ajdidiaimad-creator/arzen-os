@@ -36,6 +36,9 @@ export type SprayKey = (typeof SPRAY_KEYS)[number];
 /** what moves around the bottle (ADR-106): the mist, the perfume's ingredients, or both */
 export const SPRAY_FX = ['spray', 'notes', 'both'] as const;
 export type SprayFxKey = (typeof SPRAY_FX)[number];
+/** ADR-141: what is behind the bottle of the spray hero: its own ingredients on emerald, or the campaign scene. */
+export const HERO_GROUNDS = ['air', 'photo'] as const;
+export type HeroGroundKey = (typeof HERO_GROUNDS)[number];
 /** ADR-109: sections that join an already saved layout right after this one, instead of at the end */
 const JOIN_AFTER: Record<string, string> = { winter: 'hero', notes: 'best', genders: 'day' };
 /** snow (motifs and category pictures) or the year-round look */
@@ -43,7 +46,7 @@ export const SEASONS_LOOK = ['winter', 'all'] as const;
 export type SeasonLook = (typeof SEASONS_LOOK)[number];
 /** bottles of the winter scene until the owner picks others: warm ambers and oud from three houses */
 export const WINTER_DEFAULT = ['laverne-incense-bouquet-200-ml', 'assaf-nomad', 'dukhni-105187'];
-export type HeroCopy = { look: HeroLookKey; spray: SprayKey; fx: SprayFxKey; slides: string[]; kickAr: string; kickFr: string; kickEn: string; titleAr: string; titleFr: string; titleEn: string; ctaAr: string; ctaFr: string; ctaEn: string; linkAr: string; linkFr: string; linkEn: string };
+export type HeroCopy = { look: HeroLookKey; spray: SprayKey; fx: SprayFxKey; ground: HeroGroundKey; slides: string[]; kickAr: string; kickFr: string; kickEn: string; titleAr: string; titleFr: string; titleEn: string; ctaAr: string; ctaFr: string; ctaEn: string; linkAr: string; linkFr: string; linkEn: string };
 export type MoodCopy = { k: string; titleAr: string; titleFr: string; titleEn: string; subAr: string; subFr: string; subEn: string };
 export type HomeLayout = { sections: { key: string; on: boolean }[]; announcement: { on: boolean; ar: string; fr: string; en: string }; hero: HeroCopy; moods: MoodCopy[]; season: SeasonLook; winter: string[];
   /** ADR-130: the owner's words, header menu, hidden footer links and pictures (lib/site-copy) */ copy: Copy; menu: MenuEntry[]; footHide: string[]; pics: Record<string, string> };
@@ -63,7 +66,7 @@ export function normalizeLayout(raw: any): HomeLayout {
   const a = raw?.announcement ?? {};
   const h = raw?.hero ?? {};
   const slides = (Array.isArray(h.slides) ? h.slides.filter(okSlide) : []).slice(0, 8);
-  const hero: HeroCopy = { look: (HERO_LOOKS as readonly string[]).includes(h.look) ? h.look : 'spray', spray: (SPRAY_KEYS as readonly string[]).includes(h.spray) && h.spray !== 'dukhni' && h.spray !== 'osma' ? h.spray : 'ibraq', /* pale sets held back (ADR-106) */ fx: (SPRAY_FX as readonly string[]).includes(h.fx) ? h.fx : 'spray', slides: slides.length ? slides : [...DEFAULT_SLIDES], kickAr: txt(h.kickAr, 80), kickFr: txt(h.kickFr, 80), kickEn: txt(h.kickEn, 80), titleAr: txt(h.titleAr, 90), titleFr: txt(h.titleFr, 90), titleEn: txt(h.titleEn, 90),
+  const hero: HeroCopy = { look: (HERO_LOOKS as readonly string[]).includes(h.look) ? h.look : 'spray', spray: (SPRAY_KEYS as readonly string[]).includes(h.spray) && h.spray !== 'dukhni' && h.spray !== 'osma' ? h.spray : 'ibraq', /* pale sets held back (ADR-106) */ fx: (SPRAY_FX as readonly string[]).includes(h.fx) ? h.fx : 'spray', ground: h.ground === 'photo' ? 'photo' : 'air', slides: slides.length ? slides : [...DEFAULT_SLIDES], kickAr: txt(h.kickAr, 80), kickFr: txt(h.kickFr, 80), kickEn: txt(h.kickEn, 80), titleAr: txt(h.titleAr, 90), titleFr: txt(h.titleFr, 90), titleEn: txt(h.titleEn, 90),
     ctaAr: txt(h.ctaAr, 40), ctaFr: txt(h.ctaFr, 40), ctaEn: txt(h.ctaEn, 40), linkAr: txt(h.linkAr, 60), linkFr: txt(h.linkFr, 60), linkEn: txt(h.linkEn, 60) };
   const mm = Array.isArray(raw?.moods) ? raw.moods : [];
   const moods = MOOD_KEYS.map((k) => { const m = mm.find((x: any) => x?.k === k) ?? {}; return { k, titleAr: txt(m.titleAr, 30), titleFr: txt(m.titleFr, 30), titleEn: txt(m.titleEn, 30), subAr: txt(m.subAr, 80), subFr: txt(m.subFr, 80), subEn: txt(m.subEn, 80) }; });
