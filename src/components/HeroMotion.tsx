@@ -134,7 +134,7 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', ground = '
       im.style.width = im.style.height = sz + 'px';
       im.style.transform = `translate3d(${(BX - (BX - f.x) * k).toFixed(1)}px,${(BY - (BY - f.y) * k).toFixed(1)}px,0)`;
     };
-    // the arch round the bottle and the zellij light (ADR-117) stand where the bottle stands
+    // the arch round the bottle (ADR-117) stands where the bottle stands
     const stand = () => { if (look !== 'spray') return; frameOf(0); for (const [k, v] of [['--bx', BX], ['--by', BY], ['--bt', BT]] as const) el.style.setProperty(k, v.toFixed(1) + 'px'); };
     stand();
     // pale sets on wide screens use a wide picture: the photo plus its own wall and table, carried on out of focus
@@ -145,18 +145,28 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', ground = '
       im.style.transform = `translate3d(${(WIDE ? x - OFF * sz : x).toFixed(1)}px,${(BY - (BY - f.y) * k).toFixed(1)}px,0)`;
     };
 
-    // ---- mist (spray) — an atomiser burst: ~0.3 s of very fine droplets leave the nozzle fast, air drag slows them,
-    // the plume widens, wraps round the bottle and lingers as a light haze. Droplets take the colour of the scene's light;
-    // a few close to the eye are large and soft, the far ones small and sharp. Two canvases: droplets at screen resolution,
-    // haze at quarter resolution blurred by the GPU. A tap sprays from the finger towards the bottle.
+    // ---- mist (spray) — one press of an atomiser (ADR-141): for half a second a narrow cone of very fine droplets leaves the
+    // nozzle fast; air drag stops them within a second, the droplets thin out and what is left hangs as a torn, swirling mist
+    // that spreads, drifts on and clears. The mist is made of puffs with a grain, not of round glows, and covers what is behind
+    // it instead of adding light, so it never burns to a white ball. Two canvases: droplets at screen resolution, mist at a third (a fifth on phones).
+    // A tap sprays from the finger towards the bottle.
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const ND = 1800, NH = 120, DR = new Float32Array(ND * 11), HZ = new Float32Array(NH * 7);
+    const ND = 2400, NH = 230, DR = new Float32Array(ND * 11), HZ = new Float32Array(NH * 7);
     for (let i = 0; i < DR.length; i++) DR[i] = rnd();
     for (let i = 0; i < HZ.length; i++) HZ[i] = rnd();
     const dot = (rgb: string, a: number, hard = 0.3) => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d')!, r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
       r.addColorStop(0, `rgba(${rgb},${a})`); r.addColorStop(hard, `rgba(${rgb},${a * .5})`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c; };
-    const tint = shots.map((s) => s.glow ?? '255,244,226');
-    const sprites = tint.map((t) => ({ glint: dot(t, 1, 0.25), soft: dot(t, 0.7, 0.55), puff: dot(light ? '255,255,255' : t, 1, 0.4) }));
+    // mist is white with a little of the scene's light in it
+    const tint = shots.map((s) => (s.glow ?? '255,244,226').split(',').map((v, n) => Math.round(Number(v) * 0.35 + [255, 251, 244][n] * 0.65)).join());
+    // a puff with a grain: soft noise inside a soft edge. Three of them, turned and stretched, never read as circles
+    const grain = (rgb: string, s: number) => { const n = 96, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d')!, im = g.createImageData(n, n), [r0, g0, b0] = rgb.split(',').map(Number);
+      const h = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+      const v = (x: number, y: number) => { const a = Math.floor(x), b = Math.floor(y), fx = ease(x - a), fy = ease(y - b); return lerp(lerp(h(a, b), h(a + 1, b), fx), lerp(h(a, b + 1), h(a + 1, b + 1), fx), fy); };
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x / n - .5, y / n - .5) * 2, q = v(x / 24, y / 24) * .55 + v(x / 11 + 9, y / 11) * .3 + v(x / 5, y / 5 + 9) * .15, o = (y * n + x) * 4;
+        im.data[o] = r0; im.data[o + 1] = g0; im.data[o + 2] = b0; im.data[o + 3] = 255 * Math.pow(Math.max(0, 1 - d), 1.1) * ease((q - .24) / .5); }
+      g.putImageData(im, 0, 0); return c; };
+    const kits: { glint: HTMLCanvasElement; soft: HTMLCanvasElement; puff: HTMLCanvasElement; mist: HTMLCanvasElement[] }[] = [];
+    const kitOf = (j: number) => (kits[j] ??= { glint: dot(tint[j], 1, 0.3), soft: dot(tint[j], 0.7, 0.55), puff: dot(light ? '255,255,255' : tint[j], 1, 0.4), mist: [1, 2, 3].map((s) => grain(light ? '255,255,255' : tint[j], s)) });
     const shade = dot('110,84,58', 1);
     const cvH = cv, cvD = q<HTMLCanvasElement>('.hmo-drops');
     const hx = cvH?.getContext('2d'), dx = cvD?.getContext('2d');
@@ -164,70 +174,74 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', ground = '
     let tap: null | { x: number; y: number; cyc: number } = null;
     const mist = (u: number, j: number, cyc: number) => {
       if (!hx || !dx) return;
-      const dpr = PH ? 1 : Math.min(devicePixelRatio || 1, 1.5);
-      const hw = Math.ceil(W / LQ), hh = Math.ceil(H / LQ), dw = Math.ceil(W * dpr), dh = Math.ceil(H * dpr);
+      const Q = PH ? 5 : 3, dpr = PH ? 1 : Math.min(devicePixelRatio || 1, 1.5);
+      const hw = Math.ceil(W / Q), hh = Math.ceil(H / Q), dw = Math.ceil(W * dpr), dh = Math.ceil(H * dpr);
       if (cvH.width !== hw || cvH.height !== hh) { cvH.width = hw; cvH.height = hh; }
       if (cvD.width !== dw || cvD.height !== dh) { cvD.width = dw; cvD.height = dh; }
-      if (u > 5.9) { if (drawn) { hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hw, hh); dx.setTransform(1, 0, 0, 1, 0, 0); dx.clearRect(0, 0, dw, dh); drawn = false; } return; }
+      if (u > (PH ? 4 : 5.2)) { if (drawn) { hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hw, hh); dx.setTransform(1, 0, 0, 1, 0, 0); dx.clearRect(0, 0, dw, dh); drawn = false; } return; }
       drawn = true;
       hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hw, hh); dx.setTransform(1, 0, 0, 1, 0, 0); dx.clearRect(0, 0, dw, dh);
-      const sp = sprites[j], by = BY - BT * 0.55; // bottle middle
+      const sp = kitOf(j), by = BY - BT * 0.55; // bottle middle
       // nozzle: off-screen beside the bottle, or the finger
       let nx: number, ny: number, base: number, dir = 1;
       if (tap && tap.cyc === cyc) { nx = tap.x; ny = tap.y; const a = Math.atan2(by - ny, BX - nx); dir = Math.cos(a) >= 0 ? 1 : -1; base = Math.atan2(by - ny, Math.abs(BX - nx)); }
       else { dir = rtl || PH ? 1 : -1; nx = PH ? -W * 0.04 : dir > 0 ? -W * 0.02 : W * 1.02; ny = PH ? BY - BT * 0.8 : by - BT * 0.12; base = PH ? 0.28 : 0.05; }
       const reach = Math.max(Math.abs(BX - nx) * 1.9, PH ? W * 0.9 : W * 0.45);
-      // haze: grows along the jet, parts round the bottle, rises and lingers
-      hx.setTransform(1 / LQ, 0, 0, 1 / LQ, 0, 0); hx.globalCompositeOperation = light ? 'source-over' : 'lighter';
-      for (let k = 0, nh = PH ? 60 : NH; k < nh; k++) {
-        const o = k * 7, te = 0.04 + HZ[o] * 0.55, age = u - te; if (age <= 0) continue;
-        const life = 3.2 + HZ[o + 1] * 2.0; if (age > life || te + life > 5.9 && age > 5.85 - te) continue; const lf = age / life;
-        const D = (0.15 + 0.85 * Math.pow(HZ[o + 2], 0.8)) * reach, kk = 1.3 + HZ[o + 3] * 1.3, ang = base + (HZ[o + 4] - .5) * 0.5;
-        const d = D * (1 - Math.exp(-kk * age));
-        let x = nx + dir * Math.cos(ang) * d + Math.sin(age * 0.8 + HZ[o + 5] * 6.3) * 30 * age;
-        let y = ny + Math.sin(ang) * d - age * (8 + HZ[o + 5] * 16) + Math.cos(age * 0.6 + HZ[o] * 6) * 16 * age;
-        // the bottle parts the cloud: puffs reaching it slide over or under it and wrap round its sides
-        const near = Math.max(0, 1 - Math.abs(x - BX) / (BW * 2.4));
-        if (near > 0 && y > BY - BT && y < BY) { const side = HZ[o + 6] < 0.5 ? -1 : 1; y += side * near * BT * 0.32 * Math.min(1, age); x += dir * near * BW * 0.4; }
-        const r = (14 + (PH ? 70 : 130) * Math.pow(age, 0.6) * (0.5 + HZ[o + 1] * 0.8)) * (0.35 + 0.65 * Math.min(1, d / (reach * 0.22)));
-        const env = Math.min(1, age / 0.16) * Math.pow(1 - lf, 1.5) * (0.6 + 0.4 * Math.sin(age * 1.7 + HZ[o + 2] * 9));
-        hx.globalAlpha = env * (light ? 0.26 : 0.085) * Math.min(1, 0.15 + d / (reach * 0.4));
-        hx.drawImage(sp.puff, x - r, y - r, r * 2, r * 2);
-        if (light) { hx.globalAlpha = env * 0.05; hx.drawImage(shade, x - r * 0.8, y - r * 0.6, r * 1.6, r * 1.6); }
+      // mist: each puff keeps its place in the cone, slows, grows with the distance and the time, and is torn by slow eddies
+      hx.setTransform(1 / Q, 0, 0, 1 / Q, 0, 0); hx.globalCompositeOperation = 'source-over';
+      const U = Math.min(1, reach / 700);
+      for (let k = 0, nh = PH ? 80 : NH; k < nh; k++) {
+        const o = k * 7, te = HZ[o] * 0.5, age = u - te; if (age <= 0) continue;
+        const life = 1.3 + HZ[o + 1] * (PH ? 2.1 : 3.2); if (age > life) continue; const lf = age / life;
+        const D = (0.12 + 0.88 * Math.sqrt(HZ[o + 2])) * reach, kk = 2.0 + HZ[o + 3] * 1.6, sp0 = (HZ[o + 4] + HZ[o + 5] - 1) * 0.3;
+        const d = D * (1 - Math.exp(-kk * age)) + age * 16, ang = base + sp0;
+        let x = nx + dir * Math.cos(ang) * d, y = ny + Math.sin(ang) * d;
+        const tb = Math.min(1, age * 0.7) * 34 * U; // eddies: neighbours move together
+        const ex = Math.sin(y * 0.011 + age * 0.9 + HZ[o + 6]) + 0.5 * Math.sin(y * 0.027 - age * 1.3), ey = Math.sin(x * 0.009 - age * 0.8 + HZ[o + 6]) + 0.5 * Math.sin(x * 0.023 + age * 1.1);
+        x += ex * tb; y += ey * tb - age * age * 2.2;
+        const near = Math.max(0, 1 - Math.abs(x - BX) / (BW * 2.2)); // it slides over and under the bottle
+        if (near > 0 && y > BY - BT && y < BY) y += (sp0 < 0 ? -1 : 1) * near * BT * 0.16 * Math.min(1, age);
+        const rr = (5 + d * 0.13 + 62 * Math.pow(age, 0.7) * (0.5 + HZ[o + 1])) * (0.6 + 0.4 * U);
+        const env = Math.min(1, age / 0.08) * Math.pow(1 - lf, 1.5) / (1 + 0.55 * age * age) * (0.55 + 0.45 * HZ[o + 3]);
+        const tur = HZ[o + 5] * 6.3 + (HZ[o + 6] - 0.5) * age * 0.7, st = 1 + 0.9 * Math.exp(-age * 2.2); // stretched along the jet while it is fast
+        const ca = Math.cos(ang) * dir, sa = Math.sin(ang);
+        hx.globalAlpha = env * (light ? 0.3 : PH ? 0.27 : 0.21) * Math.min(1, 0.4 + rr / 90);
+        hx.setTransform((ca * st) / Q, (sa * st) / Q, -sa / Q, ca / Q, x / Q, y / Q); hx.rotate(tur);
+        hx.drawImage(sp.mist[k % 3], -rr, -rr, rr * 2, rr * 2);
+        if (light) { hx.globalAlpha = env * 0.05; hx.drawImage(shade, -rr * 0.8, -rr * 0.6, rr * 1.6, rr * 1.6); }
       }
+      hx.setTransform(1 / Q, 0, 0, 1 / Q, 0, 0);
       // light caught by the glass as the mist passes: a soft sheen sweeping across the bottle
       const pass = (u - 0.35) / 1.3;
       if (pass > 0 && pass < 1) {
         const e = Math.sin(pass * Math.PI), sx = BX + dir * (pass - 0.5) * BW * 2.4;
-        hx.globalCompositeOperation = 'lighter'; hx.globalAlpha = e * (light ? 0.25 : 0.28);
+        hx.globalCompositeOperation = 'lighter'; hx.globalAlpha = e * (light ? 0.25 : 0.12);
         hx.drawImage(sp.puff, sx - BW * 0.6, BY - BT * 0.92, BW * 1.2, BT * 0.85);
       }
       // droplets
       dx.setTransform(dpr, 0, 0, dpr, 0, 0); dx.globalCompositeOperation = light ? 'source-over' : 'lighter';
       dx.strokeStyle = `rgb(${tint[j]})`; dx.lineCap = 'round';
-      const n = PH ? 520 : ND;
+      const n = PH ? 560 : ND;
       for (let i = 0; i < n; i++) {
-        const o = i * 11, te = 0.32 * Math.pow(DR[o], 0.7), age = u - te; if (age <= 0) continue;
-        const life = 1.0 + DR[o + 1] * 2.6; if (age > life) continue; const lf = age / life;
+        const o = i * 11, te = 0.46 * DR[o], age = u - te; if (age <= 0) continue;
+        const life = 0.45 + 2.3 * DR[o + 1] * DR[o + 1]; if (age > life) continue; const lf = age / life;
         const g = (DR[o + 2] + DR[o + 3] + DR[o + 4] - 1.5) / 1.5; // bell-shaped spread: dense core, thin edges
-        const ang = base + g * 0.46, D = (0.14 + 0.86 * Math.pow(DR[o + 5], 0.8)) * reach, k = 2.2 + DR[o + 6] * 3.4;
+        const ang = base + g * 0.3, D = (0.1 + 0.95 * Math.sqrt(DR[o + 5])) * reach, k = 2.6 + DR[o + 6] * 2.6;
         const ek = Math.exp(-k * age), d = D * (1 - ek), v = D * k * ek;
-        const tb = Math.min(1, age * 1.2) * age;
-        let x = nx + dir * Math.cos(ang) * d + Math.sin(age * (1.3 + DR[o + 7]) + DR[o + 8] * 6.3) * 24 * tb;
-        let y = ny + Math.sin(ang) * d + Math.cos(age * (1.1 + DR[o + 8]) + DR[o + 7] * 6.3) * 18 * tb + (DR[o + 9] - 0.6) * 36 * age * age;
+        const tb = Math.min(1, age) * 20 * U;
+        let x = nx + dir * (Math.cos(ang) * d + age * 14), y = ny + Math.sin(ang) * d;
+        x += (Math.sin(y * 0.02 + age * 1.4) + 0.6 * Math.sin(age * 2.1 + DR[o + 8] * 6.3)) * tb; y += (Math.sin(x * 0.017 - age * 1.2) + 0.6 * Math.cos(age * 1.8 + DR[o + 7] * 6.3)) * tb + 14 * DR[o + 9] * age * age;
         const near = Math.max(0, 1 - Math.abs(x - BX) / (BW * 1.8));
-        if (near > 0 && y > BY - BT && y < BY) y += (DR[o + 10] < 0.5 ? -1 : 1) * near * BT * 0.12 * Math.min(1, age * 2);
-        const z = DR[o + 10]; // depth: a few large soft droplets close to the eye, the rest far and sharp
-        const closeUp = z > 0.93, sz = closeUp ? 3 + 7 * DR[o + 9] : (0.5 + 1.5 * DR[o + 9] * DR[o + 9]) * (PH ? 0.85 : 1);
-        const tw = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(age * (7 + DR[o + 7] * 16) + DR[o + 3] * 6.3), 3);
-        const a = Math.min(1, age * 25) * Math.pow(1 - lf, 1.2) * (closeUp ? 0.22 : tw * (light ? 0.85 : 0.95));
+        if (near > 0 && y > BY - BT && y < BY) y += (g < 0 ? -1 : 1) * near * BT * 0.08 * Math.min(1, age * 2);
+        const closeUp = DR[o + 10] > 0.985, sz = closeUp ? 2.5 + 4 * DR[o + 9] : (0.35 + 0.75 * DR[o + 9] * DR[o + 9]) * (PH ? 0.9 : 1);
+        const a = Math.min(1, age * 30) * Math.pow(1 - lf, 1.5) * (closeUp ? 0.16 : (0.35 + 0.5 * DR[o + 7]) * (0.85 + 0.15 * Math.sin(age * 9 + DR[o + 3] * 6.3)));
         if (a < 0.02) continue;
         dx.globalAlpha = a;
-        if (!closeUp && v > 420) {
-          const L = Math.min(18, v * 0.009), cx = dir * Math.cos(ang), cy = Math.sin(ang);
-          dx.globalAlpha = a * 0.5; dx.lineWidth = Math.max(0.5, sz * 0.6); dx.beginPath(); dx.moveTo(x - cx * L, y - cy * L); dx.lineTo(x, y); dx.stroke();
+        if (!closeUp && v > 160) { // still fast: the eye sees a short line, not a point
+          const L = Math.min(26, v * 0.012), cx = dir * Math.cos(ang), cy = Math.sin(ang);
+          dx.globalAlpha = a * 0.55; dx.lineWidth = Math.max(0.45, sz); dx.beginPath(); dx.moveTo(x - cx * L, y - cy * L); dx.lineTo(x, y); dx.stroke();
         } else if (closeUp) dx.drawImage(sp.soft, x - sz * 2, y - sz * 2, sz * 4, sz * 4);
-        else dx.drawImage(sp.glint, x - sz * 2.2, y - sz * 2.2, sz * 4.4, sz * 4.4);
+        else dx.drawImage(sp.glint, x - sz * 2, y - sz * 2, sz * 4, sz * 4);
       }
       // where the finger touched: a small soft ring
       if (tap && tap.cyc === cyc && u < 0.7) { const e = u / 0.7; dx.globalAlpha = (1 - e) * 0.6; dx.lineWidth = 1.2; dx.beginPath(); dx.arc(tap.x, tap.y, 8 + e * 40, 0, Math.PI * 2); dx.stroke(); }
@@ -262,7 +276,7 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', ground = '
       let rg = ax.createRadialGradient(lx, ly, 0, lx, ly, W * 0.55); rg.addColorStop(0, `rgba(${gl},0.05)`); rg.addColorStop(1, `rgba(${gl},0)`); ax.fillStyle = rg; ax.fillRect(0, 0, W, H);
       ax.save(); ax.translate(lx, hz + (H - hz) * 0.35); ax.scale(1, 0.12); rg = ax.createRadialGradient(0, 0, 0, 0, 0, W * 0.35); rg.addColorStop(0, `rgba(${gl},0.12)`); rg.addColorStop(1, `rgba(${gl},0)`); ax.fillStyle = rg; ax.fillRect(-W, -W, W * 2, W * 2); ax.restore();
       // slow smoke in the scene's light, thinner behind the words
-      const pf = sprites[j].puff;
+      const pf = kitOf(j).puff;
       smoke.forEach(([a, b, r, v]) => {
         const span = W * 1.3, x = ((a * span + t * (10 + v * 14) * (rtl ? 1 : -1)) % span + span) % span - W * 0.15;
         const y = T0 + (H - T0) * (0.15 + b * 0.55) + Math.sin(t * 0.2 + a * 9) * 20, rr = H * (0.22 + r * 0.25);
