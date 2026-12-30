@@ -862,3 +862,8 @@ Owner chose four ideas: the confirmation link, a WhatsApp button after checkout,
 - The order page offers «أكّد طلبك على واتساب الآن» with the order number written. The shop receives the message and a person confirms.
 - After «ما جاوبش» the written message says that we called. The next call is set by itself, in Morocco time: two hours later, then 19:00, then the next day at 11:00, never before 9:00 or after 21:00.
 - «عيط دابا» (`/admin/orders?view=calls`) lists who to call now, then the later ones with their time. An open board tells when the time of a call comes. Nothing is sent by itself: no provider is connected.
+
+## ADR-144 — No cookie question when the store opens
+Owner: «اول ما تفتح الموقع بتطلع رسالة شيلها».
+- The question about measuring visits is gone in the three languages. Nobody is counted as having accepted: without the `arzen_consent` cookie nothing is recorded, as before (`analytics.parseConsent`).
+- Visitors who accepted earlier are still measured until their cookie ends (180 days). So the visit funnel and the speed figures in the reports dry up. Orders, sales and stock do not depend on them.
