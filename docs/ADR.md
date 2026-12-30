@@ -844,3 +844,12 @@ Owner chose the fifth of six moving grounds, then: «مكونات العطر ت�
 - «الخلفية نفس الصورة بالضبط»: the wall's colours, the warm light, and the place, size and speed of the pieces are those of the preview the owner sent back, at the moment of that picture.
 - «وضبط الرشة تكون تبين كانها رشة واقعية»: the mist is one press of an atomiser: a narrow, fast cone of fine droplets, then a torn cloud that thins and clears. No glow and no glitter.
 - «الخلفية ورا القرعة» in the store editor goes back to the campaign scenes (`hero.ground: photo`).
+
+## ADR-142 — Full control of the orders that are not confirmed
+Owner: «الطلبات لازم يكون عدم التاكيد ولازم اقدر امسح الطلبات الغير ماكدة مع التحكم الكامل بكل الطلبات».
+- «ما تأكدش» sets an order aside at the bottom of the first column, and brings a confirmed one back there as long as packing has not started. Its stock stays held. It no longer counts as new or late.
+- «ما جاوبش» counts the calls and keeps the time of the last one.
+- «امسح» works on an order that never went out: unconfirmed or cancelled, and with no payment recorded. An open one is cancelled first, so its stock, points, credit and coupon come back. The row is only hidden (`deleted_at`): order numbers, history and audit are never erased, and it is listed under «الممسوحة».
+- A parcel that went out is part of stock and accounts, so it is corrected with refusal or return, never deleted.
+- The name, phone and address can be corrected until the parcel leaves. Prices and the delivery fee do not change with them.
+- The list confirms, sets aside or deletes many orders at once, one usual call for each. Its search now finds names; before, a name matched every order that had a phone.

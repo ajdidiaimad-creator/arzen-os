@@ -32,6 +32,7 @@ export async function orderDetail(sql: Sql, actor: Actor, orderId: number) {
   const contact = o.contact ?? {};
   return {
     id: Number(o.id), number: o.number, status: o.status, channel: o.channel, branch: o.branch, branchId: Number(o.branch_id), createdAt: o.created_at, paymentMethod: o.payment_method, paymentStatus: o.payment_status,
+    unconfirmed: !!o.unconfirmed_at && ['created', 'awaiting_confirmation'].includes(o.status), calls: Number(o.call_attempts), lastCallAt: o.last_call_at, deletedAt: o.deleted_at,
     deliveryMethod: o.delivery_method, totals: { subtotal: Number(o.subtotal_minor), discount: Number(o.discount_minor), shipping: Number(o.shipping_minor), total: Number(o.total_minor), credit: Number(o.credit_used_minor ?? 0) },
     contact: { name: contact.name, phone: pii ? contact.phone : maskPhone(contact.phone), full: pii, email: pii ? contact.email ?? cust?.email ?? null : null }, address: o.address, gift: o.gift, attribution: o.attribution,
     customer: cust ? { id: Number(cust.id), name: cust.name, phone: pii ? cust.phone_e164 : maskPhone(cust.phone_e164), city: cust.city, tier: cust.tier, priorOrders: Number(prior.total), priorRefusals: Number(prior.refused) } : null,

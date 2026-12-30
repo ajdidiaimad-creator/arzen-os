@@ -216,6 +216,11 @@ export const ROUTES: Record<string, Route> = {
   // ======================= orders & fulfilment =======================
   'GET admin/orders': { who: 'staff', schema: z.object({ status: z.string().optional(), channel: z.string().optional(), q: z.string().max(60).optional() }), run: (c, b) => orders.listOrders(c.sql, c.staff, { ...b, limit: 100 }) },
   'POST admin/orders/confirm': { who: 'staff', schema: z.object({ orderId: id, note: z.string().max(300).optional() }), run: (c, b) => orders.confirmOrder(c.sql, c.staff, b.orderId, b.note) },
+  'POST admin/orders/unconfirm': { who: 'staff', schema: z.object({ orderId: id, note: z.string().max(300).optional() }), run: (c, b) => orders.unconfirmOrder(c.sql, c.staff, b.orderId, b.note) },
+  'POST admin/orders/no-answer': { who: 'staff', schema: z.object({ orderId: id }), run: (c, b) => orders.noAnswer(c.sql, c.staff, b.orderId) },
+  'POST admin/orders/delete': { who: 'staff', schema: z.object({ orderId: id }), run: (c, b) => orders.deleteOrder(c.sql, c.staff, b.orderId) },
+  'POST admin/orders/contact': { who: 'staff', schema: z.object({ orderId: id, name: z.string().min(2).max(80), phone: z.string().min(8).max(20), city: z.string().max(60).optional(), district: z.string().max(80).optional(), line1: z.string().max(200).optional(), instructions: z.string().max(300).optional() }),
+    run: (c, b) => { const { orderId, ...i } = b; return orders.editContact(c.sql, c.staff, orderId, i); } },
   'POST admin/orders/pick': { who: 'staff', schema: z.object({ orderId: id }), run: (c, b) => orders.startPicking(c.sql, c.staff, b.orderId) },
   'POST admin/orders/pack': { who: 'staff', schema: z.object({ orderId: id, scanned: z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(1) })), packaging: z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(1) })).default([]),
     sampleSkuId: id.nullish(), weightG: z.coerce.number().int().positive().optional(), qcPassed: z.boolean() }), run: (c, b) => { const { orderId, ...rest } = b; return orders.packOrder(c.sql, c.staff, orderId, rest); } },

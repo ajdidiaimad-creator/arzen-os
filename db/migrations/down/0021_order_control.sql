@@ -1,0 +1,1 @@
+ALTER TABLE orders DROP COLUMN IF EXISTS unconfirmed_at, DROP COLUMN IF EXISTS call_attempts, DROP COLUMN IF EXISTS last_call_at, DROP COLUMN IF EXISTS deleted_at, DROP COLUMN IF EXISTS deleted_by;

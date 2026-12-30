@@ -619,6 +619,18 @@
 [data-tone] .od b a:hover {color: var(--t-8a6630-t)}
 [data-tone] .od.late {border-color: var(--t-c98a2b-f);box-shadow: 0 0 0 1px var(--t-c98a2b-s)}
 [data-tone] .od.late .tx>span:last-of-type {color: var(--t-8f4a00-t)}
+[data-tone] .od .ac {border-top: 1px solid var(--t-eee6d7-f)}
+[data-tone] .od .ac button {border: 0;background: none;color: var(--t-8a6630-t)}
+[data-tone] .od .ac button+button {border-inline-start: 1px solid var(--t-eee6d7-f)}
+[data-tone] .od .ac button:hover {background: var(--t-faf7f1-f)}
+[data-tone] .od .ac .del {color: var(--t-8a1c1c-t)}
+[data-tone] .od .ac button:focus-visible {outline: 2px solid var(--t-8a6630-f);outline-offset: -2px}
+[data-tone] .od em {color: var(--t-8a1c1c-t)}
+[data-tone] .od.off .bd-pic {filter: grayscale(1)}
+[data-tone] .admin .bd-road .un {border-top: 1px dashed var(--t-dccfb6-f);color: var(--t-1b1815-t)}
+[data-tone] .un a {color: var(--t-8a6630-t)}
+[data-tone] .ol input[type=checkbox],[data-tone] .ol-act input[type=checkbox] {accent-color: var(--t-8a6630-f)}
+[data-tone] .ol small {color: var(--t-8a1c1c-t)}
 [data-tone] .od.fly {box-shadow: 0 26px 50px -18px var(--t-3c2c14-60-s)}
 [data-tone] .pf {border: 1px solid var(--t-eee6d7-f);background: var(--t-ffffff-f);color: #fff;box-shadow: 0 14px 30px -28px var(--t-3c2c14-55-s)}
 [data-tone] .pf .cap {background: linear-gradient(transparent,var(--t-1b1815-86-f) 62%)}

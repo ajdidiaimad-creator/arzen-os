@@ -29,8 +29,8 @@ import * as discovery from '../discovery/service';
 export const TRANSITIONS: Record<string, string[]> = {
   created: ['awaiting_confirmation', 'confirmed', 'cancelled'],
   awaiting_confirmation: ['confirmed', 'cancelled'],
-  confirmed: ['reserved', 'picking', 'cancelled'],
-  reserved: ['picking', 'cancelled'],
+  confirmed: ['awaiting_confirmation', 'reserved', 'picking', 'cancelled'],   // back to awaiting: the customer took their yes back (ADR-142)
+  reserved: ['awaiting_confirmation', 'picking', 'cancelled'],
   picking: ['packed', 'cancelled'],
   packed: ['shipped', 'cancelled', 'delivered'],   // packed -> delivered only for store pickup
   shipped: ['delivered', 'refused'],
@@ -186,7 +186,7 @@ export async function recordPromoUsage(sql: Sql, orderId: number, customerId: nu
 
 async function setStatus(sql: Sql, actor: Actor, orderId: number, from: string, to: string, reason?: string) {
   if (!TRANSITIONS[from]?.includes(to)) throw conflict('bad_transition', `انتقال غير مسموح من ${from} إلى ${to}`);
-  const extra = to === 'confirmed' ? sql`, confirmed_at = ${clock.now()}` : to === 'delivered' || to === 'completed' ? sql`, delivered_at = ${clock.now()}` : to === 'cancelled' ? sql`, cancelled_at = ${clock.now()}` : sql``;
+  const extra = to === 'confirmed' ? sql`, confirmed_at = ${clock.now()}, unconfirmed_at = NULL` : to === 'awaiting_confirmation' ? sql`, confirmed_at = NULL` : to === 'delivered' || to === 'completed' ? sql`, delivered_at = ${clock.now()}` : to === 'cancelled' ? sql`, cancelled_at = ${clock.now()}` : sql``;
   await sql`UPDATE orders SET status = ${to}, updated_at = now() ${extra} WHERE id = ${orderId}`;
   await sql`INSERT INTO order_status_history (order_id, from_status, to_status, user_id, reason, at) VALUES (${orderId}, ${from}, ${to}, ${actor.userId ?? null}, ${reason ?? null}, ${clock.now()})`;
 }
@@ -203,6 +203,64 @@ export async function confirmOrder(sql: Sql, actor: Actor, orderId: number, note
   await setStatus(sql, actor, orderId, o.status, 'confirmed', note ?? 'تأكيد الطلب');
   if (note) await sql`INSERT INTO order_notes (order_id, user_id, kind, body) VALUES (${orderId}, ${actor.userId ?? null}, 'call', ${note})`;
   await emit(sql, 'OrderConfirmed', 'order', orderId, {});
+}
+
+/** «ما تأكدش» (ADR-142): the customer did not say yes, or took it back. The order waits aside with its stock still held, until it is confirmed or deleted. */
+export async function unconfirmOrder(sql: Sql, actor: Actor, orderId: number, note?: string) {
+  const o = await lockOrder(sql, orderId);
+  requirePerm(actor, 'orders.manage', Number(o.branch_id));
+  if (o.payment_status === 'paid') throw conflict('order_paid', 'هاد الطلب خالص، ما يمكنش يرجع غير مؤكد');
+  if (!['created', 'awaiting_confirmation', 'confirmed', 'reserved'].includes(o.status)) throw conflict('bad_transition', 'الطلب بدا كيتجهز ولا خرج، ما يمكنش يرجع غير مؤكد');
+  if (['confirmed', 'reserved'].includes(o.status)) await setStatus(sql, actor, orderId, o.status, 'awaiting_confirmation', note?.trim() || 'رجع غير مؤكد');
+  if (!o.unconfirmed_at) await sql`UPDATE orders SET unconfirmed_at = ${clock.now()}, updated_at = now() WHERE id = ${orderId}`;
+  await sql`INSERT INTO order_notes (order_id, user_id, kind, body) VALUES (${orderId}, ${actor.userId ?? null}, 'call', ${note?.trim() || 'ما تأكدش'})`;
+  await audit(sql, actor, 'order.unconfirm', 'order', orderId, { before: { status: o.status }, branchId: Number(o.branch_id) });
+}
+
+/** «ما جاوبش»: counts the call, so the next person knows how many times the customer was called and when. */
+export async function noAnswer(sql: Sql, actor: Actor, orderId: number) {
+  const o = await lockOrder(sql, orderId);
+  requirePerm(actor, 'orders.manage', Number(o.branch_id));
+  if (!['created', 'awaiting_confirmation'].includes(o.status)) throw conflict('not_waiting', 'هاد الطلب ما بقاش كيتسنى التأكيد');
+  const [r] = await sql`UPDATE orders SET call_attempts = call_attempts + 1, last_call_at = ${clock.now()}, updated_at = now() WHERE id = ${orderId} RETURNING call_attempts`;
+  await sql`INSERT INTO order_notes (order_id, user_id, kind, body) VALUES (${orderId}, ${actor.userId ?? null}, 'call', ${`ما جاوبش (المكالمة ${r.call_attempts})`})`;
+  return { calls: Number(r.call_attempts) };
+}
+
+/**
+ * Delete from the panel: only an order that never went out. An open one is cancelled first, which gives back its stock, credit, points and
+ * coupon. The row stays (numbers, history and audit are never erased), hidden from every list except «المحذوفة».
+ */
+export async function deleteOrder(sql: Sql, actor: Actor, orderId: number) {
+  if (actor.kind !== 'staff' && actor.kind !== 'system') throw forbidden();
+  const o = await lockOrder(sql, orderId);
+  requirePerm(actor, 'orders.manage', Number(o.branch_id));
+  if (o.deleted_at) return { duplicate: true };
+  if (o.channel === 'pos' || !['pending', 'failed'].includes(o.payment_status)) throw conflict('order_paid', 'هاد الطلب فيه خلاص مسجل، ما كيتمسحش');
+  if (['created', 'awaiting_confirmation'].includes(o.status)) await cancelOrder(sql, actor, orderId, 'تمسح: طلب غير مؤكد');
+  else if (o.status !== 'cancelled') throw conflict('not_deletable', ['confirmed', 'reserved', 'picking', 'packed'].includes(o.status) ? 'هاد الطلب مؤكد. رجعو غير مؤكد ولا لغيه، ومن بعد مسحو' : 'هاد الطلب خرج من المخزن وداخل فالحسابات، ما كيتمسحش');
+  await sql`UPDATE orders SET deleted_at = ${clock.now()}, deleted_by = ${actor.userId ?? null}, updated_at = now() WHERE id = ${orderId}`;
+  await audit(sql, actor, 'order.delete', 'order', orderId, { before: { number: o.number, status: o.status }, branchId: Number(o.branch_id) });
+  return { duplicate: false };
+}
+
+/** Correct who receives the order and where, before it leaves. Prices, delivery fee and products do not change. */
+export async function editContact(sql: Sql, actor: Actor, orderId: number, i: { name: string; phone: string; city?: string; district?: string; line1?: string; instructions?: string }) {
+  const o = await lockOrder(sql, orderId);
+  requirePerm(actor, 'orders.manage', Number(o.branch_id));
+  requirePerm(actor, 'customers.view_pii');
+  if (o.channel === 'pos' || !['created', 'awaiting_confirmation', 'confirmed', 'reserved', 'picking', 'packed'].includes(o.status)) throw conflict('too_late', 'الطلب خرج ولا سالا، ما بقاش يتبدل');
+  const phone = normalizeMoroccanPhone(i.phone);
+  if (!phone) throw invalid('bad_phone', 'رقم الهاتف المغربي غير صالح');
+  if (!i.name.trim()) throw invalid('name_required', 'الاسم مطلوب');
+  if (o.delivery_method === 'delivery' && (!i.city?.trim() || !i.line1?.trim())) throw invalid('address_required', 'العنوان والمدينة مطلوبان للتوصيل');
+  const t = (v?: string) => v?.trim() || undefined;
+  const address = o.delivery_method === 'delivery' ? { ...(o.address ?? {}), city: t(i.city), district: t(i.district), line1: t(i.line1), instructions: t(i.instructions) } : o.address;
+  await sql`UPDATE orders SET contact = ${sql.json({ ...o.contact, name: i.name.trim(), phone })}, address = ${address ? sql.json(address) : null}, updated_at = now() WHERE id = ${orderId}`;
+  const changed = [o.contact?.name !== i.name.trim() && 'الاسم', o.contact?.phone !== phone && 'الهاتف',
+    address && (['city', 'district', 'line1', 'instructions'] as const).some((k) => (o.address?.[k] || undefined) !== (address as any)[k]) && 'العنوان'].filter(Boolean);
+  if (changed.length) await sql`INSERT INTO order_notes (order_id, user_id, kind, body) VALUES (${orderId}, ${actor.userId ?? null}, 'note', ${'تبدل: ' + changed.join('، ')})`;
+  await audit(sql, actor, 'order.edit_contact', 'order', orderId, { before: { contact: o.contact, address: o.address }, after: { contact: { name: i.name.trim(), phone }, address }, branchId: Number(o.branch_id) });
 }
 
 export async function startPicking(sql: Sql, actor: Actor, orderId: number) {
@@ -542,17 +600,20 @@ export async function trackOrder(sql: Sql, i: { token?: string; number?: string;
 }
 
 /** Order list with filters (operations board), branch-scoped. */
-export async function listOrders(sql: Sql, actor: Actor, f: { status?: string; late?: boolean; channel?: string; city?: string; paymentMethod?: string; employeeId?: number; q?: string; from?: Date; to?: Date; limit?: number }) {
+export async function listOrders(sql: Sql, actor: Actor, f: { status?: string; late?: boolean; unconfirmed?: boolean; deleted?: boolean; channel?: string; city?: string; paymentMethod?: string; employeeId?: number; q?: string; from?: Date; to?: Date; limit?: number }) {
   requirePerm(actor, 'orders.view');
   const scope = actor.kind === 'system' ? null : actor.branchScope.get('orders.view') ?? null;
-  return sql`SELECT o.id, o.number, o.channel, o.status, o.payment_status, o.payment_method, o.total_minor, o.created_at, o.address->>'city' AS city, o.contact->>'name' AS name,
+  const digits = (f.q ?? '').replace(/\D/g, '').slice(-9); // no digits typed: a name, never «every phone»
+  return sql`SELECT o.id, o.number, o.channel, o.status, o.payment_status, o.payment_method, o.total_minor, o.created_at, o.unconfirmed_at, o.call_attempts, o.deleted_at, o.address->>'city' AS city, o.contact->>'name' AS name,
       b.name_ar AS branch, u.name AS employee FROM orders o JOIN branches b ON b.id = o.branch_id LEFT JOIN users u ON u.id = o.employee_user_id
-    WHERE (${scope}::bigint[] IS NULL OR o.branch_id = ANY(${scope}))
+    WHERE (${scope}::bigint[] IS NULL OR o.branch_id = ANY(${scope})) AND (o.deleted_at IS NOT NULL) = ${!!f.deleted}
+      AND (${!f.unconfirmed} OR (o.unconfirmed_at IS NOT NULL AND o.status IN ('created','awaiting_confirmation')))
       AND (${f.status ?? null}::text IS NULL OR o.status = ${f.status ?? null}) AND (${f.channel ?? null}::text IS NULL OR o.channel = ${f.channel ?? null})
       AND (${!f.late} OR (o.status IN ('confirmed','reserved','picking','packed') AND o.created_at < ${new Date(clock.now().getTime() - 48 * 3600000)} AND NOT o.is_test_fixture))
       AND (${f.city ?? null}::text IS NULL OR o.address->>'city' = ${f.city ?? null}) AND (${f.paymentMethod ?? null}::text IS NULL OR o.payment_method = ${f.paymentMethod ?? null})
       AND (${f.employeeId ?? null}::bigint IS NULL OR o.employee_user_id = ${f.employeeId ?? null})
-      AND (${f.q ?? null}::text IS NULL OR o.number ILIKE ${'%' + (f.q ?? '') + '%'} OR o.contact->>'phone' LIKE ${'%' + (f.q ?? '').replace(/\D/g, '').slice(-9) + '%'})
+      AND (${f.q ?? null}::text IS NULL OR o.number ILIKE ${'%' + (f.q ?? '') + '%'} OR o.contact->>'name' ILIKE ${'%' + (f.q ?? '') + '%'}
+        OR (${digits} <> '' AND o.contact->>'phone' LIKE ${'%' + digits + '%'}))
       AND (${f.from ?? null}::timestamptz IS NULL OR o.created_at >= ${f.from ?? null}) AND (${f.to ?? null}::timestamptz IS NULL OR o.created_at < ${f.to ?? null})
     ORDER BY o.created_at DESC LIMIT ${f.limit ?? 100}`;
 }

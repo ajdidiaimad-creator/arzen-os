@@ -232,7 +232,7 @@ export async function briefing(sql: Sql, actor: Actor) {
   const tasks: Task[] = [];
   const add = (t: Task) => tasks.push(t);
   if (can(actor, 'orders.view')) {
-    const [w] = await sql`SELECT COUNT(*)::int AS c, MIN(created_at) AS oldest FROM orders WHERE status IN ('created', 'awaiting_confirmation') AND NOT is_test_fixture`;
+    const [w] = await sql`SELECT COUNT(*)::int AS c, MIN(created_at) AS oldest FROM orders WHERE status IN ('created', 'awaiting_confirmation') AND unconfirmed_at IS NULL AND NOT is_test_fixture`;
     if (w.c) add({ key: 'confirm', priority: 1, level: 'now', icon: 'orders', title: 'أكّد الطلبات الجديدة', reason: `زبناء كيتسناو مكالمة التأكيد · أقدم واحد من ${ago(w.oldest)}`, metric: `${w.c} طلب`, count: w.c, link: '/admin/orders?status=awaiting_confirmation', action: 'أكّد دابا' });
     const [late] = await sql`SELECT COUNT(*)::int AS c FROM orders WHERE status IN ('confirmed','reserved','picking','packed') AND created_at < ${new Date(clock.now().getTime() - 48 * 3600000)} AND NOT is_test_fixture`;
     if (late.c) add({ key: 'late', priority: 1, level: 'now', icon: 'shipping', title: 'طلبات متأخرة ما تشحناتش', reason: 'مؤكدة من أكثر من 48 ساعة', metric: `${late.c} طلب`, count: late.c, link: '/admin/orders?late=1', action: 'شوفهم' });

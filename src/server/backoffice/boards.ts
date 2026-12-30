@@ -15,7 +15,7 @@ export interface Look { pic: string | null; cut: boolean; a: string }
 export interface BoardLine { skuId: number; productId: number | null; name: string; qty: number; priceMinor: number; stock: number; look: Look }
 export interface BoardOrder {
   id: number; number: string; stage: 0 | 1 | 2 | 3; status: string; name: string; city: string | null; phone: string | null; ago: string; address: string | null; totalMinor: number;
-  pay: string; pickup: boolean; branchId: number; manage: boolean; late: boolean; tracking: string | null; look: Look; lines: BoardLine[];
+  pay: string; pickup: boolean; branchId: number; manage: boolean; late: boolean; unconfirmed: boolean; calls: number; tracking: string | null; look: Look; lines: BoardLine[];
 }
 export interface WallSize { id: number; label: string; priceMinor: number | null; compareAtMinor: number | null; stock: number; low: number; costMinor: number | null; code: string; active: boolean }
 export interface WallPerfume { id: number; slug: string; name: string; nameAr: string; decants: number; brand: string; brandLatin: string; status: string; sold: number; day: 'today' | 'tomorrow' | null; look: Look; sizes: WallSize[] }
@@ -70,7 +70,7 @@ async function stop(sql: Sql, actor: Actor, stage: number, limit: number) {
   return sql`SELECT o.*, count(*) OVER ()::int AS n, SUM(o.total_minor) OVER () AS money FROM orders o
     WHERE o.status = ANY(${statusesOf(stage)}) AND NOT o.is_test_fixture AND o.channel <> 'pos' AND (${scope}::bigint[] IS NULL OR o.branch_id = ANY(${scope}))
       AND (${since}::timestamptz IS NULL OR o.delivered_at >= ${since})
-    ORDER BY ${stage === 3 ? sql`o.delivered_at DESC` : sql`o.created_at`} LIMIT ${limit}`;
+    ORDER BY ${stage === 3 ? sql`o.delivered_at DESC` : sql`(o.unconfirmed_at IS NOT NULL AND o.status IN ('created', 'awaiting_confirmation')), o.created_at`} LIMIT ${limit}`;
 }
 
 async function toOrders(sql: Sql, actor: Actor, rows: readonly any[]): Promise<BoardOrder[]> {
@@ -88,7 +88,7 @@ async function toOrders(sql: Sql, actor: Actor, rows: readonly any[]): Promise<B
     return {
       id: N(o.id), number: o.number, stage, status: o.status, name: o.contact?.name || 'زبون المتجر', city: o.address?.city ?? null, phone: pii ? o.contact?.phone ?? null : null,
       ago: ago(stage === 3 && o.delivered_at ? o.delivered_at : o.created_at), address: [o.address?.district, o.address?.line1].filter(Boolean).join('، ') || null, totalMinor: N(o.total_minor) - N(o.credit_used_minor), pay: o.payment_method, pickup: o.delivery_method === 'pickup', branchId: N(o.branch_id),
-      manage: can(actor, 'orders.manage', N(o.branch_id)), late: (stage === 0 && age > 4 * 3600000) || (stage === 1 && age > 48 * 3600000), tracking: track.get(N(o.id)) ?? null,
+      manage: can(actor, 'orders.manage', N(o.branch_id)), unconfirmed: stage === 0 && !!o.unconfirmed_at, calls: N(o.call_attempts), late: (stage === 0 && !o.unconfirmed_at && age > 4 * 3600000) || (stage === 1 && age > 48 * 3600000), tracking: track.get(N(o.id)) ?? null,
       look: lk.get(N(mine.find((l) => lk.has(N(l.product_id)))?.product_id)) ?? DEFAULT,
       lines: mine.map((l) => ({ skuId: N(l.sku_id), productId: l.product_id ? N(l.product_id) : null, name: shortName(l.name, l.house), qty: N(l.qty), priceMinor: N(l.line_total_minor), stock: stock.get(N(l.sku_id)) ?? 0, look: lk.get(N(l.product_id)) ?? DEFAULT })),
     };

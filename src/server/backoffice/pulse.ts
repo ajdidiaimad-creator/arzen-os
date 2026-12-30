@@ -7,7 +7,7 @@ export type Pulse = { ordersNew: number | null; toShip: number | null; tickets: 
 
 export async function pulse(sql: Sql, actor: Actor): Promise<Pulse> {
   const [o] = can(actor, 'orders.view') || can(actor, 'shipping.manage')
-    ? await sql`SELECT count(*) FILTER (WHERE status IN ('created','awaiting_confirmation'))::int AS fresh,
+    ? await sql`SELECT count(*) FILTER (WHERE status IN ('created','awaiting_confirmation') AND unconfirmed_at IS NULL)::int AS fresh,
         count(*) FILTER (WHERE status IN ('confirmed','reserved','picking','packed'))::int AS ship
       FROM orders WHERE NOT is_test_fixture`
     : [null];

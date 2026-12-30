@@ -2,7 +2,7 @@
 /** «الطلبات»: the road of an order in four stops. Drag an order by its photo, or press its button (ADR-138). */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { BoardHelpers, BoardOrder } from '@/server/backoffice/boards';
 import { usePulse } from '../AdminNav';
 import { Pic, useDesk } from './Desk';
@@ -33,7 +33,7 @@ export function Road({ orders: given, stops: givenStops, helpers }: { orders: Bo
   }, []);
 
   const move = (s: typeof state, o: BoardOrder, to: Stage) => ({
-    orders: [{ ...o, stage: to, late: false, ago: 'دابا' }, ...s.orders.filter((x) => x.id !== o.id)],
+    orders: [{ ...o, stage: to, late: false, unconfirmed: false, ago: 'دابا' }, ...s.orders.filter((x) => x.id !== o.id)],
     stops: s.stops.map((x, i) => ({ count: x.count + (i === to ? 1 : i === o.stage ? -1 : 0), moneyMinor: x.moneyMinor + (i === to ? o.totalMinor : i === o.stage ? -o.totalMinor : 0) })),
   });
   function show(stage: number) { if (innerWidth <= 820) road.current?.children[stage]?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); }
@@ -43,11 +43,31 @@ export function Road({ orders: given, stops: givenStops, helpers }: { orders: Bo
     show(to);
     desk.hold({ key: `order${o.id}`, text: to === 1 ? `تأكد طلب ${o.name}` : `وصل طلب ${o.name}`, call: [to === 1 ? 'admin/orders/confirm' : 'admin/orders/deliver', { orderId: o.id }], undo: () => flip(() => setState(before)) });
   }
+  /** «ما تأكدش»: a new order goes aside; a confirmed one comes back to the first stop, aside too. */
+  function unconfirm(o: BoardOrder) {
+    const before = state, aside = { ...o, stage: 0 as Stage, status: 'awaiting_confirmation', late: false, unconfirmed: true };
+    flip(() => setState((s) => (o.stage === 0 ? { ...s, orders: s.orders.map((x) => (x.id === o.id ? aside : x)) } : { ...move(s, o, 0), orders: [aside, ...s.orders.filter((x) => x.id !== o.id)] })));
+    if (o.stage) show(0);
+    desk.hold({ key: `order${o.id}`, text: `طلب ${o.name} ما تأكدش`, call: ['admin/orders/unconfirm', { orderId: o.id }], undo: () => flip(() => setState(before)) });
+  }
+  function noAnswer(o: BoardOrder) {
+    const before = state;
+    setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === o.id ? { ...x, calls: x.calls + 1 } : x)) }));
+    // a key of its own: a second call, or a decision right after, never drops this one
+    desk.hold({ key: `call${o.id}-${o.calls}`, text: `${o.name} ما جاوبش`, call: ['admin/orders/no-answer', { orderId: o.id }], undo: () => setState(before) });
+  }
+  function drop(o: BoardOrder) {
+    const before = state;
+    flip(() => setState((s) => ({ orders: s.orders.filter((x) => x.id !== o.id), stops: s.stops.map((x, i) => (i === o.stage ? { count: x.count - 1, moneyMinor: x.moneyMinor - o.totalMinor } : x)) })));
+    desk.hold({ key: `order${o.id}`, text: `تمسح طلب ${o.name}`, call: ['admin/orders/delete', { orderId: o.id }], undo: () => flip(() => setState(before)) });
+  }
+  const back = (o: BoardOrder) => o.stage === 1 && ['confirmed', 'reserved', 'awaiting_confirmation', 'created'].includes(o.status);
   /** True when the order may go to that stop; otherwise it says why. */
   function send(o: BoardOrder, to: Stage) {
     if (to === o.stage) return;
     if (!o.manage) return desk.say('ما عندكش الصلاحية باش تحرك هاد الطلب');
-    if (to < o.stage) return desk.say(o.stage === 1 ? 'الطلب المؤكد ما كيرجعش جديد. تقدر تلغيه من التفاصيل ديالو.' : 'الطلب اللي خرج ما كيرجعش اللور. إلا رفضو الزبون، سجلها من التفاصيل ديالو.');
+    if (to === 0 && back(o)) return unconfirm(o);
+    if (to < o.stage) return desk.say(o.stage === 1 ? 'هاد الطلب بدا كيتجهز، ما كيرجعش جديد. تقدر تلغيه من التفاصيل ديالو.' : 'الطلب اللي خرج ما كيرجعش اللور. إلا رفضو الزبون، سجلها من التفاصيل ديالو.');
     if (to === 1) return advance(o, 1);
     if (to === 3 && o.stage === 2) return advance(o, 3);
     if (to === 3 && !o.pickup) return desk.say('خاص الطلب يخرج هو الأول، ومن بعد يوصل.');
@@ -61,7 +81,8 @@ export function Road({ orders: given, stops: givenStops, helpers }: { orders: Bo
     const fly = card.cloneNode(true) as HTMLElement;
     fly.removeAttribute('data-k'); fly.classList.add('fly'); fly.style.cssText = `width:${r.width}px;height:${r.height}px;left:${r.x}px;top:${r.y}px`;
     document.querySelector('.admin')!.append(fly);
-    setGhost(o.id);    let to: number | null = null, edge = 0;
+    setGhost(o.id);
+    let to: number | null = null, edge = 0;
     const x0 = e.clientX, y0 = e.clientY;
     const roll = window.setInterval(() => { if (edge) road.current?.scrollBy({ left: edge }); }, 16);
     const mv = (v: PointerEvent) => {
@@ -90,14 +111,18 @@ export function Road({ orders: given, stops: givenStops, helpers }: { orders: Bo
       <div className="bd-bar"><h1>الطلبات</h1><Link className="btn btn-outline btn-sm" href="/admin/orders?view=list">القائمة والبحث</Link></div>
       <div className="bd-road" ref={road}>
         {STOPS.map((t, i) => {
-          const list = state.orders.filter((o) => o.stage === i), s = state.stops[i];
+          const list = state.orders.filter((o) => o.stage === i).sort((a, b) => Number(a.unconfirmed) - Number(b.unconfirmed)), s = state.stops[i];
           return <section className={`st${over === i ? ' on' : ''}`} data-s={i} key={t} aria-label={t}>
             <h2>{t}<span>{s.count}</span></h2><p>{i === 3 ? 'آخر 14 يوم · ' : ''}{dh(s.moneyMinor)}</p>
-            {list.map((o) => <article key={o.id} className={`od${o.late ? ' late' : ''}${ghost === o.id ? ' gh' : ''}`} data-k={'o' + o.id} data-o={o.id}>
+            {list.map((o, k) => <Fragment key={o.id}>
+            {o.unconfirmed && !list[k - 1]?.unconfirmed && <h3 className="un">ما تأكدوش<Link href="/admin/orders?view=list&status=unconfirmed">شوفهم كاملين</Link></h3>}
+            <article className={`od${o.late ? ' late' : ''}${o.unconfirmed ? ' off' : ''}${ghost === o.id ? ' gh' : ''}`} data-k={'o' + o.id} data-o={o.id}>
               <div className="ph" onPointerDown={(e) => drag(e, o)} title="جرّ الطلب"><Pic look={o.look} size={256} /></div>
-              <div className="tx"><b><Link href={`/admin/orders?id=${o.id}`}>{o.name}</Link><u>{dh(o.totalMinor)}</u></b><span>{[o.city, o.pickup ? 'من المتجر' : null].filter(Boolean).join('، ')}</span><span>{waitText(o)}</span>
+              <div className="tx"><b><Link href={`/admin/orders?id=${o.id}`}>{o.name}</Link><u>{dh(o.totalMinor)}</u></b><span>{[o.city, o.pickup ? 'من المتجر' : null].filter(Boolean).join('، ')}</span><span>{waitText(o)}{i === 0 && o.calls > 0 && <em> · {o.calls === 1 ? 'ما جاوبش مرة' : o.calls === 2 ? 'ما جاوبش مرتين' : `ما جاوبش ${o.calls} مرات`}</em>}</span>
                 {o.manage && i < 3 ? <button type="button" className="btn btn-outline btn-sm" onClick={() => send(o, i === 0 ? 1 : i === 1 ? 2 : 3)}>{i === 0 ? 'أكد الطلب' : i === 1 ? (o.pickup ? 'وجد الطلب' : 'خرّج الطلب') : 'وصل للزبون'}</button> : <Link className="btn btn-ghost btn-sm" href={`/admin/orders?id=${o.id}`}>التفاصيل</Link>}</div>
-            </article>)}
+              {o.manage && i === 0 && <div className="ac"><button type="button" onClick={() => noAnswer(o)}>ما جاوبش</button>{!o.unconfirmed && <button type="button" onClick={() => unconfirm(o)}>ما تأكدش</button>}<button type="button" className="del" onClick={() => drop(o)}>امسح</button></div>}
+              {o.manage && back(o) && <div className="ac"><button type="button" onClick={() => unconfirm(o)}>رجعو غير مؤكد</button></div>}
+            </article></Fragment>)}
             {!list.length && <p className="no">{['ما كاين حتى طلب جديد', 'ما كاين ما يخرج', 'ما كاين والو فالطريق', 'مازال ما وصل والو'][i]}</p>}
             {s.count > list.length && <Link className="bd-rest" href="/admin/orders?view=list">باقي {s.count - list.length} فالقائمة</Link>}
           </section>;

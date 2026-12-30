@@ -20,7 +20,7 @@ test.beforeAll(async () => {
   skuId = Number(s.id); short = shortName(s.name_latin, s.house); price = Number(s.price_minor);
   const [zone] = await sql`SELECT city FROM delivery_zones WHERE active ORDER BY id LIMIT 1`;
   await sql.begin((t) => receive(t as any, systemActor(), { skuId, branchId: Number(web.id), qty: 10, unitCostMinor: 100, refType: 'e2e', refId: 'boards', locationKind: 'sellable' }));
-  for (const i of [1, 2, 3]) {
+  for (const i of [1, 2, 3, 4]) {
     const r = await sql.begin((t) => placeOrder(t as any, systemActor(), { channel: 'web', branchId: Number(web.id), lines: [{ skuId, qty: 1 }], contact: { name: NAME, phone: `061234567${i}` },
       address: { city: zone?.city ?? 'الدار البيضاء', line1: 'E2E' }, paymentMethod: 'cod', deliveryMethod: 'delivery', idempotencyKey: `e2e-boards-${Date.now()}-${i}` } as any)) as any;
     ids.push(Number(r.orderId ?? r.id));
@@ -31,6 +31,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => { await sql.end(); });
 
 async function drag(page: Page, from: string, to: string) {
+  await page.locator(from).scrollIntoViewIfNeeded();
   const a = (await page.locator(from).boundingBox())!, b = (await page.locator(to).boundingBox())!;
   await page.mouse.move(a.x + 20, a.y + 20); await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2, b.y + 60, { steps: 12 }); await page.mouse.up();
@@ -41,7 +42,7 @@ test('the orders board and the perfume wall work on real data', async ({ page })
   page.on('pageerror', (e) => errors.push(e.message));
   await signIn(page, 'owner');
   await page.goto('/admin/orders');
-  const [one, two, three] = ids, press = page.locator(`[data-o="${one}"] button`);
+  const [one, two, three] = ids, press = page.locator(`[data-o="${one}"] .tx button`);
 
   // taken back with «رجّعها»: nothing was sent
   await press.click();
@@ -55,14 +56,15 @@ test('the orders board and the perfume wall work on real data', async ({ page })
   await page.locator('.rw-logo').click();
   await expect.poll(() => status(one), { timeout: 12000 }).toMatch(/confirmed|reserved/);
 
-  // a drag confirms, a drag back explains, a drag on asks for the parcel
+  // a drag confirms, a drag back takes the yes away, a drag on asks for the parcel
   await page.goto('/admin/orders');
   const od = `[data-o="${two}"]`;
   await drag(page, `${od} .ph`, '.st[data-s="1"]');
   await expect(page.locator(`.st[data-s="1"] ${od}`)).toBeVisible();
   await expect.poll(() => status(two), { timeout: 12000 }).toMatch(/confirmed|reserved/);
   await drag(page, `${od} .ph`, '.st[data-s="0"]');
-  await expect(page.locator('.bd-toast')).toContainText('ما كيرجعش جديد');
+  await expect(page.locator(`.st[data-s="0"] ${od}.off`)).toBeVisible(); // back, and set aside as «ما تأكدش»
+  await expect.poll(() => status(two), { timeout: 12000 }).toBe('awaiting_confirmation');
   await page.waitForTimeout(500);
   await drag(page, `${od} .ph`, '.st[data-s="2"]');
   const ship = page.getByRole('dialog');
@@ -116,8 +118,35 @@ test('the orders board and the perfume wall work on real data', async ({ page })
 
   // leaving the site at once still sends the change
   await page.goto('/admin/orders');
-  await page.locator(`[data-o="${three}"] button`).click();
+  await page.locator(`[data-o="${three}"] .tx button`).click();
   await page.goto('/');
   await expect.poll(() => status(three), { timeout: 8000 }).toMatch(/confirmed|reserved/);
   expect(errors).toEqual([]);
+});
+
+test('an order that was not confirmed is set aside, called, corrected and deleted', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/admin/orders');
+  const id = ids[3], od = page.locator(`[data-o="${id}"]`);
+  await od.getByRole('button', { name: 'ما جاوبش' }).click();
+  await expect(od).toContainText('ما جاوبش مرة');
+  await od.getByRole('button', { name: 'ما تأكدش' }).click(); // the call before it is still sent
+  await expect(page.locator(`[data-o="${id}"].off`)).toBeVisible();
+  await expect.poll(async () => { const [o] = await sql`SELECT call_attempts, unconfirmed_at FROM orders WHERE id = ${id}`; return [o.call_attempts, !!o.unconfirmed_at]; }, { timeout: 12000 }).toEqual([1, true]);
+  // the details: a corrected address
+  await page.goto(`/admin/orders?id=${id}`);
+  await page.locator('input[name=line1]').fill('زنقة 5');
+  await page.getByRole('button', { name: 'سجل التغيير' }).click();
+  await expect.poll(async () => (await sql`SELECT address FROM orders WHERE id = ${id}`)[0].address.line1).toBe('زنقة 5');
+  // the list: chosen, deleted after a second press, gone from the list and kept under «الممسوحة»
+  await page.goto('/admin/orders?view=list&status=unconfirmed');
+  const [{ number }] = await sql`SELECT number FROM orders WHERE id = ${id}`;
+  await page.getByLabel(`اختار ${number}`).check();
+  await page.getByRole('button', { name: 'امسحهم (1)' }).click();
+  expect(await status(id)).toBe('awaiting_confirmation');
+  await page.getByRole('button', { name: 'متأكد؟ امسح 1' }).click();
+  await expect.poll(() => status(id)).toBe('cancelled');
+  await expect(page.getByLabel(`اختار ${number}`)).toHaveCount(0);
+  await page.goto('/admin/orders?view=list&status=deleted');
+  await expect(page.getByRole('link', { name: number })).toBeVisible();
 });
