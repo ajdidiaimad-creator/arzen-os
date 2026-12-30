@@ -1,5 +1,5 @@
 'use client';
-/** First-party funnel events + Web Vitals (R28.04–R28.05, R31). The store asks nothing on arrival (ADR-142):
+/** First-party funnel events + Web Vitals (R28.04–R28.05, R31). The store asks nothing on arrival (ADR-144):
  * events are sent only for visitors who accepted before the question was removed, until their cookie ends. */
 import { useEffect } from 'react';
 
