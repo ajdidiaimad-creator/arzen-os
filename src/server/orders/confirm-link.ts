@@ -13,8 +13,8 @@ const OPEN = ['created', 'awaiting_confirmation'];
 const valid = (token: string, code: string) => /^[0-9a-f-]{36}$/i.test(token) && /^[0-9a-f]{12}$/.test(code);
 const base = () => (process.env.APP_URL ?? '').replace(/\/$/, '');
 
-/** Written in Arabic like the message around it; the page itself has the language menu. */
-export const confirmLink = (o: { tracking_token: string; confirm_code: string }) => `${base()}${withLang(`/order/${o.tracking_token}`, 'ar')}?c=${o.confirm_code}`;
+/** None without APP_URL: a link with no domain would be dead in the message. Written in Arabic like the message around it; the page itself has the language menu. */
+export const confirmLink = (o: { tracking_token: string; confirm_code: string }) => !base() ? null : `${base()}${withLang(`/order/${o.tracking_token}`, 'ar')}?c=${o.confirm_code}`;
 
 /** What the page of a valid link shows: whether an answer is still possible, and where the parcel goes. Reading changes nothing (WhatsApp opens links for its preview). */
 export async function confirmView(sql: Sql, token: string, code: string | undefined) {

@@ -132,10 +132,11 @@ describe('the customer answers from the link (ADR-143)', () => {
     expect((await row(id)).status).toBe('awaiting_confirmation');
   });
   it('the written message has the link, and changes after a call nobody answered', async () => {
+    process.env.APP_URL = 'https://shop.test';
     const id = await place('نادية');
     const talk = async () => { const o = (await boards.road(sql(), owner)).orders.find((x) => x.id === id)!; return decodeURIComponent(orderWa({ phone: o.phone, name: o.name, number: o.number, open: true, calls: o.calls, items: o.lines, totalMinor: o.totalMinor, place: o.city, link: o.link })!); };
     const { token, code } = await codes(id);
-    expect(await talk()).toContain(`/ar/order/${token}?c=${code}`); expect(await talk()).not.toContain('جاوبتيش');
+    expect(await talk()).toContain(`https://shop.test/ar/order/${token}?c=${code}`); expect(await talk()).not.toContain('جاوبتيش');
     await tx((t) => orders.noAnswer(t, owner, id));
     expect(await talk()).toContain('عيطنا ليك');
   });
