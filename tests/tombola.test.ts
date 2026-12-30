@@ -88,6 +88,20 @@ describe('gift tombola', () => {
     await expect(pick('00000000-0000-0000-0000-000000000000', 0)).rejects.toThrow();
   });
 
+  it('a decant poured with the order can be chosen and given, without any stock', async () => {
+    const poured = (await makeSku(owner, { priceMad: 50, name: 'Poured', kind: 'decant', sizeMl: 10 })).skuId;
+    await sql()`UPDATE skus SET track_inventory = false WHERE id = ${poured}`;
+    const { choices } = await tombola.editorState(sql(), owner);
+    expect(choices.find((c) => c.skuId === poured)).toMatchObject({ small: true, left: null });
+    expect(choices.find((c) => c.skuId === gifts[0])!.left).toBeGreaterThan(0);
+    const [b, c] = [(await makeSku(owner, { priceMad: 50, name: 'Empty B' })).skuId, (await makeSku(owner, { priceMad: 50, name: 'Empty C' })).skuId];
+    await save({ giftSkuIds: [poured, b, c] });
+    const o = await placeWeb('0655000009', [{ skuId: cheap, qty: 1 }], online.id);
+    expect((await pick(o.trackingToken, 2)).gift.skuId).toBe(poured);
+    await deliverOrder(owner, o.orderId);
+    await save();
+  });
+
   it('a gift that ran out is replaced, and with none left nothing is promised', async () => {
     const o = await placeWeb('0655000006', [{ skuId: cheap, qty: 1 }], online.id);
     const last = await placeWeb('0655000007', [{ skuId: cheap, qty: 1 }], online.id);
