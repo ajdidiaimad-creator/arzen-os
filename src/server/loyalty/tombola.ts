@@ -109,18 +109,20 @@ export async function waitingPick(sql: Sql, token: string) {
 export async function editorState(sql: Sql, actor: Actor) {
   const raw = await getConfig(sql, 'tombola');
   const [web] = await sql`SELECT id FROM branches WHERE kind = 'online' ORDER BY id LIMIT 1`;
-  const rows = await sql`SELECT s.id, s.code, s.kind, s.size_ml, s.price_minor, p.name_latin,
+  const rows = await sql`SELECT s.id, s.code, s.kind, s.size_ml, s.price_minor, s.track_inventory, p.name_latin,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id ORDER BY pm.sort LIMIT 1) AS image,
       COALESCE((SELECT SUM(b.qty) FROM stock_balances b JOIN stock_locations l ON l.id = b.location_id WHERE b.sku_id = s.id AND l.kind = 'sellable' AND l.branch_id = ${web?.id ?? 0}), 0)
       - COALESCE((SELECT SUM(r.qty) FROM reservations r WHERE r.sku_id = s.id AND r.branch_id = ${web?.id ?? 0} AND r.status = 'active' AND (r.expires_at IS NULL OR r.expires_at > ${clock.now()})), 0) AS left
-    FROM skus s JOIN products p ON p.id = s.product_id WHERE s.status = 'active' AND s.kind NOT IN ('bundle', 'gift_card', 'packaging') AND s.track_inventory
+    FROM skus s JOIN products p ON p.id = s.product_id WHERE s.status = 'active' AND s.kind NOT IN ('bundle', 'gift_card', 'packaging')
     ORDER BY (s.kind IN ('decant', 'official_sample', 'mini')) DESC, p.name_latin, s.size_ml`;
   const [c] = await sql`SELECT COUNT(*)::int AS all, COUNT(*) FILTER (WHERE picked_by = 'customer')::int AS picked,
       COUNT(*) FILTER (WHERE d.sku_id IS NULL AND o.status = ANY(${OPEN}))::int AS waiting FROM tombola_draws d JOIN orders o ON o.id = d.order_id WHERE o.status NOT IN ('cancelled', 'refused')`;
   return {
     rules: { ...normalizeTombola(raw), on: raw?.on === true }, counts: { all: Number(c.all), picked: Number(c.picked), waiting: Number(c.waiting) },
     choices: rows.map((r) => ({ skuId: Number(r.id), name: giftName({ name: r.name_latin, sizeMl: r.size_ml ? Number(r.size_ml) : null }), small: r.kind === 'decant' || r.kind === 'official_sample' || r.kind === 'mini',
-      image: r.image ? '/media/' + String(r.image).replace(/^public\//, '') : null, valueMinor: r.price_minor ? n(r.price_minor) : null, left: Math.max(0, Number(r.left)) })),
+      image: r.image ? '/media/' + String(r.image).replace(/^public\//, '') : null, valueMinor: r.price_minor ? n(r.price_minor) : null,
+      // a decant poured when the order comes is not counted in the stock: it is always there
+      left: r.track_inventory ? Math.max(0, Number(r.left)) : null as number | null })),
     canSave: can(actor, 'loyalty.manage') && can(actor, 'settings.manage'),
   };
 }

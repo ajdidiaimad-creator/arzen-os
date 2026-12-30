@@ -9,6 +9,8 @@ import '@/app/tombola.css';
 
 const dh = (minor: number) => `${(minor / 100).toLocaleString('en-US')} درهم`;
 
+const leftText = (n: number | null) => (n == null ? 'كتصب مع الطلب' : n ? `باقي ${n}` : 'سالات من المخزون');
+
 export function TombolaEditor({ state }: { state: TombolaEditorState }) {
   const api = useStaffApi();
   const router = useRouter();
@@ -24,13 +26,14 @@ export function TombolaEditor({ state }: { state: TombolaEditorState }) {
   const picked = ids.filter((x): x is number => x != null);
   const minMinor = Math.round(Number(min.replace(',', '.')) * 100);
   const problem = !(minMinor >= 100) ? 'كتب المبلغ بالدرهم.' : on && picked.length < 3 ? 'اختار ثلاثة ديال الهدايا باش تخدم الطومبولا.' : null;
+  const none = on && picked.length === 3 && picked.every((id) => choices.find((c) => c.skuId === id)?.left === 0);
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const found = choices.filter((c) => words.every((w) => c.name.toLowerCase().includes(w))).slice(0, 60);
   const change = <T,>(f: (v: T) => void) => (v: T) => { f(v); setMsg(null); };
 
   async function save() {
     setBusy(true); setMsg(null);
-    try { await api('POST', 'admin/tombola/save', { on, first, minMinor, giftSkuIds: picked }); setMsg({ t: on ? 'تسجل. الطومبولا خدامة فالموقع.' : 'تسجل. الطومبولا طافية.', ok: true }); setSlot(null); router.refresh(); }
+    try { await api('POST', 'admin/tombola/save', { on, first, minMinor, giftSkuIds: picked }); setMsg({ t: none ? 'تسجل، ولكن ما غاديش تبان: الهدايا سالاو.' : on ? 'تسجل. الطومبولا خدامة فالموقع.' : 'تسجل. الطومبولا طافية.', ok: true }); setSlot(null); router.refresh(); }
     catch (e: any) { setMsg({ t: e?.message ?? 'ما تسجلش. عاود جرب.' }); }
     setBusy(false);
   }
@@ -48,16 +51,17 @@ export function TombolaEditor({ state }: { state: TombolaEditorState }) {
           const c = choices.find((x) => x.skuId === id);
           return <button key={i} type="button" className={`te-gift${slot === i ? ' on' : ''}`} aria-expanded={slot === i} aria-label={`الهدية ${i + 1}: ${c?.name ?? 'خاوية'}`} onClick={() => { setSlot(slot === i ? null : i); setQ(''); }}>
             {c?.image ? <img {...imgSet(c.image, '200px', 384)} alt="" /> : <span className="empty" aria-hidden="true">{c ? '·' : '+'}</span>}
-            <span><b><bdi>{c?.name ?? `اختار الهدية ${i + 1}`}</bdi></b>{c && <><br /><small className={c.left ? '' : 'low'}>{c.left ? `باقي ${c.left}` : 'سالات من المخزون'}</small></>}</span>
+            <span><b><bdi>{c?.name ?? `اختار الهدية ${i + 1}`}</bdi></b>{c && <><br /><small className={c.left === 0 ? 'low' : ''}>{leftText(c.left)}</small></>}</span>
           </button>;
         })}</div>
         {slot != null && <div>
           <input className="input" type="search" placeholder={`قلب على الهدية ${slot + 1}`} aria-label={`قلب على الهدية ${slot + 1}`} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
           <ul className="te-list">{found.map((c) => <li key={c.skuId}><button type="button" disabled={picked.includes(c.skuId)} onClick={() => { change(setIds)(ids.map((x, i) => (i === slot ? c.skuId : x))); setSlot(null); }}>
-            {c.image ? <img {...imgSet(c.image, '44px', 256)} alt="" loading="lazy" /> : <i />}<span><bdi>{c.name}</bdi></span><small className={c.left ? '' : 'low'}>{c.valueMinor ? `${dh(c.valueMinor)} · ` : ''}{c.left ? `باقي ${c.left}` : 'سالات'}</small></button></li>)}</ul>
+            {c.image ? <img {...imgSet(c.image, '44px', 256)} alt="" loading="lazy" /> : <i />}<span><bdi>{c.name}</bdi></span><small className={c.left === 0 ? 'low' : ''}>{c.valueMinor ? `${dh(c.valueMinor)} · ` : ''}{leftText(c.left)}</small></button></li>)}</ul>
           {!found.length && <p className="muted">ما لقينا والو بهاد السمية.</p>}
         </div>}
-        <p className="muted">كل هدية كتنقص من المخزون ديال الموقع. اللي سالات ما كتبقاش تخرج.{picked.some((id) => !choices.find((c) => c.skuId === id)?.small) ? ' هاد الهدايا فيهم عطر كامل: القانون 31.08 كيسمح غير بالعينات والحوايج الصغار، ولا نفس المنتوج.' : ''}</p>
+        {none && <p className="cg-msg" role="alert">الهدايا الثلاثة سالاو من المخزون ديال الموقع، داكشي علاش الطومبولا ما غاديش تبان فالسلة. بدلهم ولا زيد فالمخزون.</p>}
+        <p className="muted">كل هدية كتنقص من المخزون ديال الموقع، من غير التقسيمات اللي كتصب مع الطلب. اللي سالات ما كتبقاش تخرج.{picked.some((id) => !choices.find((c) => c.skuId === id)?.small) ? ' هاد الهدايا فيهم عطر كامل: القانون 31.08 كيسمح غير بالعينات والحوايج الصغار، ولا نفس المنتوج.' : ''}</p>
       </section>
       <section className="sb-card">
         {counts.all > 0 && <p>{`تعطات ${counts.all} فرصة. الزبناء حلو ${counts.picked} صندوق، و${counts.waiting} مازال كيتسناو.`}</p>}

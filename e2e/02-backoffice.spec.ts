@@ -92,7 +92,7 @@ test('the menu across the top opens one group at a time and leads to every page,
   await page.goto('/admin');
   await expect(page.locator('.lx-t')).toHaveCount(8);
   await page.locator('.rw-g summary', { hasText: 'المبيعات' }).click();
-  await page.locator('.rw-g summary', { hasText: 'النمو' }).click();
+  await page.locator('.rw-g summary', { hasText: 'المتجر' }).click();
   await expect(page.locator('.rw-g[open]')).toHaveCount(1);
   await page.locator('.rw-g[open] a', { hasText: 'الطومبولا' }).click();
   await expect(page).toHaveURL(/admin\/tombola/);

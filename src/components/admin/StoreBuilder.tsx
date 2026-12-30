@@ -20,7 +20,7 @@ type Change = (f: (l: HomeLayout) => HomeLayout) => void;
 const LANGS: [Lang, string][] = [['fr', 'الفرنسية'], ['ar', 'العربية'], ['en', 'الإنجليزية']];
 const SUF = { ar: 'Ar', fr: 'Fr', en: 'En' } as const;
 const FRAME: [string, string, string][] = [['announce', 'شريط الإعلان', 'الشريط الفوق ديال الموقع'], ['menu', 'القائمة الفوقانية', 'السميات، الترتيب، وروابط ديالك'], ['footer', 'أسفل الموقع', 'الجملة والروابط اللي لتحت']];
-const MORE: [string, string][] = [['/admin/site?tab=theme', 'الألوان والخطوط والشعار'], ['/admin/site?tab=store', 'واتساب والهاتف والحسابات'], ['/admin/site', 'الصفحات والمقالات'], ['/admin/gift', 'قسم الهدية']];
+const MORE: [string, string][] = [['/admin/tombola', 'الطومبولا: ثلاثة ديال الهدايا فالسلة'], ['/admin/site?tab=theme', 'الألوان والخطوط والشعار'], ['/admin/site?tab=store', 'واتساب والهاتف والحسابات'], ['/admin/site', 'الصفحات والمقالات'], ['/admin/gift', 'قسم الهدية']];
 const EMPTY: Record<string, string> = {
   winter: 'خاص 3 عطور فالستوك عندهم صورة شفافة.', notes: 'كتب النوتات ديال العطور فالكتالوج.', genders: 'حدد فالكتالوج واش العطر رجالي، نسائي ولا للجنسين.',
   day: 'خاص عطر منشور، بالثمن والصورة.', reviews: 'كيبان ملي يكتب شي زبون تقييم.', decants: 'حط الثمن ديال تقسيمة وحدة على الأقل.', loyalty: 'شعّل القسم من صفحة قسم الهدية.',
