@@ -843,4 +843,5 @@ Owner chose the fifth of six moving grounds, then: «مكونات العطر ت�
 - Owner, on a picture of the approved ground: «خلفية هيك بدون الرسوم الاسلامية». The zellij on the wall (ADR-117) is gone, in the campaign scenes too. The arch stays.
 - «الخلفية نفس الصورة بالضبط»: the wall's colours, the warm light, and the place, size and speed of the pieces are those of the preview the owner sent back, at the moment of that picture.
 - «وضبط الرشة تكون تبين كانها رشة واقعية»: the mist is one press of an atomiser: a narrow, fast cone of fine droplets, then a torn cloud that thins and clears. No glow and no glitter.
+- «خلي الرشة تكون من هذا المكان», on a video of a click: the spray starts by itself just under the menu, beside the headline, and flies to the bottle (mirrored in French and English). A click still sprays from the pointer.
 - «الخلفية ورا القرعة» in the store editor goes back to the campaign scenes (`hero.ground: photo`).

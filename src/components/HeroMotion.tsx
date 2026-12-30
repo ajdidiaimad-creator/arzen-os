@@ -182,9 +182,10 @@ export function HeroMotion({ lang, look, set = 'ibraq', fx = 'spray', ground = '
       drawn = true;
       hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hw, hh); dx.setTransform(1, 0, 0, 1, 0, 0); dx.clearRect(0, 0, dw, dh);
       const sp = kitOf(j), by = BY - BT * 0.55; // bottle middle
-      // nozzle: off-screen beside the bottle, or the finger
+      // nozzle: the finger; else the place the owner showed (ADR-141): just under the menu, beside the headline, aimed at the bottle.
+      // Over the campaign scenes it stays off-screen beside the bottle
       let nx: number, ny: number, base: number, dir = 1;
-      if (tap && tap.cyc === cyc) { nx = tap.x; ny = tap.y; const a = Math.atan2(by - ny, BX - nx); dir = Math.cos(a) >= 0 ? 1 : -1; base = Math.atan2(by - ny, Math.abs(BX - nx)); }
+      if (air || (tap && tap.cyc === cyc)) { const own = tap?.cyc === cyc ? tap : null, sx = PH ? 0.93 : 0.77; nx = own ? own.x : W * (rtl ? sx : 1 - sx); ny = own ? own.y : T0 + (PH ? 14 : 9); const a = Math.atan2(by - ny, BX - nx); dir = Math.cos(a) >= 0 ? 1 : -1; base = Math.atan2(by - ny, Math.abs(BX - nx)); }
       else { dir = rtl || PH ? 1 : -1; nx = PH ? -W * 0.04 : dir > 0 ? -W * 0.02 : W * 1.02; ny = PH ? BY - BT * 0.8 : by - BT * 0.12; base = PH ? 0.28 : 0.05; }
       const reach = Math.max(Math.abs(BX - nx) * 1.9, PH ? W * 0.9 : W * 0.45);
       // mist: each puff keeps its place in the cone, slows, grows with the distance and the time, and is torn by slow eddies
