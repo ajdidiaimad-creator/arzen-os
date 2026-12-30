@@ -2,7 +2,8 @@
 import type { Lang } from './i18n';
 
 export type TombolaRules = { on: boolean; first: boolean; minMinor: number; giftSkuIds: number[] };
-export type TombolaGift = { skuId: number; name: string; sizeMl: number | null; image: string | null; valueMinor: number | null };
+export type TombolaGift = { skuId: number; name: string; sizeMl: number | null; image: string | null; cut: string | null; valueMinor: number | null };
+/** `TombolaGift.cut` is the bottle without its background (public/gifts, public/home-quiz/bottles); without one the photo is shown in a round frame. */
 /** What the cart may say. The gifts are named in the conditions only; which box holds which is never sent. */
 export type TombolaOffer = { first: boolean; minMinor: number; pickup: boolean; gifts: { name: string; valueMinor: number | null }[] };
 export type TombolaReason = 'first' | 'amount';

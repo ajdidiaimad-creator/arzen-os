@@ -102,6 +102,14 @@ describe('gift tombola', () => {
     await save();
   });
 
+  it('the opened gift comes with its cut-out when there is one, and with its photo only when there is none', async () => {
+    const o = await placeWeb('0655000010', [{ skuId: cheap, qty: 1 }], online.id);
+    const { gift } = await pick(o.trackingToken, 0);
+    expect(gift.cut).toBeNull();
+    await sql()`UPDATE products SET slug = 'ibraq-red-coral' WHERE id = (SELECT product_id FROM skus WHERE id = ${gift.skuId})`;
+    expect((await pick(o.trackingToken, 0)).gift.cut).toBe('/home-quiz/bottles/ibraq-red-coral.webp');
+  });
+
   it('a gift that ran out is replaced, and with none left nothing is promised', async () => {
     const o = await placeWeb('0655000006', [{ skuId: cheap, qty: 1 }], online.id);
     const last = await placeWeb('0655000007', [{ skuId: cheap, qty: 1 }], online.id);

@@ -12,19 +12,24 @@ import { getConfig, setConfig } from '../core/config';
 import { AppError, conflict, invalid, notFound } from '../core/errors';
 import * as inv from '../inventory/service';
 import { randomInt } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { giftName, normalizeTombola, tombolaReason, TOMBOLA_GIFTS, type TombolaGift, type TombolaOffer } from '../../lib/tombola';
 
 const rules = async (sql: Sql) => normalizeTombola(await getConfig(sql, 'tombola'));
 /** the order can still take a gift: nobody has started preparing it */
 const OPEN = ['created', 'awaiting_confirmation', 'confirmed', 'reserved'];
 
+/** the bottle without its background, by product address */
+const cutOf = (slug: string | null) => (slug && /^[a-z0-9-]+$/.test(slug) ? ['gifts', 'home-quiz/bottles', 'hero'].map((d) => `/${d}/${slug}.webp`).find((u) => existsSync(join(process.cwd(), 'public', u))) ?? null : null);
+
 async function gifts(sql: Sql, ids: number[]): Promise<TombolaGift[]> {
   if (!ids.length) return [];
-  const rows = await sql`SELECT s.id, s.code, s.size_ml, s.price_minor, p.name_latin,
+  const rows = await sql`SELECT s.id, s.code, s.size_ml, s.price_minor, p.name_latin, p.slug,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id ORDER BY pm.sort LIMIT 1) AS image
     FROM skus s LEFT JOIN products p ON p.id = s.product_id WHERE s.id = ANY(${ids}) AND s.status <> 'archived'`;
   return ids.flatMap((id) => { const r = rows.find((x) => Number(x.id) === id); return r ? [{ skuId: id, name: (r.name_latin ?? r.code) as string, sizeMl: r.size_ml ? Number(r.size_ml) : null,
-    image: r.image ? '/media/' + String(r.image).replace(/^public\//, '') : null, valueMinor: r.price_minor ? n(r.price_minor) : null }] : []; });
+    image: r.image ? '/media/' + String(r.image).replace(/^public\//, '') : null, cut: cutOf(r.slug), valueMinor: r.price_minor ? n(r.price_minor) : null }] : []; });
 }
 async function inStock(sql: Sql, ids: number[], branchId: number) {
   const live = (await gifts(sql, ids)).map((g) => g.skuId);
