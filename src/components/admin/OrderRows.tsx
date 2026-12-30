@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { OrderTalk } from '@/lib/order-wa';
 import { useStaffApi } from './Act';
+import { ContactLinks } from './ContactLinks';
 
-export interface OrderRow { id: number; number: string; href: string; status: string; label: string; calls: number; name: string; city: string; channel: string; total: string; at: string; can: ('confirm' | 'unconfirm' | 'delete')[] }
+export interface OrderRow { id: number; number: string; href: string; status: string; label: string; calls: number; name: string; city: string; channel: string; total: string; at: string; talk: OrderTalk; can: ('confirm' | 'unconfirm' | 'delete')[] }
 const ACTS = [['confirm', 'أكدهم', 'تأكدو'], ['unconfirm', 'ما تأكدوش', 'تعلمو غير مؤكدين'], ['delete', 'امسحهم', 'تمسحو']] as const;
 type ActKey = (typeof ACTS)[number][0];
 
@@ -37,11 +39,11 @@ export function OrderRows({ rows, manage }: { rows: OrderRow[]; manage: boolean 
       </div>}
       {said && <Said s={said} />}
       <div style={{ overflowX: 'auto' }}><table className="table">
-        <thead><tr>{manage && <th />}{['الرقم', 'الحالة', 'العميل', 'المدينة', 'القناة', 'المجموع', 'التاريخ'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <thead><tr>{manage && <th />}{['الرقم', 'الحالة', 'العميل', 'تواصل', 'المدينة', 'القناة', 'المجموع', 'التاريخ'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((r) => <tr key={r.id}>
           {manage && <td>{r.can.length > 0 && <input type="checkbox" aria-label={`اختار ${r.number}`} checked={on.includes(r.id)} onChange={() => toggle(r.id)} />}</td>}
           <td><Link href={r.href}><b>{r.number}</b></Link></td><td><span className="status">{r.label}</span>{r.calls > 0 && <small> ما جاوبش ×{r.calls}</small>}</td>
-          <td>{r.name}</td><td>{r.city}</td><td>{r.channel}</td><td>{r.total}</td><td>{r.at}</td>
+          <td>{r.name}</td><td><ContactLinks o={r.talk} className="ol-ct" /></td><td>{r.city}</td><td>{r.channel}</td><td>{r.total}</td><td>{r.at}</td>
         </tr>)}</tbody>
       </table></div>
     </div>

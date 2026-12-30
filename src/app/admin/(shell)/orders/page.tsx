@@ -6,7 +6,7 @@ import * as boards from '@/server/backoffice/boards';
 import * as bo from '@/server/backoffice/service';
 import { Act, Btn } from '@/components/admin/Act';
 import { ReturnForm } from '@/components/admin/GoodsForms';
-import { waNumber } from '@/lib/wa';
+import { orderWa } from '@/lib/order-wa';
 import { CHANNEL as CH, NOTE_KIND as NOTE, ORDER_STATUS as ST, PARCEL_STATUS as SHIP, PAYMENT as PAY } from '@/lib/admin-labels';
 import { OrderRows, type OrderRow } from '@/components/admin/OrderRows';
 import { PackStation } from '@/components/admin/PackStation';
@@ -47,14 +47,14 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
       <div className={o ? 'two-col ord-open' : ''}>
         <Section title={`${list.length} طلب`}>
           <OrderRows manage={manage} rows={list.map((r) => ({ id: Number(r.id), number: r.number, href: qs({ id: String(r.id) }), status: r.status, label: r.deleted_at ? 'ممسوح' : isOpen(r.status) && r.unconfirmed_at ? 'ما تأكدش' : ST[r.status] ?? r.status, calls: isOpen(r.status) ? Number(r.call_attempts) : 0,
-            name: r.name ?? '—', city: r.city ?? '—', channel: CH[r.channel] ?? r.channel, total: mad(r.total_minor), at: dt(r.created_at), can: actionsOf(r) }))} />
+            name: r.name ?? '—', city: r.city ?? '—', channel: CH[r.channel] ?? r.channel, total: mad(r.total_minor), at: dt(r.created_at), talk: { phone: r.phone, name: r.name, number: r.number, open: isOpen(r.status), items: r.items ?? [], totalMinor: Number(r.due_minor), place: r.place || null }, can: actionsOf(r) }))} />
         </Section>
         {o && <div className="stack">
           <Section title={`طلب ${o.number}`} actions={<Link href={qs({})} className="btn btn-ghost btn-sm">إغلاق</Link>}>
             <div className="row"><span className="status">{o.deletedAt ? 'ممسوح' : o.unconfirmed ? 'ما تأكدش' : ST[o.status] ?? o.status}</span><span className="muted">{CH[o.channel] ?? o.channel} · {o.branch} · {PAY[o.paymentMethod] ?? o.paymentMethod} · {dt(o.createdAt)}</span></div>
             <div><b>{o.contact.name}</b> · {o.contact.full && o.contact.phone ? <a href={`tel:${o.contact.phone}`} dir="ltr">{o.contact.phone}</a> : <span dir="ltr">{o.contact.phone}</span>}{o.address && <> · {o.address.city} — {o.address.district ?? ''} {o.address.line1}</>}</div>
             {o.address?.instructions && <div className="alert">ملاحظة الزبون للتوصيل: <b>{o.address.instructions}</b></div>}
-            {o.contact.full && o.contact.phone && <div className="row"><a className="btn btn-outline btn-sm" href={`tel:${o.contact.phone}`}>اتصل</a><a className="btn btn-outline btn-sm" href={`https://wa.me/${waNumber(o.contact.phone)}`} target="_blank" rel="noopener noreferrer">واتساب</a>{o.contact.email && <a className="btn btn-ghost btn-sm" href={`mailto:${o.contact.email}`} dir="ltr">{o.contact.email}</a>}</div>}
+            {o.contact.full && o.contact.phone && <div className="row"><a className="btn btn-outline btn-sm" href={`tel:${o.contact.phone}`}>اتصل</a><a className="btn btn-outline btn-sm" href={orderWa({ phone: o.contact.phone, name: o.contact.name, number: o.number, open: isOpen(o.status), items: o.lines, totalMinor: o.totals.total - o.totals.credit, place: [o.address?.city, o.address?.district, o.address?.line1].filter(Boolean).join('، ') || null })!} target="_blank" rel="noopener noreferrer">واتساب</a>{o.contact.email && <a className="btn btn-ghost btn-sm" href={`mailto:${o.contact.email}`} dir="ltr">{o.contact.email}</a>}</div>}
             {isOpen(o.status) && o.calls > 0 && <div className="alert alert-warn">ما جاوبش على {o.calls === 1 ? 'مكالمة وحدة' : o.calls === 2 ? 'جوج مكالمات' : `${o.calls} مكالمات`} · آخر وحدة {dt(o.lastCallAt)}</div>}
             {o.customer && <div className="muted" style={{ fontSize: 13 }}>طلبات سابقة: {o.customer.priorOrders} · رفض سابق: {o.customer.priorRefusals}{o.customer.priorRefusals > 0 && <b style={{ color: 'var(--danger)' }}> ⚠ خطر رفض</b>}</div>}
             {o.gift && <div className="alert">🎁 هدية · {o.gift.wrap ? 'تغليف' : ''} {o.gift.hidePrice ? '· إخفاء الأسعار' : ''} {o.gift.recipientName ? `· إلى ${o.gift.recipientName}` : ''}{o.gift.message ? ` · «${o.gift.message}»` : ''}</div>}

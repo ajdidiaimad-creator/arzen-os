@@ -6,6 +6,7 @@ import * as orders from '@/server/orders/service';
 import * as boards from '@/server/backoffice/boards';
 import * as inv from '@/server/inventory/service';
 import { pulse } from '@/server/backoffice/pulse';
+import { orderWa } from '@/lib/order-wa';
 import { resetData, makeBranch, makeUser, makeSku, stock, zone, deliverOrder, placeWeb, sql } from './helpers';
 
 let owner: any, cashier: any, web: number, sku: number, n = 0;
@@ -88,5 +89,16 @@ describe('correcting and finding', () => {
   it('a name finds only its own orders', async () => {
     const id = await place('كوثر الفريدة');
     expect(await ids({ q: 'كوثر' })).toEqual([id]);
+  });
+  it('gives the phone and a written WhatsApp message only to staff who may see customers', async () => {
+    const id = await place('ليلى');
+    const [r] = await orders.listOrders(sql(), owner, { q: 'ليلى' });
+    expect(r).toMatchObject({ id: expect.anything(), phone: expect.stringMatching(/^\+212/), place: 'Casablanca، x', items: [{ qty: 1 }] });
+    const talk = { phone: r.phone, name: r.name, number: r.number, items: r.items, totalMinor: Number(r.due_minor), place: r.place };
+    const text = decodeURIComponent(orderWa({ ...talk, open: true })!);
+    expect(text).toContain(`wa.me/${r.phone.slice(1)}?text=`); expect(text).toContain('330 درهم'); expect(text).toContain('واش نأكدو');
+    expect(decodeURIComponent(orderWa({ ...talk, open: false })!)).not.toContain('واش نأكدو');
+    const packer = await makeUser('packer@ctl.test', [{ role: 'fulfillment', branchId: web }]);
+    expect((await orders.listOrders(sql(), packer, {})).find((o) => Number(o.id) === id)?.phone).toBeNull();
   });
 });

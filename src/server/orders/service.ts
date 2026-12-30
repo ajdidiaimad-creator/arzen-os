@@ -605,6 +605,8 @@ export async function listOrders(sql: Sql, actor: Actor, f: { status?: string; l
   const scope = actor.kind === 'system' ? null : actor.branchScope.get('orders.view') ?? null;
   const digits = (f.q ?? '').replace(/\D/g, '').slice(-9); // no digits typed: a name, never «every phone»
   return sql`SELECT o.id, o.number, o.channel, o.status, o.payment_status, o.payment_method, o.total_minor, o.created_at, o.unconfirmed_at, o.call_attempts, o.deleted_at, o.address->>'city' AS city, o.contact->>'name' AS name,
+      CASE WHEN ${can(actor, 'customers.view_pii')} THEN o.contact->>'phone' END AS phone, concat_ws('، ', o.address->>'city', o.address->>'district', o.address->>'line1') AS place, o.total_minor - o.credit_used_minor AS due_minor,
+      (SELECT json_agg(json_build_object('name', COALESCE(p.name_latin, s.name_fr, s.code), 'qty', ol.qty) ORDER BY ol.id) FROM order_lines ol JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE ol.order_id = o.id AND ol.kind <> 'packaging') AS items,
       b.name_ar AS branch, u.name AS employee FROM orders o JOIN branches b ON b.id = o.branch_id LEFT JOIN users u ON u.id = o.employee_user_id
     WHERE (${scope}::bigint[] IS NULL OR o.branch_id = ANY(${scope})) AND (o.deleted_at IS NOT NULL) = ${!!f.deleted}
       AND (${!f.unconfirmed} OR (o.unconfirmed_at IS NOT NULL AND o.status IN ('created','awaiting_confirmation')))

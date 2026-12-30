@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { BoardHelpers, BoardOrder } from '@/server/backoffice/boards';
 import { usePulse } from '../AdminNav';
+import { ContactLinks } from '../ContactLinks';
 import { Pic, useDesk } from './Desk';
 import { ShipCard } from './ShipCard';
 import { ani, calm, dh, flip, waitText } from './fx';
@@ -120,6 +121,7 @@ export function Road({ orders: given, stops: givenStops, helpers }: { orders: Bo
               <div className="ph" onPointerDown={(e) => drag(e, o)} title="جرّ الطلب"><Pic look={o.look} size={256} /></div>
               <div className="tx"><b><Link href={`/admin/orders?id=${o.id}`}>{o.name}</Link><u>{dh(o.totalMinor)}</u></b><span>{[o.city, o.pickup ? 'من المتجر' : null].filter(Boolean).join('، ')}</span><span>{waitText(o)}{i === 0 && o.calls > 0 && <em> · {o.calls === 1 ? 'ما جاوبش مرة' : o.calls === 2 ? 'ما جاوبش مرتين' : `ما جاوبش ${o.calls} مرات`}</em>}</span>
                 {o.manage && i < 3 ? <button type="button" className="btn btn-outline btn-sm" onClick={() => send(o, i === 0 ? 1 : i === 1 ? 2 : 3)}>{i === 0 ? 'أكد الطلب' : i === 1 ? (o.pickup ? 'وجد الطلب' : 'خرّج الطلب') : 'وصل للزبون'}</button> : <Link className="btn btn-ghost btn-sm" href={`/admin/orders?id=${o.id}`}>التفاصيل</Link>}</div>
+              <ContactLinks className="ac" o={{ phone: o.phone, name: o.name, number: o.number, open: i === 0, items: o.lines, totalMinor: o.totalMinor, place: o.pickup ? null : [o.city, o.address].filter(Boolean).join('، ') }} />
               {o.manage && i === 0 && <div className="ac"><button type="button" onClick={() => noAnswer(o)}>ما جاوبش</button>{!o.unconfirmed && <button type="button" onClick={() => unconfirm(o)}>ما تأكدش</button>}<button type="button" className="del" onClick={() => drop(o)}>امسح</button></div>}
               {o.manage && back(o) && <div className="ac"><button type="button" onClick={() => unconfirm(o)}>رجعو غير مؤكد</button></div>}
             </article></Fragment>)}

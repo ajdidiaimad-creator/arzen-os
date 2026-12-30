@@ -38,6 +38,7 @@ async function drag(page: Page, from: string, to: string) {
 }
 
 test('the orders board and the perfume wall work on real data', async ({ page }) => {
+  test.setTimeout(150_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await signIn(page, 'owner');
@@ -121,16 +122,17 @@ test('the orders board and the perfume wall work on real data', async ({ page })
   await page.locator(`[data-o="${three}"] .tx button`).click();
   await page.goto('/');
   await expect.poll(() => status(three), { timeout: 8000 }).toMatch(/confirmed|reserved/);
-  expect(errors).toEqual([]);
-});
 
-test('an order that was not confirmed is set aside, called, corrected and deleted', async ({ page }) => {
-  await signIn(page, 'owner');
+  // an order that is not confirmed: called, set aside, corrected, deleted (ADR-142). Same sign-in: the panel limits how many there may be
   await page.goto('/admin/orders');
-  const id = ids[3], od = page.locator(`[data-o="${id}"]`);
-  await od.getByRole('button', { name: 'ما جاوبش' }).click();
-  await expect(od).toContainText('ما جاوبش مرة');
-  await od.getByRole('button', { name: 'ما تأكدش' }).click(); // the call before it is still sent
+  const id = ids[3], card = page.locator(`[data-o="${id}"]`);
+  // one press to the phone or to WhatsApp, with the order written out
+  await expect(card.getByRole('link', { name: /^اتصل/ })).toHaveAttribute('href', 'tel:+212612345674');
+  const wa = decodeURIComponent((await card.getByRole('link', { name: /^واتساب/ }).getAttribute('href'))!);
+  expect(wa).toContain('https://wa.me/212612345674?text='); expect(wa).toContain('واش نأكدو الطلب؟'); expect(wa).toContain('العنوان');
+  await card.getByRole('button', { name: 'ما جاوبش' }).click();
+  await expect(card).toContainText('ما جاوبش مرة');
+  await card.getByRole('button', { name: 'ما تأكدش' }).click(); // the call before it is still sent
   await expect(page.locator(`[data-o="${id}"].off`)).toBeVisible();
   await expect.poll(async () => { const [o] = await sql`SELECT call_attempts, unconfirmed_at FROM orders WHERE id = ${id}`; return [o.call_attempts, !!o.unconfirmed_at]; }, { timeout: 12000 }).toEqual([1, true]);
   // the details: a corrected address
@@ -149,4 +151,5 @@ test('an order that was not confirmed is set aside, called, corrected and delete
   await expect(page.getByLabel(`اختار ${number}`)).toHaveCount(0);
   await page.goto('/admin/orders?view=list&status=deleted');
   await expect(page.getByRole('link', { name: number })).toBeVisible();
+  expect(errors).toEqual([]);
 });
