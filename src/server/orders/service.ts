@@ -9,7 +9,7 @@ import type { Actor } from '../core/actor';
 import { requirePerm, can } from '../core/actor';
 import { audit } from '../core/audit';
 import { emit, claimOnce } from '../core/outbox';
-import { clock } from '../core/clock';
+import { clock, moroccoDay, TZ } from '../core/clock';
 import { getConfig } from '../core/config';
 import { AppError, conflict, invalid, notFound, forbidden } from '../core/errors';
 import { normalizeMoroccanPhone } from '../core/phone';
@@ -186,7 +186,7 @@ export async function recordPromoUsage(sql: Sql, orderId: number, customerId: nu
 
 async function setStatus(sql: Sql, actor: Actor, orderId: number, from: string, to: string, reason?: string) {
   if (!TRANSITIONS[from]?.includes(to)) throw conflict('bad_transition', `انتقال غير مسموح من ${from} إلى ${to}`);
-  const extra = to === 'confirmed' ? sql`, confirmed_at = ${clock.now()}, unconfirmed_at = NULL` : to === 'awaiting_confirmation' ? sql`, confirmed_at = NULL` : to === 'delivered' || to === 'completed' ? sql`, delivered_at = ${clock.now()}` : to === 'cancelled' ? sql`, cancelled_at = ${clock.now()}` : sql``;
+  const extra = to === 'confirmed' ? sql`, confirmed_at = ${clock.now()}, unconfirmed_at = NULL, next_call_at = NULL` : to === 'awaiting_confirmation' ? sql`, confirmed_at = NULL, customer_answer = NULL, customer_answered_at = NULL` : to === 'delivered' || to === 'completed' ? sql`, delivered_at = ${clock.now()}` : to === 'cancelled' ? sql`, cancelled_at = ${clock.now()}` : sql``;
   await sql`UPDATE orders SET status = ${to}, updated_at = now() ${extra} WHERE id = ${orderId}`;
   await sql`INSERT INTO order_status_history (order_id, from_status, to_status, user_id, reason, at) VALUES (${orderId}, ${from}, ${to}, ${actor.userId ?? null}, ${reason ?? null}, ${clock.now()})`;
 }
@@ -197,11 +197,11 @@ async function lockOrder(sql: Sql, orderId: number) {
   return o;
 }
 
-export async function confirmOrder(sql: Sql, actor: Actor, orderId: number, note?: string) {
+export async function confirmOrder(sql: Sql, actor: Actor, orderId: number, note?: string, kind: 'call' | 'note' = 'call') {
   const o = await lockOrder(sql, orderId);
   requirePerm(actor, 'orders.manage', Number(o.branch_id));
   await setStatus(sql, actor, orderId, o.status, 'confirmed', note ?? 'تأكيد الطلب');
-  if (note) await sql`INSERT INTO order_notes (order_id, user_id, kind, body) VALUES (${orderId}, ${actor.userId ?? null}, 'call', ${note})`;
+  if (note) await sql`INSERT INTO order_notes (order_id, user_id, kind, body) VALUES (${orderId}, ${actor.userId ?? null}, ${kind}, ${note})`;
   await emit(sql, 'OrderConfirmed', 'order', orderId, {});
 }
 
@@ -212,19 +212,36 @@ export async function unconfirmOrder(sql: Sql, actor: Actor, orderId: number, no
   if (o.payment_status === 'paid') throw conflict('order_paid', 'هاد الطلب خالص، ما يمكنش يرجع غير مؤكد');
   if (!['created', 'awaiting_confirmation', 'confirmed', 'reserved'].includes(o.status)) throw conflict('bad_transition', 'الطلب بدا كيتجهز ولا خرج، ما يمكنش يرجع غير مؤكد');
   if (['confirmed', 'reserved'].includes(o.status)) await setStatus(sql, actor, orderId, o.status, 'awaiting_confirmation', note?.trim() || 'رجع غير مؤكد');
-  if (!o.unconfirmed_at) await sql`UPDATE orders SET unconfirmed_at = ${clock.now()}, updated_at = now() WHERE id = ${orderId}`;
+  if (!o.unconfirmed_at) await sql`UPDATE orders SET unconfirmed_at = ${clock.now()}, next_call_at = NULL, updated_at = now() WHERE id = ${orderId}`;
   await sql`INSERT INTO order_notes (order_id, user_id, kind, body) VALUES (${orderId}, ${actor.userId ?? null}, 'call', ${note?.trim() || 'ما تأكدش'})`;
   await audit(sql, actor, 'order.unconfirm', 'order', orderId, { before: { status: o.status }, branchId: Number(o.branch_id) });
 }
 
-/** «ما جاوبش»: counts the call, so the next person knows how many times the customer was called and when. */
+/**
+ * When to try again (ADR-143), in Morocco time: two hours after the first call, the evening after the second, the next morning after the others.
+ * Nobody is called before 9:00 or after 21:00.
+ */
+export function nextCall(calls: number, now: Date): Date {
+  const at = (days: number, hour: number) => {
+    const day = moroccoDay(new Date(now.getTime() + days * 86400000)), utc = new Date(`${day}T${String(hour).padStart(2, '0')}:00:00Z`);
+    const local = Number(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(utc)); // from the time zone data: UTC+1 until 2026-09-20, UTC since
+    return new Date(utc.getTime() - (local - hour) * 3600000);
+  };
+  const two = new Date(now.getTime() + 2 * 3600000);
+  if (calls <= 1) return two < at(0, 9) ? at(0, 10) : two <= at(0, 21) ? two : at(1, 10);
+  if (calls === 2) return two <= at(0, 19) ? at(0, 19) : at(1, 19);
+  return at(1, 11);
+}
+
+/** «ما جاوبش»: counts the call, so the next person knows how many times the customer was called and when, and sets the next one. */
 export async function noAnswer(sql: Sql, actor: Actor, orderId: number) {
   const o = await lockOrder(sql, orderId);
   requirePerm(actor, 'orders.manage', Number(o.branch_id));
   if (!['created', 'awaiting_confirmation'].includes(o.status)) throw conflict('not_waiting', 'هاد الطلب ما بقاش كيتسنى التأكيد');
-  const [r] = await sql`UPDATE orders SET call_attempts = call_attempts + 1, last_call_at = ${clock.now()}, updated_at = now() WHERE id = ${orderId} RETURNING call_attempts`;
+  const next = nextCall(Number(o.call_attempts) + 1, clock.now());
+  const [r] = await sql`UPDATE orders SET call_attempts = call_attempts + 1, last_call_at = ${clock.now()}, next_call_at = ${next}, updated_at = now() WHERE id = ${orderId} RETURNING call_attempts`;
   await sql`INSERT INTO order_notes (order_id, user_id, kind, body) VALUES (${orderId}, ${actor.userId ?? null}, 'call', ${`ما جاوبش (المكالمة ${r.call_attempts})`})`;
-  return { calls: Number(r.call_attempts) };
+  return { calls: Number(r.call_attempts), nextCallAt: next.toISOString() };
 }
 
 /**
@@ -604,7 +621,7 @@ export async function listOrders(sql: Sql, actor: Actor, f: { status?: string; l
   requirePerm(actor, 'orders.view');
   const scope = actor.kind === 'system' ? null : actor.branchScope.get('orders.view') ?? null;
   const digits = (f.q ?? '').replace(/\D/g, '').slice(-9); // no digits typed: a name, never «every phone»
-  return sql`SELECT o.id, o.number, o.channel, o.status, o.payment_status, o.payment_method, o.total_minor, o.created_at, o.unconfirmed_at, o.call_attempts, o.deleted_at, o.address->>'city' AS city, o.contact->>'name' AS name,
+  return sql`SELECT o.id, o.number, o.channel, o.status, o.payment_status, o.payment_method, o.total_minor, o.created_at, o.unconfirmed_at, o.call_attempts, o.deleted_at, o.customer_answer, CASE WHEN ${can(actor, 'customers.view_pii')} THEN o.tracking_token END AS tracking_token, CASE WHEN ${can(actor, 'customers.view_pii')} THEN o.confirm_code END AS confirm_code, o.address->>'city' AS city, o.contact->>'name' AS name,
       CASE WHEN ${can(actor, 'customers.view_pii')} THEN o.contact->>'phone' END AS phone, concat_ws('، ', o.address->>'city', o.address->>'district', o.address->>'line1') AS place, o.total_minor - o.credit_used_minor AS due_minor,
       (SELECT json_agg(json_build_object('name', COALESCE(p.name_latin, s.name_fr, s.code), 'qty', ol.qty) ORDER BY ol.id) FROM order_lines ol JOIN skus s ON s.id = ol.sku_id LEFT JOIN products p ON p.id = s.product_id WHERE ol.order_id = o.id AND ol.kind <> 'packaging') AS items,
       b.name_ar AS branch, u.name AS employee FROM orders o JOIN branches b ON b.id = o.branch_id LEFT JOIN users u ON u.id = o.employee_user_id

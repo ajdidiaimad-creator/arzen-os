@@ -4,9 +4,10 @@
  */
 import type { Sql } from '../core/db';
 import { can, requirePerm, type Actor } from '../core/actor';
-import { clock, moroccoDay } from '../core/clock';
+import { clock, moroccoDay, TZ } from '../core/clock';
 import { SCENES } from '../../lib/scenes';
 import { plainName } from '../storefront/hero-buy';
+import { confirmLink } from '../orders/confirm-link';
 import * as inv from '../inventory/service';
 import { showTestFixtures } from '../catalog/service';
 
@@ -15,7 +16,7 @@ export interface Look { pic: string | null; cut: boolean; a: string }
 export interface BoardLine { skuId: number; productId: number | null; name: string; qty: number; priceMinor: number; stock: number; look: Look }
 export interface BoardOrder {
   id: number; number: string; stage: 0 | 1 | 2 | 3; status: string; name: string; city: string | null; phone: string | null; ago: string; address: string | null; totalMinor: number;
-  pay: string; pickup: boolean; branchId: number; manage: boolean; late: boolean; unconfirmed: boolean; calls: number; tracking: string | null; look: Look; lines: BoardLine[];
+  pay: string; pickup: boolean; branchId: number; manage: boolean; late: boolean; unconfirmed: boolean; calls: number; nextAt: string | null; next: string | null; byCustomer: boolean; link: string | null; tracking: string | null; look: Look; lines: BoardLine[];
 }
 export interface WallSize { id: number; label: string; priceMinor: number | null; compareAtMinor: number | null; stock: number; low: number; costMinor: number | null; code: string; active: boolean }
 export interface WallPerfume { id: number; slug: string; name: string; nameAr: string; decants: number; brand: string; brandLatin: string; status: string; sold: number; day: 'today' | 'tomorrow' | null; look: Look; sizes: WallSize[] }
@@ -59,6 +60,12 @@ export function ago(at: Date | string): string {
   return m < 2 ? 'دابا' : 'قبل ' + (m < 60 ? say(m, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : h < 24 ? say(h, 'ساعة', 'ساعتين', 'سوايع', 'ساعة') : say(d, 'يوم', 'يومين', 'أيام', 'يوم'));
 }
 
+/** «اليوم 19:00»: the next call, in Morocco time. */
+export function whenCall(at: Date | string): string {
+  const d = new Date(at), day = moroccoDay(d), t = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+  return `${day === moroccoDay() ? 'اليوم' : day === moroccoDay(new Date(clock.now().getTime() + 86400000)) ? 'غدا' : day} ${t}`;
+}
+
 export const STAGE: Record<string, 0 | 1 | 2 | 3> = { created: 0, awaiting_confirmation: 0, confirmed: 1, reserved: 1, picking: 1, packed: 1, shipped: 2, delivered: 3, completed: 3 };
 const statusesOf = (stage: number) => Object.keys(STAGE).filter((s) => STAGE[s] === stage);
 export const PER_STAGE = 60;
@@ -88,7 +95,7 @@ async function toOrders(sql: Sql, actor: Actor, rows: readonly any[]): Promise<B
     return {
       id: N(o.id), number: o.number, stage, status: o.status, name: o.contact?.name || 'زبون المتجر', city: o.address?.city ?? null, phone: pii ? o.contact?.phone ?? null : null,
       ago: ago(stage === 3 && o.delivered_at ? o.delivered_at : o.created_at), address: [o.address?.district, o.address?.line1].filter(Boolean).join('، ') || null, totalMinor: N(o.total_minor) - N(o.credit_used_minor), pay: o.payment_method, pickup: o.delivery_method === 'pickup', branchId: N(o.branch_id),
-      manage: can(actor, 'orders.manage', N(o.branch_id)), unconfirmed: stage === 0 && !!o.unconfirmed_at, calls: N(o.call_attempts), late: (stage === 0 && !o.unconfirmed_at && age > 4 * 3600000) || (stage === 1 && age > 48 * 3600000), tracking: track.get(N(o.id)) ?? null,
+      manage: can(actor, 'orders.manage', N(o.branch_id)), unconfirmed: stage === 0 && !!o.unconfirmed_at, calls: N(o.call_attempts), nextAt: o.next_call_at ? new Date(o.next_call_at).toISOString() : null, next: o.next_call_at ? whenCall(o.next_call_at) : null, byCustomer: o.customer_answer === 'yes', link: pii ? confirmLink(o) : null, late: (stage === 0 && !o.unconfirmed_at && age > 4 * 3600000) || (stage === 1 && age > 48 * 3600000), tracking: track.get(N(o.id)) ?? null,
       look: lk.get(N(mine.find((l) => lk.has(N(l.product_id)))?.product_id)) ?? DEFAULT,
       lines: mine.map((l) => ({ skuId: N(l.sku_id), productId: l.product_id ? N(l.product_id) : null, name: shortName(l.name, l.house), qty: N(l.qty), priceMinor: N(l.line_total_minor), stock: stock.get(N(l.sku_id)) ?? 0, look: lk.get(N(l.product_id)) ?? DEFAULT })),
     };
@@ -102,6 +109,13 @@ export async function road(sql: Sql, actor: Actor) {
   for (const s of [0, 1, 2, 3]) rows.push(await stop(sql, actor, s, PER_STAGE));
   const orders = await toOrders(sql, actor, rows.flat());
   return { orders, stops: rows.map((r) => ({ count: N(r[0]?.n), moneyMinor: N(r[0]?.money) })) };
+}
+
+/** «عيط دابا»: every order that waits for a yes, the longest wait first; the ones with a later call come by its time. */
+export async function calls(sql: Sql, actor: Actor) {
+  requirePerm(actor, 'orders.view');
+  const list = (await toOrders(sql, actor, await stop(sql, actor, 0, 150))).filter((o) => !o.unconfirmed);
+  return [...list.filter((o) => !o.nextAt), ...list.filter((o) => o.nextAt).sort((a, b) => a.nextAt!.localeCompare(b.nextAt!))];
 }
 
 /** The wall: every perfume that is not archived, with its sizes, stock, sales of the last 30 days and its look. */

@@ -43,6 +43,7 @@ import * as purchasing from '../purchasing/service';
 import * as lab from '../lab/service';
 import * as loyalty from '../loyalty/service';
 import * as tombola from '../loyalty/tombola';
+import { customerAnswer } from '../orders/confirm-link';
 import * as pulseSvc from '../backoffice/pulse';
 import * as referral from '../referral/service';
 import * as scent from '../scent/service';
@@ -134,6 +135,7 @@ export const ROUTES: Record<string, Route> = {
     } },
   // ADR-135: the tracking token is the shopper's key to their own order
   'POST tombola/pick': { who: 'public', schema: z.object({ token: z.string().uuid(), box: z.coerce.number().int().min(0).max(2) }), run: (c, b) => tombola.pickBox(c.sql, b.token, b.box) },
+  'POST orders/answer': { who: 'public', schema: z.object({ token: z.string().uuid(), code: z.string().length(12), yes: z.boolean() }), run: (c, b) => customerAnswer(c.sql, b) },
   'GET track': { who: 'public', schema: z.object({ token: z.string().max(80).optional(), number: z.string().max(40).optional(), phone: phone.optional() }), run: (c, b) => orders.trackOrder(c.sql, b) },
   'POST auth/otp/start': { who: 'public', schema: z.object({ phone }), run: (c, b) => auth.customerOtpStart(c.sql, b.phone, c.ip) },
   'POST auth/otp/verify': { who: 'public', schema: z.object({ phone, code: z.string().min(4).max(8) }), run: async (c, b) => {

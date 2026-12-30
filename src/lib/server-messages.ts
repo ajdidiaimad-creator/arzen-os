@@ -23,6 +23,8 @@ const EXACT: Record<string, Pair> = {
   'رمز التحقق غير صحيح': ['Code de vérification incorrect', 'Wrong verification code'],
   'محاولات كثيرة — حاول بعد قليل': ['Trop de tentatives : réessayez dans un instant', 'Too many attempts: try again in a moment'],
   'محاولات كثيرة — حاول لاحقًا': ['Trop de tentatives : réessayez plus tard', 'Too many attempts: try again later'],
+  // the customer's own yes or no (ADR-143)
+  'حالة هذا الطلب تغيّرت — تواصل معنا لتعديله': ['Le statut de cette commande a changé : contactez-nous pour la modifier', 'This order has changed: contact us to modify it'],
   // cart and stock
   'السلة فارغة': ['Votre panier est vide', 'Your cart is empty'],
   'السلة غير موجود': ['Panier introuvable', 'Cart not found'],

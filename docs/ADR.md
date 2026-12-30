@@ -854,3 +854,10 @@ Owner: «الطلبات لازم يكون عدم التاكيد ولازم اق�
 - The name, phone and address can be corrected until the parcel leaves. Prices and the delivery fee do not change with them.
 - The list confirms, sets aside or deletes many orders at once, one usual call for each. Its search now finds names; before, a name matched every order that had a phone.
 - Owner: «ضف لينك الاتصال واتساب مباشرة». Every order, on the board, in the list and when open, has «اتصل» and «واتساب» for staff who may see the phone. WhatsApp opens on that customer; for an order that waits for a yes the message is already written (perfumes, total, address) and is sent only when staff press send.
+
+## ADR-143 — Help with confirming orders
+Owner chose four ideas: the confirmation link, a WhatsApp button after checkout, a message for a call nobody answered, and «عيط دابا».
+- The WhatsApp message of an order that waits holds a link where the customer confirms or cancels (`/order/<tracking>?c=<code>`). The code is given only to staff who may see the phone, and sent to that number, so a yes from it means the number is real. The tracking link that the visitor gets after checkout can never confirm. Opening the link changes nothing (WhatsApp opens links for its preview); an answer needs a press, and a cancel needs two.
+- The order page offers «أكّد طلبك على واتساب الآن» with the order number written. The shop receives the message and a person confirms.
+- After «ما جاوبش» the written message says that we called. The next call is set by itself, in Morocco time: two hours later, then 19:00, then the next day at 11:00, never before 9:00 or after 21:00.
+- «عيط دابا» (`/admin/orders?view=calls`) lists who to call now, then the later ones with their time. An open board tells when the time of a call comes. Nothing is sent by itself: no provider is connected.

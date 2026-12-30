@@ -629,6 +629,7 @@
 [data-tone] .od.off .bd-pic {filter: grayscale(1)}
 [data-tone] .admin .bd-road .un {border-top: 1px dashed var(--t-dccfb6-f);color: var(--t-1b1815-t)}
 [data-tone] .un a {color: var(--t-8a6630-t)}
+[data-tone] .od .yes {color: var(--t-2f7d4f-t) !important}
 [data-tone] .ol input[type=checkbox],[data-tone] .ol-act input[type=checkbox] {accent-color: var(--t-8a6630-f)}
 [data-tone] .ol-ct a {border: 1px solid var(--t-e6dcc9-f);background: var(--t-ffffff-f);color: var(--t-8a6630-t)}
 [data-tone] .ol-ct a:hover {background: var(--t-faf7f1-f)}

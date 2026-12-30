@@ -24,4 +24,5 @@ export function flip(change: () => void) {
 export const clipOf = (r: DOMRect) => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
 export const dh = (minor: number) => `${(minor / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })} د`;
 export const left = (n: number) => (n > 1e6 ? 'ديما كاين' : n > 0 ? `باقي ${n}` : 'سالا');
+export const missed = (n: number) => (n === 1 ? 'ما جاوبش مرة' : n === 2 ? 'ما جاوبش مرتين' : `ما جاوبش ${n} مرات`);
 export const waitText = (o: { late: boolean; ago: string }) => (o.late ? o.ago.replace('قبل', 'كيتسنى من') : o.ago);

@@ -20,7 +20,7 @@ test.beforeAll(async () => {
   skuId = Number(s.id); short = shortName(s.name_latin, s.house); price = Number(s.price_minor);
   const [zone] = await sql`SELECT city FROM delivery_zones WHERE active ORDER BY id LIMIT 1`;
   await sql.begin((t) => receive(t as any, systemActor(), { skuId, branchId: Number(web.id), qty: 10, unitCostMinor: 100, refType: 'e2e', refId: 'boards', locationKind: 'sellable' }));
-  for (const i of [1, 2, 3, 4]) {
+  for (const i of [1, 2, 3, 4, 5, 6]) {
     const r = await sql.begin((t) => placeOrder(t as any, systemActor(), { channel: 'web', branchId: Number(web.id), lines: [{ skuId, qty: 1 }], contact: { name: NAME, phone: `061234567${i}` },
       address: { city: zone?.city ?? 'الدار البيضاء', line1: 'E2E' }, paymentMethod: 'cod', deliveryMethod: 'delivery', idempotencyKey: `e2e-boards-${Date.now()}-${i}` } as any)) as any;
     ids.push(Number(r.orderId ?? r.id));
@@ -129,12 +129,35 @@ test('the orders board and the perfume wall work on real data', async ({ page })
   // one press to the phone or to WhatsApp, with the order written out
   await expect(card.getByRole('link', { name: /^اتصل/ })).toHaveAttribute('href', 'tel:+212612345674');
   const wa = decodeURIComponent((await card.getByRole('link', { name: /^واتساب/ }).getAttribute('href'))!);
-  expect(wa).toContain('https://wa.me/212612345674?text='); expect(wa).toContain('واش نأكدو الطلب؟'); expect(wa).toContain('العنوان');
+  expect(wa).toContain('https://wa.me/212612345674?text='); expect(wa).toContain('العنوان'); expect(wa).toContain('?c=');
+  // the customers of that link: one says yes, another cancels after a second press; the tracking link alone has no such buttons
+  const link = async (n: number) => { const [o] = await sql`SELECT tracking_token, confirm_code FROM orders WHERE id = ${n}`; return `/ar/order/${o.tracking_token}?c=${o.confirm_code}`; };
+  const guest = await (await page.context().browser()!.newContext()).newPage();
+  guest.on('pageerror', (e) => errors.push(e.message));
+  await guest.goto((await link(ids[4])).split('?')[0]);
+  await expect(guest.locator('h1')).toBeVisible(); await expect(guest.getByRole('button', { name: 'نعم، أؤكد الطلب' })).toHaveCount(0);
+  await guest.goto(await link(ids[4]));
+  await guest.getByRole('button', { name: 'نعم، أؤكد الطلب' }).click();
+  await expect(guest.getByText('تم تأكيد طلبك')).toBeVisible(); expect(await status(ids[4])).toBe('confirmed');
+  await guest.goto(await link(ids[5]));
+  await guest.getByRole('button', { name: 'إلغاء الطلب' }).click(); expect(await status(ids[5])).toBe('awaiting_confirmation');
+  await guest.getByRole('button', { name: 'إلغاء الطلب' }).click();
+  await expect(guest.getByText('تم إلغاء طلبك')).toBeVisible(); expect(await status(ids[5])).toBe('cancelled');
+  await guest.context().close();
   await card.getByRole('button', { name: 'ما جاوبش' }).click();
   await expect(card).toContainText('ما جاوبش مرة');
   await card.getByRole('button', { name: 'ما تأكدش' }).click(); // the call before it is still sent
   await expect(page.locator(`[data-o="${id}"].off`)).toBeVisible();
   await expect.poll(async () => { const [o] = await sql`SELECT call_attempts, unconfirmed_at FROM orders WHERE id = ${id}`; return [o.call_attempts, !!o.unconfirmed_at]; }, { timeout: 12000 }).toEqual([1, true]);
+  // «عيط دابا»: an order nobody called yet is there, and leaves it after a call without an answer
+  const [{ id: fresh }] = await sql`UPDATE orders SET unconfirmed_at = NULL, call_attempts = 0, next_call_at = NULL WHERE id = ${id} RETURNING id`;
+  await page.goto('/admin/orders?view=calls');
+  const call = page.locator(`[data-o="${fresh}"]`);
+  await call.getByRole('button', { name: 'ما جاوبش' }).click();
+  await expect(call).toHaveCount(0); await expect(page.locator('h2', { hasText: 'من بعد' }).or(page.locator('.bd-none'))).toBeVisible();
+  await expect(call).toContainText('ما جاوبش مرة', { timeout: 12000 }); // back under «من بعد», with its time
+  await expect(call).toContainText(/عيط (اليوم|غدا)/);
+  await sql`UPDATE orders SET unconfirmed_at = now() WHERE id = ${id}`;
   // the details: a corrected address
   await page.goto(`/admin/orders?id=${id}`);
   await page.locator('input[name=line1]').fill('زنقة 5');

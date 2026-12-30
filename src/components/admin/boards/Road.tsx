@@ -4,27 +4,33 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { BoardHelpers, BoardOrder } from '@/server/backoffice/boards';
+import type { OrderTalk } from '@/lib/order-wa';
 import { usePulse } from '../AdminNav';
 import { ContactLinks } from '../ContactLinks';
 import { Pic, useDesk } from './Desk';
 import { ShipCard } from './ShipCard';
-import { ani, calm, dh, flip, waitText } from './fx';
+import { isDue, useDue } from './useDue';
+import { ani, calm, dh, flip, missed, waitText } from './fx';
 
 type Stage = BoardOrder['stage'];
 type Stop = { count: number; moneyMinor: number };
 const STOPS = ['جديد', 'مؤكد', 'فالطريق', 'وصل'];
 
-export function Road({ orders: given, stops: givenStops, helpers }: { orders: BoardOrder[]; stops: Stop[]; helpers: BoardHelpers }) {
+export const talkOf = (o: BoardOrder): OrderTalk => ({ phone: o.phone, name: o.name, number: o.number, open: o.stage === 0, calls: o.calls, items: o.lines, totalMinor: o.totalMinor, place: o.pickup ? null : [o.city, o.address].filter(Boolean).join('، '), link: o.link });
+
+export function Road({ orders: given, stops: givenStops, helpers, start }: { orders: BoardOrder[]; stops: Stop[]; helpers: BoardHelpers; start: number }) {
   const desk = useDesk(), router = useRouter();
   const [state, setState] = useState({ orders: given, stops: givenStops });
   const [ship, setShip] = useState<BoardOrder | null>(null);
   const [over, setOver] = useState<number | null>(null), [ghost, setGhost] = useState<number | null>(null);
   const road = useRef<HTMLDivElement>(null);
+  const now = useDue(state.orders, start, desk.say), due = state.orders.filter((o) => isDue(o, now)).length;
   useEffect(() => { if (!desk.waiting()) setState({ orders: given, stops: givenStops }); }, [given, givenStops, desk]);
   // a new order while the board is open: the board brings it in by itself
   const fresh = usePulse(null)?.ordersNew ?? null, seen = useRef<number | null>(null);
   useEffect(() => {
-    if (fresh != null && seen.current != null && fresh > seen.current && !desk.waiting()) { desk.say('وصل طلب جديد'); router.refresh(); }
+    // fewer than before: a customer answered from their link, or someone else did
+    if (fresh != null && seen.current != null && fresh !== seen.current && !desk.waiting()) { if (fresh > seen.current) desk.say('وصل طلب جديد'); router.refresh(); }
     seen.current = fresh;
   }, [fresh, desk, router]);
   useEffect(() => {
@@ -53,9 +59,9 @@ export function Road({ orders: given, stops: givenStops, helpers }: { orders: Bo
   }
   function noAnswer(o: BoardOrder) {
     const before = state;
-    setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === o.id ? { ...x, calls: x.calls + 1 } : x)) }));
+    setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === o.id ? { ...x, calls: x.calls + 1, late: false, nextAt: new Date(Date.now() + 7200000).toISOString(), next: null } : x)) }));
     // a key of its own: a second call, or a decision right after, never drops this one
-    desk.hold({ key: `call${o.id}-${o.calls}`, text: `${o.name} ما جاوبش`, call: ['admin/orders/no-answer', { orderId: o.id }], undo: () => setState(before) });
+    desk.hold({ key: `call${o.id}-${o.calls}`, text: `${o.name} ما جاوبش. رسالة واتساب واجدة فالبطاقة ديالو`, call: ['admin/orders/no-answer', { orderId: o.id }], undo: () => setState(before) });
   }
   function drop(o: BoardOrder) {
     const before = state;
@@ -109,7 +115,7 @@ export function Road({ orders: given, stops: givenStops, helpers }: { orders: Bo
 
   return (
     <div className="bd-orders">
-      <div className="bd-bar"><h1>الطلبات</h1><Link className="btn btn-outline btn-sm" href="/admin/orders?view=list">القائمة والبحث</Link></div>
+      <div className="bd-bar"><h1>الطلبات</h1>{due > 0 && <Link className="btn btn-gold btn-sm" href="/admin/orders?view=calls">عيط دابا ({due})</Link>}<Link className="btn btn-outline btn-sm" href="/admin/orders?view=list">القائمة والبحث</Link></div>
       <div className="bd-road" ref={road}>
         {STOPS.map((t, i) => {
           const list = state.orders.filter((o) => o.stage === i).sort((a, b) => Number(a.unconfirmed) - Number(b.unconfirmed)), s = state.stops[i];
@@ -119,9 +125,9 @@ export function Road({ orders: given, stops: givenStops, helpers }: { orders: Bo
             {o.unconfirmed && !list[k - 1]?.unconfirmed && <h3 className="un">ما تأكدوش<Link href="/admin/orders?view=list&status=unconfirmed">شوفهم كاملين</Link></h3>}
             <article className={`od${o.late ? ' late' : ''}${o.unconfirmed ? ' off' : ''}${ghost === o.id ? ' gh' : ''}`} data-k={'o' + o.id} data-o={o.id}>
               <div className="ph" onPointerDown={(e) => drag(e, o)} title="جرّ الطلب"><Pic look={o.look} size={256} /></div>
-              <div className="tx"><b><Link href={`/admin/orders?id=${o.id}`}>{o.name}</Link><u>{dh(o.totalMinor)}</u></b><span>{[o.city, o.pickup ? 'من المتجر' : null].filter(Boolean).join('، ')}</span><span>{waitText(o)}{i === 0 && o.calls > 0 && <em> · {o.calls === 1 ? 'ما جاوبش مرة' : o.calls === 2 ? 'ما جاوبش مرتين' : `ما جاوبش ${o.calls} مرات`}</em>}</span>
+              <div className="tx"><b><Link href={`/admin/orders?id=${o.id}`}>{o.name}</Link><u>{dh(o.totalMinor)}</u></b><span>{[o.city, o.pickup ? 'من المتجر' : null].filter(Boolean).join('، ')}</span><span>{waitText(o)}{i === 0 && o.calls > 0 && <em> · {missed(o.calls)}</em>}</span>{i === 0 && !o.unconfirmed && o.next && !isDue(o, now) && <span>عيط {o.next}</span>}{i === 1 && o.byCustomer && <span className="yes">الزبون أكد بيدو</span>}
                 {o.manage && i < 3 ? <button type="button" className="btn btn-outline btn-sm" onClick={() => send(o, i === 0 ? 1 : i === 1 ? 2 : 3)}>{i === 0 ? 'أكد الطلب' : i === 1 ? (o.pickup ? 'وجد الطلب' : 'خرّج الطلب') : 'وصل للزبون'}</button> : <Link className="btn btn-ghost btn-sm" href={`/admin/orders?id=${o.id}`}>التفاصيل</Link>}</div>
-              <ContactLinks className="ac" o={{ phone: o.phone, name: o.name, number: o.number, open: i === 0, items: o.lines, totalMinor: o.totalMinor, place: o.pickup ? null : [o.city, o.address].filter(Boolean).join('، ') }} />
+              <ContactLinks className="ac" o={talkOf(o)} />
               {o.manage && i === 0 && <div className="ac"><button type="button" onClick={() => noAnswer(o)}>ما جاوبش</button>{!o.unconfirmed && <button type="button" onClick={() => unconfirm(o)}>ما تأكدش</button>}<button type="button" className="del" onClick={() => drop(o)}>امسح</button></div>}
               {o.manage && back(o) && <div className="ac"><button type="button" onClick={() => unconfirm(o)}>رجعو غير مؤكد</button></div>}
             </article></Fragment>)}
