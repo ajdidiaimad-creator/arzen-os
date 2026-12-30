@@ -844,3 +844,8 @@ Owner chose the fifth of six moving grounds, then: «مكونات العطر ت�
 - «الخلفية نفس الصورة بالضبط»: the wall's colours, the warm light, and the place, size and speed of the pieces are those of the preview the owner sent back, at the moment of that picture.
 - «وضبط الرشة تكون تبين كانها رشة واقعية»: the mist is one press of an atomiser: a narrow, fast cone of fine droplets, then a torn cloud that thins and clears. No glow and no glitter.
 - «الخلفية ورا القرعة» in the store editor goes back to the campaign scenes (`hero.ground: photo`).
+
+## ADR-142 — No cookie question when the store opens
+Owner: «اول ما تفتح الموقع بتطلع رسالة شيلها».
+- The question about measuring visits is gone in the three languages. Nobody is counted as having accepted: without the `arzen_consent` cookie nothing is recorded, as before (`analytics.parseConsent`).
+- Visitors who accepted earlier are still measured until their cookie ends (180 days). So the visit funnel and the speed figures in the reports dry up. Orders, sales and stock do not depend on them.

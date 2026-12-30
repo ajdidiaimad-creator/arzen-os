@@ -35,7 +35,7 @@ export function EditBridge() {
       if (b) window.scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + scrollY - (part === 'hero' || part === 'winter' ? 200 : 80)), behavior: e.data.jump ? 'instant' : 'smooth' });
     };
     const css = document.createElement('style');
-    css.textContent = '[data-sec]{position:relative}.ed-hover{outline:2px dashed #C3A16A;outline-offset:-2px;cursor:pointer}.ed-on{outline:3px solid #C3A16A!important;outline-offset:-3px}.consent,.chat-fab,.chat-box{display:none!important}[data-reveal]{opacity:1!important;transform:none!important}';
+    css.textContent = '[data-sec]{position:relative}.ed-hover{outline:2px dashed #C3A16A;outline-offset:-2px;cursor:pointer}.ed-on{outline:3px solid #C3A16A!important;outline-offset:-3px}.chat-fab,.chat-box{display:none!important}[data-reveal]{opacity:1!important;transform:none!important}';
     document.head.append(css);
     document.addEventListener('click', click, true); document.addEventListener('mouseover', over); document.addEventListener('submit', stop, true); window.addEventListener('message', heard);
     // parts the store leaves out today (nothing to show in them yet): the editor says so instead of looking broken

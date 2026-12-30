@@ -1,8 +1,7 @@
 'use client';
-/** Consent banner + first-party funnel events + Web Vitals (R28.04–R28.05, R31).
- * Nothing is sent until the visitor accepts analytics. Marketing consent is separate and off by default. */
-import { useEffect, useState } from 'react';
-import { type Lang } from '@/lib/i18n';
+/** First-party funnel events + Web Vitals (R28.04–R28.05, R31). The store asks nothing on arrival (ADR-142):
+ * events are sent only for visitors who accepted before the question was removed, until their cookie ends. */
+import { useEffect } from 'react';
 
 const COOKIE = 'arzen_consent';
 function getCookie(n: string) { return typeof document === 'undefined' ? '' : decodeURIComponent(document.cookie.split('; ').find((c) => c.startsWith(n + '='))?.split('=')[1] ?? ''); }
@@ -39,28 +38,11 @@ function vitals() {
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (lcp) send('LCP', lcp); send('CLS', cls); if (inp) send('INP', inp); } }, { once: true });
 }
 
-export function Tracker({ lang }: { lang: Lang }) {
-  const [ask, setAsk] = useState(false);
-  const [more, setMore] = useState(false);
-  const [mk, setMk] = useState(false);
-  useEffect(() => { if (!getCookie(COOKIE)) setAsk(true); else start(); }, []);
-  function start() {
+export function Tracker() {
+  useEffect(() => {
     if (!hasAnalytics()) return;
     if (!sessionStorage.getItem('arzen_started')) { sessionStorage.setItem('arzen_started', '1'); track('session_start'); }
     vitals();
-  }
-  function decide(a: boolean, m: boolean) { setCookie(COOKIE, `a${a ? 1 : 0}m${m ? 1 : 0}`, 180); setAsk(false); start(); }
-  if (!ask) return null;
-  const ar = lang === 'ar';
-  return (
-    <div className="consent" role="dialog" aria-live="polite" aria-label={ar ? 'ملفات تعريف الارتباط' : 'Cookies'}>
-      <p>{ar ? 'نستعمل ملفات ضرورية لتشغيل المتجر. هل تسمح بقياس الزيارات (مجمّع ومجهول) لتحسين الموقع؟' : (lang === 'en' ? 'We use necessary cookies. Do you accept (aggregated) audience measurement to improve the site?' : 'Nous utilisons des cookies nécessaires. Acceptez-vous la mesure d’audience (agrégée) pour améliorer le site ?')}</p>
-      {more && <label className="check"><input type="checkbox" checked={mk} onChange={(e) => setMk(e.target.checked)} /> {ar ? 'تتبع تسويقي (إعلانات) — اختياري' : (lang === 'en' ? 'Marketing tracking (ads) — optional' : 'Suivi marketing (publicité) — facultatif')}</label>}
-      <div className="row">
-        <button type="button" className="btn btn-gold btn-sm" onClick={() => decide(true, more ? mk : false)}>{ar ? 'أوافق' : (lang === 'en' ? 'Accept' : 'Accepter')}</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => decide(false, false)}>{ar ? 'الضروري فقط' : (lang === 'en' ? 'Necessary only' : 'Nécessaires seuls')}</button>
-        {!more && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMore(true)}>{ar ? 'خيارات' : 'Options'}</button>}
-      </div>
-    </div>
-  );
+  }, []);
+  return null;
 }

@@ -50,7 +50,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <main id="main">{children}</main>
       <Footer lang={lang} store={store} pages={pages} cats={cats} hasArticles={hasArticles} />
       <Reveal />
-      <Tracker lang={lang} />
+      <Tracker />
       <ShopChat lang={lang} />
       <TabBar labels={{ home: d.home, shop: lang === 'ar' ? 'العطور' : lang === 'en' ? 'Perfumes' : 'Parfums', flash: lang === 'en' ? 'Today' : d.flash, account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
     </div>
