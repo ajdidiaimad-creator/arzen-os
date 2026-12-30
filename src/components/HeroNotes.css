@@ -27,11 +27,12 @@
 
 /* once the wipe is over the bottle needs no mask */
 .hmo-spray.hmo-air .hmo-L[data-out="0"][style*="--wp: 300%"]{-webkit-mask-image:none!important;mask-image:none!important}
-/* the bottle is a cut-out here: nothing of it may fade, only the wipe of the mist shows on it. The last bottle leaves by the same line */
-.hmo-spray.hmo-air .hmo-L,.hmo-spray.hmo-air.hmo-ph .hmo-L{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--wp) - 36%),transparent var(--wp));mask-image:linear-gradient(90deg,#000 calc(var(--wp) - 36%),transparent var(--wp))}
-.hmo-spray.hmo-air .hmo-L[data-out="1"]{-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--wp) - 36%),#000 var(--wp));mask-image:linear-gradient(90deg,transparent calc(var(--wp) - 36%),#000 var(--wp))}
-.hmo-spray.hmo-air.hmo-ltr:not(.hmo-ph) .hmo-L{-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--wp) - 36%),transparent var(--wp));mask-image:linear-gradient(270deg,#000 calc(var(--wp) - 36%),transparent var(--wp))}
-.hmo-spray.hmo-air.hmo-ltr:not(.hmo-ph) .hmo-L[data-out="1"]{-webkit-mask-image:linear-gradient(270deg,transparent calc(var(--wp) - 36%),#000 var(--wp));mask-image:linear-gradient(270deg,transparent calc(var(--wp) - 36%),#000 var(--wp))}
+/* the bottle is a cut-out here: nothing of it may fade, only the wipe of the mist shows on it. The spray comes from the side of the
+   words, so the next bottle appears from there; the last one leaves by the same line */
+.hmo-spray.hmo-air{--to:270deg}
+.hmo-spray.hmo-air.hmo-ltr{--to:90deg}
+.hmo-spray.hmo-air .hmo-L,.hmo-spray.hmo-air.hmo-ph .hmo-L,.hmo-spray.hmo-air.hmo-ltr:not(.hmo-ph) .hmo-L{-webkit-mask-image:linear-gradient(var(--to),#000 calc(var(--wp) - 36%),transparent var(--wp));mask-image:linear-gradient(var(--to),#000 calc(var(--wp) - 36%),transparent var(--wp))}
+.hmo-spray.hmo-air .hmo-L[data-out="1"],.hmo-spray.hmo-air.hmo-ltr:not(.hmo-ph) .hmo-L[data-out="1"]{-webkit-mask-image:linear-gradient(var(--to),transparent calc(var(--wp) - 36%),#000 var(--wp));mask-image:linear-gradient(var(--to),transparent calc(var(--wp) - 36%),#000 var(--wp))}
 
 /* the mist has a grain: only enough blur to hide the third-size canvas */
 .hmo-spray .hmo-mist,.hmo-ph.hmo-spray .hmo-mist{filter:blur(2px)}
