@@ -973,7 +973,7 @@ html[dir='rtl'] .a-house-logo img { object-position: right center; }
 .pos-done-head h2 { margin: 0; font-size: 26px; color: #fff; }
 .pos-change { margin-top: 8px; display: inline-flex; gap: 10px; align-items: baseline; background: rgba(233,211,154,.16); border: 1px solid rgba(233,211,154,.5); border-radius: 999px; padding: 8px 18px; font-size: 16px; }
 .pos-change b { font-size: 22px; color: #DDC69C; }
-.pos-done-btns { justify-content: center; gap: 10px; }
+.pos-done-btns { justify-content: center; gap: 10px; flex-wrap: wrap; }
 .pos-done-btns .btn-outline { background: transparent; color: #f4ecd8; border-color: rgba(233,211,154,.6); }
 .rcpt { width: 80mm; max-width: 100%; margin: 0 auto; background: #fff; color: #111; padding: 18px 16px 16px; font-size: 12.5px; line-height: 1.45; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
   -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; mask: radial-gradient(circle 6px at 50% calc(100% + 1px), transparent 98%, #000) 0 0 / 16px 100% repeat-x; padding-bottom: 24px; }

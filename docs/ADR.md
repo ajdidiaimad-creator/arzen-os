@@ -896,3 +896,9 @@ Owner: «نقطة البيع خلي فيها التحكم فسعر كل عطر»
 - A changed price is final: automatic offers, coupons and Flash skip that line. A manual discount and points still apply to it when asked for.
 - `pos/quote` and `pos/sell` take `unitPriceMinor` on a line; the website's cart and checkout do not, and the engine ignores it outside the till. Each change is in the audit log (`pos.price_change`) with the price before and after. The receipt, returns, commission and accounts use the price paid.
 - The manager's sign-off box stays open until the sale ends; it used to close after the first digit of the PIN.
+
+## ADR-147 — The till receipt as a PDF
+Owner, with a picture of the receipt on the till: «اريد الفاتورة تطلع pdf نفس شكل».
+- «فاتورة PDF» on the page after a sale gives one page of exactly the receipt's size: same card, logo, fonts, colours and torn edge. On a phone it opens the share sheet (save, WhatsApp, print); on a computer it downloads `ARZEN-<number>.pdf`.
+- The browser paints it from the receipt on the page (`lib/receipt-pdf.ts`), so there is one design to maintain. No new dependency, no server work, and the receipt goes nowhere. The page is a picture: its text cannot be selected.
+- «طباعة الفاتورة» is unchanged and stays the way to print on the 80 mm roll.
