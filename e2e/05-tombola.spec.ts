@@ -44,7 +44,7 @@ test('the tombola, from the owner’s page to the opened box', async ({ page, br
   await shop.screenshot({ path: `e2e/.results/tombola-boxes-${info.project.name}.png` });
   await shop.locator('.tb-box').nth(1).click({ force: true });
   await expect(shop.locator('.tb-after strong')).toBeVisible();
-  await shop.waitForTimeout(1900);
+  await shop.waitForTimeout(3600); // the box comes to the middle, opens, and the bottle rises
   await shop.screenshot({ path: `e2e/.results/tombola-open-${info.project.name}.png` });
   await shop.locator('.tb-after button').click();
   await expect(shop.locator('table').getByText('(cadeau)')).toBeVisible();
