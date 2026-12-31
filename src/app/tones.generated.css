@@ -414,6 +414,13 @@
 [data-tone] .ps-warn {color: var(--t-b3261e-t)}
 [data-tone] .ps-qty {background: var(--t-f6f0e5-f)}
 [data-tone] .ps-qty button {border: 0;background: var(--t-ffffff-f);box-shadow: 0 1px 2px var(--t-000000-8-s)}
+[data-tone] .ps-line-p {border: 1px dashed var(--ln);background: transparent;color: inherit}
+[data-tone] .ps-line-p:hover,[data-tone] .ps-line-p.on {border-color: var(--g)}
+[data-tone] .ps-line-p .psi {color: var(--g)}
+[data-tone] .ps-price {background: var(--t-fbf8f2-f);border: 1px solid var(--ln)}
+[data-tone] .ps-price .input {background: var(--t-ffffff-f)}
+[data-tone] .ps-price small {color: var(--t-6e6458-t)}
+[data-tone] .ps-price small.ps-warn {color: var(--t-b3261e-t)}
 [data-tone] .ps-line-p s {color: var(--t-9a8f80-t)}
 [data-tone] .ps-del {border: 0;background: transparent;color: var(--t-9a8f80-t)}
 [data-tone] .ps-del:hover {background: var(--t-fbe9e7-f);color: var(--t-b3261e-t)}

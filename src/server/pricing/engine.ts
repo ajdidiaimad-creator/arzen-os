@@ -23,7 +23,8 @@ export interface PricingPromotion {
 }
 export interface PricingInput {
   channel: 'web' | 'pos' | 'b2b';
-  lines: { skuId: number; qty: number; flashCampaignId?: number | null }[];
+  /** unitPriceMinor: a price set at the till for this sale (ADR-146). It is final: offers and Flash do not touch it. */
+  lines: { skuId: number; qty: number; flashCampaignId?: number | null; unitPriceMinor?: number | null }[];
   skus: Map<number, PricingSku>;
   flash: Map<number, PricingFlash>;
   promotions: PricingPromotion[];
@@ -43,6 +44,8 @@ export interface LineResult {
   discountMinor: number; netMinor: number; flashCampaignId: number | null; kind: 'sale' | 'gift';
   promos: { promotionId: number | string; name: string; amountMinor: number }[];
   unitCostMinor: number;
+  /** the catalogue price, only when the till set another one for this sale */
+  listPriceMinor?: number;
 }
 export interface PricingResult {
   lines: LineResult[];
@@ -63,7 +66,7 @@ type WorkLine = LineResult & { eligibleForPromos: boolean; floorMinor: number; p
 
 function lineMatches(p: PricingPromotion, l: WorkLine): boolean {
   const c = p.conditions ?? {};
-  if (l.kind !== 'sale') return false;
+  if (l.kind !== 'sale' || l.listPriceMinor != null) return false;
   if (!l.eligibleForPromos && (c.exclude_flash ?? true)) return false;
   if (c.exclude_sku_ids?.includes(l.skuId)) return false;
   const any = (c.sku_ids?.length ?? 0) + (c.brand_ids?.length ?? 0) + (c.collection_ids?.length ?? 0) > 0;
@@ -158,7 +161,9 @@ export function computePricing(input: PricingInput, now: Date): PricingResult {
     let unit = sku.priceMinor;
     let flashId: number | null = null;
     let eligible = true;
-    if (req.flashCampaignId) {
+    const custom = input.channel === 'pos' && req.unitPriceMinor != null && req.unitPriceMinor !== sku.priceMinor;
+    if (custom) unit = req.unitPriceMinor!;
+    else if (req.flashCampaignId) {
       const f = input.flash.get(req.flashCampaignId);
       if (f && f.live && f.skuId === sku.id && f.channels.includes(input.channel)) {
         unit = f.priceMinor; flashId = f.id; eligible = f.stackable;
@@ -170,7 +175,7 @@ export function computePricing(input: PricingInput, now: Date): PricingResult {
     const floorUnit = unitFloor(sku.costMinor, minMargin);
     lines.push({ skuId: sku.id, code: sku.code, name: sku.name, qty: req.qty, unitPriceMinor: unit, grossMinor: unit * req.qty, discountMinor: 0,
       netMinor: unit * req.qty, flashCampaignId: flashId, kind: 'sale', promos: [], unitCostMinor: sku.costMinor, eligibleForPromos: eligible,
-      floorMinor: floorUnit * req.qty, productBrand: sku.brandId, productCollection: sku.collectionId });
+      floorMinor: floorUnit * req.qty, productBrand: sku.brandId, productCollection: sku.collectionId, ...(custom ? { listPriceMinor: sku.priceMinor } : {}) });
   }
 
   const candidates = input.promotions.filter((p) => p.channels.includes(input.channel));

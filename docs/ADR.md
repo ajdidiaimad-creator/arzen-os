@@ -888,3 +888,11 @@ The owner asked (31 December 2026) for 18 points to be checked in order and repa
   only root can read. After a restore, run `arzen-update` once: it gives the account its rights again. CI runs the tests as this account.
 - **Kept on purpose.** Our own session layer over argon2 and otpauth (replacing it would sign everyone out and change every page); two-step
   sign-in stays optional (ADR-049).
+
+## ADR-146 — The price of each perfume, at the till only
+Owner: «نقطة البيع خلي فيها التحكم فسعر كل عطر», then «لا غير في نقطة البيع».
+- A basket line shows its price as a button. The new price of one piece holds for that sale only: `skus.price_minor` is never written, so the website and the next sale keep the catalogue price.
+- The owner and whoever holds `pos.discount.override` set any price. A cashier may lower one within their discount limit and not under the minimum margin; more than that, or a higher price, needs a manager's email and PIN. The cut counts together with the manual discount.
+- A changed price is final: automatic offers, coupons and Flash skip that line. A manual discount and points still apply to it when asked for.
+- `pos/quote` and `pos/sell` take `unitPriceMinor` on a line; the website's cart and checkout do not, and the engine ignores it outside the till. Each change is in the audit log (`pos.price_change`) with the price before and after. The receipt, returns, commission and accounts use the price paid.
+- The manager's sign-off box stays open until the sale ends; it used to close after the first digit of the PIN.

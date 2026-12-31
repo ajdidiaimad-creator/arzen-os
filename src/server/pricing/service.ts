@@ -14,7 +14,8 @@ import { checkReferral } from '../referral/service';
 
 export interface PriceRequest {
   channel: 'web' | 'pos' | 'b2b';
-  lines: { skuId: number; qty: number; flashCampaignId?: number | null }[];
+  /** unitPriceMinor counts at the till only (the engine ignores it on every other channel); who may set it is checked in pos/service */
+  lines: { skuId: number; qty: number; flashCampaignId?: number | null; unitPriceMinor?: number | null }[];
   customerId?: number | null;
   phone?: string | null;
   city?: string | null;
@@ -23,7 +24,7 @@ export interface PriceRequest {
   deliveryMethod?: 'delivery' | 'pickup' | 'in_store';
   pointsToRedeem?: number;
   creditToUseMinor?: number;
-  manualDiscount?: { bps?: number; amountMinor?: number; approverUserId?: number | null; cashierLimitBps?: number; approverLimitOk?: boolean; reason?: string } | null;
+  manualDiscount?: { bps?: number; amountMinor?: number; approverUserId?: number | null; cashierLimitBps?: number; approverLimitOk?: boolean; reason?: string; /** what changed prices already took off, so the two together stay under the limit */ priceCutBps?: number } | null;
   branchId?: number;
 }
 
@@ -135,17 +136,18 @@ export async function priceCart(sql: Sql, req: PriceRequest): Promise<PricingRes
     const bal = await loyalty.pointsBalance(sql, Number(customerId));
     points = { requested: req.pointsToRedeem, available: bal.available, pointValueMinor: lcfg.enabled ? lcfg.point_value_minor : null, maxRedeemBps: lcfg.max_redeem_bps, minRedeem: lcfg.min_redeem_points };
   }
+  const unitOf = (l: PriceRequest['lines'][number]) => (req.channel === 'pos' ? l.unitPriceMinor : null) ?? skus.get(l.skuId)?.priceMinor ?? 0;
   let credit: PricingInput['credit'] = null;
   if (req.creditToUseMinor && customerId) {
-    const sub = req.lines.reduce((s, l) => s + (skus.get(l.skuId)?.priceMinor ?? 0) * l.qty, 0);
+    const sub = req.lines.reduce((s, l) => s + unitOf(l) * l.qty, 0);
     const bal = await loyalty.creditBalance(sql, Number(customerId), { skuIds: req.lines.map((l) => l.skuId), subtotalMinor: sub });
     credit = { availableMinor: bal.availableMinor, requestedMinor: req.creditToUseMinor };
   }
   let manual: PricingInput['manualDiscount'] = null;
   if (req.manualDiscount) {
     const m = req.manualDiscount;
-    const sub = req.lines.reduce((s, l) => s + (skus.get(l.skuId)?.priceMinor ?? 0) * l.qty, 0);
-    const reqBps = m.bps ?? (sub ? Math.round(((m.amountMinor ?? 0) * 10000) / sub) : 0);
+    const sub = req.lines.reduce((s, l) => s + unitOf(l) * l.qty, 0);
+    const reqBps = (m.priceCutBps ?? 0) + (m.bps ?? (sub ? Math.round(((m.amountMinor ?? 0) * 10000) / sub) : 0));
     manual = { bps: m.bps, amountMinor: m.amountMinor, reason: m.reason, approved: reqBps <= (m.cashierLimitBps ?? 0) || !!m.approverLimitOk };
   }
   const tax = await getConfig(sql, 'tax');

@@ -7,7 +7,7 @@ import { LuxIcon } from '../admin/LuxIcons';
 
 type Sku = { skuId: number; code: string; barcode: string | null; kind?: string; name: string; nameAr: string | null; brand: string | null; brandSlug?: string | null; image?: string | null; sizeMl: number | null; priceMinor: number; available: number; exact: boolean };
 type Brand = { slug: string; nameAr: string; nameLatin: string; logo: string | null };
-type Line = { skuId: number; qty: number; name: string; code: string; priceMinor: number; available: number; image?: string | null; brand?: string | null; sizeMl?: number | null; kind?: string; flashCampaignId?: number | null };
+type Line = { skuId: number; qty: number; name: string; code: string; priceMinor: number; available: number; image?: string | null; brand?: string | null; sizeMl?: number | null; kind?: string; flashCampaignId?: number | null; /** the price of one piece in this sale, when it was changed here */ customMinor?: number | null };
 type Pay = { method: 'cash' | 'card_pos' | 'bank_transfer'; amount: string; tendered?: string; reference?: string };
 const mad = (m: number | null | undefined) => (m == null ? '—' : (m / 100).toLocaleString('en-US', { minimumFractionDigits: m % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' د');
 const ml = (v: unknown) => (v == null ? '' : `${Number(v)}ml`);
@@ -67,6 +67,7 @@ function Till({ call, shift, me, brands }: any) {
   const [receipt, setReceipt] = useState<{ text: string; number: string; orderId: number; data: any; change: number } | null>(null);
   const [panel, setPanel] = useState<'none' | 'cash' | 'close' | 'held' | 'return'>('none');
   const [key, setKey] = useState(newKey);
+  const [editing, setEditing] = useState<number | null>(null); // the basket line whose price is open
   const [bump, setBump] = useState<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -97,6 +98,7 @@ function Till({ call, shift, me, brands }: any) {
     setQ(''); setResults([]); searchRef.current?.focus();
   };
   const setQty = (skuId: number, qty: number) => setLines((ls) => ls.flatMap((x) => (x.skuId === skuId ? (qty > 0 ? [{ ...x, qty }] : []) : [x])));
+  const setPrice = (skuId: number, customMinor: number | null) => setLines((ls) => ls.map((x) => (x.skuId === skuId ? { ...x, customMinor: customMinor === x.priceMinor ? null : customMinor } : x)));
   // browse the shelf (all perfumes, or one brand) whenever the search box is empty
   useEffect(() => {
     call('GET', 'pos/search', { shiftId: shift.id, q: '', brand: brand || undefined }).then(setBrowse).catch((e: any) => setErr(e.message));
@@ -112,7 +114,7 @@ function Till({ call, shift, me, brands }: any) {
   }
 
   const body = () => ({
-    shiftId: shift.id, lines: lines.map((l) => ({ skuId: l.skuId, qty: l.qty, flashCampaignId: l.flashCampaignId ?? null })),
+    shiftId: shift.id, lines: lines.map((l) => ({ skuId: l.skuId, qty: l.qty, flashCampaignId: l.flashCampaignId ?? null, unitPriceMinor: l.customMinor || null })),
     couponCode: codes.coupon || null, referralCode: codes.referral || null, pointsToRedeem: Number(points) || undefined, creditToUseMinor: toMinor(credit) || undefined,
     manualDiscount: manual.bps || manual.amount ? { bps: manual.bps ? Math.round(Number(manual.bps) * 100) : undefined, amountMinor: manual.amount ? toMinor(manual.amount) : undefined, reason: manual.reason || 'خصم يدوي' } : null,
   });
@@ -149,7 +151,10 @@ function Till({ call, shift, me, brands }: any) {
     });
     if (wc.couponCode) setCodes((c) => ({ ...c, coupon: wc.couponCode }));
   }
-  const canPay = !busy && online && !!quote?.pricing && paid === due && !short && (quote?.shortages?.length ?? 0) === 0 && !(quote?.manualNeedsApproval && !(manual.approverEmail && manual.approverPin)) && !(cust === null && !!phone && !newCust.privacy);
+  const hasCreds = !!(manual.approverEmail && manual.approverPin);
+  const asksManager = !!(quote?.manualNeedsApproval || quote?.priceNeedsApproval || ((manual.approverEmail || manual.approverPin) && (manual.bps || manual.amount || lines.some((l) => l.customMinor != null))));
+  const badPrice = lines.some((l) => l.customMinor === 0);
+  const canPay = !badPrice && !busy && online && !!quote?.pricing && paid === due && !short && (quote?.shortages?.length ?? 0) === 0 && !((quote?.manualNeedsApproval || quote?.priceNeedsApproval) && !hasCreds) && !(cust === null && !!phone && !newCust.privacy);
   async function pay() {
     if (!canPay) return;
     setBusy(true); setErr(null);
@@ -157,7 +162,7 @@ function Till({ call, shift, me, brands }: any) {
       const customer = phone && cust !== undefined ? { phone, name: cust ? undefined : newCust.name || undefined, privacyExplained: cust ? undefined : newCust.privacy, newConsent: cust ? undefined : { whatsapp: newCust.whatsapp, sms: newCust.sms, email: newCust.email } } : null;
       const r: any = await call('POST', 'pos/sell', {
         ...body(), customer, partnerCode: codes.partner || null, sixthGiftSkuId: gift,
-        manualDiscount: body().manualDiscount ? { ...body().manualDiscount, approverEmail: manual.approverEmail || undefined, approverPin: manual.approverPin || undefined } : null,
+        approval: asksManager && hasCreds ? { email: manual.approverEmail, pin: manual.approverPin } : null,
         payments: payments.map((p) => ({ method: p.method, amountMinor: toMinor(p.amount), tenderedMinor: p.method === 'cash' && p.tendered ? toMinor(p.tendered) : undefined, reference: p.reference || undefined })),
         idempotencyKey: key, expectedTotalMinor: quote?.pricing?.totalMinor ?? null,
       });
@@ -168,7 +173,7 @@ function Till({ call, shift, me, brands }: any) {
   }
   function reset() {
     setLines([]); setPhone(''); setCust(undefined); setNewCust({ name: '', privacy: false, whatsapp: false, sms: false, email: false }); setCodes({ coupon: '', referral: '', partner: '' });
-    setPoints(''); setCredit(''); setManual({ bps: '', amount: '', reason: '', approverEmail: '', approverPin: '' }); setGift(null); setQuote(null);
+    setPoints(''); setCredit(''); setManual({ bps: '', amount: '', reason: '', approverEmail: '', approverPin: '' }); setGift(null); setQuote(null); setEditing(null);
     setMode('cash'); setTendered(''); setRef(''); setPays([{ method: 'cash', amount: '', tendered: '' }, { method: 'card_pos', amount: '' }]); setTool('none');
     setReceipt(null); setErr(null); setKey(newKey()); setRestored(false); localStorage.removeItem(draftKey); searchRef.current?.focus();
   }
@@ -278,6 +283,8 @@ function Till({ call, shift, me, brands }: any) {
             {lines.map((l) => {
               const ql = pr?.lines?.find((x: any) => x.skuId === l.skuId && x.kind === 'sale');
               const sh = quote?.shortages?.find((s: any) => s.skuId === l.skuId);
+              const open = editing === l.skuId;
+              const was = l.customMinor != null ? l.priceMinor * l.qty : ql?.discountMinor ? ql.grossMinor : null;
               return (
                 <div key={l.skuId} className={`ps-line${sh ? ' bad' : ''}`}>
                   <span className="ps-thumb">{l.image ? <img src={l.image} alt="" /> : null}</span>
@@ -292,8 +299,11 @@ function Till({ call, shift, me, brands }: any) {
                     <b>{l.qty}</b>
                     <button aria-label="زيد" onClick={() => setQty(l.skuId, l.qty + 1)}>+</button>
                   </div>
-                  <div className="ps-line-p">{ql ? <>{ql.discountMinor ? <s>{mad(ql.grossMinor)}</s> : null}<b>{mad(ql.netMinor)}</b></> : <b>{mad(l.priceMinor * l.qty)}</b>}</div>
+                  <button className={`ps-line-p${open || l.customMinor != null ? ' on' : ''}`} aria-expanded={open} aria-label={`بدّل ثمن ${l.name}`} title="بدّل الثمن" onClick={() => setEditing(open ? null : l.skuId)}>
+                    {was != null && <s>{mad(was)}</s>}<span><PsIcon name="edit" /><b>{mad(ql ? ql.netMinor : (l.customMinor ?? l.priceMinor) * l.qty)}</b></span>
+                  </button>
                   <button className="ps-del" aria-label={`حيد ${l.name}`} onClick={() => setQty(l.skuId, 0)}>×</button>
+                  {open && <PriceEdit line={l} onPrice={(v) => setPrice(l.skuId, v)} onClose={() => setEditing(null)} />}
                 </div>
               );
             })}
@@ -320,13 +330,13 @@ function Till({ call, shift, me, brands }: any) {
               <input className="input" placeholder="نسبة أخرى %" inputMode="decimal" value={manual.bps} onChange={(e) => setManual({ ...manual, bps: e.target.value, amount: '' })} />
               <input className="input" placeholder="ولا مبلغ (درهم)" inputMode="decimal" value={manual.amount} onChange={(e) => setManual({ ...manual, amount: e.target.value, bps: '' })} />
               {(manual.bps || manual.amount) && <input className="input ps-wide" placeholder="سبب الخصم (ضروري)" value={manual.reason} onChange={(e) => setManual({ ...manual, reason: e.target.value })} />}
-              {quote?.manualNeedsApproval && (
-                <div className="alert alert-error ps-wide stack" style={{ gap: 6 }}>
-                  الخصم فوق الحد ديالك، خاص موافقة المسؤول:
-                  <input className="input" type="email" dir="ltr" placeholder="بريد المسؤول" value={manual.approverEmail} onChange={(e) => setManual({ ...manual, approverEmail: e.target.value })} />
-                  <input className="input" type="password" inputMode="numeric" placeholder="PIN المسؤول" value={manual.approverPin} onChange={(e) => setManual({ ...manual, approverPin: e.target.value })} />
-                </div>
-              )}
+            </div>
+          )}
+          {lines.length > 0 && asksManager && (
+            <div className="alert alert-error stack" style={{ gap: 6 }}>
+              {quote?.priceNeedsApproval ? 'هاد الثمن فوق الصلاحية ديالك، خاص موافقة المسؤول:' : 'الخصم فوق الحد ديالك، خاص موافقة المسؤول:'}
+              <input className="input" type="email" dir="ltr" placeholder="بريد المسؤول" value={manual.approverEmail} onChange={(e) => setManual({ ...manual, approverEmail: e.target.value })} />
+              <input className="input" type="password" inputMode="numeric" placeholder="PIN المسؤول" value={manual.approverPin} onChange={(e) => setManual({ ...manual, approverPin: e.target.value })} />
             </div>
           )}
           {quote?.sixthGift?.eligible && (
@@ -390,6 +400,23 @@ function Till({ call, shift, me, brands }: any) {
           </button>
         </section>
       </div>
+    </div>
+  );
+}
+
+/** The price of one piece, for this sale only: the catalogue and the website keep theirs (ADR-146). */
+function PriceEdit({ line, onPrice, onClose }: { line: Line; onPrice: (minor: number | null) => void; onClose: () => void }) {
+  const [v, setV] = useState(String((line.customMinor ?? line.priceMinor) / 100));
+  return (
+    <div className="ps-price">
+      <label>ثمن الوحدة (درهم)
+        <input className="input" inputMode="decimal" dir="ltr" autoFocus value={v} onFocus={(e) => e.target.select()}
+          onChange={(e) => { setV(e.target.value); onPrice(e.target.value.trim() === '' ? null : Math.max(0, toMinor(e.target.value))); }}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); onClose(); } }} />
+      </label>
+      <button className="btn btn-gold btn-sm" onClick={onClose}>تم</button>
+      {line.customMinor != null && <button className="btn btn-ghost btn-sm" onClick={() => { onPrice(null); onClose(); }}>رجّع {mad(line.priceMinor)}</button>}
+      <small className={line.customMinor === 0 ? 'ps-warn' : ''}>{line.customMinor === 0 ? 'كتب ثمن صحيح' : 'غير فهاد البيع. ثمن الموقع ما كيتبدلش.'}</small>
     </div>
   );
 }
@@ -468,6 +495,7 @@ function PsIcon({ name }: { name: string }) {
     bank: <><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" /></>,
     split: <><circle cx="8" cy="12" r="5" /><circle cx="16" cy="12" r="5" /></>,
     ticket: <><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)" /><path d="M14 6v12" strokeDasharray="2 2" /></>,
+    edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
     percent: <><path d="M19 5 5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>,
     trash: <><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></>,
     star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,

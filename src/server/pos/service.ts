@@ -20,7 +20,9 @@ import * as customers from '../customers/service';
 import * as loyalty from '../loyalty/service';
 import * as referral from '../referral/service';
 import * as flash from '../flash/service';
-import { priceCart } from '../pricing/service';
+import { priceCart, loadSkus } from '../pricing/service';
+import { unitFloor } from '../pricing/engine';
+import { getConfig } from '../core/config';
 import { writeLines, recordPromoUsage, postRevenue, afterCompletion } from '../orders/service';
 import * as orders from '../orders/service';
 import { post, ACC } from '../finance/ledger';
@@ -128,7 +130,8 @@ export async function counterReturn(sql: Sql, actor: Actor, i: { shiftId: number
 
 export interface PosSaleInput {
   shiftId: number;
-  lines: { skuId: number; qty: number; flashCampaignId?: number | null }[];
+  /** unitPriceMinor: the price of one piece in this sale, when the till changed it (ADR-146) */
+  lines: { skuId: number; qty: number; flashCampaignId?: number | null; unitPriceMinor?: number | null }[];
   customer?: { phone: string; name?: string; newConsent?: { whatsapp?: boolean; sms?: boolean; email?: boolean }; privacyExplained?: boolean } | null;
   couponCode?: string | null;
   referralCode?: string | null;
@@ -136,10 +139,53 @@ export interface PosSaleInput {
   pointsToRedeem?: number;
   creditToUseMinor?: number;
   manualDiscount?: { bps?: number; amountMinor?: number; reason: string; approverEmail?: string; approverPin?: string } | null;
+  /** a manager's sign-off for a changed price or a discount above the cashier's limit */
+  approval?: { email: string; pin: string } | null;
   payments: { method: 'cash' | 'card_pos' | 'bank_transfer'; amountMinor: number; tenderedMinor?: number; reference?: string }[];
   sixthGiftSkuId?: number | null;
   idempotencyKey: string;
   expectedTotalMinor?: number | null;
+}
+
+/** A manager's email and PIN typed at the till. Returns the manager's id, or refuses. */
+async function checkApprover(sql: Sql, email: string, pin: string, branch: number): Promise<number> {
+  // a PIN is short: five wrong ones for a manager, from any till, close it for a quarter of an hour
+  const wrong = `pospin:${email.trim().toLowerCase().slice(0, 200)}`;
+  if ((await rateUsed(wrong, 900)) >= 5) throw new AppError('rate_limited', 'محاولات كثيرة — حاول بعد قليل', 429);
+  const [ap] = await sql`SELECT u.id, u.pos_pin_hash, u.status FROM users u WHERE u.email = ${email.trim().toLowerCase()}`;
+  if (ap?.status === 'active' && ap.pos_pin_hash && (await verify(ap.pos_pin_hash, pin))) {
+    const { loadStaffActor } = await import('../core/actor');
+    const apActor = await loadStaffActor(sql, Number(ap.id));
+    if (apActor && can(apActor, 'pos.discount.override', branch)) return Number(ap.id);
+  }
+  await rateLimitDurable(wrong, 5, 900);
+  throw forbidden('موافقة المدير غير صحيحة');
+}
+
+async function discountLimit(sql: Sql, actor: Actor): Promise<number> {
+  const [me] = await sql`SELECT manual_discount_limit_bps FROM users WHERE id = ${actor.userId}`;
+  return Number(me?.manual_discount_limit_bps ?? 0);
+}
+
+/** Prices changed at the till, for this sale only: the catalogue price (and so the website) is never written (ADR-146).
+ * The owner and managers (pos.discount.override) set any price. A cashier may lower one within their discount limit and not under
+ * the minimum margin; a bigger cut, or a higher price, needs a manager. cutBps is what a cashier's changes took off the basket. */
+async function priceChanges(sql: Sql, actor: Actor, branch: number, lines: PosSaleInput['lines'], limitBps: number, approved: boolean) {
+  const asked = lines.filter((l) => l.unitPriceMinor != null);
+  if (!asked.length) return { changes: [], needsApproval: false, cutBps: 0 };
+  const skus = await loadSkus(sql, lines.map((l) => l.skuId));
+  const { default_min_margin_bps: margin } = await getConfig(sql, 'pricing');
+  const changes = asked.flatMap((l) => {
+    const s = skus.get(l.skuId);
+    if (!s || s.price_minor == null || n(s.price_minor) === l.unitPriceMinor) return [];
+    if (!Number.isInteger(l.unitPriceMinor) || l.unitPriceMinor! <= 0) throw invalid('bad_price', 'ثمن غير صالح');
+    return [{ skuId: l.skuId, code: s.code as string, qty: l.qty, listMinor: n(s.price_minor), unitMinor: l.unitPriceMinor!, floorMinor: unitFloor(n(s.cost_minor), s.min_margin_bps ?? margin) }];
+  });
+  if (approved || can(actor, 'pos.discount.override', branch)) return { changes, needsApproval: false, cutBps: 0 };
+  const needsApproval = changes.some((c) => c.unitMinor > c.listMinor || (c.listMinor - c.unitMinor) * 10000 > c.listMinor * limitBps || c.unitMinor < c.floorMinor);
+  const list = lines.reduce((t, l) => t + n(skus.get(l.skuId)?.price_minor ?? 0) * l.qty, 0);
+  const cut = changes.reduce((t, c) => t + Math.max(0, c.listMinor - c.unitMinor) * c.qty, 0);
+  return { changes, needsApproval, cutBps: list ? Math.ceil((cut * 10000) / list) : 0 };
 }
 
 export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
@@ -159,23 +205,14 @@ export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
     for (const ch of ['whatsapp', 'sms', 'email'] as const) if (i.customer.newConsent?.[ch] !== undefined) await customers.recordConsent(sql, actor, customerId, ch, !!i.customer.newConsent[ch], 'pos');
   }
   // manual discount authorization (server-side): cashier limit or manager approval with PIN
+  const creds = i.approval ?? (i.manualDiscount?.approverEmail && i.manualDiscount.approverPin ? { email: i.manualDiscount.approverEmail, pin: i.manualDiscount.approverPin } : null);
+  const approverId = creds ? await checkApprover(sql, creds.email, creds.pin, branch) : null;
+  const limitBps = await discountLimit(sql, actor);
+  const prices = await priceChanges(sql, actor, branch, i.lines, limitBps, !!approverId);
+  if (prices.needsApproval) throw forbidden('تبديل الثمن يتجاوز حد صلاحيتك ويتطلب موافقة مدير');
   let manual: any = null;
   if (i.manualDiscount) {
-    const [me] = await sql`SELECT manual_discount_limit_bps FROM users WHERE id = ${actor.userId}`;
-    let approverOk = false; let approverId: number | null = null;
-    if (i.manualDiscount.approverEmail && i.manualDiscount.approverPin) {
-      // a PIN is short: five wrong ones for a manager, from any till, close it for a quarter of an hour
-      const wrong = `pospin:${i.manualDiscount.approverEmail.trim().toLowerCase().slice(0, 200)}`;
-      if ((await rateUsed(wrong, 900)) >= 5) throw new AppError('rate_limited', 'محاولات كثيرة — حاول بعد قليل', 429);
-      const [ap] = await sql`SELECT u.id, u.pos_pin_hash, u.status FROM users u WHERE u.email = ${i.manualDiscount.approverEmail.toLowerCase()}`;
-      if (ap?.status === 'active' && ap.pos_pin_hash && (await verify(ap.pos_pin_hash, i.manualDiscount.approverPin))) {
-        const { loadStaffActor } = await import('../core/actor');
-        const apActor = await loadStaffActor(sql, Number(ap.id));
-        if (apActor && can(apActor, 'pos.discount.override', branch)) { approverOk = true; approverId = Number(ap.id); }
-      }
-      if (!approverOk) { await rateLimitDurable(wrong, 5, 900); throw forbidden('موافقة المدير غير صحيحة'); }
-    }
-    manual = { bps: i.manualDiscount.bps, amountMinor: i.manualDiscount.amountMinor, reason: i.manualDiscount.reason, cashierLimitBps: me?.manual_discount_limit_bps ?? 0, approverLimitOk: approverOk, approverUserId: approverId };
+    manual = { bps: i.manualDiscount.bps, amountMinor: i.manualDiscount.amountMinor, reason: i.manualDiscount.reason, cashierLimitBps: limitBps, approverLimitOk: !!approverId, approverUserId: approverId, priceCutBps: prices.cutBps };
   }
   if (customerId && ((i.pointsToRedeem ?? 0) > 0 || (i.creditToUseMinor ?? 0) > 0)) await sql`SELECT pg_advisory_xact_lock(hashtext('wallet'), ${customerId}::int)`;
   const pricing = await priceCart(sql, { channel: 'pos', lines: i.lines, customerId, couponCode: i.couponCode, referralCode: i.referralCode, deliveryMethod: 'in_store',
@@ -202,7 +239,7 @@ export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
   const [o] = await sql`INSERT INTO orders (number, channel, branch_id, customer_id, status, payment_status, payment_method, delivery_method, subtotal_minor, discount_minor, shipping_minor, tax_minor,
       total_minor, credit_used_minor, points_redeemed, pricing_snapshot, contact, attribution, employee_user_id, shift_id, idempotency_key, created_at)
     VALUES (${number}, 'pos', ${branch}, ${customerId}, 'completed', 'paid', ${method}, 'in_store', ${pricing.subtotalMinor}, ${pricing.discountMinor}, 0, ${pricing.taxMinor},
-      ${pricing.totalMinor}, ${pricing.creditUsedMinor}, ${pricing.pointsRedeemed}, ${sql.json({ ...pricing, manualApprover: manual?.approverUserId ?? null } as any)},
+      ${pricing.totalMinor}, ${pricing.creditUsedMinor}, ${pricing.pointsRedeemed}, ${sql.json({ ...pricing, manualApprover: manual?.approverUserId ?? null, priceApprover: prices.changes.length ? approverId : null } as any)},
       ${sql.json({ name: i.customer?.name ?? null, phone })}, ${sql.json(attribution as any)}, ${actor.userId}, ${i.shiftId}, ${i.idempotencyKey}, ${clock.now()}) RETURNING id`;
   const orderId = Number(o.id);
   await writeLines(sql, orderId, pricing);
@@ -243,6 +280,8 @@ export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
   await afterCompletion(sql, actor, orderId);
   await emit(sql, 'PosSalePaid', 'order', orderId, { shiftId: i.shiftId });
   if (manual?.approverUserId) await audit(sql, actor, 'pos.discount_override', 'order', orderId, { after: { approver: manual.approverUserId, bps: manual.bps, amount: manual.amountMinor }, reason: manual.reason, branchId: branch });
+  if (prices.changes.length) await audit(sql, actor, 'pos.price_change', 'order', orderId, { before: { lines: prices.changes.map((c) => ({ skuId: c.skuId, code: c.code, unitPriceMinor: c.listMinor })) },
+    after: { lines: prices.changes.map((c) => ({ skuId: c.skuId, code: c.code, qty: c.qty, unitPriceMinor: c.unitMinor })), approver: approverId }, branchId: branch });
   const change = i.payments.filter((p) => p.method === 'cash' && p.tenderedMinor != null).reduce((s, p) => s + (p.tenderedMinor! - p.amountMinor), 0);
   return { orderId, number, totalMinor: pricing.totalMinor, changeMinor: change, pricing, duplicate: false };
 }
@@ -386,10 +425,11 @@ export async function quote(sql: Sql, actor: Actor, i: { shiftId: number; lines:
   const branch = Number(shift.branch_id);
   let customerId: number | null = null;
   if (i.phone) { const p = await phoneFrom(sql, i.phone); const c = p ? await customers.findByPhone(sql, p) : null; customerId = c ? Number(c.id) : null; }
+  const limitBps = await discountLimit(sql, actor);
+  const prices = await priceChanges(sql, actor, branch, i.lines, limitBps, !!i.approved);
   let manual: any = null;
   if (i.manualDiscount && (i.manualDiscount.bps || i.manualDiscount.amountMinor)) {
-    const [me] = await sql`SELECT manual_discount_limit_bps FROM users WHERE id = ${actor.userId}`;
-    manual = { ...i.manualDiscount, cashierLimitBps: me?.manual_discount_limit_bps ?? 0, approverLimitOk: !!i.approved, approverUserId: null };
+    manual = { ...i.manualDiscount, priceCutBps: prices.cutBps, cashierLimitBps: limitBps, approverLimitOk: !!i.approved, approverUserId: null };
   }
   const pricing = await priceCart(sql, { channel: 'pos', lines: i.lines, customerId, couponCode: i.couponCode, referralCode: i.referralCode, deliveryMethod: 'in_store', pointsToRedeem: i.pointsToRedeem, creditToUseMinor: i.creditToUseMinor, manualDiscount: manual, branchId: branch });
   const stock = await inv.availableMap(sql, i.lines.map((l) => l.skuId), branch);
@@ -399,7 +439,7 @@ export async function quote(sql: Sql, actor: Actor, i: { shiftId: number; lines:
     const qualifying = pricing.lines.filter((l) => l.kind === 'sale').reduce((s, l) => s + l.netMinor, 0);
     sixthGift = await loyalty.sixthGiftEligibility(sql, customerId, qualifying);
   }
-  return { pricing, shortages, customerId, sixthGift, manualNeedsApproval: !!manual && pricing.rejected.some((r) => r.id === 'manual') };
+  return { pricing, shortages, customerId, sixthGift, manualNeedsApproval: !!manual && pricing.rejected.some((r) => r.id === 'manual'), priceNeedsApproval: prices.needsApproval };
 }
 
 export async function heldSales(sql: Sql, actor: Actor, shiftId: number) {

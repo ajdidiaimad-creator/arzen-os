@@ -69,6 +69,8 @@ const minor = z.coerce.number().int().min(0);
 const phone = z.string().min(6).max(20);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const lines = z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(1).max(50), flashCampaignId: id.nullish() })).min(1).max(40);
+/** the till may also name the price of a piece for this sale; the website's lines never carry one */
+const posLines = z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(1).max(50), flashCampaignId: id.nullish(), unitPriceMinor: z.number().int().min(1).max(100_000_000).nullish() })).min(1).max(40);
 const channel = z.enum(['whatsapp', 'sms', 'email']);
 /** The owner's rewards in plain fields; an empty field turns that reward off (ADR-045). */
 const rewardFields = z.object({ stampsRequired: z.coerce.number().int().min(0).max(20).nullish(), giftDecantMl: z.coerce.number().int().min(0).max(50).nullish(),
@@ -488,14 +490,15 @@ export const ROUTES: Record<string, Route> = {
   'POST pos/shift/close': { who: 'staff', schema: z.object({ shiftId: id, countedCashMinor: minor, varianceReason: z.string().max(300).optional() }), run: (c, b) => pos.closeShift(c.sql, c.staff, b.shiftId, b.countedCashMinor, b.varianceReason) },
   'GET pos/shift/summary': { who: 'staff', schema: z.object({ shiftId: id }), run: (c, b) => pos.shiftSummary(c.sql, c.staff, b.shiftId) },
   'POST pos/customer': { who: 'staff', schema: z.object({ phone: z.string().min(6).max(100) }), run: (c, b) => pos.lookupCustomer(c.sql, c.staff, b.phone) },
-  'POST pos/sell': { who: 'staff', schema: z.object({ shiftId: id, lines, customer: z.object({ phone: z.string().min(6).max(100), name: z.string().max(80).optional(), newConsent: z.object({ whatsapp: z.boolean().optional(), sms: z.boolean().optional(), email: z.boolean().optional() }).optional(), privacyExplained: z.boolean().optional() }).nullish(),
+  'POST pos/sell': { who: 'staff', schema: z.object({ shiftId: id, lines: posLines, customer: z.object({ phone: z.string().min(6).max(100), name: z.string().max(80).optional(), newConsent: z.object({ whatsapp: z.boolean().optional(), sms: z.boolean().optional(), email: z.boolean().optional() }).optional(), privacyExplained: z.boolean().optional() }).nullish(),
     couponCode: z.string().max(40).nullish(), referralCode: z.string().max(40).nullish(), partnerCode: z.string().max(40).nullish(), pointsToRedeem: z.coerce.number().int().min(0).optional(),
     manualDiscount: z.object({ bps: z.coerce.number().int().optional(), amountMinor: minor.optional(), reason: z.string().min(2), approverEmail: z.string().optional(), approverPin: z.string().optional() }).nullish(),
+    approval: z.object({ email: z.string().max(200), pin: z.string().max(20) }).nullish(),
     payments: z.array(z.object({ method: z.enum(['cash', 'card_pos', 'bank_transfer']), amountMinor: minor, tenderedMinor: minor.optional(), reference: z.string().max(60).optional() })).default([]), idempotencyKey: z.string().min(8),
     creditToUseMinor: minor.optional(), sixthGiftSkuId: id.nullish(), expectedTotalMinor: minor.nullish() }),
     run: (c, b) => pos.sell(c.sql, c.staff, b) },
   'GET pos/search': { who: 'staff', schema: z.object({ shiftId: id, q: z.string().max(80).default(''), brand: z.string().max(60).optional() }), run: (c, b) => pos.search(c.sql, c.staff, b.shiftId, b.q, b.brand) },
-  'POST pos/quote': { who: 'staff', schema: z.object({ shiftId: id, lines, phone: z.string().max(100).nullish(), couponCode: z.string().max(40).nullish(), referralCode: z.string().max(40).nullish(), pointsToRedeem: z.coerce.number().int().min(0).optional(), creditToUseMinor: minor.optional(),
+  'POST pos/quote': { who: 'staff', schema: z.object({ shiftId: id, lines: posLines, phone: z.string().max(100).nullish(), couponCode: z.string().max(40).nullish(), referralCode: z.string().max(40).nullish(), pointsToRedeem: z.coerce.number().int().min(0).optional(), creditToUseMinor: minor.optional(),
       manualDiscount: z.object({ bps: z.coerce.number().int().optional(), amountMinor: minor.optional(), reason: z.string().optional() }).nullish(), approved: z.boolean().optional() }), run: (c, b) => pos.quote(c.sql, c.staff, b) },
   'POST pos/hold': { who: 'staff', schema: z.object({ shiftId: id, label: z.string().min(1).max(60), payload: z.any() }), run: (c, b) => pos.holdSale(c.sql, c.staff, b.shiftId, b.label, b.payload) },
   'POST pos/resume': { who: 'staff', schema: z.object({ id }), run: (c, b) => pos.resumeSale(c.sql, c.staff, b.id) },

@@ -2206,7 +2206,15 @@ button.ps-w:hover { border-color: var(--g); }
 .ps-qty button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #fff; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 .ps-qty button:active { transform: scale(.9); }
 .ps-qty b { min-width: 24px; text-align: center; }
-.ps-line-p { display: flex; flex-direction: column; align-items: flex-end; min-width: 70px; }
+.ps-line-p { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; min-width: 70px; min-height: 40px; padding: 3px 8px; border-radius: 10px; border: 1px dashed var(--ln); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ps-line-p:hover, .ps-line-p.on { border-color: var(--g); }
+.ps-line-p > span { display: inline-flex; align-items: center; gap: 4px; }
+.ps-line-p .psi { width: 13px; height: 13px; color: var(--g); }
+.ps-price { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 8px; border-radius: 12px; background: #FBF8F2; border: 1px solid var(--ln); }
+.ps-price label { flex: 1 1 120px; font-size: 12.5px; font-weight: 600; }
+.ps-price .input { min-height: 40px; background: #fff; }
+.ps-price small { flex-basis: 100%; font-size: 12px; color: #6e6458; }
+.ps-price small.ps-warn { color: #b3261e; }
 .ps-line-p s { font-size: 12px; color: #9a8f80; }
 .ps-del { width: 26px; height: 26px; border-radius: 50%; border: 0; background: transparent; color: #9a8f80; font-size: 18px; cursor: pointer; }
 .ps-del:hover { background: #FBE9E7; color: #b3261e; }
