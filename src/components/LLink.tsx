@@ -4,7 +4,10 @@ import { createContext, useContext, type ComponentProps } from 'react';
 import { withLang, type SeoLang } from '@/lib/seo';
 
 const Ctx = createContext<SeoLang>('fr');
-export function LangProvider({ lang, children }: { lang: SeoLang; children: React.ReactNode }) { return <Ctx.Provider value={lang}>{children}</Ctx.Provider>; }
+const Nonce = createContext<string | undefined>(undefined);
+export function LangProvider({ lang, nonce, children }: { lang: SeoLang; nonce?: string; children: React.ReactNode }) { return <Ctx.Provider value={lang}><Nonce.Provider value={nonce}>{children}</Nonce.Provider></Ctx.Provider>; }
+/** What lets a script written in the page run under the Content-Security-Policy (lib/csp.ts). */
+export function useNonce() { return useContext(Nonce); }
 export function useLang() { return useContext(Ctx); }
 
 /** next/link that keeps the visitor (and Google) inside the current language's addresses (French at the root, /ar/…, /en/…). */

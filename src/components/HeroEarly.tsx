@@ -1,3 +1,5 @@
+import { useNonce } from './LLink';
+
 /**
  * What the hero's own script sets once it has loaded, set while the page is being read instead (ADR-120): the see-through
  * header, the phone layout, the place of the first bottle and of the arch round it. Without it the page is drawn twice: everything jumps by the
@@ -20,5 +22,6 @@ el.style.setProperty('--l-w',sz.toFixed(1)+'px');el.style.setProperty('--l-x',(c
 }`;
 /** `lead`: the box of the bottle on show before the first spray; null when the scene places its own pictures. */
 export function HeroEarly({ cls, lead, hmin = 1, rtl, arch = false }: { cls: string[]; lead: Box | null; hmin?: number; rtl: boolean; /** the arch stands round the bottle: leave room for its point */ arch?: boolean }) {
-  return <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `(${SRC})(${JSON.stringify(cls)},${JSON.stringify(lead)},${hmin},${rtl},${arch})` }} />;
+  const nonce = useNonce();
+  return <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `(${SRC})(${JSON.stringify(cls)},${JSON.stringify(lead)},${hmin},${rtl},${arch})` }} />;
 }

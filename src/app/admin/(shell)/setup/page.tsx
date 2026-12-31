@@ -1,3 +1,4 @@
+import { isProduction } from '@/server/core/env';
 import Link from 'next/link';
 import { requireStaff } from '@/server/http/admin';
 import { getConfig } from '@/server/core/config';
@@ -12,7 +13,7 @@ export default async function Setup() {
   const checkout = await getConfig(sql, 'checkout');
   const loyalty = await getConfig(sql, 'loyalty');
   const referral = await getConfig(sql, 'referral');
-  const live = process.env.APP_ENV === 'production';
+  const live = isProduction();
   const fx = live ? sql`AND NOT is_test_fixture` : sql``;
   const [branches, stores, zones, staff, owners2fa, products, priced, stocked, policies, integ, media, theme] = await Promise.all([
     q(sql`SELECT COUNT(*) AS n FROM branches WHERE active`), q(sql`SELECT COUNT(*) AS n FROM branches WHERE active AND kind = 'store'`),

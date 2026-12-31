@@ -39,6 +39,9 @@ export function decryptBuffer(enc: Buffer, key: Buffer) {
   return Buffer.concat([d.update(enc.subarray(36)), d.final()]);
 }
 
+/** A password on the command line is visible to every account of the server: it goes through the environment instead. */
+function address(url: string) { const u = new URL(url); u.password = ''; return u.toString(); }
+function withPassword(url: string) { return { ...process.env, PGPASSWORD: decodeURIComponent(new URL(url).password) }; }
 function dbName(url: string) { return new URL(url).pathname.replace(/^\//, ''); }
 
 export async function snapshot(url: string): Promise<Pick<Manifest, 'tables' | 'totals'>> {
@@ -65,7 +68,7 @@ export async function backup(url: string, dir: string): Promise<Manifest> {
   const snap = await snapshot(url);
   const key = backupKey();
   const plainFile = key ? join(tmpdir(), `arzen-${stamp}.dump`) : file;
-  await run('pg_dump', ['--format=custom', '--no-owner', '--no-privileges', `--file=${plainFile}`, url], { maxBuffer: 1 << 26 });
+  await run('pg_dump', ['--format=custom', '--no-owner', '--no-privileges', `--file=${plainFile}`, address(url)], { maxBuffer: 1 << 26, env: withPassword(url) });
   let out = file;
   let buf = await readFile(plainFile);
   if (key) {
@@ -75,7 +78,7 @@ export async function backup(url: string, dir: string): Promise<Manifest> {
     await unlink(plainFile);
   }
   const manifest: Manifest = { createdAt: new Date().toISOString(), database: dbName(url), file: out, sha256: createHash('sha256').update(buf).digest('hex'), bytes: buf.length, encrypted: !!key, ...snap };
-  await writeFile(out + '.manifest.json', JSON.stringify(manifest, null, 2));
+  await writeFile(out + '.manifest.json', JSON.stringify(manifest, null, 2), { mode: 0o600 });
   return manifest;
 }
 
@@ -95,7 +98,7 @@ export async function restore(manifestPath: string, targetUrl: string, opts: { a
     await writeFile(dumpFile, decryptBuffer(buf, key), { mode: 0o600 });
   }
   try {
-    await run('pg_restore', ['--no-owner', '--no-privileges', '--exit-on-error', `--dbname=${targetUrl}`, dumpFile], { maxBuffer: 1 << 26 });
+    await run('pg_restore', ['--no-owner', '--no-privileges', '--exit-on-error', `--dbname=${address(targetUrl)}`, dumpFile], { maxBuffer: 1 << 26, env: withPassword(targetUrl) });
   } finally { if (dumpFile !== manifest.file) await unlink(dumpFile).catch(() => {}); }
   const after = await snapshot(targetUrl);
   const diffs: string[] = [];

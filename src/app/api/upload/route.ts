@@ -4,16 +4,20 @@ import { tx } from '@/server/core/db';
 import { AppError } from '@/server/core/errors';
 import { resolveSession, verifyCsrf } from '@/server/auth/service';
 import { upload } from '@/server/media/service';
+import { rateLimitDurable } from '@/server/core/util';
+import { clientIp, declaredSize, sameOrigin } from '@/server/http/guard';
 
 export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   try {
-    const origin = req.headers.get('origin');
-    if (origin && new URL(origin).host !== req.headers.get('host')) throw new AppError('bad_origin', 'طلب من مصدر غير مسموح', 403);
-    const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local';
+    sameOrigin(req.headers);
+    const ip = clientIp(req.headers);
     const s = await tx((sql) => resolveSession(sql, req.cookies.get('arzen_session')?.value ?? null, ip));
     if (!(s.actor.kind === 'staff' || s.actor.kind === 'partner') || s.mfaPending) throw new AppError('unauthenticated', 'سجّل الدخول أولًا', 401);
     if (!verifyCsrf(s.csrf, req.headers.get('x-csrf'))) throw new AppError('csrf', 'انتهت صلاحية الصفحة — أعد تحميلها', 403);
+    if (!(await rateLimitDurable(`upload:${s.actor.userId}`, 300, 3600))) throw new AppError('rate_limited', 'طلبات كثيرة — حاول بعد قليل', 429);
+    if (!req.headers.get('content-length')) throw new AppError('no_length', 'تعذر رفع الملف', 411);
+    declaredSize(req.headers, 61 * 1048576); // before anything is read into memory
     const form = await req.formData();
     const file = form.get('file');
     if (!(file instanceof File)) throw new AppError('no_file', 'اختر ملفًا', 422);

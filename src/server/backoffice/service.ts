@@ -13,6 +13,7 @@ import { docNumber } from '../core/util';
 import * as orders from '../orders/service';
 import { confirmLink } from '../orders/confirm-link';
 import * as inv from '../inventory/service';
+import { assertCanGrant, protectOwner } from '../auth/service';
 import { redirectKey } from '../../lib/old-urls';
 
 // ===== Orders =====
@@ -265,7 +266,8 @@ export async function setUserRole(sql: Sql, actor: Actor, userId: number, role: 
   requirePerm(actor, 'staff.manage');
   const [r] = await sql`SELECT id FROM roles WHERE code = ${role}`;
   if (!r) throw invalid('bad_role', 'دور غير معروف');
-  if (role === 'owner' && !actor.permissions.has('*') && !(await sql`SELECT 1 FROM user_roles ur JOIN roles x ON x.id = ur.role_id WHERE ur.user_id = ${actor.userId} AND x.code = 'owner'`).length) throw invalid('owner_only', 'فقط المالك يدير دور المالك');
+  await assertCanGrant(sql, actor, role);
+  await protectOwner(sql, actor, userId);
   if (remove) {
     if (role === 'owner') {
       const [{ n }] = await sql`SELECT COUNT(*) AS n FROM user_roles ur JOIN roles x ON x.id = ur.role_id JOIN users u ON u.id = ur.user_id WHERE x.code = 'owner' AND u.status = 'active'`;

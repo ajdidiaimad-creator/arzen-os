@@ -1,3 +1,4 @@
+import { isProduction } from '@/server/core/env';
 import { metaFor } from '@/lib/titles';
 import Link from '@/components/LLink';
 import QRCode from 'qrcode';
@@ -33,7 +34,7 @@ export default async function Account() {
   const lang = await getLang();
   const d = t(lang);
   const ctx = await customerContext();
-  const devVisible = (process.env.APP_ENV ?? 'development') !== 'production';
+  const devVisible = !isProduction();
   if (!ctx.signedIn) return <div className="container page stack" style={{ maxWidth: 480 }}><h1>{d.account}</h1>
     {devVisible || await customers.signInReady(getSql()) ? <OtpLogin lang={lang} devVisible={devVisible} /> : <NoSignIn lang={lang} />}</div>;
   const sql = getSql();

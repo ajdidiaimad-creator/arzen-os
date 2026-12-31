@@ -10,7 +10,7 @@ set -Eeuo pipefail
 
 REPO=${ARZEN_REPO:-https://github.com/ajdidiaimad-creator/arzen-os.git}
 BRANCH=${ARZEN_BRANCH:-main}
-BASE=/opt/arzen; DATA=/var/lib/arzen; ENV=/etc/arzen/env; NODE_MAJOR=22
+BASE=/opt/arzen; DATA=/var/lib/arzen; ENV=/etc/arzen/env; OWNER=/etc/arzen/owner.env; NODE_MAJOR=22
 
 say() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31mSTOPPED: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -122,7 +122,9 @@ EOF
 
   if [ -e "$BASE/current" ]; then say "Backup before the update"; backup; fi
   say "Database tables"
-  as_arzen "$rel" npm run migrate
+  # the owner of the tables is used here only; the site itself signs in to the database with an account that cannot change them
+  if [ -f "$OWNER" ]; then (set -a; . "$OWNER"; set +a; as_arzen "$rel" npm run migrate); else as_arzen "$rel" npm run migrate; fi
+  site_account "$rel"
   say "Perfumes, photos and notes (no trial stock, no trial prices)"
   as_arzen "$rel" npx tsx scripts/production-catalog.ts
 
@@ -139,6 +141,8 @@ EOF
   [ -n "$stage" ] || { systemctl enable -q caddy; systemctl reload-or-restart caddy; }
   local i; for i in $(seq 1 60); do curl -fsS -o /dev/null -H "Host: $domain" -H "X-Forwarded-Proto: https" http://localhost:3000/ar 2>/dev/null && break; [ "$i" = 60 ] && die "the store did not start: journalctl -u arzen-web -n 50"; sleep 2; done
 
+  owner_password
+
   # keep the three newest versions
   ls -1d "$BASE"/releases/*/ | sort | head -n -3 | xargs -r rm -rf
 
@@ -148,6 +152,37 @@ EOF
   fi
   if [ -n "$stage" ]; then say "Installed beside the running site. After stopping that site: sudo arzen-setup golive"; return; fi
   online "$domain"
+}
+
+pg() { (cd / && runuser -u postgres -- psql -q -v ON_ERROR_STOP=1 "$@"); }
+
+# the site's own database account: rows only (deploy/oracle/app-role.sql). A server installed before it existed is moved to it here;
+# the running store keeps its old sign-in until it is restarted a few lines further on
+site_account() {
+  local moved= pw
+  if ! grep -q '^DATABASE_URL=postgresql://arzen_app:' "$ENV"; then
+    moved=1; pw=$(openssl rand -hex 24)
+    [ -n "$(pg -tAc "SELECT 1 FROM pg_roles WHERE rolname='arzen_app'")" ] || pg -c "CREATE ROLE arzen_app NOSUPERUSER NOCREATEDB NOCREATEROLE"
+    printf "ALTER ROLE arzen_app LOGIN PASSWORD '%s';\n" "$pw" | pg
+  fi
+  pg -d arzen < "$1/deploy/oracle/app-role.sql"
+  [ -n "$moved" ] || return 0
+  # try it before anything depends on it
+  PGPASSWORD=$pw psql -h 127.0.0.1 -U arzen_app -d arzen -qtAc "SELECT COUNT(*) FROM products" >/dev/null || die "the site's new database account does not work; nothing was switched"
+  (umask 077; sed -n 's/^DATABASE_URL=postgresql:\/\/arzen:/MIGRATE_DATABASE_URL=postgresql:\/\/arzen:/p' "$ENV" > "$OWNER.new")
+  [ -s "$OWNER.new" ] || die "the database address in $ENV is not the one this script wrote; nothing was switched"
+  (umask 027; sed "s/^DATABASE_URL=.*/DATABASE_URL=postgresql:\/\/arzen_app:$pw@127.0.0.1:5432\/arzen/" "$ENV" > "$ENV.new"); chgrp arzen "$ENV.new"
+  touch /etc/arzen/owner-password-old
+  mv "$OWNER.new" "$OWNER"; mv "$ENV.new" "$ENV"
+}
+
+# the owner's password stood in the site's settings before: once the store runs without it, it gets a new one only root can read
+owner_password() {
+  [ -f /etc/arzen/owner-password-old ] || return 0
+  local pw; pw=$(openssl rand -hex 24)
+  (umask 077; echo "MIGRATE_DATABASE_URL=postgresql://arzen:$pw@127.0.0.1:5432/arzen" > "$OWNER.new")
+  printf "ALTER ROLE arzen PASSWORD '%s';\n" "$pw" | pg
+  mv "$OWNER.new" "$OWNER"; rm /etc/arzen/owner-password-old
 }
 
 golive() {

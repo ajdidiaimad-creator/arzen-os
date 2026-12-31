@@ -36,7 +36,7 @@ e2e/                     browser tests (desktop + mobile)
 Requirements: Node 22, PostgreSQL 16, `pg_dump`/`pg_restore` for backups.
 
 ```bash
-cp .env.example .env.local            # fill DATABASE_URL, APP_URL, APP_ENCRYPTION_KEY (openssl rand -hex 32)
+cp .env.example .env.local            # names only: write APP_ENV=development, DATABASE_URL, APP_URL, APP_ENCRYPTION_KEY (openssl rand -hex 32)
 npm ci
 npm run migrate                       # forward migrations   (npm run migrate:down [n] / migrate:status)
 npm run create-owner -- owner@example.ma "Name"   # first owner; prints a one-time password; TOTP enrolment at first sign-in

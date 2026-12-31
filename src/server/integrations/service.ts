@@ -2,6 +2,7 @@
  * Integration center (R26, R31.03): provider credentials are encrypted at rest and never returned to any client; each provider shows
  * a clear status (not_connected = BLOCKED with what it needs + the manual alternative). Only owner/admin with integrations.manage.
  */
+import { isProduction } from '../core/env';
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
 import { requirePerm } from '../core/actor';
@@ -77,7 +78,7 @@ export async function testConnection(sql: Sql, actor: Actor, provider: string) {
   let ok = false, message = '';
   try {
     if (meta?.sandbox) {
-      if ((process.env.APP_ENV ?? 'development') === 'production') throw new Error('sandbox credentials are refused in production');
+      if (isProduction()) throw new Error('sandbox credentials are refused in production');
       ok = true; message = 'sandbox (test environment only)';
     } else if (provider === 'anthropic') {
       const { default: Anthropic } = await import('@anthropic-ai/sdk');

@@ -73,8 +73,10 @@ async function main() {
       }
     }
   });
-  console.log('Staging TEST data created (all rows flagged is_test_fixture / "[TEST]"). Credentials (shown once):');
-  for (const c of creds) console.log('  ' + c);
+  console.log('Staging TEST data created (all rows flagged is_test_fixture / "[TEST]"). Sign-ins (shown once):');
+  // the logs of a public repository can be read by anyone
+  if (process.env.GITHUB_ACTIONS) console.log('  (not printed here: set DEMO_OWNER_EMAIL and DEMO_OWNER_PASSWORD in the repository secrets)');
+  else for (const c of creds) console.log('  ' + c);
   await sql.end();
 }
 if (process.argv[1]?.includes('seed-staging')) main().catch(async (e) => { console.error(e.message ?? e); process.exit(1); });

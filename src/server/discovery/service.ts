@@ -1,4 +1,5 @@
 /** ARZEN Discovery (R13): sample box builder, reservation of components, post-delivery credit, feedback & recommendations. */
+import { isProduction } from '../core/env';
 import { dayPrices } from '../catalog/day';
 import type { Sql } from '../core/db';
 import { n } from '../core/db';
@@ -28,7 +29,7 @@ export async function builder(sql: Sql) {
 export async function decantsOnSale(sql: Sql): Promise<boolean> {
   const [r] = await sql`SELECT EXISTS (SELECT 1 FROM skus s JOIN products p ON p.id = s.product_id
     WHERE s.kind = 'decant' AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL AND p.status = 'published' AND p.product_type <> 'coffret'
-      AND (NOT p.is_test_fixture OR ${process.env.APP_ENV !== 'production'})) AS ok`;
+      AND (NOT p.is_test_fixture OR ${!isProduction()})) AS ok`;
   return !!r.ok;
 }
 
@@ -40,7 +41,7 @@ export async function decantsOnSale(sql: Sql): Promise<boolean> {
 export async function decantCatalog(sql: Sql, o: { brand?: string } = {}) {
   const cfg = await getConfig<{ sizes_ml: number[] }>(sql, 'decants');
   const sizes = [...new Set((cfg.sizes_ml ?? []).map(Number))].filter((x) => x > 0).sort((a, b) => a - b);
-  const testOk = process.env.APP_ENV !== 'production';
+  const testOk = !isProduction();
   const products = await sql`SELECT p.id, p.slug, p.name_latin, p.name_ar, b.name_latin AS brand, b.slug AS brand_slug,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id AND NOT m.is_private ORDER BY (pm.kind = 'bottle') DESC, pm.sort, pm.id LIMIT 1) AS image
     FROM products p LEFT JOIN brands b ON b.id = p.brand_id

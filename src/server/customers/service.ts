@@ -111,6 +111,7 @@ export async function mergeCustomers(sql: Sql, actor: Actor, sourceId: number, t
   }
   await sql`UPDATE loyalty_stamps SET customer_id = ${targetId} WHERE customer_id = ${sourceId}`;
   await sql`UPDATE customers SET status = 'merged', merged_into = ${targetId}, phone_e164 = NULL, updated_at = now() WHERE id = ${sourceId}`;
+  await sql`UPDATE sessions SET revoked_at = ${clock.now()} WHERE customer_id = ${sourceId} AND revoked_at IS NULL`;
   await sql`INSERT INTO customer_merge_log (source_customer_id, target_customer_id, verified_by, user_id) VALUES (${sourceId}, ${targetId}, ${verifiedBy}, ${actor.userId ?? null})`;
   await audit(sql, actor, 'customer.merge', 'customer', targetId, { before: { sourceId }, reason: verifiedBy });
 }
@@ -206,6 +207,7 @@ export async function eraseCustomer(sql: Sql, actor: Actor, customerId: number, 
   for (const ch of ['whatsapp', 'sms', 'email', 'analytics', 'taste_profile'] as const) await recordConsent(sql, actor, customerId, ch, false, 'erasure');
   await sql`UPDATE customers SET name = NULL, phone_e164 = NULL, email = NULL, city = NULL, birthday_md = NULL, taste_profile = NULL, taste_consent = false,
     password_hash = NULL, status = 'erased', updated_at = now() WHERE id = ${customerId}`;
+  await sql`UPDATE sessions SET revoked_at = ${clock.now()} WHERE customer_id = ${customerId} AND revoked_at IS NULL`;
   await sql`UPDATE data_requests SET status = 'done', handled_by = ${actor.userId ?? null}, closed_at = now() WHERE customer_id = ${customerId} AND type = 'deletion' AND status = 'open'`;
   await audit(sql, actor, 'customer.erase', 'customer', customerId, { reason });
   return { erased: true, duplicate: false };
