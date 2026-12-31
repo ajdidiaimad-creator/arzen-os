@@ -1,5 +1,6 @@
 /** E2E (ADR-146): the price of a perfume is changed in the till's basket, charged, printed, and the shelf keeps the catalogue price. */
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { signIn } from './helpers';
 
 const shot = (page: Page, name: string) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }) : null);
@@ -41,6 +42,15 @@ test('owner changes the price of one perfume in the sale', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('.ps-paybtn').click();
   await expect(page.locator('.rcpt')).toContainText('1 × 123,00');
+  // ADR-148: the same receipt as a one-page PDF, named after the sale
+  const number = (await page.locator('.rcpt-meta b').first().innerText()).trim();
+  await shot(page, 'receipt');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'فاتورة PDF' }).click()]);
+  expect(file.suggestedFilename()).toBe(`ARZEN-${number}.pdf`);
+  const pdf = readFileSync(await file.path());
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(pdf.length).toBeGreaterThan(50_000);
+  if (process.env.SHOTS) await file.saveAs(`${process.env.SHOTS}/receipt.pdf`);
   await page.getByRole('button', { name: 'بيع جديد' }).click();
   await expect(items.first().locator('.p')).toHaveText(shelf);
   // leave the register free for the next test

@@ -33,3 +33,5 @@ body:has([data-tone=emerald]){background:#f6faf6}body:has([data-tone=navy]){back
 .tone-pick i{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px rgba(120,100,60,.35)}.tone-pick button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--ic-line),0 0 0 4px var(--ic-soft)}
 .rw-who .rw-menu,.rw-tone .rw-menu{inset-inline-start:auto;inset-inline-end:0}@media(min-width:901px){.rw-tone .rw-menu{min-width:200px}}
 
+/* ADR-148: «بيع جديد» after a sale had the page's own colour, so it could not be seen */
+[data-tone] .pos-center .pos-done-btns .btn.btn-gold{background:linear-gradient(180deg,#DDC69C,#C3A16A);border-color:#C3A16A;color:#1B1815}

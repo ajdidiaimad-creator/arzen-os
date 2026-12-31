@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, newKey } from '../api';
 import { LuxIcon } from '../admin/LuxIcons';
+import { giveFile, receiptPdf } from '../../lib/receipt-pdf';
 
 type Sku = { skuId: number; code: string; barcode: string | null; kind?: string; name: string; nameAr: string | null; brand: string | null; brandSlug?: string | null; image?: string | null; sizeMl: number | null; priceMinor: number; available: number; exact: boolean };
 type Brand = { slug: string; nameAr: string; nameLatin: string; logo: string | null };
@@ -171,6 +172,13 @@ function Till({ call, shift, me, brands, decants }: any) {
     } catch (e: any) { setErr(e.message); }
     setBusy(false);
   }
+  async function savePdf() {
+    const card = document.querySelector<HTMLElement>('.rcpt');
+    if (!card || !receipt) return;
+    setBusy(true); setErr(null);
+    try { await giveFile(await receiptPdf(card, receipt.number)); } catch { setErr('ما قدرناش نخرجو PDF. عاود جرب، ولا استعمل «طباعة الفاتورة».'); }
+    setBusy(false);
+  }
   function reset() {
     setLines([]); setPhone(''); setCust(undefined); setNewCust({ name: '', privacy: false, whatsapp: false, sms: false, email: false }); setCodes({ coupon: '', referral: '', partner: '' });
     setPoints(''); setCredit(''); setManual({ bps: '', amount: '', reason: '', approverEmail: '', approverPin: '' }); setGift(null); setQuote(null); setEditing(null);
@@ -204,7 +212,8 @@ function Till({ call, shift, me, brands, decants }: any) {
           {receipt.change > 0 && <div className="pos-change">الباقي للزبون <b>{mad(receipt.change)}</b></div>}
         </div>
         <Receipt r={receipt.data} />
-        <div className="row pos-done-btns"><button className="btn btn-outline" onClick={() => window.print()}>طباعة الفاتورة</button><button className="btn btn-gold" onClick={reset} autoFocus>بيع جديد</button></div>
+        {err && <div className="alert alert-error" role="alert">{err}</div>}
+        <div className="row pos-done-btns"><button className="btn btn-outline" disabled={busy} onClick={savePdf}>فاتورة PDF</button><button className="btn btn-outline" onClick={() => window.print()}>طباعة الفاتورة</button><button className="btn btn-gold" onClick={reset} autoFocus>بيع جديد</button></div>
       </div>
     </div>
   );

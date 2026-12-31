@@ -899,3 +899,9 @@ Owner: «نقطة البيع خلي فيها التحكم فسعر كل عطر»
 
 ## ADR-147 — One switch for all decants
 Owner: «خلي التقسيمات معطلة حاليا ما تظهر لا في المحل ولا الموقع». «الكتالوج» ← «التقسيمات» has one button that takes every decant out of the website and the till and back (`catalog.setDecantsShown`; `scripts/decants-shown.ts on|off` from the server). It uses the SKUs' web and till flags, which the cart, the prices, the till and every store page already follow; prices, sizes and stock rules are kept. The decants taken out are remembered in config `decants.hidden`, so one the owner had hidden by hand stays hidden afterwards. Decants in open carts are removed, because a cart with a product that is no longer sold cannot be opened. The stamp-card and tombola gifts are not sales and are not changed by the switch.
+
+## ADR-148 — The till receipt as a PDF
+Owner, with a picture of the receipt on the till: «اريد الفاتورة تطلع pdf نفس شكل».
+- «فاتورة PDF» on the page after a sale gives one page of exactly the receipt's size: same card, logo, fonts, colours and torn edge. On a phone it opens the share sheet (save, WhatsApp, print); on a computer it downloads `ARZEN-<number>.pdf`.
+- The browser paints it from the receipt on the page (`lib/receipt-pdf.ts`), so there is one design to maintain. No new dependency, no server work, and the receipt goes nowhere. The page is a picture: its text cannot be selected.
+- «طباعة الفاتورة» is unchanged and stays the way to print on the 80 mm roll.
