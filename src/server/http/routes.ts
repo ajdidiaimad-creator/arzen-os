@@ -61,7 +61,8 @@ export interface Ctx {
   cookie: (name: string) => string | null;
 }
 export type Who = 'public' | 'customer' | 'staff' | 'staff_pending';
-export interface Route { who: Who; schema?: z.ZodTypeAny; run: (c: Ctx, b: any) => Promise<unknown>; csrfExempt?: boolean }
+export interface Route { who: Who; schema?: z.ZodTypeAny; run: (c: Ctx, b: any) => Promise<unknown>; csrfExempt?: boolean;
+  /** requests allowed from one address: [how many, in how many seconds]; the general limit of the API applies as well */ limit?: [number, number] }
 
 const id = z.coerce.number().int().positive();
 const minor = z.coerce.number().int().min(0);
@@ -89,19 +90,19 @@ export const ROUTES: Record<string, Route> = {
   // ======================= storefront (public / customer) =======================
   'POST lang': { who: 'public', schema: z.object({ lang: z.enum(['ar', 'fr', 'en']) }), run: async (c, b) => { c.setCookie('arzen_lang', b.lang, { maxAge: COOKIE_DAYS(365), httpOnly: false }); return { lang: b.lang }; } },
   'GET catalog/search': { who: 'public', schema: z.object({ q: z.string().max(80) }), run: (c, b) => catalog.search(c.sql, b.q, { limit: 12 }) },
-  'GET catalog/products': { who: 'public', schema: z.object({ brand: z.string().optional(), mood: z.string().optional(), q: z.string().max(80).optional(), sort: z.enum(['price_asc', 'price_desc', 'new', 'best']).optional(), page: z.coerce.number().optional(), inStock: z.coerce.boolean().optional() }),
+  'GET catalog/products': { who: 'public', schema: z.object({ brand: z.string().max(80).optional(), mood: z.string().max(40).optional(), q: z.string().max(80).optional(), sort: z.enum(['price_asc', 'price_desc', 'new', 'best']).optional(), page: z.coerce.number().int().min(1).max(1000).optional(), inStock: z.coerce.boolean().optional() }),
     run: (c, b) => catalog.listProducts(c.sql, b) },
   'GET builder/options': { who: 'public', schema: z.object({ format: z.enum(builder.BUILDER_FORMATS).default('decant'), occasion: z.string().max(40).optional() }), run: (c, b) => builder.options(c.sql, b) },
   'POST builder/quote': { who: 'public', schema: z.object({ skuIds: z.array(id).min(2).max(4) }), run: (c, b) => builder.quote(c.sql, b.skuIds) },
   'GET flash/today': { who: 'public', schema: z.object({ lang: z.enum(['ar', 'fr', 'en']).default('ar') }), run: (c, b) => flash.publicToday(c.sql, b.lang) },
-  'POST flash/vote': { who: 'public', schema: z.object({ campaignId: id, choice: z.string().min(1).max(40) }), run: (c, b) => flash.vote(c.sql, b.campaignId, `ip:${c.ip}:${c.customer.customerId ?? ''}`, b.choice) },
+  'POST flash/vote': { limit: [20, 3600], who: 'public', schema: z.object({ campaignId: id, choice: z.string().min(1).max(40) }), run: (c, b) => flash.vote(c.sql, b.campaignId, `ip:${c.ip}:${c.customer.customerId ?? ''}`, b.choice) },
   'POST cart/line': { who: 'public', schema: z.object({ skuId: id, qty: z.coerce.number().int().min(0).max(50), flashCampaignId: id.nullish() }), run: async (c, b) => {
     const cart = await store.getOrCreateCart(c.sql, c.cart, shopper(c));
     if (cart.token !== c.cart) c.setCookie('arzen_cart', cart.token, { maxAge: COOKIE_DAYS(30) });
     await store.setLine(c.sql, cart.token, b);
     return store.viewCart(c.sql, cart.token, {});
   } },
-  'POST cart/codes': { who: 'public', schema: z.object({ couponCode: z.string().max(40).nullish(), referralCode: z.string().max(40).nullish(), partnerCode: z.string().max(40).nullish() }), run: async (c, b) => {
+  'POST cart/codes': { limit: [40, 600], who: 'public', schema: z.object({ couponCode: z.string().max(40).nullish(), referralCode: z.string().max(40).nullish(), partnerCode: z.string().max(40).nullish() }), run: async (c, b) => {
     const cart = await store.getOrCreateCart(c.sql, c.cart, shopper(c));
     if (cart.token !== c.cart) c.setCookie('arzen_cart', cart.token, { maxAge: COOKIE_DAYS(30) });
     await store.setCodes(c.sql, cart.token, b);
@@ -111,7 +112,7 @@ export const ROUTES: Record<string, Route> = {
     run: async (c, b) => (c.cart ? store.viewCart(c.sql, c.cart, { ...b, customerId: c.customer.kind === 'customer' ? c.customer.customerId : null }).catch(() => null) : null) },
   // the signed-in customer's rewards at checkout: points they can use and the stamp-card gift they can pick (ADR-045)
   'GET me/rewards': { who: 'public', run: async (c) => (c.customer.kind === 'customer' && c.customer.customerId ? loyalty.checkoutRewards(c.sql, c.customer.customerId, Number((await c.sql`SELECT id FROM branches WHERE kind = 'online' ORDER BY id LIMIT 1`)[0]?.id) || undefined) : null) },
-  'POST checkout': { who: 'public', schema: z.object({
+  'POST checkout': { limit: [30, 600], who: 'public', schema: z.object({
     branchId: id, contact: z.object({ name: z.string().min(2).max(80), phone, email: z.string().email().optional().or(z.literal('')) }),
     address: z.object({ city: z.string().min(2).max(60), district: z.string().max(80).optional(), line1: z.string().min(3).max(200), instructions: z.string().max(300).optional() }).nullish(),
     deliveryMethod: z.enum(['delivery', 'pickup']), paymentMethod: z.enum(['cod', 'store_pickup']), consent: z.object({ whatsapp: z.boolean().optional(), sms: z.boolean().optional(), email: z.boolean().optional() }).optional(),
@@ -135,8 +136,8 @@ export const ROUTES: Record<string, Route> = {
     } },
   // ADR-135: the tracking token is the shopper's key to their own order
   'POST tombola/pick': { who: 'public', schema: z.object({ token: z.string().uuid(), box: z.coerce.number().int().min(0).max(2) }), run: (c, b) => tombola.pickBox(c.sql, b.token, b.box) },
-  'POST orders/answer': { who: 'public', schema: z.object({ token: z.string().uuid(), code: z.string().length(12), yes: z.boolean() }), run: (c, b) => customerAnswer(c.sql, b) },
-  'GET track': { who: 'public', schema: z.object({ token: z.string().max(80).optional(), number: z.string().max(40).optional(), phone: phone.optional() }), run: (c, b) => orders.trackOrder(c.sql, b) },
+  'POST orders/answer': { limit: [40, 600], who: 'public', schema: z.object({ token: z.string().uuid(), code: z.string().length(12), yes: z.boolean() }), run: (c, b) => customerAnswer(c.sql, b) },
+  'GET track': { limit: [40, 600], who: 'public', schema: z.object({ token: z.string().max(80).optional(), number: z.string().max(40).optional(), phone: phone.optional() }), run: (c, b) => orders.trackOrder(c.sql, b) },
   'POST auth/otp/start': { who: 'public', schema: z.object({ phone }), run: (c, b) => auth.customerOtpStart(c.sql, b.phone, c.ip) },
   'POST auth/otp/verify': { who: 'public', schema: z.object({ phone, code: z.string().min(4).max(8) }), run: async (c, b) => {
     const s = await auth.customerOtpVerify(c.sql, b.phone, b.code, c.ip, c.ua);
@@ -144,12 +145,12 @@ export const ROUTES: Record<string, Route> = {
     return { ok: true };
   } },
   'POST auth/customer/logout': { who: 'customer', run: async (c) => { if (c.customerToken) await auth.logout(c.sql, c.customerToken); c.clearCookie('arzen_customer'); return { ok: true }; } },
-  'POST reviews': { who: 'customer', schema: z.object({ orderLineId: id, rating: z.coerce.number().int().min(1).max(5), body: z.string().max(1000).optional() }), run: (c, b) => store.submitReview(c.sql, c.customer, b) },
+  'POST reviews': { limit: [30, 3600], who: 'customer', schema: z.object({ orderLineId: id, rating: z.coerce.number().int().min(1).max(5), body: z.string().max(1000).optional() }), run: (c, b) => store.submitReview(c.sql, c.customer, b) },
   'POST favorites/toggle': { who: 'customer', schema: z.object({ productId: id }), run: (c, b) => store.toggleFavorite(c.sql, c.customer, b.productId) },
-  'POST stock-alert': { who: 'customer', schema: z.object({ skuId: id, channel }), run: (c, b) => store.subscribeStockAlert(c.sql, c.customer, b.skuId, b.channel) },
+  'POST stock-alert': { limit: [60, 3600], who: 'customer', schema: z.object({ skuId: id, channel }), run: (c, b) => store.subscribeStockAlert(c.sql, c.customer, b.skuId, b.channel) },
   'POST consents': { who: 'customer', schema: z.object({ channel: z.enum(['whatsapp', 'sms', 'email', 'analytics', 'taste_profile']), granted: z.boolean() }), run: (c, b) => customers.recordConsent(c.sql, c.customer, c.customer.customerId!, b.channel, b.granted, 'account_settings') },
   'POST flash/subscribe': { who: 'customer', run: async (c) => { await c.sql`INSERT INTO flash_subscriptions (customer_id) VALUES (${c.customer.customerId!}) ON CONFLICT DO NOTHING`; return { subscribed: true }; } },
-  'POST discovery/feedback': { who: 'customer', schema: z.object({ orderLineId: id, verdict: z.enum(['love', 'ok', 'not_for_me']), note: z.string().max(500).optional() }), run: (c, b) => discovery.submitFeedback(c.sql, c.customer, b) },
+  'POST discovery/feedback': { limit: [30, 3600], who: 'customer', schema: z.object({ orderLineId: id, verdict: z.enum(['love', 'ok', 'not_for_me']), note: z.string().max(500).optional() }), run: (c, b) => discovery.submitFeedback(c.sql, c.customer, b) },
   'GET discovery': { who: 'public', run: (c) => discovery.builder(c.sql) },
   'POST cart/discovery': { who: 'public', schema: z.object({ componentSkuIds: z.array(id).min(1).max(12).nullable(), branchId: id }), run: async (c, b) => {
     const cart = await store.getOrCreateCart(c.sql, c.cart, shopper(c));
@@ -170,7 +171,7 @@ export const ROUTES: Record<string, Route> = {
     const ids = (cart?.items ?? []).map((i: any) => i.productId).filter(Boolean) as number[];
     return ids.length ? scent.completeTheSet(c.sql, ids) : [];
   } },
-  'POST twin/find': { who: 'public', schema: z.object({ q: z.string().max(80).optional(), referenceId: id.optional(), notes: z.array(z.string().max(40)).max(8).optional() }), run: async (c, b) => {
+  'POST twin/find': { limit: [120, 600], who: 'public', schema: z.object({ q: z.string().max(80).optional(), referenceId: id.optional(), notes: z.array(z.string().max(40)).max(8).optional() }), run: async (c, b) => {
     if (b.notes?.length) return { reference: null, items: await scent.twinsByNotes(c.sql, b.notes) };
     let refId = b.referenceId ?? null;
     if (!refId && b.q) refId = (await scent.suggest(c.sql, b.q, 1))[0]?.id ?? null;
@@ -178,21 +179,21 @@ export const ROUTES: Record<string, Route> = {
     return refId ? await scent.twinsFor(c.sql, refId) : { reference: null, items: [] };
   } },
   'POST match/compare': { who: 'public', schema: z.object({ productIds: z.array(id).min(2).max(4) }), run: (c, b) => match.compare(c.sql, b.productIds) },
-  'POST match/taste': { who: 'customer', schema: z.object({ answers: z.record(z.string(), z.any()), consent: z.boolean() }), run: (c, b) => match.saveTaste(c.sql, c.customer, b.answers as any, b.consent) },
+  'POST match/taste': { who: 'customer', schema: z.object({ answers: z.record(z.string().max(40), z.any()).refine((a) => JSON.stringify(a).length <= 4000), consent: z.boolean() }), run: (c, b) => match.saveTaste(c.sql, c.customer, b.answers as any, b.consent) },
   'POST match/forget': { who: 'customer', run: (c) => match.forgetTaste(c.sql, c.customer) },
   'POST match/gift': { who: 'public', schema: z.object({ budgetMinor: minor, recipient: z.enum(['men', 'women', 'any']), occasion: z.string().max(40).nullish() }), run: (c, b) => match.giftIdeas(c.sql, b) },
   'POST events': { who: 'public', schema: z.object({ eventId: z.string().uuid(), sessionKey: z.string().min(8).max(64), type: z.enum(analytics.EVENT_TYPES), productId: id.nullish(), skuId: id.nullish(),
-    utm: z.record(z.string(), z.string()).optional(), attributionCode: z.string().max(40).nullish(), abVariant: z.string().max(20).nullish() }),
+    utm: z.record(z.string().max(40), z.string().max(200)).refine((u) => Object.keys(u).length <= 10).optional(), attributionCode: z.string().max(40).nullish(), abVariant: z.string().max(20).nullish() }),
     run: (c, b) => analytics.record(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
   'POST vitals': { who: 'public', schema: z.object({ path: z.string().max(200), metric: z.enum(['LCP', 'INP', 'CLS', 'TTFB', 'FCP']), value: z.number(), device: z.string().max(20).optional() }),
     run: (c, b) => analytics.vital(c.sql, analytics.parseConsent(c.cookie('arzen_consent')), b) },
   'POST assistant/chat': { who: 'public', schema: z.object({ message: z.string().min(1).max(600), history: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(2000), products: z.array(z.string().max(160)).max(8).optional() })).max(20).default([]), lang: z.enum(['ar', 'fr', 'en']).default('ar') }),
-    run: (c, b) => shop.chat(c.sql, { ...b, sessionKey: c.cookie('arzen_sid') ?? c.ip }) },
-  'POST assistant/handover': { who: 'public', schema: z.object({ phone: z.string().min(9).max(20), name: z.string().max(80).optional(), reason: z.string().max(200).optional(), transcript: z.array(z.object({ role: z.string().max(12), text: z.string().max(2000) })).max(30) }),
-    run: (c, b) => shop.handover(c.sql, { ...b, sessionKey: c.cookie('arzen_sid') ?? c.ip }) },
-  'POST partners/apply': { who: 'public', schema: z.object({ name: z.string().min(2).max(120), type: z.string().max(30), city: z.string().max(60).optional(), phone, email: z.string().email().optional(), message: z.string().max(1000).optional() }),
+    run: (c, b) => shop.chat(c.sql, { ...b, ip: c.ip }) },
+  'POST assistant/handover': { limit: [8, 3600], who: 'public', schema: z.object({ phone: z.string().min(9).max(20), name: z.string().max(80).optional(), reason: z.string().max(200).optional(), transcript: z.array(z.object({ role: z.string().max(12), text: z.string().max(2000) })).max(30) }),
+    run: (c, b) => shop.handover(c.sql, b) },
+  'POST partners/apply': { limit: [8, 3600], who: 'public', schema: z.object({ name: z.string().min(2).max(120), type: z.string().max(30), city: z.string().max(60).optional(), phone, email: z.string().email().optional(), message: z.string().max(1000).optional() }),
     run: (c, b) => partners.apply(c.sql, b) },
-  'POST unsubscribe': { who: 'public', schema: z.object({ token: z.string().min(10).max(80) }), run: async (c, b) => {
+  'POST unsubscribe': { limit: [30, 3600], who: 'public', schema: z.object({ token: z.string().min(10).max(80) }), run: async (c, b) => {
     const t = messaging.readUnsubscribeToken(b.token);
     if (!t) throw invalid('bad_token', 'رابط غير صالح');
     await messaging.unsubscribe(c.sql, t.customerId, t.channel);
@@ -213,7 +214,7 @@ export const ROUTES: Record<string, Route> = {
     c.setCookie('arzen_session', s.token, { maxAge: 12 * 3600 });
     return { ok: true };
   } },
-  'POST auth/password': { who: 'staff', schema: z.object({ current: z.string(), next: z.string().min(12).max(200) }), run: (c, b) => auth.changePassword(c.sql, c.staff, b.current, b.next) },
+  'POST auth/password': { who: 'staff', schema: z.object({ current: z.string().max(200), next: z.string().min(12).max(200) }), run: (c, b) => auth.changePassword(c.sql, c.staff, b.current, b.next) },
 
   // ======================= orders & fulfilment =======================
   'GET admin/orders': { who: 'staff', schema: z.object({ status: z.string().optional(), channel: z.string().optional(), q: z.string().max(60).optional() }), run: (c, b) => orders.listOrders(c.sql, c.staff, { ...b, limit: 100 }) },
@@ -239,10 +240,10 @@ export const ROUTES: Record<string, Route> = {
   // ======================= catalog =======================
   'POST admin/scent/reference': { who: 'staff', schema: z.object({ id: id.optional(), name: z.string().min(1).max(120), house: z.string().min(1).max(120), aliases: z.array(z.string().max(80)).max(20).optional(),
     gender: z.enum(['men', 'women', 'unisex']).nullish(), top: z.string().max(400).optional(), heart: z.string().max(400).optional(), base: z.string().max(400).optional(), key: z.string().max(400).optional(),
-    sourceUrl: z.string().url().max(400), active: z.boolean().optional() }), run: (c, b) => scent.upsertReference(c.sql, c.staff, b).then((id) => ({ id })) },
+    sourceUrl: z.string().url().max(400).regex(/^https?:\/\//i), active: z.boolean().optional() }), run: (c, b) => scent.upsertReference(c.sql, c.staff, b).then((id) => ({ id })) },
   'POST admin/scent/picks': { who: 'staff', schema: z.object({ referenceId: id, productIds: z.array(id).max(6) }), run: (c, b) => scent.setPicks(c.sql, c.staff, b.referenceId, b.productIds).then(() => ({ ok: true })) },
   'POST admin/products/scent': { who: 'staff', schema: z.object({ productId: id, top: z.string().max(400).optional(), heart: z.string().max(400).optional(), base: z.string().max(400).optional(), key: z.string().max(400).optional(),
-    source: z.enum(['official', 'supplier', 'arzen_opinion']), sourceUrl: z.string().url().max(400).optional().or(z.literal('').transform(() => undefined)), longevityH: z.coerce.number().int().min(1).max(72).nullish(),
+    source: z.enum(['official', 'supplier', 'arzen_opinion']), sourceUrl: z.string().url().max(400).regex(/^https?:\/\//i).optional().or(z.literal('').transform(() => undefined)), longevityH: z.coerce.number().int().min(1).max(72).nullish(),
     sillage: z.coerce.number().int().min(1).max(4).nullish(), perfKind: z.enum(['official', 'opinion']).optional(), quote: z.string().max(400).optional(), seasons: z.array(z.enum(['spring', 'summer', 'autumn', 'winter'])).optional(),
     wear: z.array(z.enum(['day', 'evening'])).optional() }), run: (c, b) => scent.saveProductScent(c.sql, c.staff, b.productId, b).then(() => ({ ok: true })) },
   'GET admin/skus': { who: 'staff', schema: z.object({ q: z.string().max(60).optional() }), run: (c, b) => catalog.adminSkuList(c.sql, c.staff, b.q) },
@@ -284,7 +285,7 @@ export const ROUTES: Record<string, Route> = {
 
   // ======================= Flash =======================
   'POST admin/flash/preview': { who: 'staff', schema: z.object({ skuId: id, branchId: id, flashPriceMinor: minor, referencePriceMinor: minor, quota: z.coerce.number().int().positive(), startsAt: z.coerce.date(), endsAt: z.coerce.date() }),
-    run: (c, b) => flash.preview(c.sql, { ...b, titleAr: '-', titleFr: '-', referencePriceSource: 'catalog' }) },
+    run: (c, b) => { requirePermRoute(c, 'flash.manage'); return flash.preview(c.sql, { ...b, titleAr: '-', titleFr: '-', referencePriceSource: 'catalog' }); } },
   'POST admin/flash/create': { who: 'staff', schema: z.object({ skuId: id, branchId: id, titleAr: z.string().min(2).max(120), titleFr: z.string().min(2).max(120), referencePriceMinor: minor, referencePriceSource: z.string().min(2).max(120), flashPriceMinor: minor,
     quota: z.coerce.number().int().positive(), startsAt: z.coerce.date(), endsAt: z.coerce.date(), perCustomerLimit: z.coerce.number().int().positive().optional(), teaserHintAr: z.string().max(200).optional(), teaserHintFr: z.string().max(200).optional() }),
     run: (c, b) => flash.createDraft(c.sql, c.staff, b) },
@@ -311,13 +312,13 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/posts/submit': { who: 'staff', schema: z.object({ id }), run: (c, b) => social.submitForReview(c.sql, c.staff, b.id) },
   'POST admin/posts/approve': { who: 'staff', schema: z.object({ id }), run: (c, b) => social.approvePost(c.sql, c.staff, b.id) },
   'POST admin/posts/publish': { who: 'staff', schema: z.object({ id }), run: (c, b) => social.publish(c.sql, c.staff, b.id, c.baseUrl) },
-  'POST admin/posts/manual': { who: 'staff', schema: z.object({ id, url: z.string().url() }), run: (c, b) => social.recordManualPublish(c.sql, c.staff, b.id, b.url) },
+  'POST admin/posts/manual': { who: 'staff', schema: z.object({ id, url: z.string().url().max(400).regex(/^https?:\/\//i) }), run: (c, b) => social.recordManualPublish(c.sql, c.staff, b.id, b.url) },
   'POST admin/ads': { who: 'staff', schema: z.object({ name: z.string().min(2), budgetMinor: minor, dailyCapMinor: minor.optional(), startsAt: z.coerce.date(), endsAt: z.coerce.date(), notes: z.string().max(500).optional() }), run: (c, b) => social.createAdCampaign(c.sql, c.staff, b) },
   'POST admin/ads/approve': { who: 'staff', schema: z.object({ id, confirmBudgetMinor: minor }), run: (c, b) => social.approveAdCampaign(c.sql, c.staff, b.id, b.confirmBudgetMinor) },
   'POST admin/ads/spend-import': { who: 'staff', schema: z.object({ platform: z.string(), csv: z.string().min(10) }), run: (c, b) => social.importAdSpend(c.sql, c.staff, b.platform, b.csv) },
 
   // ======================= AI =======================
-  'POST admin/ai/ask': { who: 'staff', schema: z.object({ question: z.string().min(1).max(4000), conversationId: id.nullish(), surface: z.enum(['owner', 'marketing', 'operations']).optional() }), run: (c, b) => ai.ask(c.sql, c.staff, b) },
+  'POST admin/ai/ask': { limit: [120, 3600], who: 'staff', schema: z.object({ question: z.string().min(1).max(4000), conversationId: id.nullish(), surface: z.enum(['owner', 'marketing', 'operations']).optional() }), run: (c, b) => ai.ask(c.sql, c.staff, b) },
   'POST admin/ai/decide': { who: 'staff', schema: z.object({ id, approve: z.boolean() }), run: (c, b) => ai.decideAction(c.sql, c.staff, b.id, b.approve) },
   'POST admin/ai/rate': { who: 'staff', schema: z.object({ conversationId: id, rating: z.union([z.literal(1), z.literal(-1)]) }), run: (c, b) => ai.rate(c.sql, c.staff, b.conversationId, b.rating) },
   'GET admin/ai/briefing': { who: 'staff', run: (c) => ai.briefing(c.sql, c.staff) },
@@ -340,7 +341,7 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/config/discard': { who: 'staff', schema: z.object({ key: z.string().refine((k) => k in CONFIG_DEFAULTS, 'unknown key') }), run: (c, b) => discardConfigDraft(c.sql, c.staff, b.key) },
   'POST admin/config/publish': { who: 'staff', schema: z.object({ key: z.string(), reason: z.string().min(2).max(200) }), run: (c, b) => publishConfig(c.sql, c.staff, b.key, b.reason) },
   'POST admin/config/rollback': { who: 'staff', schema: z.object({ key: z.string(), version: z.coerce.number().int().positive(), reason: z.string().min(2) }), run: (c, b) => rollbackConfig(c.sql, c.staff, b.key, b.version, b.reason) },
-  'GET admin/config': { who: 'staff', schema: z.object({ key: z.string() }), run: async (c, b) => { if (!(b.key in CONFIG_DEFAULTS)) throw invalid('unknown_key', 'إعداد غير معروف'); return getConfig(c.sql, b.key); } },
+  'GET admin/config': { who: 'staff', schema: z.object({ key: z.string() }), run: async (c, b) => { if (!(b.key in CONFIG_DEFAULTS)) throw invalid('unknown_key', 'إعداد غير معروف'); requirePermRoute(c, 'settings.manage'); return getConfig(c.sql, b.key); } },
   'POST admin/integrations/set': { who: 'staff', schema: z.object({ provider: z.string(), secret: z.record(z.string(), z.string()), meta: z.record(z.string(), z.any()).optional() }), run: (c, b) => integrations.setCredentials(c.sql, c.staff, b.provider, b.secret, b.meta) },
   'POST admin/integrations/test': { who: 'staff', schema: z.object({ provider: z.string() }), run: (c, b) => integrations.testConnection(c.sql, c.staff, b.provider) },
   'POST admin/integrations/disconnect': { who: 'staff', schema: z.object({ provider: z.string() }), run: (c, b) => integrations.disconnect(c.sql, c.staff, b.provider) },
@@ -355,7 +356,7 @@ export const ROUTES: Record<string, Route> = {
     run: (c, b) => shipping.recordCodSettlement(c.sql, c.staff, { carrier: b.carrier, reference: b.reference, receivedAt: b.receivedAt, receivedMinor: b.receivedMinor, lines: b.lines }) },
 
   // ======================= staff & partners =======================
-  'POST admin/staff': { who: 'staff', schema: z.object({ email: z.string().email(), name: z.string().min(2), password: z.string().min(12), roles: z.array(z.object({ role: z.string(), branchId: id.nullish() })).optional(),
+  'POST admin/staff': { who: 'staff', schema: z.object({ email: z.string().email(), name: z.string().min(2), password: z.string().min(12).max(200), roles: z.array(z.object({ role: z.string(), branchId: id.nullish() })).optional(),
       role: z.string().optional(), branchId: id.nullish(), pin: z.string().regex(/^\d{4,8}$/).optional(), partnerId: id.nullish(), discountLimitBps: z.coerce.number().int().min(0).max(5000).optional() })
       .transform((b) => ({ ...b, roles: b.roles?.length ? b.roles : b.role ? [{ role: b.role, branchId: b.branchId ?? null }] : [] })).refine((b) => b.roles.length > 0, 'اختر دورًا واحدًا على الأقل'),
     run: (c, b) => { if (b.roles.some((r: { role: string }) => r.role === 'partner') && !b.partnerId) throw invalid('partner_required', 'حساب الشريك يتطلب رقم الشريك'); return auth.createStaffUser(c.sql, c.staff, b as any); } },
@@ -405,7 +406,7 @@ export const ROUTES: Record<string, Route> = {
     run: (c, b) => gift.publishGift(c.sql, c.staff, { section: b.section, on: b.on, rewards: b.rewards && rewardsForm(b.rewards) }) },
   'POST admin/tombola/save': { who: 'staff', schema: z.object({ on: z.boolean(), first: z.boolean(), minMinor: minor.min(100), giftSkuIds: z.array(id).max(3) }), run: (c, b) => tombola.saveTombola(c.sql, c.staff, b) },
   'POST admin/loyalty/adjust': { who: 'staff', schema: z.object({ customerId: id, points: z.coerce.number().int(), reason: z.string().min(3).max(300) }), run: (c, b) => loyalty.manualAdjust(c.sql, c.staff, b.customerId, b.points, b.reason) },
-  'POST data-request': { who: 'customer', schema: z.object({ type: z.enum(['access', 'correction', 'deletion', 'export']), details: z.string().max(1000).optional() }), run: (c, b) => customers.requestData(c.sql, c.customer, b.type, b.details) },
+  'POST data-request': { limit: [10, 3600], who: 'customer', schema: z.object({ type: z.enum(['access', 'correction', 'deletion', 'export']), details: z.string().max(1000).optional() }), run: (c, b) => customers.requestData(c.sql, c.customer, b.type, b.details) },
   'POST admin/customers/export': { who: 'staff', schema: z.object({ customerId: id }), run: (c, b) => customers.exportData(c.sql, c.staff, b.customerId) },
   'POST admin/customers/erase': { who: 'staff', schema: z.object({ customerId: id, reason: z.string().min(3).max(300) }), run: (c, b) => customers.eraseCustomer(c.sql, c.staff, b.customerId, b.reason) },
   'POST admin/customers/merge': { who: 'staff', schema: z.object({ sourceId: id, targetId: id, verifiedBy: z.enum(['otp', 'documented_call']) }), run: (c, b) => customers.mergeCustomers(c.sql, c.staff, b.sourceId, b.targetId, b.verifiedBy) },
@@ -470,13 +471,13 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/contests/import': { who: 'staff', schema: z.object({ id, csv: z.string().min(3).max(2_000_000) }), run: (c, b) => contests.importEntries(c.sql, c.staff, b.id, b.csv) },
   'POST admin/contests/ineligible': { who: 'staff', schema: z.object({ entryId: id, reason: z.string().min(3) }), run: (c, b) => contests.markIneligible(c.sql, c.staff, b.entryId, b.reason) },
   'POST admin/contests/draw': { who: 'staff', schema: z.object({ id }), run: (c, b) => contests.draw(c.sql, c.staff, b.id) },
-  'POST admin/contests/verify': { who: 'staff', schema: z.object({ id }), run: (c, b) => contests.verifyDraw(c.sql, b.id) },
+  'POST admin/contests/verify': { who: 'staff', schema: z.object({ id }), run: (c, b) => { requirePermRoute(c, 'marketing.view'); return contests.verifyDraw(c.sql, b.id); } },
   'POST admin/contests/approve': { who: 'staff', schema: z.object({ id }), run: (c, b) => contests.approveDraw(c.sql, c.staff, b.id) },
   'POST admin/contests/fulfil': { who: 'staff', schema: z.object({ id }), run: (c, b) => contests.fulfilPrizes(c.sql, c.staff, b.id) },
   'POST admin/inbox': { who: 'staff', schema: z.object({ platform: z.string().min(2).max(30), externalId: z.string().min(1).max(120), kind: z.enum(['comment', 'dm', 'mention']), authorHandle: z.string().max(80).optional(), body: z.string().min(1).max(4000) }), run: (c, b) => contests.addInboxItem(c.sql, c.staff, b) },
   'POST admin/inbox/handle': { who: 'staff', schema: z.object({ id, classification: z.enum(['question', 'complaint', 'lead', 'spam', 'other']).optional(), status: z.enum(['replied', 'ignored']).optional(), escalate: z.boolean().optional() }), run: (c, b) => contests.handleInbox(c.sql, c.staff, b.id, b) },
   'POST admin/links': { who: 'staff', schema: z.object({ targetPath: z.string().min(1).max(300), source: z.string().min(2).max(60), medium: z.string().min(2).max(60), campaign: z.string().min(2).max(60), partnerId: id.nullish(), postId: id.nullish() }), run: (c, b) => contests.createLink(c.sql, c.staff, b) },
-  'POST admin/social/account': { who: 'staff', schema: z.object({ platform: z.enum(['instagram', 'tiktok', 'facebook', 'youtube', 'snapchat']), handle: z.string().min(2).max(80), url: z.string().url().optional() }), run: async (c, b) => {
+  'POST admin/social/account': { who: 'staff', schema: z.object({ platform: z.enum(['instagram', 'tiktok', 'facebook', 'youtube', 'snapchat']), handle: z.string().min(2).max(80), url: z.string().url().max(400).regex(/^https?:\/\//i).optional() }), run: async (c, b) => {
     requirePermRoute(c, 'marketing.manage');
     const [r] = await c.sql`INSERT INTO social_accounts (platform, handle, url) VALUES (${b.platform}, ${b.handle.replace(/^@/, '')}, ${b.url ?? null}) ON CONFLICT (platform, handle) DO UPDATE SET url = EXCLUDED.url RETURNING id`;
     return { id: Number(r.id) };

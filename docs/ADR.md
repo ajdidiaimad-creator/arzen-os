@@ -868,3 +868,22 @@ Owner chose four ideas: the confirmation link, a WhatsApp button after checkout,
 Owner: «اول ما تفتح الموقع بتطلع رسالة شيلها».
 - The question about measuring visits is gone in the three languages. Nobody is counted as having accepted: without the `arzen_consent` cookie nothing is recorded, as before (`analytics.parseConsent`).
 - Visitors who accepted earlier are still measured until their cookie ends (180 days). So the visit funnel and the speed figures in the reports dry up. Orders, sales and stock do not depend on them.
+
+## ADR-145 — The owner's 18-point security check
+The owner asked (31 December 2026) for 18 points to be checked in order and repaired. What changed and why:
+- **Who may do what.** A role is given only by an owner, or by someone who holds all of its permissions in every branch; only an owner
+  touches an owner's account. The settings, the flash preview (it shows cost) and the draw check now ask for their permission like every
+  other management request. A wholesale price answer no longer carries the store's purchase cost.
+- **Which store this is** (`core/env.ts`). An address without `APP_ENV`, or with a mistyped one, counts as the live store. Before, it
+  counted as a trial and showed the sign-in code on the page.
+- **Tries.** Counted by address and by account, never by a cookie the visitor can delete: the assistant (with a daily ceiling on paid
+  answers), sign-in codes, order tracking, the manager's PIN at the till, two-step codes (each works once), forms.
+- **Requests** (`http/guard.ts`). Another site, or a page with no address, is refused; bodies are cut at 64 KB for visitors and 9 MB for
+  the back office. Uploads skip the proxy: Next cut them at 10 MB there, so a longer video arrived broken.
+- **Content-Security-Policy** (`lib/csp.ts`). Scripts need the nonce of the request. Style attributes stay allowed. The store may be framed
+  by itself only, because the store editor shows it; the back office, the till and the partner area by nobody.
+- **Database** (`deploy/oracle/app-role.sql`). The site signs in with `arzen_app`, which reads and writes rows and cannot change tables or
+  switch off the triggers that protect the audit trail and the journal. The owner of the tables is used only while updating, from a file
+  only root can read. After a restore, run `arzen-update` once: it gives the account its rights again. CI runs the tests as this account.
+- **Kept on purpose.** Our own session layer over argon2 and otpauth (replacing it would sign everyone out and change every page); two-step
+  sign-in stays optional (ADR-049).

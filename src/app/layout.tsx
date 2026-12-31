@@ -1,6 +1,7 @@
 import { verificationCode } from '@/lib/seo';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { Tajawal, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Aref_Ruqaa, Alexandria } from 'next/font/google';
 import { getSql } from '@/server/core/db';
 import { getTheme } from '@/server/cms/service';
@@ -41,14 +42,15 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const theme = await getTheme(getSql());
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html lang={lang} dir={dir(lang)} data-scroll-behavior="smooth" suppressHydrationWarning className={`${tajawal.variable} ${cormorant.variable} ${plex.variable} ${ruqaa.variable} ${lux.variable}`}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
         {/* Palette preview for the owner: ?pal=sable|noir-or|nuit|rose (remembered on this device), ?pal=off to reset. Allow-listed values only. */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var ok=[];var q=new URLSearchParams(location.search).get('pal');if(q==='off'){localStorage.removeItem('arzen-pal')}else if(q&&ok.indexOf(q)>-1){localStorage.setItem('arzen-pal',q)}var v=localStorage.getItem('arzen-pal');if(v&&ok.indexOf(v)>-1&&location.pathname.indexOf('/admin')!==0)document.documentElement.classList.add('pal-'+v)}catch(e){}})();` }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `(function(){try{var ok=[];var q=new URLSearchParams(location.search).get('pal');if(q==='off'){localStorage.removeItem('arzen-pal')}else if(q&&ok.indexOf(q)>-1){localStorage.setItem('arzen-pal',q)}var v=localStorage.getItem('arzen-pal');if(v&&ok.indexOf(v)>-1&&location.pathname.indexOf('/admin')!==0)document.documentElement.classList.add('pal-'+v)}catch(e){}})();` }} />
       </head>
-      <body><LangProvider lang={lang}>{children}</LangProvider></body>
+      <body><LangProvider lang={lang} nonce={nonce}>{children}</LangProvider></body>
     </html>
   );
 }

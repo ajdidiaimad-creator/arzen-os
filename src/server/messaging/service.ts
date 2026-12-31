@@ -4,6 +4,7 @@
  * Flash reminder) that cancel themselves when the reason disappears (purchase, unsubscribe). Providers: WhatsApp Cloud API,
  * HTTP SMS, SMTP. A provider that is not connected marks messages `needs_provider` with a manual path (wa.me link / copy text).
  */
+import { isProduction } from '../core/env';
 import { withLang } from '../../lib/seo';
 import nodemailer from 'nodemailer';
 import { hmacSign } from '../core/crypto';
@@ -90,7 +91,7 @@ async function sendVia(sql: Sql, channel: Channel, to: string, body: string, t: 
   if (status !== 'connected' || !secret) return { ok: false, blocked: true, error: `BLOCKED: ${PROVIDER[channel]} غير مربوط` };
   try {
     if (meta?.sandbox) {
-      if ((process.env.APP_ENV ?? 'development') === 'production') return { ok: false, error: 'sandbox provider refused in production' };
+      if (isProduction()) return { ok: false, error: 'sandbox provider refused in production' };
       return { ok: true, id: `sandbox-${channel}-${Date.now().toString(36)}` }; // test environment only, clearly labelled
     }
     if (channel === 'whatsapp') {

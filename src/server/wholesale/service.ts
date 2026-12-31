@@ -84,7 +84,7 @@ export async function priceQuote(sql: Sql, actor: Actor, partnerId: number, line
     const s = rows.find((r) => r.id === l.skuId);
     if (!s) throw invalid('sku_unavailable', 'منتج غير متاح للجملة', { skuId: l.skuId });
     const up = unitPrice(s, l.qty, total, cfg);
-    return { skuId: s.id, code: s.code, name: s.name, sizeMl: s.sizeMl, qty: l.qty, retailMinor: s.retail, unitMinor: up?.priceMinor ?? null, lineMinor: (up?.priceMinor ?? 0) * l.qty, rule: up?.rule ?? null, unitCostMinor: s.cost };
+    return { skuId: s.id, code: s.code, name: s.name, sizeMl: s.sizeMl, qty: l.qty, retailMinor: s.retail, unitMinor: up?.priceMinor ?? null, lineMinor: (up?.priceMinor ?? 0) * l.qty, rule: up?.rule ?? null };
   });
   const totalMinor = out.reduce((s, l) => s + l.lineMinor, 0);
   const problems: string[] = [];
@@ -100,7 +100,7 @@ export async function requestQuote(sql: Sql, actor: Actor, partnerId: number, li
   const q = await priceQuote(sql, actor, partnerId, lines);
   if (q.problems.length) throw invalid(q.belowMinimum || cfg2(q) ? 'min_order' : 'no_wholesale_price', q.problems.join(' · '), { quote: q });
   const [r] = await sql`INSERT INTO b2b_quotes (partner_id, status, lines, total_minor, credit_terms)
-    VALUES (${partnerId}, 'sent', ${sql.json({ lines: q.lines.map(({ unitCostMinor, ...l }) => l), note: note ?? null, trial: q.trial } as any)}, ${q.totalMinor}, NULL) RETURNING id`;
+    VALUES (${partnerId}, 'sent', ${sql.json({ lines: q.lines, note: note ?? null, trial: q.trial } as any)}, ${q.totalMinor}, NULL) RETURNING id`;
   await audit(sql, actor, 'wholesale.quote.request', 'b2b_quote', Number(r.id), { after: { totalMinor: q.totalMinor, qty: q.totalQty } });
   return { quoteId: Number(r.id), ...q };
 }

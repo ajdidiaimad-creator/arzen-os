@@ -8,27 +8,29 @@ import { resolveSession, verifyCsrf } from '@/server/auth/service';
 import { rateLimitDurable } from '@/server/core/util';
 import { errorMessage, inputMessage, langOf, localize } from '@/lib/server-messages';
 import { ROUTES, type Ctx } from '@/server/http/routes';
+import { clientIp, readJson, sameOrigin } from '@/server/http/guard';
+import { isProduction } from '@/server/core/env';
 
 export const dynamic = 'force-dynamic';
 
 async function handle(req: NextRequest, method: 'GET' | 'POST', path: string[]) {
   const key = `${method} ${path.join('/')}`;
-  const route = ROUTES[key];
+  const route = Object.hasOwn(ROUTES, key) ? ROUTES[key] : undefined;
   if (!route) return NextResponse.json({ ok: false, error: { code: 'not_found', message: 'غير موجود' } }, { status: 404 });
-  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local';
+  const ip = clientIp(req.headers);
   const ua = req.headers.get('user-agent') ?? '';
   // customers read messages in the page's language; staff routes stay Arabic
   const lang = route.who === 'staff' || route.who === 'staff_pending' ? 'ar' : langOf(req.headers.get('x-lang'));
   const say = (m: string) => (lang === 'ar' ? m : errorMessage(m, lang));
-  const secure = process.env.APP_ENV === 'production';
+  const secure = isProduction();
   const pending: { set: [string, string, any][]; clear: string[] } = { set: [], clear: [] };
   try {
     if (method === 'POST') {
       // same-origin only for state changes
-      const origin = req.headers.get('origin');
-      if (origin && new URL(origin).host !== req.headers.get('host')) throw new AppError('bad_origin', 'طلب من مصدر غير مسموح', 403);
+      sameOrigin(req.headers);
       if (!(await rateLimitDurable(`api:${ip}`, 240, 60))) throw new AppError('rate_limited', 'طلبات كثيرة — حاول بعد قليل', 429);
     }
+    if (route.limit && !(await rateLimitDurable(`r:${key}:${ip}`, ...route.limit))) throw new AppError('rate_limited', 'طلبات كثيرة — حاول بعد قليل', 429);
     const sql = getSql();
     const staffToken = req.cookies.get('arzen_session')?.value ?? null;
     const customerToken = req.cookies.get('arzen_customer')?.value ?? null;
@@ -46,7 +48,7 @@ async function handle(req: NextRequest, method: 'GET' | 'POST', path: string[]) 
     }
     let input: any;
     if (method === 'GET') input = Object.fromEntries(req.nextUrl.searchParams.entries());
-    else input = await req.json().catch(() => ({}));
+    else input = await readJson(req, route.who === 'staff' ? 9 * 1048576 : 65536) // the back office imports price files; Next keeps 10 MB at most;
     const body = route.schema ? route.schema.parse(input) : {};
     const data = await tx(async (t) => {
       const ctx: Ctx = { sql: t, staff: staffActor, customer: customerActor, guest: guestActor(ip), ip, ua, cart: req.cookies.get('arzen_cart')?.value ?? null,

@@ -21,8 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node scripts/fetch-brand-catalog.mjs ${{ inputs.brands }}
+      - run: node scripts/fetch-brand-catalog.mjs $BRANDS
         env:
+          BRANDS: ${{ inputs.brands }}
           MAX_PER_BRAND: ${{ inputs.max }}
       - name: Commit to brand-catalog branch
         run: |

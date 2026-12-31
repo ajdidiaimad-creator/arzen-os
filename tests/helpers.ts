@@ -1,4 +1,5 @@
 /** Declared, separated TEST fixtures (is_test_fixture = true). Never loaded into production. */
+import postgres from 'postgres';
 import { getSql, tx } from '@/server/core/db';
 import { hash } from '@node-rs/argon2';
 import { loadStaffActor, systemActor, type Actor } from '@/server/core/actor';
@@ -19,7 +20,8 @@ export async function resetData() {
   invalidateConfig();
   const s = sql();
   // wipe transactional & business rows but keep reference data; triggers on append-only tables are bypassed via TRUNCATE
-  await s.unsafe(`TRUNCATE orders, order_lines, order_status_history, order_notes, payments, payment_events, shipments, shipment_events, returns, return_lines,
+  const owner = process.env.TEST_APP_DATABASE_URL ? postgres(process.env.TEST_DATABASE_URL!, { max: 1, onnotice: () => {} }) : s;
+  await owner.unsafe(`TRUNCATE orders, order_lines, order_status_history, order_notes, payments, payment_events, shipments, shipment_events, returns, return_lines,
     cod_settlements, cod_settlement_lines, carts, cart_lines, flash_campaigns, flash_claims, flash_votes, promotions, coupons, coupon_redemptions, loyalty_ledger, loyalty_stamps,
     reward_entitlements, tombola_draws, credit_ledger, referral_attributions, partner_commission_ledger, partner_payouts, partner_codes, partners, employee_commission_ledger, shifts, cash_movements,
     pos_held_sales, journal_entries, journal_lines, expense_entries, stock_movements, stock_balances, reservations, inventory_lots, stock_transfers, stock_counts, opened_bottles,
@@ -28,6 +30,7 @@ export async function resetData() {
     skus, products, media, users, user_roles, sessions, audit_logs, config_versions, event_outbox, processed_events, idempotency_keys, rate_limits, delivery_zones, stock_locations,
     registers, branches, messages, journey_enrollments, journeys, message_templates, reviews, discovery_feedback, tickets, ticket_messages, analytics_events, security_alerts, campaigns, posts, utm_links,
     contests, contest_entries, contest_draws, ad_metrics, ai_conversations, ai_messages, ai_actions, content_revisions, articles, stories, staff_tasks RESTART IDENTITY CASCADE`);
+  if (owner !== s) await owner.end();
   // TRUNCATE ... CASCADE also empties reference tables that point to media (brands, collections): restore them from migration 0005
   const [{ c }] = await s`SELECT COUNT(*) AS c FROM brands`;
   if (Number(c) === 0) {

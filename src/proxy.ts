@@ -1,6 +1,8 @@
+import { isProduction } from '@/server/core/env';
 import { NextResponse, type NextRequest } from 'next/server';
 import { splitLang, DEFAULT_LANG } from '@/lib/seo';
 import { movedTo } from '@/lib/old-urls';
+import { DATA_CSP, pageCsp } from '@/lib/csp';
 import { getSql } from '@/server/core/db';
 import { movedTarget } from '@/server/seo/redirects';
 
@@ -31,6 +33,11 @@ export async function proxy(req: NextRequest) {
   const h = new Headers(req.headers);
   // the back office, the till and the partner area are Arabic whatever the visitor chose in the store
   h.set('x-arzen-lang', store ? inPath ?? DEFAULT_LANG : 'ar');
+  const api = /^\/api(\/|$)/.test(pathname);
+  const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64');
+  const csp = api ? DATA_CSP : pageCsp(nonce, { framedBySelf: store, dev: process.env.NODE_ENV === 'development', https: isProduction() });
+  // Next reads the nonce from here and puts it on its own scripts; ours take it from x-nonce
+  h.set('x-nonce', nonce); h.set('Content-Security-Policy', csp);
   let res: NextResponse;
   if (inPath && store) {
     const u = req.nextUrl.clone(); u.pathname = path;
@@ -39,8 +46,9 @@ export async function proxy(req: NextRequest) {
   if (!req.cookies.get('arzen_csrf')) {
     const bytes = crypto.getRandomValues(new Uint8Array(24));
     const token = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-    res.cookies.set('arzen_csrf', token, { httpOnly: false, sameSite: 'lax', secure: process.env.APP_ENV === 'production', path: '/', maxAge: 30 * 86400 });
+    res.cookies.set('arzen_csrf', token, { httpOnly: false, sameSite: 'lax', secure: isProduction(), path: '/', maxAge: 30 * 86400 });
   }
+  res.headers.set('Content-Security-Policy', csp);
   res.headers.set('X-Content-Type-Options', 'nosniff');
   res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.headers.set('X-Frame-Options', store ? 'SAMEORIGIN' : 'DENY'); // the back office shows the store beside its editor
@@ -59,4 +67,5 @@ async function finalOf(to: string) {
 /** Store pages (not the API, back office, POS, partner area, media, feeds or files like sitemap.xml). */
 function isStorePage(p: string) { return !/^\/(api|admin|pos|partner|media|_next|go|r|feeds|indexnow)(\/|$)/.test(p) && !/\.[a-z0-9]+$/i.test(p); }
 
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|media/).*)'] };
+// uploads go straight to their route: a body that passes here is cut at 10 MB, and videos may be 60
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|media/|api/upload).*)'] };

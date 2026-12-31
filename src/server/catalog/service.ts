@@ -1,4 +1,5 @@
 /** Catalog center (R04, R11.01): brands → collections → products → SKUs; publication workflow; price history; search; CSV import. */
+import { isProduction } from '../core/env';
 import { familyProfile, hasNotes } from '../../lib/scent';
 import { MOOD_FAMILIES } from '../../lib/home-sections';
 import type { Sql } from '../core/db';
@@ -15,7 +16,7 @@ import { dayPrices } from './day';
 import { nowPrice } from '../../lib/price';
 
 /** Test fixtures (is_test_fixture) exist only outside production; the public catalog never shows them in production (R36). */
-export const showTestFixtures = () => (process.env.APP_ENV ?? 'development') !== 'production';
+export const showTestFixtures = () => !isProduction();
 
 const AR_NORMALIZE: [RegExp, string][] = [[/[إأآا]/g, 'ا'], [/ى/g, 'ي'], [/ة/g, 'ه'], [/[ًٌٍَُِّْـ]/g, '']];
 export function normalizeText(s: string): string {

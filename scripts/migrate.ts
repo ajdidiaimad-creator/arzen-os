@@ -1,10 +1,10 @@
-/* Migration runner: `tsx scripts/migrate.ts up|down [steps]|status`  (uses DATABASE_URL) */
+/* Migration runner: `tsx scripts/migrate.ts up|down [steps]|status`  (uses MIGRATE_DATABASE_URL, the owner of the tables, else DATABASE_URL) */
 import postgres from 'postgres';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dir = join(process.cwd(), 'db/migrations');
-const url = process.env.DATABASE_URL;
+const url = process.env.MIGRATE_DATABASE_URL || process.env.DATABASE_URL;
 if (!url) { console.error('DATABASE_URL missing'); process.exit(1); }
 const sql = postgres(url, { onnotice: () => {}, max: 1 });
 

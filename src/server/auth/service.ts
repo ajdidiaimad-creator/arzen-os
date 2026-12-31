@@ -2,6 +2,7 @@
  * Authentication & sessions (R29, R31): staff email+password (argon2id) with lockout and rate limits, TOTP MFA required for
  * sensitive roles, opaque session tokens stored hashed, CSRF token per session, customer OTP login, session revocation.
  */
+import { isProduction } from '../core/env';
 import { hash, verify } from '@node-rs/argon2';
 import * as OTPAuth from 'otpauth';
 import QRCode from 'qrcode';
@@ -15,7 +16,7 @@ import { getConfig } from '../core/config';
 import { clock } from '../core/clock';
 import { AppError, conflict, forbidden, invalid } from '../core/errors';
 import { encryptSecret, decryptSecret, randomToken, sha256 } from '../core/crypto';
-import { rateLimitDurable } from '../core/util';
+import { rateLimit, rateLimitDurable } from '../core/util';
 import * as messaging from '../messaging/service';
 import * as customers from '../customers/service';
 
@@ -85,7 +86,12 @@ export async function resolveSession(sql: Sql, token: string | null | undefined,
   const s = await sessionRow(sql, token);
   if (!s) return { actor: guestActor(ip), sessionId: null, csrf: null, mfaPending: false };
   await sql`UPDATE sessions SET last_seen_at = ${clock.now()} WHERE id = ${s.id} AND last_seen_at < ${new Date(clock.now().getTime() - 60000)}`;
-  if (s.kind === 'customer') return { actor: customerActor(Number(s.customer_id), ip), sessionId: Number(s.id), csrf: s.csrf_token, mfaPending: false };
+  if (s.kind === 'customer') {
+    // a merged or erased account has no session any more
+    const [c] = await sql`SELECT 1 FROM customers WHERE id = ${s.customer_id} AND status = 'active'`;
+    if (!c) return { actor: guestActor(ip), sessionId: null, csrf: null, mfaPending: false };
+    return { actor: customerActor(Number(s.customer_id), ip), sessionId: Number(s.id), csrf: s.csrf_token, mfaPending: false };
+  }
   const actor = await loadStaffActor(sql, Number(s.user_id), { mfaPassed: s.mfa_passed, ip });
   if (!actor) return { actor: guestActor(ip), sessionId: null, csrf: null, mfaPending: false };
   if (!s.mfa_passed) return { actor: { ...actor, permissions: new Set(), branchScope: new Map() }, sessionId: Number(s.id), csrf: s.csrf_token, mfaPending: true };
@@ -108,7 +114,8 @@ export async function mfaSetupStart(sql: Sql, token: string) {
   const s = await sessionRow(sql, token);
   if (!s || s.kind !== 'staff') throw forbidden();
   const [u] = await sql`SELECT email, mfa_enabled FROM users WHERE id = ${s.user_id}`;
-  if (u.mfa_enabled && !s.mfa_passed) throw forbidden('أدخل رمز التحقق الحالي أولًا');
+  // an account that already has two-step sign-in keeps it: starting over would open it to whoever holds the password alone
+  if (u.mfa_enabled) throw forbidden(s.mfa_passed ? 'التحقق بخطوتين مفعّل من قبل' : 'أدخل رمز التحقق الحالي أولًا');
   const secret = new OTPAuth.Secret({ size: 20 }).base32;
   await sql`UPDATE users SET mfa_secret_enc = ${encryptSecret(secret)}, mfa_enabled = false WHERE id = ${s.user_id}`;
   const uri = totp(secret, u.email).toString();
@@ -118,7 +125,8 @@ export async function mfaSetupStart(sql: Sql, token: string) {
 export async function mfaVerify(sql: Sql, token: string, code: string, ip?: string) {
   const s = await sessionRow(sql, token);
   if (!s || s.kind !== 'staff') throw forbidden();
-  if (!(await rateLimitDurable(`mfa:${s.id}`, 6, 300))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول بعد قليل', 429);
+  // counted per account too: signing in again must not give new tries
+  if (!(await rateLimitDurable(`mfa:${s.id}`, 6, 300)) || !(await rateLimitDurable(`mfa:user:${s.user_id}`, 10, 900))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول بعد قليل', 429);
   const [u] = await sql`SELECT email, mfa_secret_enc, mfa_enabled FROM users WHERE id = ${s.user_id}`;
   if (!u.mfa_secret_enc) throw conflict('mfa_not_setup', 'فعّل المصادقة الثنائية أولًا');
   const delta = totp(decryptSecret(u.mfa_secret_enc), u.email).validate({ token: String(code ?? '').replace(/\s/g, ''), window: 1, timestamp: clock.now().getTime() });
@@ -126,6 +134,8 @@ export async function mfaVerify(sql: Sql, token: string, code: string, ip?: stri
     await audit(durableSql(), { kind: 'staff', userId: Number(s.user_id), permissions: new Set(), branchScope: new Map(), ip }, 'auth.mfa_failed', 'user', Number(s.user_id), {});
     throw new AppError('bad_mfa', 'رمز التحقق غير صحيح', 401);
   }
+  // a code opens one session only
+  if (!(await rateLimit(sql, `mfa:used:${s.user_id}:${Math.floor(clock.now().getTime() / 30000) + delta}`, 1, 86400))) throw new AppError('bad_mfa', 'رمز التحقق غير صحيح', 401);
   await sql`UPDATE users SET mfa_enabled = true WHERE id = ${s.user_id}`;
   // rotate the session on privilege change
   await sql`UPDATE sessions SET revoked_at = ${clock.now()} WHERE id = ${s.id}`;
@@ -138,7 +148,7 @@ export async function logout(sql: Sql, token: string) {
 }
 
 export async function revokeUserSessions(sql: Sql, actor: Actor, userId: number, reason: string) {
-  if (actor.userId !== userId) requirePerm(actor, 'staff.manage');
+  if (actor.userId !== userId) { requirePerm(actor, 'staff.manage'); await protectOwner(sql, actor, userId); }
   const r = await sql`UPDATE sessions SET revoked_at = ${clock.now()} WHERE user_id = ${userId} AND revoked_at IS NULL RETURNING id`;
   await audit(sql, actor, 'auth.revoke_sessions', 'user', userId, { reason, after: { count: r.length } });
   return r.length;
@@ -146,6 +156,7 @@ export async function revokeUserSessions(sql: Sql, actor: Actor, userId: number,
 
 export async function changePassword(sql: Sql, actor: Actor, current: string, next: string) {
   if (actor.kind !== 'staff' && actor.kind !== 'partner') throw forbidden();
+  if (!(await rateLimitDurable(`password:${actor.userId}`, 8, 900))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول بعد قليل', 429);
   const [u] = await sql`SELECT password_hash FROM users WHERE id = ${actor.userId}`;
   if (!(await verify(u.password_hash, current).catch(() => false))) throw new AppError('bad_credentials', 'كلمة المرور الحالية غير صحيحة', 401);
   const p = passwordPolicy(next);
@@ -153,6 +164,21 @@ export async function changePassword(sql: Sql, actor: Actor, current: string, ne
   await sql`UPDATE users SET password_hash = ${await hash(next)}, updated_at = now() WHERE id = ${actor.userId}`;
   await sql`UPDATE sessions SET revoked_at = ${clock.now()} WHERE user_id = ${actor.userId} AND revoked_at IS NULL`;
   await audit(sql, actor, 'auth.password_change', 'user', actor.userId!, {});
+}
+
+async function isOwner(sql: Sql, userId?: number) {
+  return !!userId && (await sql`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userId} AND r.code = 'owner'`).length > 0;
+}
+/** An owner's account is only touched by an owner. */
+export async function protectOwner(sql: Sql, actor: Actor, userId: number) {
+  if (actor.kind !== 'system' && (await isOwner(sql, userId)) && !(await isOwner(sql, actor.userId))) throw forbidden('حساب المالك يديره المالك فقط');
+}
+/** Nobody hands out more than they hold: a role is given only by an owner, or by someone who has all its permissions in every branch. */
+export async function assertCanGrant(sql: Sql, actor: Actor, role: string) {
+  if (actor.kind === 'system' || (await isOwner(sql, actor.userId))) return;
+  if (role === 'owner') throw forbidden('فقط المالك يدير دور المالك');
+  const perms = await sql`SELECT rp.permission_code AS code FROM role_permissions rp JOIN roles r ON r.id = rp.role_id WHERE r.code = ${role} AND rp.permission_code <> 'partner.portal'`;
+  if (perms.some((p) => !actor.permissions.has(p.code) || actor.branchScope.get(p.code))) throw forbidden('لا يمكنك منح صلاحيات ليست لديك');
 }
 
 /** Owner/admin creates a staff account with roles (per branch). The initial password must meet the policy. */
@@ -164,9 +190,7 @@ export async function createStaffUser(sql: Sql, actor: Actor, i: { email: string
   const email = i.email.trim().toLowerCase();
   const [dup] = await sql`SELECT 1 FROM users WHERE email = ${email}`;
   if (dup) throw conflict('duplicate_email', 'البريد مستخدم');
-  if (i.roles.some((r) => r.role === 'owner') && !actor.permissions.has('*') && !(await sql`SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${actor.userId} AND r.code = 'owner'`).length) {
-    throw forbidden('فقط المالك يمكنه إنشاء مالك آخر');
-  }
+  for (const r of i.roles) await assertCanGrant(sql, actor, r.role);
   const [u] = await sql`INSERT INTO users (email, name, password_hash, pos_pin_hash, manual_discount_limit_bps, partner_id) VALUES (${email}, ${i.name}, ${await hash(i.password)}, ${i.pin ? await hash(i.pin) : null},
     ${i.discountLimitBps ?? 0}, ${i.partnerId ?? null}) RETURNING id`;
   for (const r of i.roles) {
@@ -180,6 +204,7 @@ export async function createStaffUser(sql: Sql, actor: Actor, i: { email: string
 export async function setUserStatus(sql: Sql, actor: Actor, userId: number, status: 'active' | 'suspended', reason: string) {
   requirePerm(actor, 'staff.manage');
   if (userId === actor.userId) throw invalid('self', 'لا يمكنك تعليق حسابك');
+  await protectOwner(sql, actor, userId);
   await sql`UPDATE users SET status = ${status} WHERE id = ${userId}`;
   if (status === 'suspended') await sql`UPDATE sessions SET revoked_at = ${clock.now()} WHERE user_id = ${userId} AND revoked_at IS NULL`;
   await audit(sql, actor, 'user.status', 'user', userId, { after: { status }, reason });
@@ -192,17 +217,19 @@ export async function setUserStatus(sql: Sql, actor: Actor, userId: number, stat
 export async function customerOtpStart(sql: Sql, phone: string, ip?: string) {
   if (!(await rateLimitDurable(`otp:ip:${ip ?? 'unknown'}`, 10, 3600))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول لاحقًا', 429);
   const { e164, code } = await customers.createOtp(sql, phone, 'login');
-  if (!(await rateLimitDurable(`otp:phone:${e164}`, 5, 3600))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول لاحقًا', 429);
+  // every code costs a message: a ceiling for the whole store too
+  if (!(await rateLimitDurable(`otp:phone:${e164}`, 5, 3600)) || !(await rateLimitDurable('otp:all', 1000, 86400))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول لاحقًا', 429);
   const [conn] = await sql`SELECT provider FROM integration_connections WHERE provider IN ('whatsapp_cloud','sms') AND status = 'connected' ORDER BY provider = 'sms' DESC LIMIT 1`;
   const [cust] = await sql`SELECT id FROM customers WHERE phone_e164 = ${e164}`;
   // the code goes straight to the provider; only a masked body is stored
   const sent = await messaging.sendSecretNow(sql, { customerId: cust ? Number(cust.id) : null, channel: conn?.provider === 'whatsapp_cloud' ? 'whatsapp' : 'sms', to: e164,
     body: `ARZEN: رمز الدخول ${code} — صالح 10 دقائق. لا تشاركه مع أحد.`, maskedBody: 'رمز الدخول إلى ARZEN (محجوب)', dedupeKey: 'otp:' + e164 + ':' + clock.now().getTime() });
-  const devVisible = (process.env.APP_ENV ?? 'development') !== 'production';
+  const devVisible = !isProduction();
   return { sent, provider: sent ? 'connected' : 'BLOCKED: لا يوجد مزود رسائل مفعّل', devCode: devVisible ? code : undefined };
 }
 
 export async function customerOtpVerify(sql: Sql, phone: string, code: string, ip?: string, ua?: string) {
+  if (!(await rateLimitDurable(`otp:verify:${ip ?? 'unknown'}`, 30, 900))) throw new AppError('rate_limited', 'محاولات كثيرة — حاول لاحقًا', 429);
   if (!(await customers.verifyOtp(sql, phone, code, 'login'))) throw new AppError('bad_otp', 'الرمز غير صحيح أو منتهي', 401);
   const e164 = (await import('../core/phone')).normalizeMoroccanPhone(phone)!;
   const c = await customers.upsertByPhone(sql, guestActor(ip), { phone: e164, channel: 'web' });

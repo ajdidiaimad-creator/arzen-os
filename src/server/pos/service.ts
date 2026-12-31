@@ -3,6 +3,7 @@
  * Offline policy (R10.06): drafts only — a sale is never confirmed offline; queued drafts are re-submitted with the
  * same idempotency key when the connection returns, and re-priced/re-checked on the server.
  */
+import { isProduction } from '../core/env';
 import type { Sql } from '../core/db';
 import { n } from '../core/db';
 import type { Actor } from '../core/actor';
@@ -10,8 +11,8 @@ import { requirePerm, can } from '../core/actor';
 import { audit } from '../core/audit';
 import { emit } from '../core/outbox';
 import { clock } from '../core/clock';
-import { conflict, invalid, notFound, forbidden } from '../core/errors';
-import { docNumber } from '../core/util';
+import { AppError, conflict, invalid, notFound, forbidden } from '../core/errors';
+import { docNumber, rateLimitDurable, rateUsed } from '../core/util';
 import { normalizeMoroccanPhone, maskPhone } from '../core/phone';
 import { verify } from '@node-rs/argon2';
 import * as inv from '../inventory/service';
@@ -163,13 +164,16 @@ export async function sell(sql: Sql, actor: Actor, i: PosSaleInput) {
     const [me] = await sql`SELECT manual_discount_limit_bps FROM users WHERE id = ${actor.userId}`;
     let approverOk = false; let approverId: number | null = null;
     if (i.manualDiscount.approverEmail && i.manualDiscount.approverPin) {
+      // a PIN is short: five wrong ones for a manager, from any till, close it for a quarter of an hour
+      const wrong = `pospin:${i.manualDiscount.approverEmail.trim().toLowerCase().slice(0, 200)}`;
+      if ((await rateUsed(wrong, 900)) >= 5) throw new AppError('rate_limited', 'محاولات كثيرة — حاول بعد قليل', 429);
       const [ap] = await sql`SELECT u.id, u.pos_pin_hash, u.status FROM users u WHERE u.email = ${i.manualDiscount.approverEmail.toLowerCase()}`;
       if (ap?.status === 'active' && ap.pos_pin_hash && (await verify(ap.pos_pin_hash, i.manualDiscount.approverPin))) {
         const { loadStaffActor } = await import('../core/actor');
         const apActor = await loadStaffActor(sql, Number(ap.id));
         if (apActor && can(apActor, 'pos.discount.override', branch)) { approverOk = true; approverId = Number(ap.id); }
       }
-      if (!approverOk) throw forbidden('موافقة المدير غير صحيحة');
+      if (!approverOk) { await rateLimitDurable(wrong, 5, 900); throw forbidden('موافقة المدير غير صحيحة'); }
     }
     manual = { bps: i.manualDiscount.bps, amountMinor: i.manualDiscount.amountMinor, reason: i.manualDiscount.reason, cashierLimitBps: me?.manual_discount_limit_bps ?? 0, approverLimitOk: approverOk, approverUserId: approverId };
   }
@@ -366,7 +370,7 @@ export async function search(sql: Sql, actor: Actor, shiftId: number, q: string,
       ${term ? sql`AND (s.barcode = ${term} OR upper(s.code) = upper(${term}) OR p.name_latin ILIKE ${like} OR p.name_ar ILIKE ${like} OR b.name_latin ILIKE ${like} OR b.name_ar ILIKE ${like})` : sql``}
       ${brand ? sql`AND b.slug = ${brand}` : sql``}
       ${!term && !brand ? sql`AND p.status = 'published'` : sql``}
-      ${process.env.APP_ENV === 'production' ? sql`AND NOT s.is_test_fixture` : sql``}
+      ${isProduction() ? sql`AND NOT s.is_test_fixture` : sql``}
     ORDER BY exact DESC, b.sort NULLS LAST, p.name_latin, s.size_ml LIMIT ${term ? 30 : 120}`;
   const visible = rows.filter((r) => !(r.hidden_branch_ids ?? []).map(Number).includes(branch));
   const stock = await inv.availableMap(sql, visible.map((r) => Number(r.id)), branch);

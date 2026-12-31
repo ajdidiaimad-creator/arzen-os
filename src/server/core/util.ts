@@ -40,3 +40,10 @@ export async function rateLimitDurable(bucket: string, limit: number, windowSeco
   const { durableSql } = await import('./db');
   return rateLimit(durableSql(), bucket, limit, windowSeconds);
 }
+
+/** How many times a durable bucket was counted in its current window, without counting this look. */
+export async function rateUsed(bucket: string, windowSeconds: number): Promise<number> {
+  const { durableSql } = await import('./db');
+  const [r] = await durableSql()`SELECT count FROM rate_limits WHERE bucket = ${bucket} AND window_start = to_timestamp(floor(extract(epoch from now()) / ${windowSeconds}) * ${windowSeconds})`;
+  return Number(r?.count ?? 0);
+}

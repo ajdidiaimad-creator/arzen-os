@@ -22,6 +22,8 @@ import { backup, restore } from '@/server/ops/backup';
 import { resetData, makeBranch, makeUser, makeSku, stock, zone, sql, placeWeb, deliverOrder, cfg } from './helpers';
 
 const PNG_1x1 = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082', 'hex');
+/** Making databases takes the owner of them; the store itself may run on a smaller account (deploy/oracle/app-role.sql). */
+const OWNER = (process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL)!;
 
 describe('E15 security & reliability', () => {
   let web: any, shopA: any, shopB: any, owner: any, cashierB: any, sku: number;
@@ -182,8 +184,8 @@ describe('E15 security & reliability', () => {
     const m = await backup(src, dir);
     expect(m.totals.journalDebit).toBe(m.totals.journalCredit);
     expect(m.totals.orders).toBeGreaterThan(0);
-    const target = src.replace(/arzen_test$/, 'arzen_restore_check');
-    const admin = postgres(src.replace(/arzen_test$/, 'postgres'), { max: 1, onnotice: () => {} });
+    const target = OWNER.replace(/arzen_test$/, 'arzen_restore_check');
+    const admin = postgres(OWNER.replace(/arzen_test$/, 'postgres'), { max: 1, onnotice: () => {} });
     await admin.unsafe('DROP DATABASE IF EXISTS arzen_restore_check');
     await admin.unsafe('CREATE DATABASE arzen_restore_check');
     await admin.end();
@@ -205,8 +207,8 @@ describe('E15 security & reliability', () => {
       expect(m.file.endsWith('.dump.enc')).toBe(true);
       expect(readdirSync(dir).filter((f) => f.endsWith('.dump'))).toEqual([]);
       expect(readFileSync(m.file).subarray(0, 8).toString()).toBe('ARZENBK1');
-      const target = src.replace(/arzen_test$/, 'arzen_restore_check');
-      const admin = postgres(src.replace(/arzen_test$/, 'postgres'), { max: 1, onnotice: () => {} });
+      const target = OWNER.replace(/arzen_test$/, 'arzen_restore_check');
+      const admin = postgres(OWNER.replace(/arzen_test$/, 'postgres'), { max: 1, onnotice: () => {} });
       await admin.unsafe('DROP DATABASE IF EXISTS arzen_restore_check');
       await admin.unsafe('CREATE DATABASE arzen_restore_check');
       await admin.end();
@@ -219,12 +221,12 @@ describe('E15 security & reliability', () => {
   }, 60000);
 
   it('migrations apply on an empty database, roll back completely and re-apply', async () => {
-    const admin = postgres(process.env.DATABASE_URL!.replace(/arzen_test$/, 'postgres'), { max: 1, onnotice: () => {} });
+    const admin = postgres(OWNER.replace(/arzen_test$/, 'postgres'), { max: 1, onnotice: () => {} });
     await admin.unsafe('DROP DATABASE IF EXISTS arzen_migrate_check');
     await admin.unsafe('CREATE DATABASE arzen_migrate_check');
     await admin.end();
-    const url = process.env.DATABASE_URL!.replace(/arzen_test$/, 'arzen_migrate_check');
-    const env = { ...process.env, DATABASE_URL: url };
+    const url = OWNER.replace(/arzen_test$/, 'arzen_migrate_check');
+    const env = { ...process.env, DATABASE_URL: url, MIGRATE_DATABASE_URL: '' };
     execSync('npx tsx scripts/migrate.ts up', { env, stdio: 'pipe' });
     const db = postgres(url, { max: 1, onnotice: () => {} });
     const count = async () => Number((await db`SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`)[0].c);

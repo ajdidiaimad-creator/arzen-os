@@ -1,4 +1,5 @@
 /** Storefront state (R07–R09): server-side cart (token), favorites, back-in-stock alerts with consent, checkout from the cart. */
+import { isProduction } from '../core/env';
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
 import { forbidden, invalid, notFound, conflict } from '../core/errors';
@@ -157,9 +158,9 @@ export async function submitReview(sql: Sql, actor: Actor, i: { orderLineId: num
 export async function latestReviews(sql: Sql, n = 6) {
   const rows = await sql`SELECT r.rating, r.body, r.created_at, split_part(COALESCE(c.name, ''), ' ', 1) AS first_name, p.slug, p.name_latin
     FROM reviews r JOIN products p ON p.id = r.product_id LEFT JOIN customers c ON c.id = r.customer_id
-    WHERE r.status = 'published' AND r.body IS NOT NULL AND length(r.body) >= 10 AND p.status = 'published' ${process.env.APP_ENV === 'production' ? sql`AND NOT p.is_test_fixture` : sql``}
+    WHERE r.status = 'published' AND r.body IS NOT NULL AND length(r.body) >= 10 AND p.status = 'published' ${isProduction() ? sql`AND NOT p.is_test_fixture` : sql``}
     ORDER BY r.created_at DESC LIMIT ${n}`;
-  const [agg] = await sql`SELECT COUNT(*)::int AS n, ROUND(AVG(rating)::numeric, 1) AS avg FROM reviews r JOIN products p ON p.id = r.product_id WHERE r.status = 'published' ${process.env.APP_ENV === 'production' ? sql`AND NOT p.is_test_fixture` : sql``}`;
+  const [agg] = await sql`SELECT COUNT(*)::int AS n, ROUND(AVG(rating)::numeric, 1) AS avg FROM reviews r JOIN products p ON p.id = r.product_id WHERE r.status = 'published' ${isProduction() ? sql`AND NOT p.is_test_fixture` : sql``}`;
   return { items: rows.map((r) => ({ rating: Number(r.rating), body: String(r.body), name: (r.first_name as string) || null, slug: r.slug as string, product: r.name_latin as string })),
     count: Number(agg?.n ?? 0), average: agg?.avg != null ? Number(agg.avg) : null };
 }

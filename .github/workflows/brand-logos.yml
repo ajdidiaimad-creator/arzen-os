@@ -19,7 +19,9 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/fetch-brand-logos.mjs ${{ inputs.brands }}
+      - run: node scripts/fetch-brand-logos.mjs $BRANDS
+        env:
+          BRANDS: ${{ inputs.brands }}
       - name: Commit to brand-logos branch
         run: |
           git config user.name "arzen-catalog-bot"; git config user.email "actions@users.noreply.github.com"

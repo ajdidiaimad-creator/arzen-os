@@ -13,7 +13,7 @@ import { moroccoDay } from '../core/clock';
 import { invalid } from '../core/errors';
 import { normalizeMoroccanPhone } from '../core/phone';
 import { plainText } from '../core/sanitize';
-import { docNumber, rateLimit } from '../core/util';
+import { docNumber, rateLimit, rateLimitDurable } from '../core/util';
 import * as catalog from '../catalog/service';
 import * as customers from '../customers/service';
 import { anthropicProvider, isEnabled } from './service';
@@ -69,10 +69,11 @@ async function toReply(sql: Sql, a: AskReply): Promise<ShopReply> {
   return { answer: a.answer, brief: a.brief, lang: a.lang, links: a.links, chips: a.chips, products, handover: a.handover, mode: 'search' };
 }
 
-export async function chat(sql: Sql, i: { message: string; history: AskTurn[]; lang: 'ar' | 'fr' | 'en'; sessionKey: string }): Promise<ShopReply> {
+export async function chat(sql: Sql, i: { message: string; history: AskTurn[]; lang: 'ar' | 'fr' | 'en'; ip: string }): Promise<ShopReply> {
   const message = plainText(i.message, 600);
   if (!message.trim()) throw invalid('empty', 'اكتب سؤالك');
-  if (!(await rateLimit(sql, `shopchat:${i.sessionKey}`, 30, 3600))) throw invalid('rate_limited', 'عدد كبير من الرسائل — حاول بعد قليل أو تواصل معنا');
+  // by address, not by a cookie the visitor can throw away
+  if (!(await rateLimitDurable(`shopchat:${i.ip}`, 60, 3600))) throw invalid('rate_limited', 'عدد كبير من الرسائل — حاول بعد قليل أو تواصل معنا');
   const facts = await askData(sql, read(message, i.lang).lang);
   const own = ask(message, i.history, facts, i.lang);
   const plain = () => toReply(sql, own);
@@ -84,6 +85,9 @@ export async function chat(sql: Sql, i: { message: string; history: AskTurn[]; l
   const cfg = await getConfig(sql, 'ai');
   const [{ t }] = await sql`SELECT COALESCE(SUM(input_tokens + output_tokens),0) AS t FROM ai_usage WHERE day >= date_trunc('month', now())::date`;
   if (cfg.monthly_token_budget && Number(t) >= Number(cfg.monthly_token_budget)) return plain();
+
+  // paid answers: 30 an hour for one address and 1000 a day for the whole store; after that the shop's own rules answer
+  if (!(await rateLimitDurable(`shopai:${i.ip}`, 30, 3600)) || !(await rateLimitDurable('shopai:all', 1000, 86400))) return plain();
 
   const messages: Anthropic.Beta.BetaMessageParam[] = [...i.history.slice(-8).map((h) => ({ role: h.role, content: plainText(h.text, 1200) })), { role: 'user', content: message }];
   const seen = new Map<string, Card>();
@@ -120,7 +124,7 @@ export async function chat(sql: Sql, i: { message: string; history: AskTurn[]; l
 }
 
 /** Customer asked for a human: one support ticket with the transcript; the team replies by phone/WhatsApp. */
-export async function handover(sql: Sql, i: { phone: string; name?: string; reason?: string; transcript: { role: string; text: string }[]; sessionKey: string }) {
+export async function handover(sql: Sql, i: { phone: string; name?: string; reason?: string; transcript: { role: string; text: string }[] }) {
   const phone = normalizeMoroccanPhone(i.phone);
   if (!phone) throw invalid('bad_phone', 'رقم الهاتف غير صالح');
   if (!(await rateLimit(sql, `handover:${phone}`, 3, 3600))) throw invalid('rate_limited', 'تم استلام طلبك، سنتواصل معك قريبًا');

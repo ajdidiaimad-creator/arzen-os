@@ -1,5 +1,6 @@
 /** Partner QR / referral link (R17, R18): attaches the code to the visitor's cart, then opens the store.
  * The code is only an attribution hint; validity, priority and rewards are decided at checkout by the referral service. */
+import { isProduction } from '@/server/core/env';
 import { NextResponse, type NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { withLang } from '@/lib/seo';
@@ -25,6 +26,6 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ code: strin
     if (partner?.valid && sid) await analytics.record(sql, analytics.parseConsent(req.cookies.get('arzen_consent')?.value), { eventId: randomUUID(), sessionKey: sid, type: 'qr_scan', attributionCode: code });
     return cart.token as string;
   });
-  res.cookies.set('arzen_cart', token, { httpOnly: true, sameSite: 'lax', secure: process.env.APP_ENV === 'production', path: '/', maxAge: 30 * 86400 });
+  res.cookies.set('arzen_cart', token, { httpOnly: true, sameSite: 'lax', secure: isProduction(), path: '/', maxAge: 30 * 86400 });
   return res;
 }

@@ -8,12 +8,6 @@ on:
       hours:
         description: How long to keep the demo online (hours, max 5.8)
         default: '5.5'
-      owner_password:
-        description: Password for the owner account; empty = random, printed in the seed log
-        default: ''
-      owner_email:
-        description: Sign-in email for the owner account; empty = owner.test@arzen.invalid
-        default: ''
 permissions:
   contents: write
 jobs:
@@ -50,13 +44,12 @@ jobs:
           for k in APP_ENCRYPTION_KEY WEBHOOK_SECRET_PAYMENT WEBHOOK_SECRET_CARRIER; do v=$(openssl rand -hex 32); echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done
       - run: npm run build
       - run: npm run migrate
-      - name: Seed TEST data (prints test logins once)
+      # The logs of a public repository are public: the sign-in comes from the repository's secrets and nothing prints it
+      - name: Seed TEST data
         env:
-          SEED_OWNER_PASSWORD: ${{ inputs.owner_password }}
-          SEED_OWNER_EMAIL: ${{ inputs.owner_email }}
-        run: |
-          if [ -n "$SEED_OWNER_PASSWORD" ]; then echo "::add-mask::$SEED_OWNER_PASSWORD"; fi
-          npm run seed:staging
+          SEED_OWNER_PASSWORD: ${{ secrets.DEMO_OWNER_PASSWORD }}
+          SEED_OWNER_EMAIL: ${{ secrets.DEMO_OWNER_EMAIL }}
+        run: npm run seed:staging
       - name: Import owner products (staging demo, labelled DEMO prices)
         run: for d in imports/*/; do if [ -f "$d/manifest.json" ]; then npx tsx scripts/import-brand-folder.ts "$d" --demo-prices; fi; done
       - name: Ibraq bottles with the shop's own public names, prices and availability (staging only)
@@ -88,6 +81,7 @@ jobs:
       - name: Demo discount on the perfume of the day (staging only, labelled)
         run: npx tsx scripts/demo-day-discount.ts 15
       - name: Serve
+        env: { HOURS: '${{ inputs.hours }}' }
         run: |
           nohup npm start -- -p 3000 > app.log 2>&1 &
           for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3000/admin/login && break; sleep 2; done
@@ -100,7 +94,7 @@ jobs:
           git worktree add -q --detach /tmp/demo-status && cd /tmp/demo-status
           git checkout -q --orphan demo-status && git rm -rqf . && echo "$APP_URL" > DEMO_URL.txt && date -u >> DEMO_URL.txt
           git add DEMO_URL.txt && git commit -qm "demo url" && git push -qf origin demo-status && cd "$GITHUB_WORKSPACE"
-          SECS=$(python3 -c "print(int(min(float('${{ inputs.hours }}'),5.8)*3600))")
+          SECS=$(python3 -c "import os; print(int(min(float(os.environ['HOURS']),5.8)*3600))")
           sleep "$SECS" || true
       - if: always()
         run: tail -n 100 app.log || true

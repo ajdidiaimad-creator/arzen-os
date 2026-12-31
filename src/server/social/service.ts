@@ -4,6 +4,7 @@
  * a download kit, then the owner pastes the real post URL (recorded as manual_done). Ad campaigns with a budget are never launched
  * or spent automatically: they need explicit owner approval and spend is only imported from real reports.
  */
+import { isProduction } from '../core/env';
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
 import { requirePerm } from '../core/actor';
@@ -97,7 +98,7 @@ export async function publish(sql: Sql, actor: Actor, postId: number, baseUrl: s
   }
   await sql`UPDATE posts SET status = 'publishing', attempts = attempts + 1 WHERE id = ${postId}`;
   try {
-    const r = conn.meta?.sandbox && (process.env.APP_ENV ?? 'development') !== 'production'
+    const r = conn.meta?.sandbox && !isProduction()
       ? { id: `sandbox_${postId}`, permalink: `https://www.${p.platform}.com/p/sandbox_${postId}/` }
       : p.platform === 'facebook' ? await facebookPublish(conn.secret, conn.meta, fullCaption, urls[0])
       : await instagramPublish(conn.secret, conn.meta, fullCaption, urls[0]);

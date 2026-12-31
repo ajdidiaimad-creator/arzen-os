@@ -148,17 +148,17 @@ describe('Back-office', () => {
 
   it('store assistant without an AI key answers from the real catalog only, and hands complaints to a ticket', async () => {
     await cfg('ai', { enabled: true });
-    const r = await shop.chat(sql(), { message: 'Backoffice', history: [], lang: 'ar', sessionKey: 't1' });
+    const r = await shop.chat(sql(), { message: 'Backoffice', history: [], lang: 'ar', ip: 't1' });
     expect(r.mode).toBe('search');
     expect(r.products.every((p: any) => p.inStock)).toBe(true);
     expect(r.products.map((p: any) => p.skus[0].priceMinor).sort()).toEqual([25000, 40000]);
-    const c = await shop.chat(sql(), { message: 'الطلب ديالي ما وصلش', history: [], lang: 'ar', sessionKey: 't1' });
+    const c = await shop.chat(sql(), { message: 'الطلب ديالي ما وصلش', history: [], lang: 'ar', ip: 't1' });
     expect(c.handover).toBe(true);
-    const h = await tx((t) => shop.handover(t, { phone: '0661234567', transcript: [{ role: 'user', text: 'الطلب ديالي ما وصلش' }], sessionKey: 't1' }));
+    const h = await tx((t) => shop.handover(t, { phone: '0661234567', transcript: [{ role: 'user', text: 'الطلب ديالي ما وصلش' }] }));
     const [t] = await sql()`SELECT t.type, t.priority, m.body FROM tickets t JOIN ticket_messages m ON m.ticket_id = t.id WHERE t.number = ${h.ticket}`;
     expect(t).toMatchObject({ type: 'complaint', priority: 'high' });
     expect(t.body).toContain('+212661234567');
-    await expect(tx((tt) => shop.handover(tt, { phone: '123', transcript: [], sessionKey: 't1' }))).rejects.toThrow();
+    await expect(tx((tt) => shop.handover(tt, { phone: '123', transcript: [] }))).rejects.toThrow();
   });
 
   it('tickets: create, internal note, reply and resolve', async () => {
