@@ -71,5 +71,7 @@ export async function runOnce(baseUrl = process.env.APP_URL ?? 'http://localhost
   });
   await job('search_ping', (s) => pingSearch(s, baseUrl));
   await job('ai_retention', (s) => ai.purgeOld(s));
+  // counters of tries carry visitors' addresses; the longest is counted over a day
+  await job('old_counters', async (s) => ({ removed: (await s`DELETE FROM rate_limits WHERE window_start < now() - interval '2 days'`).count }));
   return out;
 }

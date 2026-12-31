@@ -12,6 +12,7 @@ import * as bo from '@/server/backoffice/service';
 import * as customers from '@/server/customers/service';
 import * as pos from '@/server/pos/service';
 import * as wholesale from '@/server/wholesale/service';
+import { runOnce } from '@/server/ops/worker';
 import { isProduction } from '@/server/core/env';
 import { tx } from '@/server/core/db';
 import { clock } from '@/server/core/clock';
@@ -177,6 +178,12 @@ describe('the 18-point security check', () => {
     for (let i = 0; i < 5; i++) await expect(sell(`000${i}`)).rejects.toMatchObject({ status: 403 });
     await expect(sell('4321')).rejects.toMatchObject({ status: 429 });
   }, 120000);
+
+  it('8: counters older than two days, which carry addresses, are deleted by the worker', async () => {
+    await sql()`INSERT INTO rate_limits (bucket, window_start, count) VALUES ('old:1.2.3.4', now() - interval '3 days', 1), ('new:1.2.3.4', now(), 1)`;
+    await runOnce('http://localhost:3000');
+    expect((await sql()`SELECT bucket FROM rate_limits WHERE bucket LIKE '%:1.2.3.4'`).map((r) => r.bucket)).toEqual(['new:1.2.3.4']);
+  });
 
   it('9: another site cannot write, and no answer opens the API to other sites', async () => {
     for (const origin of ['https://evil.example', 'null', 'http://shop.test.evil.example', 'x'])
