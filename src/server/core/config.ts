@@ -33,7 +33,8 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
     budget_minor: null, maturity_days: 14, stack_with_promotions: false },
   partners: { default_commission_bps: null, maturity_days: 14, attribution_priority: ['referral', 'partner', 'utm'] },
   // decant sizes chosen by the owner (2026-12-22); prices stay empty until the owner sets them per perfume
-  decants: { sizes_ml: [5, 10, 15, 20, 30] },
+  // hidden: the decants taken out of the website and the till by the owner's switch (null = shown)
+  decants: { sizes_ml: [5, 10, 15, 20, 30], hidden: null },
   discovery: { enabled: false, box_sku_id: null, slots: 5, sample_size_ml: null, credit: null },
   flash: { enabled: true, no_repeat_days: 30, default_ttl_seconds: 600, channels: ['web'] },
   shipping: { weight_box_g: 150 },

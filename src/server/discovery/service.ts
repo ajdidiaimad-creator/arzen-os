@@ -17,7 +17,7 @@ export async function builder(sql: Sql) {
   const samples = await sql`SELECT s.id, s.code, s.kind, s.size_ml, p.slug, p.name_latin, p.name_ar, p.families, b.name_ar AS brand, s.parent_sku_id,
       (SELECT m.storage_key FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id ORDER BY pm.sort LIMIT 1) AS image
     FROM skus s JOIN skus parent ON parent.id = s.parent_sku_id JOIN products p ON p.id = parent.product_id JOIN brands b ON b.id = p.brand_id
-    WHERE s.kind IN ('decant','official_sample') AND s.status = 'active' AND p.status = 'published' ${cfg.sample_size_ml ? sql`AND s.size_ml = ${cfg.sample_size_ml}` : sql``}
+    WHERE s.kind IN ('decant','official_sample') AND s.status = 'active' AND s.channel_web AND p.status = 'published' ${cfg.sample_size_ml ? sql`AND s.size_ml = ${cfg.sample_size_ml}` : sql``}
     ORDER BY b.sort, p.name_latin`;
   const out = [];
   for (const s of samples) out.push({ skuId: Number(s.id), code: s.code, kind: s.kind, official: s.kind === 'official_sample', sizeMl: Number(s.size_ml), slug: s.slug, name: s.name_latin, nameAr: s.name_ar,

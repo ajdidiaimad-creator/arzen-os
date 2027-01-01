@@ -14,10 +14,10 @@ const ml = (v: unknown) => (v == null ? '' : `${Number(v)}ml`);
 const bare = (name: string, brand?: string | null) => (brand && name.toUpperCase().startsWith(brand.toUpperCase() + ' ') ? name.slice(brand.length + 1) : name);
 const toMinor = (s: string | undefined) => Math.round(Number(String(s ?? '').replace(',', '.')) * 100) || 0;
 
-export function PosApp({ csrf, shift, registers, me, brands = [] }: { csrf: string | null; shift: { id: number; branch: string; register: string; openedAt: string } | null; registers: { id: number; name: string; branch: string }[]; me: string; brands?: Brand[] }) {
+export function PosApp({ csrf, shift, registers, me, brands = [], decants = true }: { /** false hides the decants filter while none is sold at the till */ decants?: boolean; csrf: string | null; shift: { id: number; branch: string; register: string; openedAt: string } | null; registers: { id: number; name: string; branch: string }[]; me: string; brands?: Brand[] }) {
   const call = useCallback((m: 'GET' | 'POST', p: string, b?: any) => api(m, p, b, csrf), [csrf]);
   if (!shift) return <OpenShift call={call} registers={registers} me={me} />;
-  return <Till call={call} shift={shift} me={me} brands={brands} />;
+  return <Till call={call} shift={shift} me={me} brands={brands} decants={decants} />;
 }
 
 function OpenShift({ call, registers, me }: any) {
@@ -41,7 +41,7 @@ function OpenShift({ call, registers, me }: any) {
   );
 }
 
-function Till({ call, shift, me, brands }: any) {
+function Till({ call, shift, me, brands, decants }: any) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Sku[]>([]);
   const [brand, setBrand] = useState('');
@@ -248,7 +248,7 @@ function Till({ call, shift, me, brands }: any) {
           </div>
           <div className="ps-filters">
             <div className="ps-seg" role="tablist" aria-label="النوع">
-              {([['all', 'الكل'], ['bottle', 'قنينات'], ['decant', 'ديكونت']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}
+              {([['all', 'الكل'], ['bottle', 'قنينات'], ['decant', 'ديكونت']] as const).filter(([k]) => decants || k !== 'decant').map(([k, l]) => <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}
             </div>
             <div className="ps-brands" role="tablist" aria-label="الماركات">
               <button role="tab" aria-selected={!brand} className={!brand ? 'on' : ''} onClick={() => setBrand('')}>كل الماركات</button>

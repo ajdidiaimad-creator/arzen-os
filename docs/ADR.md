@@ -896,3 +896,6 @@ Owner: «نقطة البيع خلي فيها التحكم فسعر كل عطر»
 - A changed price is final: automatic offers, coupons and Flash skip that line. A manual discount and points still apply to it when asked for.
 - `pos/quote` and `pos/sell` take `unitPriceMinor` on a line; the website's cart and checkout do not, and the engine ignores it outside the till. Each change is in the audit log (`pos.price_change`) with the price before and after. The receipt, returns, commission and accounts use the price paid.
 - The manager's sign-off box stays open until the sale ends; it used to close after the first digit of the PIN.
+
+## ADR-147 — One switch for all decants
+Owner: «خلي التقسيمات معطلة حاليا ما تظهر لا في المحل ولا الموقع». «الكتالوج» ← «التقسيمات» has one button that takes every decant out of the website and the till and back (`catalog.setDecantsShown`; `scripts/decants-shown.ts on|off` from the server). It uses the SKUs' web and till flags, which the cart, the prices, the till and every store page already follow; prices, sizes and stock rules are kept. The decants taken out are remembered in config `decants.hidden`, so one the owner had hidden by hand stays hidden afterwards. Decants in open carts are removed, because a cart with a product that is no longer sold cannot be opened. The stamp-card and tombola gifts are not sales and are not changed by the switch.

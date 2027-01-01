@@ -20,10 +20,11 @@ export default async function Pos() {
       AND NOT EXISTS (SELECT 1 FROM shifts s WHERE s.register_id = r.id AND s.status = 'open') ORDER BY b.id, r.id`;
   const brands = await sql`SELECT b.slug, b.name_ar, b.name_latin, m.storage_key AS logo FROM brands b LEFT JOIN media m ON m.id = b.logo_media_id
     WHERE b.published AND EXISTS (SELECT 1 FROM products p JOIN skus s ON s.product_id = p.id WHERE p.brand_id = b.id AND p.status = 'published' AND s.status = 'active' AND s.channel_pos) ORDER BY b.sort, b.id`;
+  const [dec] = await sql`SELECT EXISTS (SELECT 1 FROM skus s JOIN products p ON p.id = s.product_id WHERE s.kind = 'decant' AND s.status = 'active' AND s.channel_pos AND s.price_minor IS NOT NULL AND p.status = 'published') AS ok`;
   const tone = toneOf((await cookies()).get(TONE_COOKIE)?.value);
   return (
     <div dir="rtl"><ToneRoot tone={tone}>
-      <PosApp csrf={csrf} me={actor.name ?? ''} brands={brands.map((b: any) => ({ slug: b.slug, nameAr: b.name_ar, nameLatin: b.name_latin, logo: b.logo ? '/media/' + String(b.logo).replace(/^public\//, '') : null }))} shift={open ? { id: Number(open.id), branch: open.branch, register: open.register, openedAt: String(open.opened_at) } : null}
+      <PosApp decants={!!dec.ok} csrf={csrf} me={actor.name ?? ''} brands={brands.map((b: any) => ({ slug: b.slug, nameAr: b.name_ar, nameLatin: b.name_latin, logo: b.logo ? '/media/' + String(b.logo).replace(/^public\//, '') : null }))} shift={open ? { id: Number(open.id), branch: open.branch, register: open.register, openedAt: String(open.opened_at) } : null}
         registers={registers.map((r: any) => ({ id: Number(r.id), name: r.name, branch: r.branch }))} />
     </ToneRoot></div>
   );

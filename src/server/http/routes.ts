@@ -265,6 +265,7 @@ export const ROUTES: Record<string, Route> = {
     channelWeb: z.boolean().optional(), channelPos: z.boolean().optional(), status: z.enum(['draft', 'active', 'archived']).optional(), priceReason: z.string().max(200).optional() }), run: (c, b) => catalog.upsertSku(c.sql, c.staff, b as any) },
   'POST admin/skus/decants': { who: 'staff', schema: z.object({ sizesMl: z.union([z.array(z.coerce.number()), z.string()]).transform((v) => Array.isArray(v) ? v : v.split(/[\s,،]+/).filter(Boolean).map(Number)), productIds: z.array(id).max(2000).optional() }),
     run: (c, b) => catalog.addDecantSizes(c.sql, c.staff, b as any) },
+  'POST admin/skus/decants/shown': { who: 'staff', schema: z.object({ shown: z.boolean() }), run: (c, b) => catalog.setDecantsShown(c.sql, c.staff, b.shown) },
   'GET admin/skus/decants': { who: 'staff', schema: z.object({}), run: (c) => catalog.decantList(c.sql, c.staff) },
   'POST admin/skus/bulk': { who: 'staff', schema: z.object({ skuIds: z.array(id).min(1).max(500), change: z.object({ status: z.enum(['draft', 'active', 'archived']).optional(), channelWeb: z.boolean().optional(), channelPos: z.boolean().optional(), priceBps: z.coerce.number().int().min(-5000).max(5000).optional(), reason: z.string().min(3).max(200) }) }),
     run: (c, b) => catalog.bulkEdit(c.sql, c.staff, b.skuIds, b.change as any) },

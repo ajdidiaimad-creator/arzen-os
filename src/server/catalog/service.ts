@@ -9,6 +9,7 @@ import { requirePerm, can } from '../core/actor';
 import { audit } from '../core/audit';
 import { emit } from '../core/outbox';
 import { clock, moroccoDay, TZ } from '../core/clock';
+import { getConfig, setConfig } from '../core/config';
 import { conflict, invalid, notFound } from '../core/errors';
 import { slugify } from '../core/util';
 import * as inv from '../inventory/service';
@@ -136,8 +137,8 @@ export async function upsertSku(sql: Sql, actor: Actor, s: SkuInput) {
     const priceChanged = s.priceMinor !== undefined && (n(before.price_minor) !== (s.priceMinor ?? 0) || n(before.compare_at_minor) !== (s.compareAtMinor ?? 0));
     if (priceChanged) await changePrice(sql, actor, id, s.priceMinor ?? null, s.compareAtMinor ?? null, s.priceReason ?? 'تحديث من محرر المنتج');
     await sql`UPDATE skus SET product_id = ${s.productId ?? null}, code = ${s.code.toUpperCase()}, barcode = ${s.barcode ?? null}, kind = ${s.kind}, size_ml = ${s.sizeMl ?? null},
-      weight_g = ${s.weightG ?? null}, min_margin_bps = ${s.minMarginBps ?? null}, low_stock_threshold = ${s.lowStockThreshold ?? 2}, channel_web = ${s.channelWeb ?? true},
-      channel_pos = ${s.channelPos ?? true}, channel_b2b = ${s.channelB2b ?? false}, parent_sku_id = ${s.parentSkuId ?? null}, name_ar = ${s.nameAr ?? null}, name_fr = ${s.nameFr ?? null},
+      weight_g = ${s.weightG ?? null}, min_margin_bps = ${s.minMarginBps ?? null}, low_stock_threshold = ${s.lowStockThreshold ?? 2}, channel_web = ${s.channelWeb ?? before.channel_web},
+      channel_pos = ${s.channelPos ?? before.channel_pos}, channel_b2b = ${s.channelB2b ?? false}, parent_sku_id = ${s.parentSkuId ?? null}, name_ar = ${s.nameAr ?? null}, name_fr = ${s.nameFr ?? null},
       status = ${s.status ?? before.status}, track_inventory = ${s.trackInventory ?? true}, updated_at = now() WHERE id = ${id}`;
     await audit(sql, actor, 'sku.update', 'sku', id, { before: { code: before.code, barcode: before.barcode }, after: { code: s.code, barcode: s.barcode } });
   } else {
@@ -194,6 +195,7 @@ export async function addDecantSizes(sql: Sql, actor: Actor, i: { sizesMl: numbe
     WHERE s.kind = 'full' AND s.status = 'active' AND p.status <> 'archived' AND p.product_type <> 'coffret'
       ${i.productIds?.length ? sql`AND s.product_id = ANY(${i.productIds})` : sql``}
     ORDER BY s.product_id, s.size_ml DESC NULLS LAST, s.id`;
+  const shown = !(await getConfig(sql, 'decants')).hidden;
   let created = 0, skipped = 0;
   for (const f of fulls) {
     for (const ml of sizes) {
@@ -203,12 +205,43 @@ export async function addDecantSizes(sql: Sql, actor: Actor, i: { sizesMl: numbe
       let code = `${base}-D${ml}`;
       for (let k = 2; (await sql`SELECT 1 FROM skus WHERE upper(code) = ${code}`).length; k++) code = `${base}-D${ml}-${k}`;
       const [r] = await sql`INSERT INTO skus (product_id, code, kind, size_ml, price_minor, parent_sku_id, status, channel_web, channel_pos, is_test_fixture)
-        VALUES (${f.product_id}, ${code}, 'decant', ${ml}, NULL, ${f.id}, 'draft', true, true, ${f.is_test_fixture}) RETURNING id`;
+        VALUES (${f.product_id}, ${code}, 'decant', ${ml}, NULL, ${f.id}, 'draft', ${shown}, ${shown}, ${f.is_test_fixture}) RETURNING id`;
       await audit(sql, actor, 'sku.create', 'sku', Number(r.id), { after: { code, kind: 'decant', sizeMl: ml, parentSkuId: Number(f.id) } });
       created++;
     }
   }
   return { perfumes: fulls.length, sizes, created, skipped };
+}
+
+/**
+ * The owner's switch for all decants (ADR-147): off takes them out of the website and the till, on brings them back as they were.
+ * Prices, sizes and stock rules are kept. Only the decants this switch took out come back, so one hidden by hand stays hidden.
+ * Lines already waiting in open carts are removed when it goes off: a cart with a product that is no longer sold cannot be opened.
+ */
+export async function setDecantsShown(sql: Sql, actor: Actor, shown: boolean) {
+  requirePerm(actor, 'catalog.edit');
+  await sql`SELECT pg_advisory_xact_lock(hashtext('decants.shown'))`;
+  const hidden = (await getConfig(sql, 'decants')).hidden as { web: number[]; pos: number[] } | null;
+  if (shown === !hidden) return { shown, changed: 0, cartLines: 0 };
+  let changed = 0, cartLines = 0;
+  if (shown) {
+    // sizes added while the switch was off were created hidden: they come back with the others
+    const since = await sql`SELECT id, channel_web, channel_pos FROM skus WHERE kind = 'decant' AND status <> 'archived' ORDER BY id FOR UPDATE`;
+    const added = since.map((s) => Number(s.id)).filter((id) => id > Number((hidden as any).lastId ?? 0));
+    const web = [...hidden!.web, ...added], pos = [...hidden!.pos, ...added];
+    await sql`UPDATE skus SET channel_web = channel_web OR id = ANY(${web}), channel_pos = channel_pos OR id = ANY(${pos}), updated_at = now() WHERE kind = 'decant' AND id = ANY(${[...web, ...pos]})`;
+    changed = new Set([...web, ...pos]).size;
+    await setConfig(sql, actor, 'decants', { hidden: null }, 'إظهار التقسيمات');
+  } else {
+    const rows = await sql`SELECT id, channel_web, channel_pos FROM skus WHERE kind = 'decant' AND status <> 'archived' ORDER BY id FOR UPDATE`;
+    const web = rows.filter((s) => s.channel_web).map((s) => Number(s.id)), pos = rows.filter((s) => s.channel_pos).map((s) => Number(s.id));
+    await sql`UPDATE skus SET channel_web = false, channel_pos = false, updated_at = now() WHERE id = ANY(${[...web, ...pos]})`;
+    cartLines = (await sql`DELETE FROM cart_lines cl USING carts c, skus s WHERE c.id = cl.cart_id AND c.status = 'open' AND s.id = cl.sku_id AND s.kind = 'decant' RETURNING cl.id`).length;
+    changed = new Set([...web, ...pos]).size;
+    await setConfig(sql, actor, 'decants', { hidden: { web, pos, lastId: Number(rows.at(-1)?.id ?? 0) } }, 'تخبية التقسيمات');
+  }
+  await audit(sql, actor, shown ? 'decants.show' : 'decants.hide', 'sku', null, { after: { shown, changed, cartLines } });
+  return { shown, changed, cartLines };
 }
 
 /** Decants of every perfume with their price state, for the admin pricing screen. */
