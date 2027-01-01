@@ -214,7 +214,7 @@ export async function addDecantSizes(sql: Sql, actor: Actor, i: { sizesMl: numbe
 }
 
 /**
- * The owner's switch for all decants (ADR-147): off takes them out of the website and the till, on brings them back as they were.
+ * The owner's switch for all decants (ADR-148): off takes them out of the website and the till, on brings them back as they were.
  * Prices, sizes and stock rules are kept. Only the decants this switch took out come back, so one hidden by hand stays hidden.
  * Lines already waiting in open carts are removed when it goes off: a cart with a product that is no longer sold cannot be opened.
  */

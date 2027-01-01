@@ -1,5 +1,5 @@
 /**
- * The owner's decants switch from the server (ADR-147), the same one as in the admin («الكتالوج» ← «التقسيمات»).
+ * The owner's decants switch from the server (ADR-148), the same one as in the admin («الكتالوج» ← «التقسيمات»).
  *   look: npx tsx scripts/decants-shown.ts          (changes nothing)
  *   hide: npx tsx scripts/decants-shown.ts off      show again: npx tsx scripts/decants-shown.ts on
  */
