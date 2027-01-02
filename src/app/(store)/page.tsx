@@ -30,6 +30,8 @@ import { BagIndex } from '@/components/BagIndex';
 import { PairMaker, type PairItem } from '@/components/PairMaker';
 import { DayPerfume } from '@/components/DayPerfume';
 import { EditBridge } from '@/components/EditBridge';
+import { HeroWatch } from '@/components/watch/HeroWatch';
+import { clock } from '@/server/core/clock';
 import { BagArt } from '@/components/watch/BagArt';
 import { WatchArt } from '@/components/watch/WatchArt';
 
@@ -102,7 +104,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const parts: Record<string, React.ReactNode> = {
     hero: (
       <section className="wt-hero" aria-labelledby="h-hero">
-        <img className="wt-hero-i" {...imgSet(layout.pics.hero ?? NIGHT_PICS.hero, '(max-width: 760px) 100vw, 74vw', 1920)} alt="" fetchPriority="high" />
+        {/* the store's own watch runs; a picture chosen by the owner is shown as it is */}
+        {layout.pics.hero ? <img className="wt-hero-i" {...imgSet(layout.pics.hero, '(max-width: 760px) 100vw, 74vw', 1920)} alt="" fetchPriority="high" /> : <HeroWatch src={NIGHT_PICS.hero} now={clock.now().getTime()} />}
         <div className="container wt-hero-in">
           <div className="wt-hero-t">
             <h1 id="h-hero">{cp(layout.copy, 'hero.title', lang)}</h1>

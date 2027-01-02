@@ -21,3 +21,11 @@ test('shop: every kind of bag and every price band opens a page with products', 
   expect(links.length).toBeGreaterThan(6);
   for (const href of links) { const r = await page.goto(href); expect(r!.status(), href).toBe(200); expect(await page.locator('.wt-card').count(), href).toBeGreaterThan(0); }
 });
+
+test('home: the large watch runs', async ({ page }) => {
+  await page.goto('/');
+  const second = page.locator('.wt-hw polygon').last(), at = () => second.getAttribute('points');
+  await expect(page.locator('.wt-hw img')).toBeVisible();
+  const before = await at();
+  await expect.poll(at).not.toBe(before);
+});

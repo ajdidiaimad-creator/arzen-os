@@ -2,7 +2,7 @@ import { verificationCode } from '@/lib/seo';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Alexandria, Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Jost } from 'next/font/google';
+import { Alexandria, Almarai, Cormorant_Garamond, El_Messiri, IBM_Plex_Sans_Arabic, Jost } from 'next/font/google';
 import { getSql } from '@/server/core/db';
 import { getTheme } from '@/server/cms/service';
 import { getConfig } from '@/server/core/config';
@@ -11,10 +11,11 @@ import { dir } from '@/lib/i18n';
 import { themeCss } from '@/lib/theme';
 import { LangProvider } from '@/components/LLink';
 
-// The store: Amiri for Arabic titles, Cormorant Garamond for the name and Latin titles, Plex for the text. The back office keeps Jost and Alexandria.
+// The store: El Messiri for Arabic titles and Almarai for Arabic text, Cormorant Garamond for the name and Latin titles, Plex for Latin text. The back office keeps Jost and Alexandria.
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '700'], variable: '--font-ar-fallback', display: 'swap', preload: false });
 const alexandria = Alexandria({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500'], variable: '--font-title', display: 'swap', preload: false });
-const amiri = Amiri({ subsets: ['arabic', 'latin'], weight: ['400'], variable: '--font-night-ar', display: 'swap', preload: false });
+const messiri = El_Messiri({ subsets: ['arabic', 'latin'], weight: ['400'], variable: '--font-night-ar', display: 'swap', preload: false, adjustFontFallback: false });
+const almarai = Almarai({ subsets: ['arabic'], weight: ['300', '400', '700'], variable: '--font-night-text', display: 'swap', preload: false, adjustFontFallback: false });
 const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-night-lat', display: 'swap' });
 const jost = Jost({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-lat-fallback', display: 'swap', preload: false });
 
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = await getTheme(getSql());
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
-    <html lang={lang} dir={dir(lang)} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${alexandria.variable} ${jost.variable} ${amiri.variable} ${cormorant.variable}`}>
+    <html lang={lang} dir={dir(lang)} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${alexandria.variable} ${jost.variable} ${messiri.variable} ${almarai.variable} ${cormorant.variable}`}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
       </head>
