@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, newKey } from '../api';
 import { LuxIcon } from '../admin/LuxIcons';
 import { giveFile, receiptPdf } from '../../lib/receipt-pdf';
+import { WholesaleInvoice, type InvoiceLine } from './WholesaleInvoice';
 
 type Sku = { skuId: number; code: string; barcode: string | null; kind?: string; name: string; nameAr: string | null; brand: string | null; brandSlug?: string | null; image?: string | null; sizeMl: number | null; priceMinor: number; available: number; exact: boolean };
 type Brand = { slug: string; nameAr: string; nameLatin: string; logo: string | null };
@@ -15,10 +16,10 @@ const ml = (v: unknown) => (v == null ? '' : `${Number(v)}ml`);
 const bare = (name: string, brand?: string | null) => (brand && name.toUpperCase().startsWith(brand.toUpperCase() + ' ') ? name.slice(brand.length + 1) : name);
 const toMinor = (s: string | undefined) => Math.round(Number(String(s ?? '').replace(',', '.')) * 100) || 0;
 
-export function PosApp({ csrf, shift, registers, me, brands = [], decants = true }: { /** false hides the decants filter while none is sold at the till */ decants?: boolean; csrf: string | null; shift: { id: number; branch: string; register: string; openedAt: string } | null; registers: { id: number; name: string; branch: string }[]; me: string; brands?: Brand[] }) {
+export function PosApp({ csrf, shift, registers, me, brands = [], decants = true, wholesale = false }: { /** may set any price (ADR-146): the wholesale invoice is shown */ wholesale?: boolean; /** false hides the decants filter while none is sold at the till */ decants?: boolean; csrf: string | null; shift: { id: number; branch: string; register: string; openedAt: string } | null; registers: { id: number; name: string; branch: string }[]; me: string; brands?: Brand[] }) {
   const call = useCallback((m: 'GET' | 'POST', p: string, b?: any) => api(m, p, b, csrf), [csrf]);
   if (!shift) return <OpenShift call={call} registers={registers} me={me} />;
-  return <Till call={call} shift={shift} me={me} brands={brands} decants={decants} />;
+  return <Till call={call} shift={shift} me={me} brands={brands} decants={decants} wholesale={wholesale} />;
 }
 
 function OpenShift({ call, registers, me }: any) {
@@ -42,7 +43,7 @@ function OpenShift({ call, registers, me }: any) {
   );
 }
 
-function Till({ call, shift, me, brands, decants }: any) {
+function Till({ call, shift, me, brands, decants, wholesale }: any) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Sku[]>([]);
   const [brand, setBrand] = useState('');
@@ -66,7 +67,7 @@ function Till({ call, shift, me, brands, decants }: any) {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<{ text: string; number: string; orderId: number; data: any; change: number } | null>(null);
-  const [panel, setPanel] = useState<'none' | 'cash' | 'close' | 'held' | 'return'>('none');
+  const [panel, setPanel] = useState<'none' | 'cash' | 'close' | 'held' | 'return' | 'wholesale'>('none');
   const [key, setKey] = useState(newKey);
   const [editing, setEditing] = useState<number | null>(null); // the basket line whose price is open
   const [bump, setBump] = useState<number | null>(null);
@@ -100,6 +101,11 @@ function Till({ call, shift, me, brands, decants }: any) {
   };
   const setQty = (skuId: number, qty: number) => setLines((ls) => ls.flatMap((x) => (x.skuId === skuId ? (qty > 0 ? [{ ...x, qty }] : []) : [x])));
   const setPrice = (skuId: number, customMinor: number | null) => setLines((ls) => ls.map((x) => (x.skuId === skuId ? { ...x, customMinor: customMinor === x.priceMinor ? null : customMinor } : x)));
+  /** The wholesale invoice's perfumes, quantities and prices become basket lines; anything else in the basket stays. */
+  const sellInvoice = (inv: (InvoiceLine & { unitMinor: number })[]) => {
+    setLines((ls) => [...ls.filter((l) => !inv.some((x) => x.skuId === l.skuId)), ...inv.map((x) => ({ skuId: x.skuId, qty: x.qty, name: x.name, code: x.code, priceMinor: x.priceMinor, available: x.available, image: x.image, brand: x.brand, sizeMl: x.sizeMl, customMinor: x.unitMinor === x.priceMinor ? null : x.unitMinor }))]);
+    setPanel('none');
+  };
   // browse the shelf (all perfumes, or one brand) whenever the search box is empty
   useEffect(() => {
     call('GET', 'pos/search', { shiftId: shift.id, q: '', brand: brand || undefined }).then(setBrowse).catch((e: any) => setErr(e.message));
@@ -222,7 +228,7 @@ function Till({ call, shift, me, brands, decants }: any) {
   const shelf = (q.trim().length >= 2 ? results : browse).filter((s) => kind === 'all' || (kind === 'decant' ? s.kind === 'decant' : s.kind !== 'decant'));
   const count = lines.reduce((t, l) => t + l.qty, 0);
   const giftName = (id: number) => { const s = browse.find((b) => b.skuId === id); return s ? `${bare(s.name, s.brand)}${s.sizeMl ? ' · ' + ml(s.sizeMl) : ''}` : `#${id}`; };
-  const TOP: [typeof panel, string, string][] = [['held', 'المعلّقة', 'held'], ['return', 'إرجاع / تبديل', 'return'], ['cash', 'الصندوق', 'cash'], ['close', 'تقرير اليوم', 'report']];
+  const TOP: [typeof panel, string, string][] = [...(wholesale ? [['wholesale', 'فاتورة الجملة', 'invoice'] as [typeof panel, string, string]] : []), ['held', 'المعلّقة', 'held'], ['return', 'إرجاع / تبديل', 'return'], ['cash', 'الصندوق', 'cash'], ['close', 'تقرير اليوم', 'report']];
   return (
     <div className="ps">
       <header className="ps-top">
@@ -237,11 +243,13 @@ function Till({ call, shift, me, brands, decants }: any) {
       {restored && online && <div className="alert alert-ok ps-alert" role="status">رجّعنا سلة ما كملاتش محفوظة فهاد الجهاز. راجعها قبل الدفع (الثمن والمخزون كيتحسبو من جديد).</div>}
       {panel !== 'none' && (
         <div className="ps-sheet-bg" onClick={() => setPanel('none')}>
-          <div className="ps-sheet" role="dialog" aria-label={TOP.find((t) => t[0] === panel)?.[1]} onClick={(e) => e.stopPropagation()}>
+          <div className={`ps-sheet${panel === 'wholesale' ? ' wide' : ''}`} role="dialog" aria-label={TOP.find((t) => t[0] === panel)?.[1]} onClick={(e) => e.stopPropagation()}>
             <div className="ps-sheet-h"><b>{TOP.find((t) => t[0] === panel)?.[1]}</b><button className="ps-x" aria-label="إغلاق" onClick={() => setPanel('none')}>×</button></div>
             {panel === 'cash' && <CashPanel call={call} shiftId={shift.id} onDone={() => setPanel('none')} />}
             {panel === 'close' && <ClosePanel call={call} shiftId={shift.id} shift={shift} me={me} />}
             {panel === 'held' && <HeldPanel call={call} shiftId={shift.id} onResume={(p: any) => { setLines(p.lines ?? []); setPhone(p.phone ?? ''); setCodes(p.codes ?? codes); setPanel('none'); }} />}
+            {panel === 'wholesale' && <WholesaleInvoice call={call} shift={shift} onSell={sellInvoice}
+              start={lines.map((l) => ({ skuId: l.skuId, code: l.code, name: l.name, brand: l.brand ?? null, image: l.image, sizeMl: l.sizeMl ?? null, priceMinor: l.priceMinor, available: l.available, qty: l.qty, price: String((l.customMinor ?? l.priceMinor) / 100) }))} />}
             {panel === 'return' && <ReturnPanel call={call} shiftId={shift.id} />}
           </div>
         </div>
@@ -496,6 +504,7 @@ const VOUCHER: Record<string, string> = { referral: 'مكافأة الإحالة
 function PsIcon({ name }: { name: string }) {
   const p: Record<string, React.ReactNode> = {
     held: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4v3h6V4M9 12h6M9 16h4" /></>,
+    invoice: <><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h7M9 16h7" /></>,
     return: <><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></>,
     cash: <><rect x="2.5" y="6" width="19" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v5M18 9.5v5" /></>,
     report: <><path d="M4 20V10M10 20V4M16 20v-7M21 20H3" /></>,

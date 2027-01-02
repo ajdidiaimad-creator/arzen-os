@@ -908,3 +908,11 @@ Owner: «خلي التقسيمات معطلة حاليا ما تظهر لا في
 
 ## ADR-149 — Adding one perfume from a house's page to the live store
 Owner sent three more Laverne links, «ضفهم», same rules as ADR-112: Little Garden for Him with five 5 ml bottles (85 SAR × 2 = 170 MAD) and with five 10 ml bottles (59 SAR × 2 = 118 MAD; a reduced price, and sold out at Laverne on 2 January 2027). The third is the Daily Box for Him, six 10 ml bottles (75 SAR × 2 = 150 MAD, also reduced and sold out there). The sizes are in the names. `import-brand-folder.ts <dir> --only <SKU code> --no-stock` adds that product alone. The full import must not be run again on the live store: Laverne's manifest is a whole catalogue (`replace`), so it would hide perfumes the owner added in the back office and put back photos changed since. Without a stock count the new product shows as sold out (ADR-125) until the owner enters one.
+
+## ADR-150 — The wholesale invoice at the till
+Owner: «زيد في نقطة البيع مكان اطلع منه فاتورة للبيع بالجملة يكون في صورة واسم العطر مع امكانية التعديل على سعر العطر».
+- «فاتورة الجملة» in the till's top bar: pick perfumes (or start from the basket), set the quantity and the price of each, and get an A4 PDF with each perfume's photo, name, size, quantity, unit price and total, over as many pages as needed. Buyer's name and phone are optional and are not stored.
+- The invoice is a document. It moves no stock or money, and never writes a catalogue price. «دوزها للبيع» puts its lines and prices in the basket, where the normal sale (ADR-146 rules) records them; the sale keeps its own receipt number. So that a wholesale basket fits, the till accepts 100 lines of 1,000 pieces (it was 40 of 50); the website's limits are unchanged.
+- Shown only to those who may set any price (`pos.discount.override`: owner and managers), so a cashier cannot hand out an ARZEN invoice at a price they could not sell at.
+- The draft (perfumes, quantities, prices, number) stays on the device until «فاتورة جديدة»; issued invoices are not kept on the server. Numbers are `GR-<date>-<5 characters>`, unique but not a legal sequence.
+- Painted in the browser by the same code as the receipt (`lib/receipt-pdf.ts`), one picture a page. No migration, dependency or setting.

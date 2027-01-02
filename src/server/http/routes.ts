@@ -70,7 +70,8 @@ const phone = z.string().min(6).max(20);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const lines = z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(1).max(50), flashCampaignId: id.nullish() })).min(1).max(40);
 /** the till may also name the price of a piece for this sale; the website's lines never carry one */
-const posLines = z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(1).max(50), flashCampaignId: id.nullish(), unitPriceMinor: z.number().int().min(1).max(100_000_000).nullish() })).min(1).max(40);
+/** room for a wholesale invoice (ADR-150) */
+const posLines = z.array(z.object({ skuId: id, qty: z.coerce.number().int().min(1).max(1000), flashCampaignId: id.nullish(), unitPriceMinor: z.number().int().min(1).max(100_000_000).nullish() })).min(1).max(100);
 const channel = z.enum(['whatsapp', 'sms', 'email']);
 /** The owner's rewards in plain fields; an empty field turns that reward off (ADR-045). */
 const rewardFields = z.object({ stampsRequired: z.coerce.number().int().min(0).max(20).nullish(), giftDecantMl: z.coerce.number().int().min(0).max(50).nullish(),

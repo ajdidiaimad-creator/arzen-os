@@ -3,8 +3,8 @@
 const SCALE = 5; // about 480 dots per inch on an 80 mm receipt
 const EDGE = 12; // the coloured edge around the card, in CSS pixels
 
-/** One JPEG on one page of exactly its size. */
-export function jpegPdf(jpeg: Uint8Array, px: { w: number; h: number }, pt: { w: number; h: number }, title: string): Uint8Array<ArrayBuffer> {
+/** One JPEG per page, each page of exactly the given size. */
+export function jpegPdf(pages: { jpeg: Uint8Array; w: number; h: number }[], pt: { w: number; h: number }, title: string): Uint8Array<ArrayBuffer> {
   const enc = new TextEncoder(), parts: Uint8Array[] = [], at: number[] = [];
   let size = 0;
   const put = (d: string | Uint8Array) => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); size += b.length; };
@@ -15,16 +15,19 @@ export function jpegPdf(jpeg: Uint8Array, px: { w: number; h: number }, pt: { w:
   };
   const w = pt.w.toFixed(2), h = pt.h.toFixed(2);
   const draw = enc.encode(`q ${w} 0 0 ${h} 0 0 cm /I Do Q`);
+  const first = 5; // objects 1–4: catalogue, page list, title, the drawing every page shares; then a page and its picture, in turn
   put('%PDF-1.4\n');
   obj('<< /Type /Catalog /Pages 2 0 R >>');
-  obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /I 4 0 R >> >> /Contents 5 0 R >>`);
-  obj(`<< /Type /XObject /Subtype /Image /Width ${px.w} /Height ${px.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>`, jpeg);
-  obj(`<< /Length ${draw.length} >>`, draw);
+  obj(`<< /Type /Pages /Kids [${pages.map((_, k) => `${first + k * 2} 0 R`).join(' ')}] /Count ${pages.length} >>`);
   obj(`<< /Title (${title.replace(/[^\w .-]/g, '')}) /Creator (ARZEN) >>`);
+  obj(`<< /Length ${draw.length} >>`, draw);
+  pages.forEach((p, k) => {
+    obj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /I ${first + k * 2 + 1} 0 R >> >> /Contents 4 0 R >>`);
+    obj(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>`, p.jpeg);
+  });
   const xref = size;
   put(`xref\n0 ${at.length + 1}\n0000000000 65535 f \n${at.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`);
-  put(`trailer\n<< /Size ${at.length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  put(`trailer\n<< /Size ${at.length + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   const out = new Uint8Array(size);
   let p = 0;
   for (const b of parts) { out.set(b, p); p += b.length; }
@@ -85,6 +88,55 @@ function paintBorders(ctx: CanvasRenderingContext2D, el: Element, cs: CSSStyleDe
   ctx.setLineDash([]);
 }
 
+function paintImage(ctx: CanvasRenderingContext2D, el: HTMLImageElement, cs: CSSStyleDeclaration, ox: number, oy: number) {
+  if (!el.naturalWidth) return; // a photo that did not load leaves its place empty
+  const b = el.getBoundingClientRect();
+  const k = cs.objectFit === 'contain' ? Math.min(b.width / el.naturalWidth, b.height / el.naturalHeight) : 0;
+  const w = k ? el.naturalWidth * k : b.width, h = k ? el.naturalHeight * k : b.height;
+  ctx.drawImage(el, b.left - ox + (b.width - w) / 2, b.top - oy + (b.height - h) / 2, w, h);
+}
+
+/** Everything inside an element, where the page put it: fills, borders, pictures and text. */
+function paintInside(ctx: CanvasRenderingContext2D, root: HTMLElement, ox: number, oy: number) {
+  for (const el of root.querySelectorAll<HTMLElement>('*')) {
+    const cs = getComputedStyle(el);
+    const fill = cs.backgroundColor;
+    if (fill !== 'transparent' && !/^rgba\(.*, 0\)$/.test(fill)) { const b = el.getBoundingClientRect(); ctx.fillStyle = fill; ctx.fillRect(b.left - ox, b.top - oy, b.width, b.height); }
+    paintBorders(ctx, el, cs, ox, oy);
+    if (el instanceof HTMLImageElement) { paintImage(ctx, el, cs, ox, oy); continue; }
+    let run: Text[] = [];
+    for (const n of [...el.childNodes, null]) {
+      if (n instanceof Text) { if (n.length) run.push(n); }
+      else if (n === null || n instanceof Element) { if (run.length) paintText(ctx, run, cs, ox, oy); run = []; }
+    }
+  }
+}
+
+async function jpegOf(canvas: HTMLCanvasElement): Promise<{ jpeg: Uint8Array; w: number; h: number }> {
+  const blob = await new Promise<Blob>((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('page image'))), 'image/jpeg', 0.92));
+  const page = { jpeg: new Uint8Array(await blob.arrayBuffer()), w: canvas.width, h: canvas.height };
+  canvas.width = canvas.height = 0; // phones keep little memory for canvases
+  return page;
+}
+
+/** White A4 pages laid out on the page (794 × 1123 CSS pixels each) → one PDF file, a page for each. */
+export async function sheetsPdf(sheets: HTMLElement[], number: string): Promise<File> {
+  const scale = 2.5; // 240 dots per inch; an iPhone refuses a canvas over 16 million pixels
+  await document.fonts.ready;
+  await Promise.all(sheets.flatMap((s) => [...s.querySelectorAll('img')]).map((i) => i.decode().catch(() => {})));
+  const pages = [];
+  for (const s of sheets) {
+    const r = s.getBoundingClientRect(), canvas = document.createElement('canvas');
+    canvas.width = Math.round(r.width * scale); canvas.height = Math.round(r.height * scale);
+    const ctx = canvas.getContext('2d')!;
+    ctx.scale(scale, scale); ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, r.width, r.height);
+    paintInside(ctx, s, r.left, r.top);
+    pages.push(await jpegOf(canvas));
+  }
+  return new File([jpegPdf(pages, { w: 595.28, h: 841.89 }, `ARZEN ${number}`)], `ARZEN-${number}.pdf`, { type: 'application/pdf' });
+}
+
 /** The receipt card on screen → a one-page PDF file named after the sale. */
 export async function receiptPdf(card: HTMLElement, number: string): Promise<File> {
   await document.fonts.ready;
@@ -104,18 +156,8 @@ export async function receiptPdf(card: HTMLElement, number: string): Promise<Fil
   ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, r.width, r.height); ctx.clip(); ctx.fillStyle = back;
   for (let x = x0 + 8; x < x1 + 6; x += 16) { ctx.beginPath(); ctx.arc(x, y1 + 1, 6, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
-  for (const el of card.querySelectorAll<HTMLElement>('*')) {
-    const cs = getComputedStyle(el);
-    paintBorders(ctx, el, cs, ox, oy);
-    if (el instanceof HTMLImageElement) { const b = el.getBoundingClientRect(); ctx.drawImage(el, b.left - ox, b.top - oy, b.width, b.height); continue; }
-    let run: Text[] = [];
-    for (const n of [...el.childNodes, null]) {
-      if (n instanceof Text) { if (n.length) run.push(n); }
-      else if (n === null || n instanceof Element) { if (run.length) paintText(ctx, run, cs, ox, oy); run = []; }
-    }
-  }
-  const blob = await new Promise<Blob>((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('receipt image'))), 'image/jpeg', 0.92));
-  const pdf = jpegPdf(new Uint8Array(await blob.arrayBuffer()), { w: canvas.width, h: canvas.height }, { w: w * 0.75, h: h * 0.75 }, `ARZEN ${number}`);
+  paintInside(ctx, card, ox, oy);
+  const pdf = jpegPdf([await jpegOf(canvas)], { w: w * 0.75, h: h * 0.75 }, `ARZEN ${number}`);
   return new File([pdf], `ARZEN-${number}.pdf`, { type: 'application/pdf' });
 }
 
