@@ -12,6 +12,8 @@ import { catalogueText, fullName, kindLabel, ownDescription } from '../../lib/pr
 import { withLang, type SeoLang } from '../../lib/seo';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Google's names for the bags that are not handbags. */
+const GOOGLE_BAG: Record<string, string> = { backpack: 'Luggage & Bags > Backpacks', work: 'Luggage & Bags > Briefcases', travel: 'Luggage & Bags > Duffel Bags' };
 /** A real GTIN (EAN/UPC with a right check digit); anything else is not sent as one. */
 export function validGtin(s: string | null | undefined): boolean {
   if (!s || !/^(\d{8}|\d{12,14})$/.test(s) || /^0+$/.test(s) || /^2/.test(s.padStart(13, '0').slice(-13))) return false; // 2…: codes made inside a shop
@@ -28,7 +30,7 @@ export async function merchantFeed(sql: Sql, lang: SeoLang, base: string): Promi
   const now = clock.now(), mad = (m: number) => `${(m / 100).toFixed(2)} MAD`;
   const items: string[] = [];
   for (const c of cards as any[]) {
-    const r = more.get(Number(c.id))!, p = { ...c, descriptionAr: r.description_ar, descriptionFr: r.description_fr, specs: r.specs };
+    const r = more.get(Number(c.id))!, p = { ...c, descriptionAr: r.description_ar, descriptionFr: r.description_fr };
     const photos = (c.media ?? []).filter((m: any) => m.key && !/^(private|public\/test)\//.test(m.key) && !String(m.mime ?? '').startsWith('video/')).map((m: any) => `${base}/media/${String(m.key).replace(/^public\//, '')}`);
     if (!photos.length) continue; // Google refuses an item without a photo
     for (const s of c.skus as any[]) {
@@ -40,7 +42,7 @@ export async function merchantFeed(sql: Sql, lang: SeoLang, base: string): Promi
         ['g:availability', s.available > 0 ? 'in_stock' : 'out_of_stock'], ['g:price', mad(was ?? price)],
         ...(was ? [['g:sale_price', mad(price)] as [string, unknown]] : []),
         ...(was && s.dayPriceMinor != null ? [['g:sale_price_effective_date', `${now.toISOString().slice(0, 16)}Z/${catalog.nextMoroccoMidnight(now).toISOString().slice(0, 16)}Z`] as [string, unknown]] : []),
-        ['g:brand', c.brandLatin], ['g:condition', 'new'], ['g:google_product_category', 201], ['g:product_type', kindLabel(c, lang)],
+        ['g:brand', c.brandLatin], ['g:condition', 'new'], ['g:google_product_category', c.productType === 'bag' ? GOOGLE_BAG[c.specs?.bag_kind] ?? 'Apparel & Accessories > Handbags, Wallets & Cases > Handbags' : 201], ['g:product_type', kindLabel(c, lang)],
         ...(validGtin(gtin) ? [['g:gtin', gtin] as [string, unknown]] : [['g:identifier_exists', 'no'] as [string, unknown]]),
         ...(c.gender ? [['g:gender', { men: 'male', women: 'female', unisex: 'unisex' }[c.gender as string]] as [string, unknown]] : []),
         ...(c.skus.length > 1 ? [['g:item_group_id', c.slug] as [string, unknown]] : []),

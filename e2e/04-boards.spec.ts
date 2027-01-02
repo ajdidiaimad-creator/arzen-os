@@ -124,7 +124,7 @@ test('the orders board and the perfume wall work on real data', async ({ page })
   await page.getByRole('button', { name: 'رجّعها' }).click();
   await expect(tile.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
   await tile.locator('.pf-open').click();
-  for (const [tool, has] of [['المعلومات', 'الاسم بالعربية'], ['الصور', 'زيد صورة'], ['الأثمنة', 'سجّل الثمن'], ['المخزون', 'المتوفر للبيع'], ['تفاصيل الساعة', 'الحركة'], ['العروض', 'ساعة النهار'], ['حذف', 'الحذف كيخبي']]) {
+  for (const [tool, has] of [['المعلومات', 'الاسم بالعربية'], ['الصور', 'زيد صورة'], ['الأثمنة', 'سجّل الثمن'], ['المخزون', 'المتوفر للبيع'], ['التفاصيل', 'الحركة'], ['العروض', 'ساعة النهار'], ['حذف', 'الحذف كيخبي']]) {
     await page.getByRole('dialog').locator('.bd-tools button', { hasText: tool }).click();
     await expect(page.getByRole('dialog').locator('.bd-pane')).toContainText(has);
   }

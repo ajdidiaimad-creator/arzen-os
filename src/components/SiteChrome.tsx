@@ -10,7 +10,7 @@ import { Mark } from './watch/Mark';
 import { cp, menuLabel, menuShown, normalizeMenu, type MenuEntry } from '@/lib/site-copy';
 import { LangMenu, SearchOverlay, HeaderAutoHide } from './HeaderClient';
 
-type Cat = { slug: string; name: string };
+type Cat = { slug: string; name: string; /** a page about bags */ bag?: boolean };
 export function Header({ lang, cartCount, store, cats = [], demo = false }: { lang: Lang; /** category pages with products */ cats?: Cat[]; cartCount: number; demo?: boolean; store: { menu?: MenuEntry[]; socials?: Record<string, string>; logoUrl?: string | null; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string; en: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
   const ar = lang === 'ar';
@@ -20,7 +20,8 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
     const name = menuLabel(m, lang);
     const drop = (href: string, items: React.ReactNode) => <div className="m-dd"><Link href={href} className="m-dd-t" aria-haspopup="true">{name}</Link><div className="m-dd-p" role="menu">{items}</div></div>;
     if (m.href) return m.href.startsWith('/') ? <Link href={m.href}>{name}</Link> : <a href={m.href} rel="noopener noreferrer" target="_blank">{name}</a>;
-    if (m.key === 'shop') return drop('/shop', <><Link role="menuitem" href="/shop">{d.allPerfumes}</Link>{cats.map((c) => <Link key={c.slug} role="menuitem" href={`/${c.slug}`}>{c.name}</Link>)}<Link role="menuitem" href="/shop?sort=new">{ar ? 'وصل حديثا' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</Link><Link role="menuitem" href="/flash" className="m-nav-hot">{d.flash}</Link></>);
+    if (m.key === 'bags') { const own = cats.filter((c) => c.bag); return own.length ? drop(own.some((c) => c.slug === 'sacs') ? '/sacs' : `/${own[0].slug}`, <>{own.map((c) => <Link key={c.slug} role="menuitem" href={`/${c.slug}`}>{c.name}</Link>)}</>) : null; }
+    if (m.key === 'shop') return drop(cats.some((c) => c.slug === 'montres') ? '/montres' : '/shop', <><Link role="menuitem" href="/shop">{d.allPerfumes}</Link>{cats.filter((c) => !c.bag).map((c) => <Link key={c.slug} role="menuitem" href={`/${c.slug}`}>{c.name}</Link>)}<Link role="menuitem" href="/shop?sort=new">{ar ? 'وصل حديثا' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</Link><Link role="menuitem" href="/flash" className="m-nav-hot">{d.flash}</Link></>);
     if (m.key === 'brands') return drop('/brands', <>{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل الماركات' : (lang === 'en' ? 'All brands' : 'Toutes les marques')}</Link></>);
     if (m.key === 'men' || m.key === 'women') { const c = cats.find((x) => x.slug === (m.key === 'men' ? 'montre-homme' : 'montre-femme')); return c ? <Link href={`/${c.slug}`}>{name}</Link> : null; }
     return drop('/gift', <><Link role="menuitem" href="/gift">{ar ? 'باحث الهدايا' : (lang === 'en' ? 'Gift finder' : 'Trouver un cadeau')}</Link><Link role="menuitem" href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link></>);
@@ -72,7 +73,7 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
           </ul>
         </div>
         <div><p className="ft-h">{ar ? 'المتجر' : (lang === 'en' ? 'Shop' : 'Boutique')}</p>
-          <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'الماركات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>
+          <Link href="/shop">{d.allPerfumes}</Link>{cats.filter((c) => c.slug === 'montres' || c.slug === 'sacs').map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.name}</Link>)}<Link href="/brands">{ar ? 'الماركات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>
           {foot('build') && <Link href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link>}{foot('gift') && <Link href="/gift">{d.gifts}</Link>}{foot('flash') && <Link href="/flash">{d.flash}</Link>}
         </div>
         <div><p className="ft-h">{ar ? 'خدمة الزبناء' : (lang === 'en' ? 'Customer service' : 'Service client')}</p>
@@ -91,7 +92,7 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
           {foot('wholesale') && <Link href="/wholesale">{lang === 'ar' ? 'البيع بالجملة' : lang === 'en' ? 'Wholesale' : 'Vente en gros'}</Link>}
         </div>
       </div>
-      {cats.length > 0 && <nav className="container ft-cats" aria-label={ar ? 'تصنيفات الساعات' : lang === 'en' ? 'Watch categories' : 'Catégories de montres'}>{cats.map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.name}</Link>)}</nav>}
+      {cats.length > 0 && <nav className="container ft-cats" aria-label={ar ? 'تصنيفات' : lang === 'en' ? 'Categories' : 'Catégories'}>{cats.map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.name}</Link>)}</nav>}
       <div className="container ft-bottom"><span>© {new Date().getFullYear()} ARZEN WATCH</span><span className="latin">{store?.domain}</span></div>
     </footer>
   );

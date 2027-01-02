@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { brandFaq, brandIntro, type BrandFacts } from '@/server/seo/facts';
 
-const base: BrandFacts = { kinds: { men: 3, women: 0, unisex: 4, sets: 1 }, inStock: 3, count: 3, minMinor: 59000, maxMinor: 79000, top: [], delivery: { fromMinor: null, flatMinor: null, freeOverMinor: 80000, etaMin: null, etaMax: null, cod: true } };
+const base: BrandFacts = { kinds: { men: 3, women: 0, unisex: 4, sets: 1, bags: 0 }, inStock: 3, count: 3, minMinor: 59000, maxMinor: 79000, top: [], delivery: { fromMinor: null, flatMinor: null, freeOverMinor: 80000, etaMin: null, etaMax: null, cod: true } };
 describe('brand questions from live facts', () => {
   it('answers only what the data supports', () => {
     const faq = brandFaq(base, { ar: 'إبراق', latin: 'IBRAQ' }, 'ar');

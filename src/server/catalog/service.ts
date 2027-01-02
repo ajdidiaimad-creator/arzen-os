@@ -74,7 +74,7 @@ export interface ProductInput {
   descriptionAr?: string; descriptionFr?: string; gender?: 'men' | 'women' | 'unisex' | null; families?: string[]; moods?: string[]; occasions?: string[]; seasons?: string[];
   intensity?: number | null; concentration?: string | null; notes?: any; performance?: any; faq?: any[]; theme?: any; seo?: any; origin?: string | null; isTestFixture?: boolean; productType?: ProductType; /** lib/specs.ts */ specs?: unknown;
 }
-export const PRODUCT_TYPES = ['watch', 'strap', 'accessory', 'coffret'] as const;
+export const PRODUCT_TYPES = ['watch', 'bag', 'strap', 'accessory', 'coffret'] as const;
 export type ProductType = typeof PRODUCT_TYPES[number];
 export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
   requirePerm(actor, 'catalog.edit');
@@ -268,7 +268,7 @@ export async function setProductStatus(sql: Sql, actor: Actor, productId: number
     if (Number(imgs) === 0) errors.push('صورة أصلية واحدة على الأقل');
     if (Number(sellable) === 0) errors.push('SKU نشط بسعر معتمد');
     // the page writes its text from the filled-in details when there is no description
-    if (!p.description_ar && !Object.keys(normalizeSpecs(p.specs)).length) errors.push('وصف عربي ولا تفاصيل الساعة');
+    if (!p.description_ar && !Object.keys(normalizeSpecs(p.specs)).length) errors.push('وصف عربي ولا التفاصيل');
     if (errors.length) throw invalid('not_publishable', 'لا يمكن النشر قبل: ' + errors.join('، '));
   }
   await sql`UPDATE products SET status = ${status}, published_at = CASE WHEN ${status} = 'published' THEN COALESCE(published_at, ${clock.now()}) ELSE published_at END, updated_at = now() WHERE id = ${productId}`;
@@ -342,7 +342,7 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
 /** Cards at the regular price. Only the choice of the day's watch needs it: cardsFor asks for that choice. */
 export async function baseCards(sql: Sql, productIds: number[]) {
   if (!productIds.length) return [];
-  const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, p.moods, p.families, p.gender, p.product_type, p.theme, p.published_at,
+  const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, p.moods, p.families, p.gender, p.product_type, p.specs, p.theme, p.published_at,
       b.slug AS brand_slug, b.name_ar AS brand_ar, b.name_fr AS brand_fr, b.name_latin AS brand_latin, c.slug AS collection_slug,
       (SELECT bm.storage_key FROM media bm WHERE bm.id = b.logo_media_id AND NOT bm.is_private) AS brand_logo_key,
       (SELECT json_agg(json_build_object('id', s.id, 'code', s.code, 'kind', s.kind, 'size_ml', s.size_ml, 'price_minor', s.price_minor, 'compare_at_minor', s.compare_at_minor, 'name_ar', s.name_ar, 'name_fr', s.name_fr) ORDER BY s.size_ml DESC NULLS LAST)
@@ -362,7 +362,7 @@ export async function baseCards(sql: Sql, productIds: number[]) {
     const primary = skus.find((s) => s.kind === 'full') ?? skus[0] ?? null;
     out.push({ id, slug: r.slug, nameAr: r.name_ar, nameFr: r.name_fr, nameLatin: r.name_latin, brandSlug: r.brand_slug, brandAr: r.brand_ar, brandFr: r.brand_fr, brandLatin: r.brand_latin,
       brandLogo: r.brand_logo_key ? '/media/' + String(r.brand_logo_key).replace(/^public\//, '') : null as string | null,
-      collectionSlug: r.collection_slug, moods: r.moods, families: r.families, gender: r.gender, productType: r.product_type, theme: r.theme, media: r.media ?? [], skus, primary,
+      collectionSlug: r.collection_slug, moods: r.moods, families: r.families, gender: r.gender, productType: r.product_type, specs: r.specs, theme: r.theme, media: r.media ?? [], skus, primary,
       inStock: skus.some((s) => s.available > 0), rating: r.rating != null ? Number(r.rating) : null, reviews: Number(r.reviews), sold: Number(r.sold), publishedAt: r.published_at });
   }
   return out;
@@ -370,7 +370,8 @@ export async function baseCards(sql: Sql, productIds: number[]) {
 
 export interface ListFilters { brand?: string; collection?: string; mood?: string; family?: string; gender?: string; occasion?: string; season?: string; minPrice?: number; maxPrice?: number;
   size?: number; kind?: string; type?: string; inStock?: boolean; sale?: boolean; isNew?: boolean; sort?: 'price_asc' | 'price_desc' | 'new' | 'best'; q?: string; page?: number;
-  /** the price on the card (what the customer pays today) at most this */ cardMax?: number;
+  /** the price on the card (what the customer pays today) at least and at most this */ cardMin?: number; cardMax?: number;
+  /** products.specs.bag_kind */ bagKind?: string; /** leave the bags out */ noBags?: boolean;
   /** declared notes (any tier) whose key or family is in these lists */ notes?: { keys: string[]; families: string[] } }
 
 /** How many published, sellable products each type has (the store hides an empty type). */
@@ -413,6 +414,8 @@ export async function listProducts(sql: Sql, f: ListFilters) {
       AND (${f.season ?? null}::text IS NULL OR ${f.season ?? null} = ANY(p.seasons))
       AND (${f.gender ?? null}::text IS NULL OR p.gender = ${f.gender ?? null})
       AND (${f.type ?? null}::text IS NULL OR p.product_type = ${f.type ?? null})
+      AND (${f.bagKind ?? null}::text IS NULL OR (p.product_type = 'bag' AND p.specs->>'bag_kind' = ${f.bagKind ?? null}))
+      AND (${!f.noBags} OR p.product_type <> 'bag')
       AND (${!f.notes} OR EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(p.notes) = 'object' THEN p.notes ELSE '{}'::jsonb END) t, jsonb_array_elements(CASE WHEN jsonb_typeof(t.value) = 'array' THEN t.value ELSE '[]'::jsonb END) n
          WHERE t.key IN ('top', 'heart', 'base', 'key') AND (n->>'key' = ANY(${f.notes?.keys ?? []}) OR n->>'family' = ANY(${f.notes?.families ?? []}))))
       AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL
@@ -427,6 +430,7 @@ export async function listProducts(sql: Sql, f: ListFilters) {
   if (f.inStock) cards = cards.filter((c) => c.inStock);
   const price = (c: any) => (c.primary ? nowPrice(c.primary) : 0);
   if (f.cardMax != null) cards = cards.filter((c) => price(c) > 0 && price(c) <= f.cardMax!);
+  if (f.cardMin != null) cards = cards.filter((c) => price(c) >= f.cardMin!);
   if (f.sort === 'price_asc') cards.sort((a, b) => price(a) - price(b));
   else if (f.sort === 'price_desc') cards.sort((a, b) => price(b) - price(a));
   else if (f.sort === 'new') cards.sort((a, b) => +new Date(b.publishedAt ?? 0) - +new Date(a.publishedAt ?? 0));
@@ -435,7 +439,7 @@ export async function listProducts(sql: Sql, f: ListFilters) {
   const per = 24, page = Math.max(1, f.page ?? 1);
   // facts of the whole selection, for the texts of the category pages
   const prices = cards.map(price).filter((x) => x > 0);
-  return { total: cards.length, inStock: cards.filter((c) => c.inStock).length, page, pages: Math.ceil(cards.length / per), items: cards.slice((page - 1) * per, page * per),
+  return { total: cards.length, prices, inStock: cards.filter((c) => c.inStock).length, page, pages: Math.ceil(cards.length / per), items: cards.slice((page - 1) * per, page * per),
     minMinor: prices.length ? Math.min(...prices) : null, maxMinor: prices.length ? Math.max(...prices) : null,
     houses: [...new Map(cards.map((c: any) => [c.brandSlug as string, { slug: c.brandSlug as string, latin: c.brandLatin as string, ar: c.brandAr as string }])).values()] };
 }

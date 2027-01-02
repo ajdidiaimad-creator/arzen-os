@@ -5,11 +5,11 @@ import type { Tri } from './home-sections';
 
 /** One title per page in the visitor's language (the layout adds « | ARZEN »). */
 const T = {
-  shop: ['شري ساعتك أونلاين بالمغرب', 'Acheter une montre en ligne au Maroc', 'Buy a watch online in Morocco'],
-  brands: ['ماركات الساعات بالمغرب', 'Marques de montres au Maroc', 'Watch brands in Morocco'],
-  gift: ['ساعة هدية: لقا الهدية المناسبة', 'Offrir une montre : trouver un cadeau', 'Watch gift finder'],
+  shop: ['ساعات وحقائب أونلاين بالمغرب', 'Montres et sacs en ligne au Maroc', 'Watches and bags online in Morocco'],
+  brands: ['ماركات الساعات والحقائب بالمغرب', 'Marques de montres et de sacs au Maroc', 'Watch and bag brands in Morocco'],
+  gift: ['لقا الهدية: ساعة ولا حقيبة', 'Offrir une montre ou un sac : trouver un cadeau', 'Gift finder: watches and bags'],
   blog: ['المجلة: نصائح على الساعات', 'Le journal : conseils montres', 'Journal: watch advice'],
-  build: ['صاوب كوفري ساعات ديالك', 'Composez votre coffret de montres', 'Build your watch set'],
+  build: ['صاوب كوفري الهدية ديالك', 'Composez votre coffret cadeau', 'Build your gift set'],
   track: ['تتبع الطلب', 'Suivi de commande', 'Track your order'],
   account: ['حسابي', 'Mon compte', 'My account'],
   flash: ['ساعة اليوم', 'La montre du jour', 'Watch of the day'],
@@ -26,7 +26,7 @@ const PRIVATE = new Set<keyof typeof T>(['cart', 'account', 'track', 'order', 'u
 
 /** Per-language description for search results, written from what each page really offers. */
 const D: Partial<Record<keyof typeof T, Tri>> = {
-  shop: ['ساعات رجالية ونسائية وللجنسين، بالأثمنة بالدرهم والتفاصيل ديال كل ساعة. توصيل لكل مدن المغرب.', 'Montres homme, femme et mixtes, avec les prix en MAD et les détails de chaque modèle. Livraison partout au Maroc.', 'Men’s, women’s and unisex watches, with prices in MAD and each model’s details. Delivery across Morocco.'],
+  shop: ['ساعات رجالية ونسائية وحقائب، بالأثمنة بالدرهم والتفاصيل ديال كل ساعة. توصيل لكل مدن المغرب.', 'Montres homme et femme, et sacs, avec les prix en MAD et les détails de chaque modèle. Livraison partout au Maroc.', 'Men’s, women’s and unisex watches, with prices in MAD and each model’s details. Delivery across Morocco.'],
   brands: ['ماركات الساعات اللي كاينة عندنا بالمغرب: شوف الموديلات والأثمنة ديال كل ماركة.', 'Les marques de montres disponibles chez nous au Maroc : parcourez les modèles et les prix de chacune.', 'The watch brands we carry in Morocco: browse the models and prices of each one.'],
   build: ['ختار من 2 حتى 4 ساعات، هدية ولا ليك، مع التوصيل فالمغرب. العروض اللي خدامة كتتحسب فالثمن.', 'Choisissez 2 à 4 montres, à offrir ou pour vous, livrées au Maroc. Les offres en cours sont comptées dans le prix.', 'Choose 2 to 4 watches, as a gift or for yourself, delivered in Morocco. Current offers are counted in the price.'],
   gift: ['لقا ساعة للهدية: جاوب على المناسبة، لمن والميزانية، ونقترحو عليك ساعات متوفرة بالمغرب.', 'Trouvez une montre à offrir selon l’occasion, la personne et le budget, parmi les modèles en stock au Maroc.', 'Find a watch to give by occasion, person and budget, from the models in stock in Morocco.'],

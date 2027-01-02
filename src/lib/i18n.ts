@@ -1,8 +1,8 @@
 /** UI strings — Arabic (RTL, default), French and English (LTR). Business content comes from the CMS/catalog, not from here. */
 export type Lang = 'ar' | 'fr' | 'en';
 const ar = {
-  brandSub: 'WATCH', allPerfumes: 'جميع الساعات', brands: 'الماركات', flash: 'ساعة اليوم', discover: 'اكتشف ذوقك', gifts: 'الهدايا',
-  home: 'الرئيسية', account: 'الحساب', cart: 'السلة', search: 'بحث', searchPh: 'قلب على ساعة ولا ماركة…', menu: 'القائمة',
+  brandSub: 'WATCH', allPerfumes: 'جميع المنتجات', brands: 'الماركات', flash: 'ساعة اليوم', discover: 'اكتشف ذوقك', gifts: 'الهدايا',
+  home: 'الرئيسية', account: 'الحساب', cart: 'السلة', search: 'بحث', searchPh: 'قلب على ساعة، حقيبة ولا ماركة…', menu: 'القائمة',
   heroTitle: 'الوقت كيبان فيديك', heroSub: 'ساعات رجالية ونسائية بالمغرب', heroCta: 'شوف الساعات',
   flashTitle: 'ARZEN FLASH', flashSub: 'عرض اليوم', endsIn: 'ينتهي العرض خلال', hours: 'ساعة', minutes: 'دقيقة', seconds: 'ثانية', remaining: 'المتبقي', units: 'وحدة فقط', grab: 'اغتنم عرض اليوم',
   noFlash: 'لا يوجد عرض اليوم حاليًا', soldOut: 'نفدت الكمية', flashEnded: 'انتهى العرض', tomorrowHint: 'تلميح عرض الغد',
@@ -25,8 +25,8 @@ const ar = {
 };
 type Dict = typeof ar;
 const fr: Dict = {
-  brandSub: 'WATCH', allPerfumes: 'Toutes les montres', brands: 'Marques', flash: 'Montre du jour', discover: 'Découvrez votre goût', gifts: 'Cadeaux',
-  home: 'Accueil', account: 'Compte', cart: 'Panier', search: 'Rechercher', searchPh: 'Montre, marque…', menu: 'Menu',
+  brandSub: 'WATCH', allPerfumes: 'Tous les produits', brands: 'Marques', flash: 'Montre du jour', discover: 'Découvrez votre goût', gifts: 'Cadeaux',
+  home: 'Accueil', account: 'Compte', cart: 'Panier', search: 'Rechercher', searchPh: 'Montre, sac, marque…', menu: 'Menu',
   heroTitle: 'Le temps se porte au poignet', heroSub: 'Montres homme et femme au Maroc', heroCta: 'Voir les montres',
   flashTitle: 'ARZEN FLASH', flashSub: 'Offre du jour', endsIn: 'Se termine dans', hours: 'h', minutes: 'min', seconds: 's', remaining: 'Reste', units: 'unités seulement', grab: "Profiter de l'offre",
   noFlash: "Pas d'offre aujourd'hui pour le moment", soldOut: 'Épuisé', flashEnded: 'Offre terminée', tomorrowHint: 'Indice de demain',
@@ -48,8 +48,8 @@ const fr: Dict = {
   placeholderImg: 'Photo du produit bientôt disponible', testFixture: 'Donnée de test',
 };
 const en: Dict = {
-  brandSub: 'WATCH', allPerfumes: 'All watches', brands: 'Brands', flash: 'Watch of the day', discover: 'Discover your taste', gifts: 'Gifts',
-  home: 'Home', account: 'Account', cart: 'Cart', search: 'Search', searchPh: 'Watch, brand…', menu: 'Menu',
+  brandSub: 'WATCH', allPerfumes: 'All products', brands: 'Brands', flash: 'Watch of the day', discover: 'Discover your taste', gifts: 'Gifts',
+  home: 'Home', account: 'Account', cart: 'Cart', search: 'Search', searchPh: 'Watch, bag, brand…', menu: 'Menu',
   heroTitle: 'Time looks good on you', heroSub: 'Men’s and women’s watches in Morocco', heroCta: 'See the watches',
   flashTitle: 'ARZEN FLASH', flashSub: 'Today’s offer', endsIn: 'Ends in', hours: 'h', minutes: 'min', seconds: 's', remaining: 'Left', units: 'units only', grab: 'Grab the offer',
   noFlash: 'No offer today for now', soldOut: 'Sold out', flashEnded: 'Offer ended', tomorrowHint: 'Tomorrow’s hint',
@@ -86,6 +86,18 @@ export function countWatches(n: number, lang: Lang): string {
   if (n === 1) return 'ساعة وحدة';
   if (n === 2) return 'جوج ساعات';
   return `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'ساعات' : 'ساعة'}`;
+}
+/** «حقيبة وحدة · 9 حقائب · 19 حقيبة» */
+export function countBags(n: number, lang: Lang): string {
+  if (lang === 'en') return `${n} ${n === 1 ? 'bag' : 'bags'}`;
+  if (lang === 'fr') return `${n} ${n < 2 ? 'sac' : 'sacs'}`;
+  return n === 1 ? 'حقيبة وحدة' : n === 2 ? 'جوج حقائب' : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'حقائب' : 'حقيبة'}`;
+}
+/** Where watches and bags are counted together. */
+export function countProducts(n: number, lang: Lang): string {
+  if (lang === 'en') return `${n} ${n === 1 ? 'product' : 'products'}`;
+  if (lang === 'fr') return `${n} ${n < 2 ? 'produit' : 'produits'}`;
+  return n === 1 ? 'منتج واحد' : n === 2 ? 'جوج منتجات' : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'منتجات' : 'منتج'}`;
 }
 export function countResults(n: number, lang: Lang): string {
   if (lang !== 'ar') return `${n} ${lang === 'en' ? (n === 1 ? 'result' : 'results') : n < 2 ? 'résultat' : 'résultats'}`;

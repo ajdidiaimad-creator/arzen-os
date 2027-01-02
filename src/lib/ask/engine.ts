@@ -4,9 +4,10 @@
  * documented (the origin of a watch, its water resistance, an address) is answered with «we don't have that» and the shop's real contact, never with a guess.
  */
 import type { Lang } from '../i18n';
-import { countWatches } from '../i18n';
+import { countProducts } from '../i18n';
 import type { Tri } from '../home-sections';
-import { CITIES, FAMOUS, MEN, NOT, OCCASIONS, TASTES, TOPICS, TYPES, UNISEX, WOMEN, type Topic } from './lexicon';
+import { BAG_KINDS } from '../specs';
+import { BAG_WORDS, CITIES, FAMOUS, MEN, NOT, OCCASIONS, TASTES, TOPICS, TYPES, UNISEX, WOMEN, type Topic } from './lexicon';
 import { almost, find, has, hasName, known, norm, read, type Text } from './text';
 
 export interface AskSize { ml: number | null; price: number; was: number | null; today: boolean; available: boolean }
@@ -30,7 +31,9 @@ export interface AskReply { answer: string; lang: Lang; productIds: number[]; li
   /** the answer without the lines that the cards under it already say */ brief: string; /** price and reason written on each card, by product id */ picks: Record<number, { price: string; why: string }> }
 
 type G = 'men' | 'women' | 'unisex';
-interface Wish { gender?: G; max?: number; min?: number; scenes: string[]; tastes: string[]; avoid: string[]; type?: 'strap' | 'coffret'; brands: string[]; luxe?: boolean; dearest?: boolean; cheap?: boolean; gift?: boolean; best?: boolean }
+interface Wish { gender?: G; max?: number; min?: number; scenes: string[]; tastes: string[]; avoid: string[]; type?: 'strap' | 'coffret' | 'bag'; /** the kind of bag */ bag?: string; brands: string[]; luxe?: boolean; dearest?: boolean; cheap?: boolean; gift?: boolean; best?: boolean }
+/** bag_kind → its French name, as the facts carry it */
+const BAG_NAME: Record<string, string> = Object.fromEntries(BAG_KINDS.map(([k, t]) => [k, t[1]]));
 const empty = (): Wish => ({ scenes: [], tastes: [], avoid: [], brands: [] });
 
 const BUDGET_WORD = '(?:تحت|اقل من|حتي ل|حتي|ماكس|ما يفوتش|مايفوتش|ما تفوتش|ميفوتش|ما يتعداش|ما فوقش|مافوقش|حدود|ميزانيه|ميزانيتي|الميزانيه|بودجي|البودجي|بيدجي|عندي غير|budget|budjet|bidget|bodji|budji|moins de|moins que|sous|max|maximum|jusqu a|jusqua|ne depasse pas|under|below|less than|up to|around|about|environ|autour de|taht|t7t|ta7t|te7t|a?9al mn|a?9ell? mn|aqal mn|7ta l|hta l|7dod|7doud|hdoud|mizaniya|mizania|mizaniyti|mafo9ch|mayfoutch|may fout ch|3ndi ghir|3ndi)';
@@ -62,7 +65,7 @@ function refused(t: Text, at: number): boolean {
   return t.words.slice(Math.max(0, at - 3), at).some((w, i, a) => NOT.has(w) && !(w === 'لا' && i < a.length - 2));
 }
 
-const GENERIC = new Set('watch watches strap bracelet montre montres modele collection box set pack in 1 2 3 the de du la le of and al for pour homme femme men women quartz automatic chronograph ساعه ساعات مكانه سوار مجموعه علبه في رجاليه نسائيه'.split(' '));
+const GENERIC = new Set('watch watches strap bracelet montre montres modele collection box set pack in 1 2 3 the de du la le of and al for pour homme femme men women quartz automatic chronograph ساعه ساعات مكانه سوار مجموعه علبه في رجاليه نسائيه sac sacs bag bags main dos bandouliere cabas tote backpack handbag حقيبه حقايب يد ظهر كتف سفر عمل'.split(' '));
 interface NameHit { p: AskProduct; cover: number; weight: number; rare: boolean; opens?: boolean }
 /** Watches named in the sentence. A single common word («black», «tobacco», «summer») is a taste or a colour, not a name. */
 export function named(t: Text, data: AskData): AskProduct[] {
@@ -98,6 +101,8 @@ export function named(t: Text, data: AskData): AskProduct[] {
   return (whole.length ? whole : strong).sort((a, b) => b.cover - a.cover || Number(buyable(b.p)) - Number(buyable(a.p)) || b.p.sold - a.p.sold).map((h) => h.p);
 }
 
+/** What is compared with a strap, a set or a bag is another of them; for the rest, a watch. */
+const kindOf = (p: AskProduct) => (['strap', 'coffret', 'bag'] as const).find((k) => k === p.type);
 const buyable = (p: AskProduct) => !!p.full?.available;
 /** What the shop itself says about a watch: its names, its description and the details filled in. A style is only ever read from there. */
 const text = (p: AskProduct) => `${p.latin} ${p.ar ?? ''} ${p.said} ${p.specs.flatMap((x) => x.value).join(' ')}`;
@@ -172,7 +177,7 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
     Object.assign(w, money(x, wantsOne));
     for (const [k, o] of Object.entries(OCCASIONS)) if (has(x, o.w) && !w.scenes.includes(k)) w.scenes.push(k);
     for (const [k, o] of Object.entries(TASTES)) { const at = find(x, o.w); if (at >= 0) (refused(x, at) ? w.avoid : w.tastes).push(k); }
-    if (has(x, TYPES.coffret)) w.type = 'coffret'; else if (has(x, TYPES.strap) && !w.tastes.length) w.type = 'strap';
+    if (has(x, TYPES.bag)) { w.type = 'bag'; w.bag = Object.keys(BAG_WORDS).find((k) => has(x, BAG_WORDS[k])); } else if (has(x, TYPES.coffret)) w.type = 'coffret'; else if (has(x, TYPES.strap) && !w.tastes.length) w.type = 'strap';
     w.dearest = has(x, TOPICS.dearest); w.luxe = w.dearest || has(x, TOPICS.luxe); w.cheap = !w.dearest && has(x, TOPICS.cheaper); w.gift = has(x, TOPICS.gift); w.best = has(x, TOPICS.best);
     return w;
   };
@@ -202,7 +207,7 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
       if (!says(w)) continue;
       const sameMoney = wish.max || wish.min;
       wish = { ...wish, gender: wish.gender ?? w.gender, max: sameMoney ? wish.max : w.max, min: sameMoney ? wish.min : w.min, scenes: wish.scenes.length || wish.tastes.length ? wish.scenes : w.scenes, tastes: wish.tastes.length || wish.scenes.length ? wish.tastes : w.tastes.filter((k) => !wish.avoid.includes(k)),
-        avoid: [...new Set([...wish.avoid, ...w.avoid.filter((k) => !wish.tastes.includes(k))])], type: wish.type ?? w.type, brands: wish.brands.length ? wish.brands : w.brands, luxe: wish.luxe || (w.luxe && !cheaper), gift: wish.gift || w.gift };
+        avoid: [...new Set([...wish.avoid, ...w.avoid.filter((k) => !wish.tastes.includes(k))])], type: wish.type ?? w.type, bag: wish.type ? wish.bag : w.bag, brands: wish.brands.length ? wish.brands : w.brands, luxe: wish.luxe || (w.luxe && !cheaper), gift: wish.gift || w.gift };
       if (has(x, TOPICS.want) || w.gift) break;
     }
   }
@@ -214,7 +219,7 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
     return `${mad(s.price)}${s.today && s.was && s.was > s.price ? L(` غير اليوم، عوض ${mad(s.was)}`, ` aujourd’hui seulement, au lieu de ${mad(s.was)}`, ` today only, instead of ${mad(s.was)}`) : ''}`;
   };
   const why = (p: AskProduct, w: Wish): string => {
-    const kind = p.type === 'coffret' ? L('كوفري', 'coffret', 'gift set') : p.type === 'strap' ? L('سوار', 'bracelet', 'strap') : p.type === 'accessory' ? L('إكسسوار', 'accessoire', 'accessory') : null;
+    const kind = p.type === 'coffret' ? L('كوفري', 'coffret', 'gift set') : p.type === 'strap' ? L('سوار', 'bracelet', 'strap') : p.type === 'accessory' ? L('إكسسوار', 'accessoire', 'accessory') : p.type === 'bag' && !p.specs.some((x) => x.key === 'bag_kind') ? L('حقيبة', 'sac', 'bag') : null;
     const styles = w.tastes.filter((k) => inStyle(p, k)).map((k) => T(TASTES[k].t));
     const said = w.scenes.filter((k) => OCCASIONS[k].said.test(p.said) || p.occasions.includes(k)).map((k) => L(`${T(OCCASIONS[k].t)} حسب الوصف ديالها`, `${T(OCCASIONS[k].t)} selon sa description`, `${T(OCCASIONS[k].t)} by its description`));
     // a watch without a stated gender may be shown, but never passed off as one
@@ -318,14 +323,14 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
   const compare = on('compare');
   if (group.length && similar && group.length <= 2) {
     const me = group[0];
-    const near = rank({ ...empty(), gender: me.gender ?? undefined, type: me.type === 'coffret' || me.type === 'strap' ? me.type : undefined }, data, [], me).slice(0, 3);
+    const near = rank({ ...empty(), gender: me.gender ?? undefined, type: kindOf(me) }, data, [], me).slice(0, 3);
     if (near.length) { out.push(`${L(`متوفرين وقراب من ${nm(me)} فالثمن والتفاصيل:`, `En stock, proches de ${nm(me)} par le prix et les détails :`, `In stock, close to ${nm(me)} in price and details:`)}\n${near.map((x) => line(x, empty())).join('\n')}`); show.push(...near.map((x) => x.id)); chips = [C.cheaper, C.more]; return done('similar'); }
     out.push(L(`ما لقيتش ساعة متوفرة قريبة من ${nm(me)}.`, `Je n’ai pas trouvé de montre en stock proche de ${nm(me)}.`, `I found no watch in stock close to ${nm(me)}.`)); chips = [C.steel, C.leather, C.cheaper]; return done('similar');
   }
   if (group.length) {
     const detail = (p: AskProduct) => {
       const head = p.full?.available ? L(`${nm(p)} (${brandName(p.brand)}) متوفرة بـ ${priceText(p)}`, `${nm(p)} (${brandName(p.brand)}) est en stock à ${priceText(p)}`, `${nm(p)} (${brandName(p.brand)}) is in stock at ${priceText(p)}`)
-        : L(`${nm(p)} (${brandName(p.brand)}) ما متوفراش دابا${p.full ? `، الثمن ديالها ${mad(p.full.price)}` : ''}`, `${nm(p)} (${brandName(p.brand)}) est épuisée pour le moment${p.full ? `, son prix est de ${mad(p.full.price)}` : ''}`, `${nm(p)} (${brandName(p.brand)}) is sold out for now${p.full ? `, its price is ${mad(p.full.price)}` : ''}`);
+        : L(`${nm(p)} (${brandName(p.brand)}) ما متوفراش دابا${p.full ? `، الثمن ديالها ${mad(p.full.price)}` : ''}`, `${nm(p)} (${brandName(p.brand)}) est épuisé${p.type === 'bag' ? '' : 'e'} pour le moment${p.full ? `, son prix est de ${mad(p.full.price)}` : ''}`, `${nm(p)} (${brandName(p.brand)}) is sold out for now${p.full ? `, its price is ${mad(p.full.price)}` : ''}`);
       const facts = [label(p), ...p.specs.slice(0, 5).map((x) => `${T(x.label)}${L(': ', ' : ', ': ')}${T(x.value)}`)].filter((x): x is string => !!x);
       return `${head}.${facts.length ? ` ${list(facts)}.` : ''}`;
     };
@@ -336,7 +341,7 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
     for (const [topic, key, name] of [['water', 'water_atm', L('مقاومة الماء', 'la résistance à l’eau', 'water resistance')], ['warranty', 'warranty_months', L('الضمان', 'la garantie', 'the warranty')]] as const)
       if (on(topic) && group.length === 1 && !group[0].specs.some((x) => x.key === key)) { out.push(L(`ما عنديش معلومة مؤكدة على ${name} ديال هاد الساعة. سول الفريق قبل ما تطلب.`, `Je n’ai pas d’information sûre sur ${name} de cette montre. Demandez à l’équipe avant de commander.`, `I have no confirmed information about ${name} for this watch. Ask the team before you order.`)); idle(1); }
     if (!group.some(buyable)) {
-      const me = group[0], alt = rank({ ...empty(), gender: me.gender ?? undefined, type: me.type === 'strap' || me.type === 'coffret' ? me.type : undefined }, data, [], me).slice(0, 3);
+      const me = group[0], alt = rank({ ...empty(), gender: me.gender ?? undefined, type: kindOf(me) }, data, [], me).slice(0, 3);
       if (alt.length) { out.push(`${L('هادو متوفرين دابا:', 'En stock en ce moment :', 'In stock right now:')}\n${alt.map((p) => line(p, empty())).join('\n')}`); show.length = 0; show.push(...alt.map((p) => p.id)); }
     }
     if (!chips.length) chips = [C.delivery, C.returns, C.more];
@@ -347,7 +352,7 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
   const houseLine = (slug: string) => {
     const all = data.products.filter((p) => p.brand === slug && p.full), inS = all.filter((p) => p.full!.available), pr = (inS.length ? inS : all).map((p) => p.full!.price);
     const range = pr.length ? (Math.min(...pr) === Math.max(...pr) ? mad(pr[0]) : L(`من ${mad(Math.min(...pr))} حتى ${mad(Math.max(...pr))}`, `de ${mad(Math.min(...pr))} à ${mad(Math.max(...pr))}`, `${mad(Math.min(...pr))} to ${mad(Math.max(...pr))}`)) : '';
-    return L(`${brandName(slug)}: ${inS.length ? `${inS.length} متوفرين دابا من ${all.length}، ${range}` : `${countWatches(all.length, 'ar')} فالموقع، ولكن حتى واحد ما متوفر دابا`}.`, `${brandName(slug)} : ${inS.length ? `${inS.length} en stock sur ${all.length}, ${range}` : `${all.length} modèles sur le site, tous épuisés pour le moment`}.`, `${brandName(slug)}: ${inS.length ? `${inS.length} in stock out of ${all.length}, ${range}` : `${all.length} watches on the site, all sold out for now`}.`);
+    return L(`${brandName(slug)}: ${inS.length ? `${inS.length} متوفرين دابا من ${all.length}، ${range}` : `${countProducts(all.length, 'ar')} فالموقع، ولكن حتى واحد ما متوفر دابا`}.`, `${brandName(slug)} : ${inS.length ? `${inS.length} en stock sur ${all.length}, ${range}` : `${all.length} modèles sur le site, tous épuisés pour le moment`}.`, `${brandName(slug)}: ${inS.length ? `${inS.length} in stock out of ${all.length}, ${range}` : `${all.length} models on the site, all sold out for now`}.`);
   };
   if (brands.length >= 2 || (compare && brands.length)) {
     out.push(`${L('الفرق حسب اللي عندنا فالموقع:', 'La différence, d’après notre catalogue :', 'The difference, from our catalogue:')}\n${brands.slice(0, 3).map((b) => `• ${houseLine(b.slug)}`).join('\n')}`);
@@ -357,7 +362,7 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
   }
   const other = says({ ...wish, brands: [] });
   if (brands.length === 1 && !other && !cheaper && !answered) {
-    const b = brands[0]; out.push(houseLine(b.slug)); links.push({ label: L(`كاع موديلات ${b.ar}`, `Toutes les montres ${b.latin}`, `All ${b.latin} watches`), href: `/brand/${b.slug}` });
+    const b = brands[0]; out.push(houseLine(b.slug)); links.push({ label: L(`كاع موديلات ${b.ar}`, `Tous les modèles ${b.latin}`, `All ${b.latin} models`), href: `/brand/${b.slug}` });
     let best = rank(wish, data, []).slice(0, 4);
     if (!best.length) { best = rank({ ...wish, brands: [] }, data, []).slice(0, 4); if (best.length) out.push(L('هادو متوفرين من ماركات أخرى:', 'En stock dans d’autres marques :', 'In stock from other brands:')); }
     show.push(...best.map((p) => p.id)); chips = [C.men, C.women, C.cheaper]; return done('house');
@@ -385,7 +390,8 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
       const tries: [Wish, () => string][] = [];
       if (wish.max && c) tries.push([{ ...wish, max: undefined, min: undefined, cheap: true }, () => L(`ما كاين والو ${asked}. هادو أقرب ثمن:`, `Rien ${asked}. Voici les prix les plus proches :`, `Nothing ${asked}. These are the closest prices:`)]);
       if (wish.brands.length) tries.push([{ ...wish, brands: [] }, () => L(`ما كاينة حتى ساعة متوفرة من ${wish.brands.map(brandName).join(' و')} بهاد المواصفات. هادو من ماركات أخرى:`, `Rien en stock chez ${wish.brands.map(brandName).join(', ')} avec ces critères. Voici d’autres marques :`, `Nothing in stock from ${wish.brands.map(brandName).join(', ')} that fits. These are from other brands:`)]);
-      if (wish.type) tries.push([{ ...wish, type: undefined }, () => L('ما كاينش هاد النوع متوفر بهاد المواصفات. هادو أقرب حاجة:', 'Ce type n’est pas en stock avec ces critères. Voici le plus proche :', 'That type is not in stock with these criteria. The closest are:')]);
+      if (wish.bag) tries.push([{ ...wish, bag: undefined }, () => L('ما كاينش هاد النوع ديال الحقائب دابا. هادو حقائب أخرى متوفرة:', 'Ce type de sac n’est pas en stock. Voici d’autres sacs :', 'That kind of bag is not in stock. Here are other bags:')]);
+      if (wish.type) tries.push([{ ...wish, type: undefined, bag: undefined }, () => L('ما كاينش هاد النوع متوفر بهاد المواصفات. هادو أقرب حاجة:', 'Ce type n’est pas en stock avec ces critères. Voici le plus proche :', 'That type is not in stock with these criteria. The closest are:')]);
       if (wish.tastes.length) tries.push([{ ...wish, tastes: [] }, () => L(`ما كايناش ساعة متوفرة ${asked}. هادو متوفرين دابا:`, `Aucune montre en stock ${asked}. En stock en ce moment :`, `No watch in stock ${asked}. In stock right now:`)]);
       if (more) tries.push([wish, () => L('هادو هوما كاع المتوفرين بهاد المواصفات:', 'Voilà tout ce qui est en stock avec ces critères :', 'That is everything in stock that fits:')]);
       tries.push([{ ...empty(), gender: wish.gender, max: wish.max }, () => L(`ما كايناش ساعة متوفرة ${asked}. هادو أقرب حاجة:`, `Aucune montre en stock ${asked}. Voici le plus proche :`, `No watch in stock ${asked}. The closest are:`)], [empty(), () => L(`ما كايناش ساعة متوفرة ${asked}. هادو متوفرين دابا:`, `Aucune montre en stock ${asked}. En stock en ce moment :`, `No watch in stock ${asked}. In stock right now:`)]);
@@ -397,8 +403,8 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
     if (!note && wish.scenes.length && !best.some((p) => wish.scenes.some((k) => p.occasions.includes(k) || OCCASIONS[k].said.test(p.said)))) note = L(`حتى ساعة ما مكتوب فالوصف ديالها ${wish.scenes.map((k) => T(OCCASIONS[k].t)).join(' و')}. هادو متوفرين دابا، واختار على حساب الستايل:`, `Aucune fiche ne précise « ${wish.scenes.map((k) => T(OCCASIONS[k].t)).join(', ')} ». En stock en ce moment, à choisir selon votre style :`, `No watch is described as “${wish.scenes.map((k) => T(OCCASIONS[k].t)).join(', ')}”. In stock right now, to choose by style:`);
     const intro = note || (cheaper && wish.max && past.length && first.length ? L('هادو أرخص:', 'Voici moins cher :', 'These cost less:') : asked ? L(`هادو متوفرين ${asked}:`, `En stock ${asked} :`, `In stock ${asked}:`) : wish.gift || wish.type === 'coffret' ? L('هادو أفكار متوفرة:', 'Voici des idées en stock :', 'These ideas are in stock:') : wish.cheap ? L('هادو أرخص اللي متوفرين:', 'Les moins chères en stock :', 'The cheapest in stock:') : wish.dearest ? L('هادو أغلى اللي متوفرين:', 'Les plus chères en stock :', 'The most expensive in stock:') : wish.luxe ? L('هادو من أفخم اللي متوفرين دابا:', 'Parmi les plus raffinées en stock :', 'Among the finest in stock:') : L('هادو متوفرين دابا:', 'En stock en ce moment :', 'In stock right now:'));
     const tail: string[] = [];
-    if ((wish.scenes.length || wish.tastes.length) && !note) tail.push(L('الاختيار مبني على التفاصيل والوصف ديال كل ساعة.', 'Choix fait d’après les détails et la description de chaque montre.', 'Chosen from each watch’s details and description.'));
-    if (!wish.gender && wish.type !== 'coffret') { tail.push(L('الساعة لراجل ولا لمرا؟', 'C’est pour un homme ou une femme ?', 'Is it for a man or a woman?')); chips = [C.men, C.women, ...(wish.max ? [C.more] : [C.cheaper]), C.more]; }
+    if ((wish.scenes.length || wish.tastes.length) && !note) tail.push(L('الاختيار مبني على التفاصيل والوصف ديال كل منتج.', 'Choix fait d’après les détails et la description de chaque produit.', 'Chosen from each product’s details and description.'));
+    if (!wish.gender && wish.type !== 'coffret') { tail.push(L(wish.type === 'bag' ? 'لراجل ولا لمرا؟' : 'الساعة لراجل ولا لمرا؟', 'C’est pour un homme ou une femme ?', 'Is it for a man or a woman?')); chips = [C.men, C.women, ...(wish.max ? [C.more] : [C.cheaper]), C.more]; }
     else chips = [...(wish.scenes.length ? [] : [C.wedding]), C.cheaper, C.more];
     chips = [...new Set(chips)];
     out.push([`${intro}\n${best.map((p) => line(p, wish)).join('\n')}`, ...tail].join('\n\n'));
@@ -408,13 +414,13 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
   }
   if (answered) return done(info[0] ?? 'info');
   if (on('price')) {
-    const pr = data.products.filter((p) => p.full?.available).map((p) => p.full!.price);
+    const pr = data.products.filter((p) => p.full?.available && p.type !== 'bag').map((p) => p.full!.price);
     if (pr.length) out.push(L(`الساعات المتوفرة دابا من ${mad(Math.min(...pr))} حتى ${mad(Math.max(...pr))}. شنو سمية الموديل اللي بغيتي تعرف ثمنو؟`, `Les montres en stock vont de ${mad(Math.min(...pr))} à ${mad(Math.max(...pr))}. Le prix de quel modèle cherchez-vous ?`, `Watches in stock go from ${mad(Math.min(...pr))} to ${mad(Math.max(...pr))}. Which watch’s price are you looking for?`));
-    chips = [C.men, C.women, C.gift, C.delivery]; links.push({ label: L('كاع الساعات', 'Toutes les montres', 'All watches'), href: '/shop' }); if (out.length) return done('price');
+    chips = [C.men, C.women, C.gift, C.delivery]; links.push({ label: L('كاع المنتجات', 'Tous les produits', 'All products'), href: '/shop' }); if (out.length) return done('price');
   }
   if (on('thanks') || (!t.s && !/[?؟]/.test(raw))) { out.push(L('العفو! يلا حتاجيتي شي حاجة أخرى أنا هنا.', 'Avec plaisir ! Je reste là si besoin.', 'You’re welcome! I am here if you need anything else.')); return done('thanks'); }
   if (on('greeting')) { out.push(L('وعليكم السلام، مرحبا بيك! قول ليا لمن الساعة، الستايل والميزانية، ونقترح عليك من المتوفر.', 'Bonjour ! Dites-moi pour qui est la montre, le style et le budget, et je vous propose ce qui est en stock.', 'Hello! Tell me who the watch is for, the style and your budget, and I will suggest what is in stock.')); chips = [C.men, C.women, C.gift, C.day]; return done('greeting'); }
-  out.push(L('ما فهمتش مزيان السؤال، ولا ما عنديش جواب مؤكد عليه. نقدر نعاونك تختار ساعة، ونجاوبك على الأثمنة، التوصيل والترجيع. ولا تواصل مع الفريق ديالنا:', 'Je n’ai pas bien compris, ou je n’ai pas de réponse sûre. Je peux vous aider à choisir une montre et répondre sur les prix, la livraison et les retours. Sinon, contactez notre équipe :', 'I didn’t quite understand, or I have no confirmed answer. I can help you choose a watch and answer about prices, delivery and returns. Or contact our team:'));
+  out.push(L('ما فهمتش مزيان السؤال، ولا ما عنديش جواب مؤكد عليه. نقدر نعاونك تختار ساعة ولا حقيبة، ونجاوبك على الأثمنة، التوصيل والترجيع. ولا تواصل مع الفريق ديالنا:', 'Je n’ai pas bien compris, ou je n’ai pas de réponse sûre. Je peux vous aider à choisir une montre ou un sac et répondre sur les prix, la livraison et les retours. Sinon, contactez notre équipe :', 'I didn’t quite understand, or I have no confirmed answer. I can help you choose a watch or a bag and answer about prices, delivery and returns. Or contact our team:'));
   idle(3); chips = [C.men, C.women, C.delivery, C.day];
   return done('unknown');
 }
@@ -431,8 +437,9 @@ export function rank(w: Wish, data: AskData, skip: number[], like?: AskProduct):
     if (w.brands.length && !w.brands.includes(p.brand)) continue;
     if (w.max && size.price > w.max) continue;
     if (w.min && size.price < w.min) continue;
-    // straps and accessories are shown only when asked for; a gift set also answers «a gift»
-    if (w.type ? p.type !== w.type : p.type === 'strap' || p.type === 'accessory' || (p.type === 'coffret' && !w.gift && !plain)) continue;
+    if (w.bag && !p.specs.some((x) => x.key === 'bag_kind' && x.value[1] === BAG_NAME[w.bag!])) continue;
+    // straps, accessories and bags are shown only when asked for; a bag and a gift set also answers «a gift»
+    if (w.type ? p.type !== w.type : p.type === 'strap' || p.type === 'accessory' || (p.type === 'bag' && !w.gift) || (p.type === 'coffret' && !w.gift && !plain)) continue;
     if (w.gender === 'men' && p.gender === 'women') continue;
     if (w.gender === 'women' && p.gender === 'men') continue;
     if (w.gender === 'unisex' && p.gender && p.gender !== 'unisex') continue;

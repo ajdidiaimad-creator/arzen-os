@@ -1,6 +1,6 @@
 import { localLinks } from '@/lib/seo';
 import Link from '@/components/LLink';
-import { countWatches, t, type Lang } from '@/lib/i18n';
+import { countProducts, t, type Lang } from '@/lib/i18n';
 import { FlashCard } from './FlashCard';
 import { ProductCard } from './ProductCard';
 import { WatchArt } from './watch/WatchArt';
@@ -124,7 +124,7 @@ export function BrandRow({ tiles, lang }: { tiles: { slug: string; nameAr: strin
           <Link key={b.slug} href={`/brand/${b.slug}`} className="brand-tile">
             <span className="brand-tile-img">{b.img ? <img src={b.img} alt="" loading="lazy" /> : <span className="brand-tile-mono latin">{b.nameLatin.slice(0, 1)}</span>}</span>
             <span className="brand-tile-name latin">{b.nameLatin}</span>
-            <span className="brand-tile-ar">{lang === 'ar' ? b.nameAr : ''}{b.count ? ` · ${countWatches(b.count, lang)}` : ''}</span>
+            <span className="brand-tile-ar">{lang === 'ar' ? b.nameAr : ''}{b.count ? ` · ${countProducts(b.count, lang)}` : ''}</span>
           </Link>
         ))}
       </div>

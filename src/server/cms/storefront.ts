@@ -1,7 +1,7 @@
 /**
  * The store's home page layout, owned by the site editors: the sections in order with show/hide, and the announcement bar.
  * Draft → preview → publish through config versions (audited, with rollback). Unknown keys are dropped, new sections
- * are added at the end so a saved layout never hides a section that did not exist when it was saved.
+ * are added in their usual place so a saved layout never hides a section that did not exist when it was saved.
  */
 import type { Sql } from '../core/db';
 import { getConfig, CONFIG_DEFAULTS } from '../core/config';
@@ -9,9 +9,14 @@ import { normalizeCopy, normalizeHidden, normalizeMenu, normalizePics, type Copy
 
 export const HOME_SECTIONS = [
   { key: 'hero', label: 'الواجهة', hint: 'الساعة الكبيرة اللي كتبين وقت كازا، ومعاها ساعات من اختيارك', icon: 'site', manage: 'edit' },
-  { key: 'best', label: 'الأكثر طلبا', hint: 'كيتحسبو من المبيعات الحقيقية', icon: 'trend', manage: '/admin/catalog' },
+  { key: 'worlds', label: 'ساعات وحقائب', hint: 'جوج بيبان كبار بالتصاور: الساعات والحقائب', icon: 'catalog', manage: '/admin/catalog' },
+  { key: 'best', label: 'الساعات الأكثر طلبا', hint: 'كيتحسبو من المبيعات الحقيقية', icon: 'trend', manage: '/admin/catalog' },
+  { key: 'bags', label: 'أنواع الحقائب', hint: 'يد، كتف، ظهر، سفر… كل نوع بالتصويرة والعدد ديالو', icon: 'catalog', manage: '/admin/catalog' },
+  { key: 'bagshelf', label: 'حقائب المتجر', hint: 'الحقائب اللي فالستوك، بالأثمنة', icon: 'box', manage: '/admin/catalog' },
+  { key: 'pair', label: 'ساعة مع حقيبة', hint: 'الزبون كينسق ساعة مع حقيبة ويزيد الجوج للسلة', icon: 'gift', manage: '/admin/catalog' },
   { key: 'genders', label: 'تسوق حسب الفئة', hint: 'رجالي، نسائي، للجنسين', icon: 'catalog', manage: '/admin/catalog' },
   { key: 'day', label: 'ساعة اليوم', hint: 'ساعة كتبدل كل نهار', icon: 'flash', manage: '/admin/promotions' },
+  { key: 'budget', label: 'حسب الميزانية', hint: 'الأثمنة مقسومة، وشحال من منتج فكل وحدة', icon: 'trend', manage: '/admin/catalog' },
   { key: 'new', label: 'وصل حديثا', hint: 'آخر المنتجات اللي تزادو', icon: 'box', manage: '/admin/catalog' },
   { key: 'brands', label: 'الماركات', hint: 'الماركات اللي عندها منتجات منشورة', icon: 'catalog', manage: '/admin/catalog?tab=brands' },
   { key: 'gifts', label: 'الهدايا', hint: 'باحث الهدايا، الباقات، التغليف والرسالة', icon: 'loyalty', manage: null },
@@ -29,7 +34,8 @@ export function normalizeLayout(raw: any): HomeLayout {
   const saved = (Array.isArray(raw?.sections) ? raw.sections : []).filter((s: any) => s && known.includes(s.key));
   const seen = new Set<string>();
   const sections = saved.filter((s: any) => !seen.has(s.key) && seen.add(s.key)).map((s: any) => ({ key: String(s.key), on: s.on !== false }));
-  for (const k of known) if (!seen.has(k)) sections.push({ key: k, on: true });
+  // a section added to the store since this layout was saved comes after the one it follows by default
+  known.forEach((k, i) => { if (seen.has(k)) return; const after = sections.findIndex((s: any) => s.key === known[i - 1]); sections.splice(i && after < 0 ? sections.length : after + 1, 0, { key: k, on: true }); seen.add(k); });
   const a = raw?.announcement ?? {};
   return { sections, announcement: { on: a.on !== false, ar: txt(a.ar, 160), fr: txt(a.fr, 160), en: txt(a.en, 160) },
     heroPicks: [...new Set<string>((Array.isArray(raw?.heroPicks) ? raw.heroPicks : []).filter((x: any) => typeof x === 'string' && /^[a-z0-9-]{1,120}$/.test(x)))].slice(0, 3),

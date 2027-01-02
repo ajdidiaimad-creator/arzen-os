@@ -1,11 +1,11 @@
 /**
- * What the shop has written about a watch: one short list, shown on the product page and used by the shop's filters.
+ * What the shop has written about a watch or a bag: one short list, shown on the product page and used by the shop's filters.
  * Every value is the owner's or the supplier's. An empty one has no line on the site, and nothing is guessed.
  */
 import type { Lang } from './i18n';
 type Tri = readonly [ar: string, fr: string, en: string];
 type Opt = readonly [key: string, t: Tri];
-export type SpecField = { k: string; t: Tri; opts?: readonly Opt[]; unit?: Tri; min?: number; max?: number };
+export type SpecField = { k: string; t: Tri; opts?: readonly Opt[]; unit?: Tri; min?: number; max?: number; /** asked for this type only; without it, for watches */ of?: 'bag' | 'all' };
 
 export const SPEC_FIELDS = [
   { k: 'movement', t: ['الحركة', 'Mouvement', 'Movement'], opts: [
@@ -21,10 +21,24 @@ export const SPEC_FIELDS = [
   { k: 'glass', t: ['الزجاج', 'Verre', 'Glass'], opts: [
     ['mineral', ['معدني', 'Minéral', 'Mineral']], ['sapphire', ['ياقوتي (سافير)', 'Saphir', 'Sapphire']], ['acrylic', ['أكريليك', 'Acrylique', 'Acrylic']]] },
   { k: 'water_atm', t: ['مقاومة الما', 'Étanchéité', 'Water resistance'], unit: ['ATM', 'ATM', 'ATM'], min: 1, max: 100 },
-  { k: 'warranty_months', t: ['الضمان', 'Garantie', 'Warranty'], unit: ['شهر', 'mois', 'months'], min: 1, max: 120 },
+  { k: 'warranty_months', t: ['الضمان', 'Garantie', 'Warranty'], unit: ['شهر', 'mois', 'months'], min: 1, max: 120, of: 'all' },
+  { k: 'bag_kind', t: ['نوع الحقيبة', 'Type de sac', 'Bag type'], of: 'bag', opts: [
+    ['handbag', ['حقيبة يد', 'Sac à main', 'Handbag']], ['tote', ['حقيبة كبيرة (توت)', 'Cabas', 'Tote bag']], ['crossbody', ['حقيبة كتف', 'Sac bandoulière', 'Crossbody bag']], ['backpack', ['حقيبة ظهر', 'Sac à dos', 'Backpack']],
+    ['work', ['حقيبة عمل', 'Porte-documents', 'Briefcase']], ['travel', ['حقيبة سفر', 'Sac de voyage', 'Travel bag']], ['clutch', ['كلاتش', 'Pochette', 'Clutch']]] },
+  { k: 'bag_material', t: ['الخامة', 'Matière', 'Material'], of: 'bag', opts: [
+    ['leather', ['جلد', 'Cuir', 'Leather']], ['faux_leather', ['جلد صناعي', 'Simili cuir', 'Faux leather']], ['suede', ['شمواه', 'Daim', 'Suede']], ['canvas', ['قماش (كانفا)', 'Toile', 'Canvas']], ['nylon', ['نايلون', 'Nylon', 'Nylon']]] },
+  { k: 'bag_closure', t: ['الإغلاق', 'Fermeture', 'Closure'], of: 'bag', opts: [
+    ['zip', ['سحاب', 'Zip', 'Zip']], ['magnet', ['مغناطيس', 'Aimant', 'Magnet']], ['buckle', ['إبزيم', 'Boucle', 'Buckle']], ['clasp', ['قفل', 'Fermoir', 'Clasp']], ['open', ['مفتوحة', 'Ouvert', 'Open']]] },
+  { k: 'bag_width', t: ['العرض', 'Largeur', 'Width'], of: 'bag', unit: ['سم', 'cm', 'cm'], min: 5, max: 120 },
+  { k: 'bag_height', t: ['العلو', 'Hauteur', 'Height'], of: 'bag', unit: ['سم', 'cm', 'cm'], min: 5, max: 120 },
 ] as const satisfies readonly SpecField[];
 export type SpecKey = (typeof SPEC_FIELDS)[number]['k'];
 export type Specs = Partial<Record<SpecKey, string | number>>;
+
+/** The details asked for in the back office: those of a bag for a bag, those of a watch for everything else. */
+export const specFieldsFor = (type?: string | null): readonly SpecField[] => (SPEC_FIELDS as readonly SpecField[]).filter((f) => f.of === 'all' || (type === 'bag') === (f.of === 'bag'));
+/** The kinds of bag, for the shop's filters, the category pages and the home page. */
+export const BAG_KINDS = SPEC_FIELDS.find((f) => f.k === 'bag_kind')!.opts as readonly Opt[];
 
 const ix = (lang: Lang) => (lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2);
 /** Keeps only known fields with a value from the list, or a number inside its range. */

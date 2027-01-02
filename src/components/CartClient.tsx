@@ -81,7 +81,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
       <h1>{d.cart}</h1><p className="muted">{d.emptyCart}</p><Link href="/shop" className="btn btn-gold">{d.continueShopping}</Link>
       {/* three clear next steps instead of an empty page */}
       <div className="cart-empty-ways">
-        <Link href="/shop?sort=best"><b>{lang === 'ar' ? 'الأكثر مبيعا' : (lang === 'en' ? 'Best sellers' : 'Meilleures ventes')}</b><span>{lang === 'ar' ? 'الساعات اللي كيختارو الزبناء' : (lang === 'en' ? 'What customers pick most' : 'Les préférés de nos clients')}</span></Link>
+        <Link href="/shop?sort=best"><b>{lang === 'ar' ? 'الأكثر مبيعا' : (lang === 'en' ? 'Best sellers' : 'Meilleures ventes')}</b><span>{lang === 'ar' ? 'المنتجات اللي كيختارو الزبناء' : (lang === 'en' ? 'What customers pick most' : 'Les préférés de nos clients')}</span></Link>
         <Link href="/flash"><b>{lang === 'ar' ? 'ساعة اليوم' : (lang === 'en' ? 'Watch of the day' : 'La montre du jour')}</b><span>{lang === 'ar' ? 'اختيار جديد كل نهار' : (lang === 'en' ? 'A new pick every day' : 'Un nouveau choix chaque jour')}</span></Link>
         <Link href="/gift"><b>{lang === 'ar' ? 'هدية' : (lang === 'en' ? 'A gift' : 'Un cadeau')}</b><span>{lang === 'ar' ? 'قول لينا لمن والميزانية' : (lang === 'en' ? 'Tell us who and how much' : 'Dites-nous pour qui et le budget')}</span></Link>
       </div>
@@ -214,7 +214,7 @@ function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr:
     <section className="smart" aria-label={ar ? 'العروض' : (lang === 'en' ? 'Offers' : 'Offres')}>
       {savings > 0 && <div className="smart-saved">{ar ? 'وفّرتي' : (lang === 'en' ? 'You save' : 'Vous économisez')} <b>{money(savings, lang)}</b></div>}
       {tiers.map((t: any) => <div key={t.promotionId} className="smart-row">
-        <div className="smart-txt"><b>{t.label}</b><span>{ar ? `زيد ${t.remainingQty === 1 ? 'ساعة وحدة' : `${t.remainingQty} ساعات`} وخذ ${t.bps / 100}% تخفيض${t.currentBps ? ` (دابا ${t.currentBps / 100}%)` : ''}` : (lang === 'en' ? `Add ${t.remainingQty} ${t.remainingQty === 1 ? 'watch' : 'watches'}: -${t.bps / 100}%${t.currentBps ? ` (currently -${t.currentBps / 100}%)` : ''}` : `Ajoutez ${t.remainingQty} ${t.remainingQty === 1 ? 'montre' : 'montres'} : -${t.bps / 100}%${t.currentBps ? ` (actuellement -${t.currentBps / 100}%)` : ''}`)}</span></div>
+        <div className="smart-txt"><b>{t.label}</b><span>{ar ? `زيد ${t.remainingQty === 1 ? 'منتج واحد' : `${t.remainingQty} منتجات`} وخذ ${t.bps / 100}% تخفيض${t.currentBps ? ` (دابا ${t.currentBps / 100}%)` : ''}` : (lang === 'en' ? `Add ${t.remainingQty} ${t.remainingQty === 1 ? 'product' : 'products'}: -${t.bps / 100}%${t.currentBps ? ` (currently -${t.currentBps / 100}%)` : ''}` : `Ajoutez ${t.remainingQty} ${t.remainingQty === 1 ? 'produit' : 'produits'} : -${t.bps / 100}%${t.currentBps ? ` (actuellement -${t.currentBps / 100}%)` : ''}`)}</span></div>
       </div>)}
       {remaining > 0 && threshold ? <div className="smart-row">
         <div className="smart-txt"><b>{ar ? 'التوصيل المجاني' : (lang === 'en' ? 'Free delivery' : 'Livraison offerte')}</b><span>{ar ? `باقي ${money(remaining, lang)} والتوصيل عليك فابور` : (lang === 'en' ? `${money(remaining, lang)} to go` : `Plus que ${money(remaining, lang)}`)}</span></div>
@@ -222,7 +222,7 @@ function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr:
       </div> : (freeOverMinor != null && net >= freeOverMinor ? <div className="smart-row smart-ok"><b>{ar ? 'التوصيل مجاني على هاد الطلب' : (lang === 'en' ? 'Free delivery on this order' : 'Livraison offerte sur cette commande')}</b></div> : null)}
       {gifts.map((g: any) => <div key={g.promotionId} className="smart-row"><div className="smart-txt"><b>{ar ? 'هدية' : (lang === 'en' ? 'Gift' : 'Cadeau')}</b><span>{ar ? `باقي ${money(g.remainingMinor, lang)} وتاخد الهدية` : (lang === 'en' ? `${money(g.remainingMinor, lang)} to go` : `Plus que ${money(g.remainingMinor, lang)}`)}</span></div></div>)}
       {sugg.length > 0 && <div className="smart-sugg">
-        <b>{ar ? 'كمّل الطلب بساعة أخرى' : (lang === 'en' ? 'Complete your order' : 'Complétez votre commande')}</b>
+        <b>{ar ? 'كمّل الطلب بمنتج آخر' : (lang === 'en' ? 'Complete your order' : 'Complétez votre commande')}</b>
         <div className="smart-sugg-row">{sugg.map((p: any) => <div key={p.id} className="smart-item">
           <Link href={`/p/${p.slug}`}>{p.media?.[0]?.key && !String(p.media[0].key).startsWith('public/test/') ? <img {...imgSet('/media/' + String(p.media[0].key).replace(/^public\//, ''), '180px', 640)} alt="" loading="lazy" /> : <span className="bottle-ph"><WatchArt label={p.nameLatin} /></span>}</Link>
           <div><Link href={`/p/${p.slug}`} className="latin">{String(p.nameLatin).replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</Link>

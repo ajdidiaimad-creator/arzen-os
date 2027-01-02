@@ -12,11 +12,11 @@ import { NewPerfume } from '@/components/admin/NewPerfume';
 import { Upload } from '@/components/admin/Upload';
 import { Wall } from '@/components/admin/boards/Wall';
 import { CatalogGrid } from '@/components/admin/CatalogGrid';
-import { SPEC_FIELDS, type SpecField } from '@/lib/specs';
+import { specFieldsFor } from '@/lib/specs';
 import { Table, Section, Tabs, mad, dt } from '@/components/admin/ui';
 
 const KINDS: [string, string][] = [['full', 'قطعة للبيع'], ['bundle', 'باقة'], ['gift_card', 'بطاقة هدية'], ['packaging', 'تغليف']];
-const TYPES: [string, string][] = [['watch', 'ساعة'], ['strap', 'حزام'], ['accessory', 'إكسسوار'], ['coffret', 'كوفري (صندوق هدية)']];
+const TYPES: [string, string][] = [['watch', 'ساعة'], ['bag', 'حقيبة'], ['strap', 'حزام'], ['accessory', 'إكسسوار'], ['coffret', 'كوفري (صندوق هدية)']];
 /** What tells two pieces of one watch apart: the colour or strap written by the shop, else the code. */
 const skuName = (x: any) => x.name_ar || x.name_fr || x.code;
 const raises = (actor: any, b: number) => can(actor, 'inventory.adjust', b) || can(actor, 'inventory.receive', b), lowers = (actor: any, b: number) => can(actor, 'inventory.adjust', b) || can(actor, 'inventory.count.approve', b);
@@ -84,10 +84,10 @@ async function ReviewsTab({ actor, sql }: { actor: any; sql: any }) {
   );
 }
 
-/** The details of a watch, as the product page shows them. An empty one has no line on the site. */
+/** The details of a watch or a bag, as the product page shows them. An empty one has no line on the site. */
 function SpecsForm({ product }: { product: any }) {
   const have = product.specs ?? {};
-  return <Act route="admin/products/specs" label="حفظ التفاصيل" kind="gold" fixed={{ productId: Number(product.id) }} fields={(SPEC_FIELDS as readonly SpecField[]).map((f) => ({
+  return <Act route="admin/products/specs" label="حفظ التفاصيل" kind="gold" fixed={{ productId: Number(product.id) }} fields={specFieldsFor(product.product_type).map((f) => ({
     name: `specs.${f.k}`, label: f.unit ? `${f.t[0]} (${f.unit[0]})` : f.t[0], def: have[f.k] ?? '',
     ...(f.opts ? { type: 'select' as const, options: f.opts.map(([v, t]) => [v, t[0]] as [string, string]) } : { type: 'number' as const, min: f.min, max: f.max }) }))} />;
 }

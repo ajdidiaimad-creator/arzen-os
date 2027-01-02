@@ -15,6 +15,7 @@ import { showTestFixtures } from '@/server/catalog/service';
 import { listArticles, publishedPages } from '@/server/cms/service';
 import { liveCategories } from '@/server/seo/categories';
 import { pick } from '@/lib/home-sections';
+import { isBags } from '@/lib/categories';
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const sql = getSql();
@@ -40,7 +41,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   store.brands = (await sql`SELECT b.slug, b.name_ar, b.name_latin FROM brands b WHERE b.published
       AND EXISTS (SELECT 1 FROM products p WHERE p.brand_id = b.id AND p.status = 'published') ORDER BY b.sort, b.id`)
     .map((b) => ({ slug: b.slug as string, ar: b.name_ar as string, latin: b.name_latin as string }));
-  const cats = (await liveCategories(sql)).map((c) => ({ slug: c.slug, name: pick(c.name, lang) }));
+  const cats = (await liveCategories(sql)).map((c) => ({ slug: c.slug, name: pick(c.name, lang), bag: isBags(c) }));
   const hasArticles = (await listArticles(sql)).length > 0;
   const d = t(lang);
   return (
@@ -51,7 +52,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <Reveal />
       <Tracker />
       <ShopChat lang={lang} />
-      <TabBar labels={{ home: d.home, shop: lang === 'ar' ? 'الساعات' : lang === 'en' ? 'Watches' : 'Montres', flash: lang === 'en' ? 'Today' : d.flash, account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
+      <TabBar labels={{ home: d.home, shop: lang === 'ar' ? 'المتجر' : lang === 'en' ? 'Shop' : 'Boutique', flash: lang === 'en' ? 'Today' : d.flash, account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
     </div>
   );
 }

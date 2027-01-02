@@ -16,16 +16,25 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 
 /**
- * Free stock photos (Pexels licence) of watches with no brand name showing. They only show what the shop looks like:
+ * Free stock photos (Pexels licence) of watches and bags with no brand name showing. They only show what the shop looks like:
  * the brand is called SAMPLE, and the details are only what the photo shows. Sources: scripts/sample-photos/SOURCES.md
  */
-const SAMPLES: { ar: string; fr: string; gender: 'men' | 'women'; price: number; specs: Record<string, string | number>; photos: string[] }[] = [
+const SAMPLES: { ar: string; fr: string; type?: 'bag'; gender: 'men' | 'women' | 'unisex'; price: number; specs: Record<string, string | number>; photos: string[] }[] = [
   { ar: 'ساعة كرونوغراف كحلة وذهبي وردي', fr: 'Chronographe noir et or rose', gender: 'men', price: 69900, specs: {}, photos: ['chrono-rose'] },
-  { ar: 'ساعة ذهبية صغيرة', fr: 'Petite dorée', gender: 'women', price: 59900, specs: {}, photos: ['gold-bracelet'] },
   { ar: 'ساعة جلد وردية', fr: 'Cuir rose', gender: 'women', price: 39900, specs: { strap: 'leather' }, photos: ['pink-leather', 'pink-leather-2'] },
+  { ar: 'ساعة ذهبية صغيرة', fr: 'Petite dorée', gender: 'women', price: 59900, specs: {}, photos: ['gold-bracelet'] },
   { ar: 'ساعة كحلة بسيطة', fr: 'Noire minimaliste', gender: 'men', price: 54900, specs: {}, photos: ['black-wrist'] },
   { ar: 'ساعة ذهبي وردي بسوار', fr: 'Bracelet or rose', gender: 'women', price: 49900, specs: {}, photos: ['rose-bracelet'] },
   { ar: 'ساعة قهوية بحزام شبكي', fr: 'Brune à maille', gender: 'men', price: 45900, specs: { strap: 'mesh' }, photos: ['brown-mesh'] },
+  { type: 'bag', ar: 'حقيبة يد بنية فاتحة', fr: 'Sac à main cognac', gender: 'women', price: 79900, specs: { bag_kind: 'handbag' }, photos: ['bag-cognac'] },
+  { type: 'bag', ar: 'حقيبة ظهر زيتية', fr: 'Sac à dos olive', gender: 'unisex', price: 64900, specs: { bag_kind: 'backpack', bag_closure: 'buckle' }, photos: ['backpack-olive'] },
+  { type: 'bag', ar: 'حقيبة كتف كحلة', fr: 'Bandoulière noire', gender: 'women', price: 29900, specs: { bag_kind: 'crossbody', bag_closure: 'zip' }, photos: ['cross-black'] },
+  { type: 'bag', ar: 'حقيبة يد قهوية', fr: 'Sac à main brun', gender: 'women', price: 74900, specs: { bag_kind: 'handbag', bag_closure: 'zip' }, photos: ['bag-brown'] },
+  { type: 'bag', ar: 'حقيبة عمل كحلة', fr: 'Porte-documents noir', gender: 'men', price: 109900, specs: { bag_kind: 'work', bag_closure: 'buckle' }, photos: ['brief-black'] },
+  { type: 'bag', ar: 'حقيبة توت رمادية', fr: 'Cabas gris', gender: 'women', price: 44900, specs: { bag_kind: 'tote' }, photos: ['tote-grey'] },
+  { type: 'bag', ar: 'حقيبة ظهر عسلية', fr: 'Sac à dos miel', gender: 'unisex', price: 89900, specs: { bag_kind: 'backpack', bag_closure: 'zip' }, photos: ['backpack-tan'] },
+  { type: 'bag', ar: 'حقيبة سفر كحلة', fr: 'Sac de voyage noir', gender: 'unisex', price: 119900, specs: { bag_kind: 'travel' }, photos: ['travel-black'] },
+  { type: 'bag', ar: 'حقيبة يد صغيرة وردية', fr: 'Petit sac rosé', gender: 'women', price: 52900, specs: { bag_kind: 'handbag' }, photos: ['bag-boston'] },
 ];
 async function samplePhoto(name: string) {
   const buf = await readFile(join(process.cwd(), 'scripts/sample-photos', `${name}.webp`));
@@ -68,14 +77,17 @@ async function main() {
     const brandId = await catalog.upsertBrand(t, owner, { nameAr: 'عينة', nameFr: 'SAMPLE', nameLatin: 'SAMPLE', slug: 'sample', published: true } as any);
     for (const [i, s] of SAMPLES.entries()) {
       const k = i + 1, name = `SAMPLE ${s.fr}`;
-      const productId = await catalog.upsertProduct(t, owner, { brandId: Number(brandId), nameAr: `${s.ar} (عينة)`, nameFr: name, nameLatin: name, descriptionAr: 'منتج تجريبي، ماشي للبيع. الصورة للعرض فقط.', descriptionFr: 'Produit d’exemple, pas à vendre. Photo d’illustration.', gender: s.gender, productType: 'watch', specs: s.specs, isTestFixture: true });
-      const skuId = await catalog.upsertSku(t, owner, { productId, code: `TEST-WATCH-${k}`, barcode: `990000${String(k).padStart(6, '0')}`, kind: 'full', priceMinor: s.price, status: 'active', weightG: 300, isTestFixture: true });
+      const productId = await catalog.upsertProduct(t, owner, { brandId: Number(brandId), nameAr: `${s.ar} (عينة)`, nameFr: name, nameLatin: name, descriptionAr: 'منتج تجريبي، ماشي للبيع. الصورة للعرض فقط.', descriptionFr: 'Produit d’exemple, pas à vendre. Photo d’illustration.', gender: s.gender, productType: s.type ?? 'watch', specs: s.specs, isTestFixture: true });
+      const skuId = await catalog.upsertSku(t, owner, { productId, code: `TEST-${s.type ? 'BAG' : 'WATCH'}-${k}`, barcode: `990000${String(k).padStart(6, '0')}`, kind: 'full', priceMinor: s.price, status: 'active', weightG: 300, isTestFixture: true });
       for (const photo of s.photos) {
         const { key, bytes } = await samplePhoto(photo);
         const [m] = await t`INSERT INTO media (storage_key, filename, mime, bytes, width, height, is_test_fixture, alt_ar, alt_fr) VALUES (${key}, ${photo + '.webp'}, 'image/webp', ${bytes}, 1200, 1200, true, ${s.ar + ' (صورة للعرض)'}, ${s.fr + ' (photo d’illustration)'}) RETURNING id`;
         await catalog.attachMedia(t, owner, productId, Number(m.id));
       }
       await catalog.setProductStatus(t, owner, productId, 'published');
+      // watches and bags take turns in «new arrivals», the first of each list being the newest
+      const turn = s.type ? (i - SAMPLES.findIndex((x) => x.type)) * 2 + 1 : i * 2;
+      await t`UPDATE products SET published_at = now() - make_interval(mins => ${turn}) WHERE id = ${productId}`;
       await inv.receive(t, sys, { skuId, branchId: branches.WEB, qty: 10, unitCostMinor: Math.round(s.price * 0.45), refType: 'test_opening', refId: 'seed-staging', locationKind: 'sellable' });
       await inv.receive(t, sys, { skuId, branchId: branches.CAS1, qty: 4, unitCostMinor: Math.round(s.price * 0.45), refType: 'test_opening', refId: 'seed-staging', locationKind: 'sellable' });
     }

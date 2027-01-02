@@ -1,22 +1,22 @@
 'use client';
 /**
- * ADR-133: a new watch, one question at a time, while it takes shape beside the questions. The main colour of the photo is kept as the watch's accent.
+ * ADR-133: a new watch or bag, one question at a time, while it takes shape beside the questions. The main colour of the photo is kept as the watch's accent.
  * Nothing is saved until the last step: then the watch is created as a draft, its pictures are put on it in order, and it is published if asked.
  */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { SPEC_FIELDS, type SpecField } from '@/lib/specs';
+import { specFieldsFor } from '@/lib/specs';
 import { useCsrf, useStaffApi } from './Act';
 
 type Shot = { id: number; file: File; url: string; hex: string; cut: boolean };
 type Opt = [number, string];
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], MAX = 8;
 const STEPS = ['التصويرة', 'السمية', 'الثمن والكمية', 'التفاصيل', 'النشر'];
-const TYPE: [string, string][] = [['watch', 'ساعة'], ['strap', 'حزام'], ['accessory', 'إكسسوار'], ['coffret', 'كوفري']];
+const TYPE: [string, string][] = [['watch', 'ساعة'], ['bag', 'حقيبة'], ['strap', 'حزام'], ['accessory', 'إكسسوار'], ['coffret', 'كوفري']];
 const FOR: [string, string][] = [['men', 'رجالية'], ['women', 'نسائية'], ['unisex', 'للجنسين']];
-/** The questions asked with a tap; the rest of the details are on the watch's page, under «تفاصيل الساعة». */
-const ASK = (SPEC_FIELDS as readonly SpecField[]).filter((x) => ['movement', 'strap', 'case_material'].includes(x.k)), NUMS = (SPEC_FIELDS as readonly SpecField[]).filter((x) => x.unit);
+/** The questions asked with a tap; the rest of the details are on the product's page. */
+const ASK = ['movement', 'strap', 'case_material', 'bag_kind', 'bag_material', 'bag_closure'];
 const EMPTY = { nameAr: '', name: '', brandId: 0, price: '', qty: '', descriptionAr: '', code: '', barcode: '', kind: 'full', type: 'watch', gender: '', collectionId: '', weightG: '' };
 const ani = (el: Element | null, frames: Keyframe[], o: KeyframeAnimationOptions) => { if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate(frames, { easing: 'cubic-bezier(.2,.8,.2,1)', ...o }); };
 const latin = (s: string) => s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[،,٫]/g, '.');
@@ -56,6 +56,7 @@ export function NewPerfume({ brands, collections, kinds, canPublish, canStock }:
   const [over, setOver] = useState(false), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState('');
   const n = useRef(0), kept = useRef<Shot[]>([]), pic = useRef<HTMLDivElement>(null), ask = useRef<HTMLFieldSetElement>(null);
   const set = (p: Partial<typeof EMPTY>) => setF((x) => ({ ...x, ...p }));
+  const bag = f.type === 'bag', fields = f.type === 'watch' || bag ? specFieldsFor(f.type) : [];
   const main = shots[0], brand = brands.find((b) => b.id === f.brandId), price = Math.round(Number(latin(f.price)) * 100) || 0, qty = canStock ? Number(f.qty) || 0 : 0;
   kept.current = shots;
   useEffect(() => () => kept.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
@@ -83,14 +84,14 @@ export function NewPerfume({ brands, collections, kinds, canPublish, canStock }:
   const named = f.nameAr.trim().length > 1 && f.name.trim().length > 1 && !!brand;
   const done = [shots.length > 0, named, price > 0, !!f.descriptionAr.trim() || Object.values(specs).some(Boolean)];
   const left = [0, 1, 2, 3].filter((i) => !done[i]);
-  const NEED = ['التصويرة', 'السمية بالعربية وباللاتينية، والعلامة', 'الثمن', 'تفاصيل الساعة ولا الوصف ديالها'];
+  const NEED = ['التصويرة', 'السمية بالعربية وباللاتينية، والعلامة', 'الثمن', 'التفاصيل ولا الوصف'];
 
   async function save(publish: boolean) {
     if (busy || !named || !brand) return;
-    setErr(null); setBusy('كنزيدو الساعة…');
+    setErr(null); setBusy('كنزيدو المنتج…');
     const auto = !f.code.trim(), base = f.code.trim() || codeFor(brand.slug, f.name);
     const body = (code: string) => ({
-      product: { brandId: brand.id, collectionId: f.collectionId ? Number(f.collectionId) : undefined, nameAr: f.nameAr.trim(), nameFr: f.name.trim(), nameLatin: f.name.trim(), descriptionAr: f.descriptionAr.trim() || undefined, productType: f.type, gender: f.gender || undefined, specs: Object.fromEntries(Object.entries(specs).filter(([, v]) => v)), theme: main ? { accent: main.hex } : undefined },
+      product: { brandId: brand.id, collectionId: f.collectionId ? Number(f.collectionId) : undefined, nameAr: f.nameAr.trim(), nameFr: f.name.trim(), nameLatin: f.name.trim(), descriptionAr: f.descriptionAr.trim() || undefined, productType: f.type, gender: f.gender || undefined, specs: Object.fromEntries(Object.entries(specs).filter(([k, v]) => v && fields.some((x) => x.k === k))), theme: main ? { accent: main.hex } : undefined },
       sku: { code, barcode: f.barcode.trim() || undefined, kind: f.kind, priceMinor: price || undefined, weightG: Number(latin(f.weightG)) || undefined },
     });
     let id = 0, skuId = 0;
@@ -114,20 +115,20 @@ export function NewPerfume({ brands, collections, kinds, canPublish, canStock }:
       } catch (e) { failed.push(`${s.file.name}${(e as Error).message ? ` (${(e as Error).message})` : ''}`); }
     }
     let pane = shots.length ? 'info' : 'photo', text = '';
-    if (failed.length) { pane = 'photo'; text = `الساعة تزادت ومخبية، ولكن هاد التصاور ما طلعوش: ${failed.join('، ')}. عاودهم من صفحة الساعة.`; }
+    if (failed.length) { pane = 'photo'; text = `المنتج تزاد ومخبي، ولكن هاد التصاور ما طلعوش: ${failed.join('، ')}. عاودهم من صفحة المنتج.`; }
     else if (publish) {
       try { await call('POST', 'admin/products/status', { productId: id, status: 'published' }); if (!qty) pane = 'stock'; }
-      catch (e) { text = `الساعة تزادت ومخبية. ${(e as Error).message}`; }
+      catch (e) { text = `المنتج تزاد ومخبي. ${(e as Error).message}`; }
     }
-    if (counted) { text = [text || 'الساعة تزادت.', counted].join(' '); if (!failed.length) pane = 'stock'; }
+    if (counted) { text = [text || 'المنتج تزاد.', counted].join(' '); if (!failed.length) pane = 'stock'; }
     const to = `/admin/catalog?p=${id}&pane=${pane}`;
     if (text) { setBusy(''); setSaved({ to, text }); return; } // something is left to do: say it before leaving the form
     router.push(to); router.refresh();
   }
   const next = () => setStep((s) => Math.min(4, s + 1));
-  const pick = <input type="file" accept={TYPES.join(',')} multiple aria-label="تصاور الساعة" onChange={(e) => { void add(e.target.files ?? []); e.target.value = ''; }} />;
+  const pick = <input type="file" accept={TYPES.join(',')} multiple aria-label="تصاور المنتج" onChange={(e) => { void add(e.target.files ?? []); e.target.value = ''; }} />;
 
-  if (saved) return <div className="panel stack np-end"><h1>الساعة تزادت</h1><p role="alert">{saved.text}</p><Link href={saved.to} className="btn btn-gold">حل صفحة الساعة</Link></div>;
+  if (saved) return <div className="panel stack np-end"><h1>المنتج تزاد</h1><p role="alert">{saved.text}</p><Link href={saved.to} className="btn btn-gold">حل صفحة المنتج</Link></div>;
   return (
     <div className="np" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) void add(e.dataTransfer.files); }}>
       <form className="np-say" onSubmit={(e) => { e.preventDefault(); if (step < 4) next(); }}>
@@ -156,13 +157,13 @@ export function NewPerfume({ brands, collections, kinds, canPublish, canStock }:
             <p>ضغط غير على اللي متأكد منو. اللي خليتيه خاوي ما كيبانش فالموقع.</p>
             <p className="np-q">النوع</p><div className="np-ch" role="group" aria-label="النوع">{TYPE.map(([v, l]) => <button key={v} type="button" aria-pressed={f.type === v} onClick={() => set({ type: v })}>{l}</button>)}</div>
             <p className="np-q">لمن</p><div className="np-ch" role="group" aria-label="لمن">{FOR.map(([v, l]) => <button key={v} type="button" aria-pressed={f.gender === v} onClick={() => set({ gender: f.gender === v ? '' : v })}>{l}</button>)}</div>
-            {f.type === 'watch' && ASK.map((x) => <div key={x.k}><p className="np-q">{x.t[0]}</p><div className="np-ch" role="group" aria-label={x.t[0]}>{x.opts!.map(([v, t]) => <button key={v} type="button" aria-pressed={specs[x.k] === v} onClick={() => spec(x.k, v)}>{t[0]}</button>)}</div></div>)}
-            {f.type === 'watch' && <div className="np-nums">{NUMS.map((x) => <label key={x.k} className="np-f">{x.t[0]} ({x.unit![0]})<input name={x.k} inputMode="decimal" value={specs[x.k] ?? ''} onChange={(e) => setSpecs((o) => ({ ...o, [x.k]: latin(e.target.value).replace(/[^\d.]/g, '').slice(0, 5) }))} /></label>)}</div>}
+            {fields.filter((x) => ASK.includes(x.k)).map((x) => <div key={x.k}><p className="np-q">{x.t[0]}</p><div className="np-ch" role="group" aria-label={x.t[0]}>{x.opts!.map(([v, t]) => <button key={v} type="button" aria-pressed={specs[x.k] === v} onClick={() => spec(x.k, v)}>{t[0]}</button>)}</div></div>)}
+            {fields.length > 0 && <div className="np-nums">{fields.filter((x) => x.unit).map((x) => <label key={x.k} className="np-f">{x.t[0]} ({x.unit![0]})<input name={x.k} inputMode="decimal" value={specs[x.k] ?? ''} onChange={(e) => setSpecs((o) => ({ ...o, [x.k]: latin(e.target.value).replace(/[^\d.]/g, '').slice(0, 5) }))} /></label>)}</div>}
             <label className="np-f">الوصف بالعربية<textarea name="descriptionAr" rows={3} value={f.descriptionAr} onChange={(e) => set({ descriptionAr: e.target.value })} /></label>
           </>}
           {step === 4 && <>
             <h1>{left.length === 0 ? 'كلشي واجد' : left.length === 1 ? 'باقي حاجة وحدة' : left.length === 2 ? 'باقي جوج حوايج' : `باقي ${left.length} حوايج`}</h1>
-            {left.length > 0 ? <ul className="np-need">{left.map((i) => <li key={i}>{NEED[i]}<button type="button" onClick={() => setStep(i)}>كملها</button></li>)}</ul> : <p>{canPublish ? `ضغط على «نشرها» والساعة كتبان فالموقع.${qty || !canStock ? '' : ' الكمية ما كتبتيهاش، وغادي تبان «سالات» حتى تكتبها.'}` : 'زيدها، والمسؤول هو اللي كينشرها.'}</p>}
+            {left.length > 0 ? <ul className="np-need">{left.map((i) => <li key={i}>{NEED[i]}<button type="button" onClick={() => setStep(i)}>كملها</button></li>)}</ul> : <p>{canPublish ? `ضغط على «نشرها» وكتبان فالموقع.${qty || !canStock ? '' : ' الكمية ما كتبتيهاش، وغادي تبان «سالات» حتى تكتبها.'}` : 'زيدها، والمسؤول هو اللي كينشرها.'}</p>}
             <details className="np-det"><summary>تفاصيل أخرى: الباركود، النوع، المجموعة…</summary><div>
               <label className="np-f">الباركود<input name="barcode" dir="ltr" value={f.barcode} onChange={(e) => set({ barcode: e.target.value })} /></label>
               <label className="np-f">الرمز (كيتكتب بوحدو)<input name="code" dir="ltr" value={f.code} placeholder={brand && f.name ? codeFor(brand.slug, f.name) : ''} onChange={(e) => set({ code: e.target.value })} /></label>
@@ -177,13 +178,13 @@ export function NewPerfume({ brands, collections, kinds, canPublish, canStock }:
           <ol>{STEPS.map((s, i) => <li key={s} className={done[i] ? 'ok' : ''} aria-current={i === step ? 'step' : undefined}><button type="button" disabled={!!busy} onClick={() => setStep(i)}>{s}</button></li>)}</ol>
           {busy ? <p role="status">{busy}</p> : step < 4 ? <button type="submit" className="np-next" key="next">اللي بعد</button> : <>
             {(left.length > 0 || canPublish) && <button type="button" className={left.length ? 'np-next' : 'np-keep'} disabled={!named} onClick={() => void save(false)}>خليها مخبية</button>}
-            {left.length === 0 && <button type="button" className="np-next" onClick={() => void save(canPublish)}>{canPublish ? 'نشرها' : 'زيد الساعة'}</button>}
+            {left.length === 0 && <button type="button" className="np-next" onClick={() => void save(canPublish)}>{canPublish ? 'نشرها' : 'زيدها'}</button>}
           </>}
         </div>
       </form>
       <div className="np-pic" ref={pic}>
-        {main ? <img key={main.id} className={main.cut ? 'cut' : ''} src={main.url} alt="الساعة الجديدة" /> : <label className={`np-drop${over ? ' on' : ''}`}>{pick}<b>حط تصويرة الساعة هنا</b><span>جرّها ولا ضغط. حتى {MAX} تصاور.</span></label>}
-        {main && <div className="np-card"><span><small>{brand?.name ?? 'العلامة'}</small><b className={f.name || f.nameAr ? '' : 'e'} dir="auto">{f.name || f.nameAr || 'سمية الساعة'}</b></span><strong className={price ? '' : 'e'}>{price ? price / 100 : '000'} درهم</strong></div>}
+        {main ? <img key={main.id} className={main.cut ? 'cut' : ''} src={main.url} alt="المنتج الجديد" /> : <label className={`np-drop${over ? ' on' : ''}`}>{pick}<b>حط التصويرة هنا</b><span>جرّها ولا ضغط. حتى {MAX} تصاور.</span></label>}
+        {main && <div className="np-card"><span><small>{brand?.name ?? 'العلامة'}</small><b className={f.name || f.nameAr ? '' : 'e'} dir="auto">{f.name || f.nameAr || 'السمية'}</b></span><strong className={price ? '' : 'e'}>{price ? price / 100 : '000'} درهم</strong></div>}
       </div>
     </div>
   );

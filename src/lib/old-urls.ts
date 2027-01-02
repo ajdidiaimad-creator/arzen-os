@@ -33,7 +33,8 @@ export function oldStorePath(path: string): { to: string; soft?: boolean } | nul
 }
 
 /** Shop filters that are now a page of their own. */
-const FILTER_PAGE: Record<string, string> = { 'gender=men': '/montre-homme', 'gender=women': '/montre-femme', 'gender=unisex': '/montre-mixte', 'type=coffret': '/coffret-montre', 'max=300': '/montre-pas-cher' };
+const FILTER_PAGE: Record<string, string> = { 'gender=men': '/montre-homme', 'gender=women': '/montre-femme', 'gender=unisex': '/montre-mixte', 'type=coffret': '/coffret-montre', 'max=300': '/montre-pas-cher', 'type=watch': '/montres',
+  'type=bag': '/sacs', 'bag=handbag': '/sac-a-main', 'bag=tote': '/cabas', 'bag=crossbody': '/sac-bandouliere', 'bag=backpack': '/sac-a-dos', 'bag=work': '/porte-documents', 'bag=travel': '/sac-de-voyage', 'bag=clutch': '/pochette' };
 
 /** The address of a set of shop filters: the category page when one filter has its own page (sorting and paging stay on it), else /shop?…  */
 export function shopHref(params: Record<string, string | undefined>): string {

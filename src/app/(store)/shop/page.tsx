@@ -2,7 +2,7 @@ import { metaFor } from '@/lib/titles';
 import { ShopView, type ShopParams } from '@/components/ShopView';
 import { shopHref } from '@/lib/old-urls';
 
-const FACETS = ['brand', 'mood', 'note', 'gender', 'type', 'q', 'stock', 'max', 'sort'] as const;
+const FACETS = ['brand', 'mood', 'note', 'gender', 'type', 'bag', 'min', 'q', 'stock', 'max', 'sort'] as const;
 type Props = { searchParams: Promise<ShopParams> };
 
 /** One indexable address per listing: the plain shop and its pages. Filters, sorting and searches stay out of the index (links followed); a brand filter points to the brand page. */

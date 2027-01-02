@@ -38,7 +38,7 @@ export async function dayPick(sql: Sql, day = moroccoDay()): Promise<number | nu
   if (have?.chosen_by && have.status === 'published') return Number(have.product_id);
   if (have?.chosen_by && day > moroccoDay()) return null;
   if (have && !have.chosen_by && await eligible(sql, Number(have.product_id))) return Number(have.product_id);
-  const rows = await sql`SELECT p.id FROM products p WHERE p.status = 'published' AND NOT p.is_test_fixture
+  const rows = await sql`SELECT p.id FROM products p WHERE p.status = 'published' AND NOT p.is_test_fixture AND p.product_type = 'watch'
       AND EXISTS (SELECT 1 FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL)
       AND EXISTS (SELECT 1 FROM product_media pm WHERE pm.product_id = p.id AND pm.kind = 'bottle')
       AND p.id NOT IN (SELECT product_id FROM day_perfumes WHERE day BETWEEN ${shiftDay(day, -14)}::date AND ${shiftDay(day, 1)}::date AND day <> ${day}::date)

@@ -89,8 +89,20 @@ export const OCCASIONS: Record<string, Occasion> = {
 };
 
 export const TYPES = {
+  bag: words('حقيبه, حقايب, الحقايب, شنطه, شنط, شانطه, صاك, صاكات, بزطام, كارطابل, =sac, =sacs, =bag, =bags, handbag, handbags, backpack, backpacks, sacoche, sacoches, cartable, cartables, porte documents, pochette, pochettes, clutch, briefcase, =tote, =cabas, =sak, =saka, chanta, chanti, 79iba, 7a9iba'),
   strap: words('براسلي, براصلي, سوار, سوارات, حزام, سير, strap, straps, band, bracelet, bracelets, braslé, brasli, sir'),
   coffret: words('كوفري, كوفريه, كوفريهات, كوفريات, مجموعه, مجموعات, طقم, باك, علبه هديه, سيت, coffret, coffrets, coffrée, =pack, =packs, =set, =sets, gift set, gift sets, gift box, =box, kofri, koffri, majmo3a, majmou3a'),
+};
+
+/** What kind of bag is meant, by the values of products.specs.bag_kind. */
+export const BAG_WORDS: Record<string, ReturnType<typeof words>> = {
+  handbag: words('حقيبه يد, حقايب يد, حقيبه اليد, sac a main, sacs a main, handbag, handbags'),
+  tote: words('توت, =tote, =cabas'),
+  crossbody: words('حقيبه كتف, حقايب كتف, حقيبه الكتف, bandouliere, sac bandouliere, crossbody, cross body, shoulder bag'),
+  backpack: words('حقيبه ظهر, حقايب ظهر, حقيبه الظهر, كارطابل, sac a dos, sacs a dos, backpack, backpacks, cartable, cartables'),
+  work: words('حقيبه عمل, حقيبه العمل, حقيبه خدمه, حقيبه الخدمه, porte documents, sacoche, briefcase'),
+  travel: words('حقيبه سفر, حقايب سفر, حقيبه السفر, sac de voyage, sacs de voyage, travel bag, duffel'),
+  clutch: words('كلاتش, pochette, pochettes, clutch'),
 };
 
 /** Well-known watch brands, recognised so that the answer is honest when the shop does not carry them. A brand of the catalogue always comes first. */

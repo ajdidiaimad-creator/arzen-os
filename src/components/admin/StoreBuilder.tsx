@@ -22,6 +22,7 @@ const FRAME: [string, string, string][] = [['announce', 'شريط الإعلان
 const MORE: [string, string][] = [['/admin/tombola', 'الطومبولا: ثلاثة ديال الهدايا فالسلة'], ['/admin/site?tab=theme', 'الألوان والخطوط والشعار'], ['/admin/site?tab=store', 'واتساب والهاتف والحسابات'], ['/admin/site', 'الصفحات والمقالات'], ['/admin/gift', 'قسم الهدية']];
 const EMPTY: Record<string, string> = {
   best: 'خاص منتجات منشورة فالستوك.', new: 'خاص منتجات منشورة.', brands: 'خاص ماركة منشورة عندها منتجات.', genders: 'حدد فالكتالوج واش المنتج رجالي، نسائي ولا للجنسين.',
+  worlds: 'خاص ساعة وحقيبة منشورين.', bags: 'خاص حقيبة منشورة، بالنوع ديالها فالتفاصيل.', bagshelf: 'خاص حقيبة منشورة فالستوك.', pair: 'خاص ساعة وحقيبة فالستوك، بالتصويرة.', budget: 'خاص منتجات بأثمنة مختلفة.',
   day: 'خاص منتج منشور، بالثمن والصورة.', reviews: 'كيبان ملي يكتب شي زبون تقييم.', loyalty: 'شعّل القسم من صفحة قسم الهدية.',
 };
 const setCookie = (on: boolean) => { document.cookie = `arzen_home_draft=${on ? 1 : ''}; path=/; max-age=${on ? 3600 : 0}; samesite=lax`; };

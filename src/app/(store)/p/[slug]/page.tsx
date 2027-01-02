@@ -50,7 +50,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     .sort((a, b) => Number(b.gender === p.gender) + Number(b.productType === p.productType) - Number(a.gender === p.gender) - Number(a.productType === p.productType)).slice(0, 4);
   const [delivery, pages, live, store] = await Promise.all([publicDeliveryInfo(getSql()), publishedPages(getSql()), liveCategories(getSql()), getConfig(getSql(), 'store')]);
   // the category pages this product is on
-  const cats = live.filter((c) => { const q = categoryQuery(c.filter); return (q.gender && q.gender === p.gender) || (q.type && q.type === p.productType); });
+  const cats = live.filter((c) => { const q = categoryQuery(c.filter); return p.productType === 'bag' ? q.type === 'bag' || (!!q.bagKind && q.bagKind === p.specs?.bag_kind) : (q.gender && q.gender === p.gender) || (q.type && q.type === p.productType); });
   // the back-in-stock alert needs a signed-in customer, and nobody can sign in before SMS or WhatsApp is connected
   const canAlert = cust.signedIn || await signInReady(getSql());
   const offers = p.inStock ? await bundleOffers(getSql(), Number(p.id)) : [];
@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ...(p.reviews > 0 && p.rating ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews } } : {}) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + withLang(at, lang) })) }];
   const T = (a: string, f: string, e: string) => (ar ? a : lang === 'fr' ? f : e);
-  const specs = specRows(p.specs, lang);
+  const specs = specRows(p.specs, lang).filter((x) => x.k !== 'bag_kind'); // the kind of bag is the «type» line
   // only what the catalogue knows; an unknown value has no line
   const facts: [string, React.ReactNode][] = [
     [T('الماركة', 'Marque', 'Brand'), <Link key="b" href={`/brand/${p.brandSlug}`}>{ar ? `${p.brandAr} · ${p.brandLatin}` : p.brandLatin}</Link>],
@@ -119,9 +119,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </section>
         </div>
       </div>
-      {others.length > 1 && <section className="pdp-similar"><h2>{ownBrand ? T(`ساعات أخرى من ${p.brandAr}`, `Autres montres ${p.brandLatin}`, `More from ${p.brandLatin}`) : T('ممكن تعجبك حتى هادي', 'À voir aussi', 'You may also like')}</h2>
+      {others.length > 1 && <section className="pdp-similar"><h2>{ownBrand ? T(`منتجات أخرى من ${p.brandAr}`, `D’autres modèles ${p.brandLatin}`, `More from ${p.brandLatin}`) : T('ممكن تعجبك حتى هادي', 'À voir aussi', 'You may also like')}</h2>
         <div className="wt-grid">{others.map((x: any, i: number) => <ProductCard key={x.id} p={x} lang={lang} i={i} />)}</div></section>}
-      <nav className="cat-links" aria-label={T('تصنيفات', 'Catégories', 'Categories')}><Link className="chip" href={`/brand/${p.brandSlug}`}>{T(`كل ساعات ${p.brandAr}`, `Toutes les montres ${p.brandLatin}`, `All ${p.brandLatin} watches`)}</Link>{cats.map((c) => <Link key={c.slug} className="chip" href={`/${c.slug}`}>{pick(c.name, lang)}</Link>)}</nav>
+      <nav className="cat-links" aria-label={T('تصنيفات', 'Catégories', 'Categories')}><Link className="chip" href={`/brand/${p.brandSlug}`}>{T(`كل منتجات ${p.brandAr}`, `Tous les modèles ${p.brandLatin}`, `All ${p.brandLatin} models`)}</Link>{cats.map((c) => <Link key={c.slug} className="chip" href={`/${c.slug}`}>{pick(c.name, lang)}</Link>)}</nav>
     </div>
   );
 }

@@ -75,7 +75,7 @@ test('owner makes a watch one question at a time and publishes it', async ({ pag
   await page.getByLabel('الكمية').fill('٧');
   await page.getByRole('button', { name: 'زيد وحدة' }).click();
   await page.getByRole('button', { name: 'النشر' }).click(); // straight to the end: it says what is missing
-  await page.getByRole('listitem').filter({ hasText: 'تفاصيل الساعة' }).getByRole('button', { name: 'كملها' }).click();
+  await page.getByRole('listitem').filter({ hasText: 'التفاصيل' }).getByRole('button', { name: 'كملها' }).click();
   await page.getByRole('button', { name: 'أوتوماتيكية', exact: true }).click(); // one true detail is enough to publish
   await next.click();
   await page.getByRole('button', { name: 'نشرها' }).click();
@@ -95,6 +95,27 @@ test('owner makes a watch one question at a time and publishes it', async ({ pag
   await expect(page.locator('.cg-stock')).toHaveText('6 فالمخزون');
 });
 
+test('a bag is asked for the details of a bag', async ({ page }) => {
+  await signIn(page, 'owner');
+  await page.goto('/admin/catalog');
+  await page.getByRole('link', { name: 'زيد منتج' }).click();
+  const next = page.getByRole('button', { name: 'اللي بعد' }), name = `E2E BAG ${Date.now()}`;
+  await next.click();
+  await page.getByLabel('بالعربية').fill('حقيبة تجربة');
+  await page.getByLabel('بالحروف اللاتينية').fill(name);
+  await page.getByRole('group', { name: 'العلامة' }).getByRole('button').first().click();
+  await next.click(); await next.click();
+  await page.getByRole('button', { name: 'حقيبة', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'الحركة' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'حقيبة ظهر', exact: true }).click();
+  await page.getByLabel('العرض (سم)').fill('٣١');
+  await next.click();
+  await page.getByRole('button', { name: 'خليها مخبية' }).click();
+  await page.waitForURL(/p=\d+/, { timeout: 20000 });
+  await page.goto(page.url().replace(/pane=\w+/, 'pane=specs'));
+  await expect(page.locator('[name="specs.bag_kind"]')).toHaveValue('backpack'); await expect(page.locator('[name="specs.bag_width"]')).toHaveValue('31');
+  await expect(page.locator('[name="specs.movement"]')).toHaveCount(0);
+});
 test('the menu across the top opens one group at a time and leads to every page, and changes the colours', async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/admin');

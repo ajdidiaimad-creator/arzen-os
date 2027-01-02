@@ -14,7 +14,7 @@ export function ProductCard({ p, lang, i = 0, eager = false }: { p: any; lang: L
   return (
     <article className={`card wt-card${soldOut ? ' sold-out' : ''}`}>
       <Link href={`/p/${p.slug}`} aria-label={arName ?? latin} className="card-media">
-        <ProductImage media={p.media} name={arName ?? latin} moods={p.moods} i={i} lang={lang} alt={productAlt(p, lang)} eager={eager} />
+        <ProductImage media={p.media} name={arName ?? latin} moods={p.moods} i={i} lang={lang} alt={productAlt(p, lang)} eager={eager} type={p.productType} />
         {was && <span className="card-badge">{sku.dayPriceMinor != null ? <><bdi>−{dayPct(sku)}%</bdi> {lang === 'ar' ? 'غير اليوم' : (lang === 'en' ? 'today only' : 'aujourd’hui')}</> : lang === 'ar' ? 'تخفيض' : (lang === 'en' ? 'Sale' : 'Promo')}</span>}
       </Link>
       <div className="card-body">

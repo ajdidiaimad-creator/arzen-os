@@ -18,7 +18,7 @@ import { ShopView, type ShopParams } from '@/components/ShopView';
 type Props = { params: Promise<{ slug: string[] }>; searchParams: Promise<ShopParams> };
 async function resolve({ params }: Props) {
   const { slug } = await params;
-  return slug.length === 1 ? (await liveCategories(getSql())).find((c) => c.slug === slug[0]) : undefined;
+  return slug.length === 1 ? (await liveCategories(getSql(), 1)).find((c) => c.slug === slug[0]) : undefined;
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -28,7 +28,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const page = /^\d{1,3}$/.test(sp.page ?? '') && Number(sp.page) > 1 ? Number(sp.page) : null;
   const res = await listProducts(sql, categoryQuery(cat.filter));
   const title = pick(cat.title, lang) + (page ? ` — ${lang === 'ar' ? 'الصفحة' : 'page'} ${page}` : '');
-  return pageMeta({ path: `/${cat.slug}${page ? `?page=${page}` : ''}`, lang, title, index: !sp.sort,
+  return pageMeta({ path: `/${cat.slug}${page ? `?page=${page}` : ''}`, lang, title, index: !sp.sort && res.total > 1,
     description: page ? undefined : categoryDescription(cat, { ...res, delivery: await publicDeliveryInfo(sql) }, lang) });
 }
 

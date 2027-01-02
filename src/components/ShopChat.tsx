@@ -82,7 +82,7 @@ export function ShopChat({ lang }: { lang: Lang }) {
     } catch (e: any) { setErr(e.message); }
   }
 
-  const starters = ar ? ['ساعة رجالية حتى 500 درهم', 'هدية لمراتي', 'ساعة بالجلد', 'شنو ساعة اليوم؟', 'شحال التوصيل ووقتاش يوصل؟', 'واش نقدر نرجعها؟'] : lang === 'en' ? ['A men’s watch under 500 MAD', 'A gift for my wife', 'A watch with a leather strap', 'What is today’s watch?', 'How much is delivery, and how long?', 'Can I return it?'] : ['Une montre homme à moins de 500 MAD', 'Un cadeau pour ma femme', 'Une montre à bracelet cuir', 'Quelle est la montre du jour ?', 'Livraison : prix et délai ?', 'Puis-je la retourner ?'];
+  const starters = ar ? ['ساعة رجالية حتى 500 درهم', 'هدية لمراتي', 'حقيبة يد', 'شنو ساعة اليوم؟', 'شحال التوصيل ووقتاش يوصل؟', 'واش نقدر نرجعها؟'] : lang === 'en' ? ['A men’s watch under 500 MAD', 'A gift for my wife', 'A handbag', 'What is today’s watch?', 'How much is delivery, and how long?', 'Can I return it?'] : ['Une montre homme à moins de 500 MAD', 'Un cadeau pour ma femme', 'Un sac à main', 'Quelle est la montre du jour ?', 'Livraison : prix et délai ?', 'Puis-je la retourner ?'];
   const last = msgs[msgs.length - 1];
   return (
     <>
@@ -93,7 +93,7 @@ export function ShopChat({ lang }: { lang: Lang }) {
           <div className="chat-body" ref={body} aria-live="polite">
             {!msgs.length && (
               <div className="stack" style={{ gap: 6 }}>
-                <p className="muted">{ar ? 'مرحبا! قول ليا لمن الساعة، الستايل والميزانية، ونقترح عليك من المتوفر. ما كيتشرى والو بلا الموافقة ديالك.' : (lang === 'en' ? 'Hello! Tell me who it is for, the style and your budget. Nothing is bought without your confirmation.' : 'Bonjour ! Dites-moi pour qui, le style et votre budget. Aucun achat sans votre confirmation.')}</p>
+                <p className="muted">{ar ? 'مرحبا! قول ليا شنو كتقلب، لمن، الستايل والميزانية، ونقترح عليك من المتوفر. ما كيتشرى والو بلا الموافقة ديالك.' : (lang === 'en' ? 'Hello! Tell me who it is for, the style and your budget. Nothing is bought without your confirmation.' : 'Bonjour ! Dites-moi pour qui, le style et votre budget. Aucun achat sans votre confirmation.')}</p>
                 <div className="chips">{starters.map((s) => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}</div>
               </div>
             )}
