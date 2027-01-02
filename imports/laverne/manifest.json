@@ -555,6 +555,32 @@
    "productType": "coffret"
   },
   {
+   "slug": "laverne-daily-box-for-him-6x10ml",
+   "nameAr": "صندوق الرجل اليومي - 6 × 10 مل",
+   "nameLatin": "LAVERNE Daily Box for Him 6 × 10 ml",
+   "collection": null,
+   "kind": "full",
+   "code": "LAV-PKG-SF-LV6-0119",
+   "sizeMl": null,
+   "sourceUrl": "https://laverne.com/ar/QzDzzYw",
+   "sar": 75.0,
+   "sarRegular": 300.0,
+   "priceMinor": 15000,
+   "priceReason": "ثمن المالك: 75 ريال (ثمن موقع لافيرن 2027-01-02) × 2",
+   "descriptionAr": "ستة عطور في صندوق واحد\nمن إشراقة النهار إلى عمق الليل\nيجمع صندوق الشمسية ستة عطور رجالية بحجم 10 مل لكل عطر؛ تبدأ اختياراته بالحمضيات والنفحات الخضراء، وتمر بأجواء البحر والأخشاب، ثم تصل إلى العنبر والمسك والدفء الليلي.\nمجموعة مصممة للتجربة والتنقل وتغيير الرائحة بحسب الوقت؛ ست شخصيات مختلفة في أحجام صغيرة، بإجمالي 60 مل.\n\nتحتوي المجموعة على:\n01 | أتلانتس هوم — 10 مل\n02 | فيرليس — 10 مل\n03 | إنتو ذا سي — 10 مل\n04 | أيكون — 10 مل\n05 | ميدنايت أوشن — 10 مل\n06 | سمر نايت — 10 مل",
+   "descriptionFr": "Six parfums dans un seul coffret, de l’éclat du jour à la profondeur de la nuit.\nSix parfums masculins Laverne de 10 ml : agrumes et notes vertes, ambiance marine et boisée, puis ambre, musc et chaleur du soir.\nLe coffret contient :\n01 | Atlantis Homme — 10 ml\n02 | Fearless — 10 ml\n03 | Into the Sea — 10 ml\n04 | Icon — 10 ml\n05 | Midnight Ocean — 10 ml\n06 | Summer Nights — 10 ml\nVolume total : 60 ml.",
+   "images": [
+    {
+     "file": "daily-box-for-him-1.webp",
+     "width": 1000,
+     "height": 1250,
+     "kind": "box"
+    }
+   ],
+   "gender": "men",
+   "productType": "coffret"
+  },
+  {
    "slug": "laverne-miss-laverne-garden-set",
    "nameAr": "حديقة مس لافيرن",
    "nameLatin": "LAVERNE Miss Laverne’s Garden",
