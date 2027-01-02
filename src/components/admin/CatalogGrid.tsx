@@ -2,7 +2,7 @@
 /**
  * Back-office catalogue, one row per perfume: small picture, house, sizes with price and stock, shown/hidden switch.
  * Quick search and filters run in the page; price and visibility change in the row (same server rules and audit as the
- * detailed form). Stock is changed in Inventory, where every movement keeps its reason.
+ * detailed form). The stock opens «المخزون» in the row, where «+» and «−» change it (ADR-151).
  */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -136,7 +136,7 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
                       {s.price == null ? 'حط الثمن' : `${dh(s.price)} د`}{can.price && <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>}
                     </button>
                   )}
-                  <Link href={`/admin/inventory?q=${encodeURIComponent(s.code)}`} className={`cg-stock${s.stock <= 0 ? ' out' : s.stock <= s.low ? ' low' : ''}`} title="المخزون">{s.stock <= 0 ? 'ما بقاش' : `${s.stock} فالمخزون`}</Link>
+                  <Link href={`/admin/catalog?view=list&p=${r.id}&pane=stock`} scroll={false} className={`cg-stock${s.stock <= 0 ? ' out' : s.stock <= s.low ? ' low' : ''}`} title="بدّل الكمية">{s.stock <= 0 ? 'ما بقاش' : `${s.stock} فالمخزون`}</Link>
                 </div>
               ))}
             </div>

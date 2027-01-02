@@ -917,3 +917,12 @@ Owner: «زيد في نقطة البيع مكان اطلع منه فاتورة �
 - The draft (perfumes, quantities, prices, number) stays on the device until «فاتورة جديدة»; issued invoices are not kept on the server. Numbers are `GR-<date>-<5 characters>`, unique but not a legal sequence.
 - Painted in the browser by the same code as the receipt (`lib/receipt-pdf.ts`), one picture a page. No migration, dependency or setting.
 - The owner then asked for a nicer look («خلي الفاتورة بتصميم حلو»): ARZEN's emerald and gold, the customer in a card of their own, photos in gold-edged frames. The colours are fixed and do not follow the till's colour set.
+
+## ADR-151 — The count of each perfume, up and down where the perfume is
+Owner: «في قسم اضافة العطور اريد التحكم في عدد كل عطر ازيد وانقص الكمية». Until now «+» was inside the perfume and asked for the purchase cost, and going down meant a whole stock count.
+- «−», the number and «+» are on each photo of the wall, in the opened perfume, in «المخزون» (each size at each branch) and, as «شحال عندك منو؟», in the form for a new perfume. On the wall presses add up for five seconds with «رجّعها», then go out as one movement.
+- `inventory.changeStock` (`POST admin/inventory/change`) takes a difference, not a total, so a sale made in the meantime is kept. It never goes under what customers have reserved. Every change is a movement with its author (`quick_count`) and is in the audit log.
+- Up needs `inventory.receive` or `inventory.adjust`; down needs `inventory.adjust` or `inventory.count.approve`, as a stock count does.
+- The purchase cost is no longer asked for: the last known one is used, and without one the units are at 0 and wait under «ثمن الشراء الناقص». Goods at a new cost still go through «دخّل سلعة».
+- Going down corrects an entry: units entered by hand leave first, the newest first, with no line in the accounts, because entering them made none. Units from a supplier's invoice or the lab are posted as a loss. Broken or lost bottles that must show as a loss go through «الجرد».
+- The order of the wall does not change while counts are edited, so a perfume does not move away from under the finger.

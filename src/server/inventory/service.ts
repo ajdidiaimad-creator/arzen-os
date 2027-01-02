@@ -8,7 +8,7 @@
 import type { Sql } from '../core/db';
 import { n } from '../core/db';
 import type { Actor } from '../core/actor';
-import { requirePerm } from '../core/actor';
+import { can, requirePerm } from '../core/actor';
 import { audit } from '../core/audit';
 import { conflict, invalid, notFound } from '../core/errors';
 import { clock } from '../core/clock';
@@ -163,6 +163,63 @@ export async function receive(sql: Sql, actor: Actor, i: {
   await sql`UPDATE skus SET cost_minor = ${avg}, updated_at = now() WHERE id = ${i.skuId}`;
   if (wasZero && (i.locationKind ?? 'sellable') === 'sellable') await emit(sql, 'StockBackIn', 'sku', i.skuId, { branchId: i.branchId });
   return { lotId: Number(lot.id), locationId: loc, duplicate: false as const };
+}
+
+/**
+ * «+» and «−» on a perfume (ADR-151): the free count goes up or down by `delta`, each time as a movement with its author.
+ * Without a branch, units come in at the first branch the person may receive at (the website's first) and go out of the branches that have some.
+ * A perfume that comes in takes the last known purchase cost, or 0 («ثمن الشراء الناقص») when there is none.
+ * Going down takes the units entered by hand first, the newest first, because that is the entry being corrected; such entries are not in
+ * the ledger, so taking them back is not either. Units that came with a supplier's invoice or from the lab are in it: those are posted as a loss.
+ */
+export async function changeStock(sql: Sql, actor: Actor, i: { skuId: number; delta: number; branchId?: number | null }) {
+  const [sku] = await sql`SELECT kind, track_inventory, cost_minor FROM skus WHERE id = ${i.skuId} AND status <> 'archived'`;
+  if (!sku) throw notFound('SKU');
+  if (!sku.track_inventory || sku.kind === 'bundle') throw invalid('not_counted', 'هاد المنتج ما كيتحسبش بوحدو فالمخزون');
+  if (!Number.isInteger(i.delta) || i.delta === 0) throw invalid('bad_qty', 'الكمية خاصها تكون عدد صحيح');
+  const up = i.delta > 0, perms = ['inventory.adjust', up ? 'inventory.receive' : 'inventory.count.approve'];
+  const rows = await sql`SELECT id FROM branches WHERE active AND (${i.branchId ?? null}::bigint IS NULL OR id = ${i.branchId ?? null}) ORDER BY (kind = 'online') DESC, id`;
+  if (!rows.length) throw notFound('الفرع');
+  const branches = rows.map((b) => Number(b.id)).filter((b) => perms.some((p) => can(actor, p, b)));
+  if (!branches.length) requirePerm(actor, perms[1], Number(rows[0].id));
+  const reason = up ? 'زيادة فالكمية من صفحة العطور' : 'نقصان فالكمية من صفحة العطور', refId = docNumber('QTY');
+  const done: { branchId: number; qty: number }[] = [];
+  if (up) {
+    const [lot] = await sql`SELECT unit_cost_minor FROM inventory_lots WHERE sku_id = ${i.skuId} AND unit_cost_minor > 0 ORDER BY id DESC LIMIT 1`;
+    await receive(sql, actor, { skuId: i.skuId, branchId: branches[0], qty: i.delta, unitCostMinor: lot ? n(lot.unit_cost_minor) : n(sku.cost_minor), type: 'adjustment', refType: 'quick_count', refId, reason });
+    done.push({ branchId: branches[0], qty: i.delta });
+  } else {
+    let need = -i.delta;
+    for (const branchId of branches) {
+      if (!need) break;
+      await lockSku(sql, i.skuId, branchId);
+      const take = Math.min(need, await available(sql, i.skuId, branchId));
+      if (!take) continue;
+      const from = await locationId(sql, branchId, 'SELL');
+      const lots = await sql`SELECT b.lot_id, b.qty, l.unit_cost_minor, (l.po_line_id IS NULL AND l.decant_batch_id IS NULL) AS by_hand FROM stock_balances b JOIN inventory_lots l ON l.id = b.lot_id
+        WHERE b.sku_id = ${i.skuId} AND b.location_id = ${from} AND b.qty > 0 ORDER BY by_hand DESC, l.received_at DESC, l.id DESC`;
+      let left = take, loss = 0;
+      for (const l of lots) {
+        const qty = Math.min(left, Number(l.qty));
+        if (!(qty > 0)) break;
+        await moveFifo(sql, actor, { type: 'adjustment', skuId: i.skuId, lotId: Number(l.lot_id), qty, fromLocationId: from, refType: 'quick_count', refId, branchId, reason });
+        if (!l.by_hand) loss += qty * n(l.unit_cost_minor);
+        left -= qty;
+      }
+      loss = Math.round(loss);
+      if (loss > 0) {
+        const { post, ACC } = await import('../finance/ledger');
+        await post(sql, actor, { refType: 'adjustment', refId: `${refId}:${branchId}`, memo: reason, idempotencyKey: `je:quick:${refId}:${branchId}`, branchId,
+          lines: [{ account: ACC.shrinkage, debit: loss }, { account: ACC.inventory, credit: loss }] });
+      }
+      done.push({ branchId, qty: -take });
+      need -= take;
+    }
+    if (need > 0) throw conflict('insufficient_stock', `ما يمكنش تنقص ${-i.delta}: المتاح غير ${-i.delta - need}. إلا كانو طلبات محجوزين، كيبقاو محسوبين.`, { skuId: i.skuId, available: -i.delta - need });
+  }
+  const now = await available(sql, i.skuId);
+  await audit(sql, actor, 'inventory.quick_count', 'sku', i.skuId, { before: { available: now - i.delta }, after: { available: now, moves: done }, reason, branchId: done[0].branchId });
+  return { available: now };
 }
 
 /** Reserve sellable stock. Atomic under advisory lock: never allows reservations above sellable on-hand. */

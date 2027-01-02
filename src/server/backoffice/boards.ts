@@ -18,7 +18,7 @@ export interface BoardOrder {
   id: number; number: string; stage: 0 | 1 | 2 | 3; status: string; name: string; city: string | null; phone: string | null; ago: string; address: string | null; totalMinor: number;
   pay: string; pickup: boolean; branchId: number; manage: boolean; late: boolean; unconfirmed: boolean; calls: number; nextAt: string | null; next: string | null; byCustomer: boolean; link: string | null; tracking: string | null; look: Look; lines: BoardLine[];
 }
-export interface WallSize { id: number; label: string; priceMinor: number | null; compareAtMinor: number | null; stock: number; low: number; costMinor: number | null; code: string; active: boolean }
+export interface WallSize { id: number; label: string; priceMinor: number | null; compareAtMinor: number | null; stock: number; low: number; costMinor: number | null; code: string; active: boolean; /** counted by itself: not a bundle, not «ديما كاين» */ counted: boolean; /** free units at each branch */ at: Record<number, number> }
 export interface WallPerfume { id: number; slug: string; name: string; nameAr: string; decants: number; brand: string; brandLatin: string; status: string; sold: number; day: 'today' | 'tomorrow' | null; look: Look; sizes: WallSize[] }
 const DEFAULT: Look = { pic: '/hero-motion/jamaican-tobacco.webp', cut: false, a: '#b8430b' };
 const N = (v: unknown) => Number(v ?? 0);
@@ -129,15 +129,21 @@ export async function wall(sql: Sql, actor: Actor): Promise<WallPerfume[]> {
       (SELECT count(*) FROM skus s WHERE s.product_id = p.id AND s.kind = 'decant' AND s.status <> 'archived') AS decants,
       (SELECT array_agg(d.day::text) FROM day_perfumes d WHERE d.product_id = p.id AND d.day IN (${today}::date, ${next}::date)) AS days
     FROM products p JOIN brands b ON b.id = p.brand_id WHERE p.status <> 'archived' AND (NOT p.is_test_fixture OR ${showTestFixtures()}) ORDER BY b.sort NULLS LAST, b.id, p.name_latin`;
-  const skus = await sql`SELECT id, product_id, code, kind, status, size_ml, price_minor, compare_at_minor, cost_minor, low_stock_threshold FROM skus
+  const skus = await sql`SELECT id, product_id, code, kind, status, size_ml, price_minor, compare_at_minor, cost_minor, low_stock_threshold, track_inventory FROM skus
     WHERE product_id = ANY(${rows.map((r) => r.id)}) AND status <> 'archived' AND kind <> 'decant' AND (NOT is_test_fixture OR ${showTestFixtures()}) ORDER BY (kind = 'full') DESC, size_ml DESC NULLS LAST, id`;
   const stock = await stockOf(sql, skus.map((s) => N(s.id)));
+  const at = new Map<number, Record<number, number>>();
+  for (const r of await sql`SELECT sku_id, branch_id, SUM(qty) AS q FROM (
+      SELECT b.sku_id, l.branch_id, b.qty FROM stock_balances b JOIN stock_locations l ON l.id = b.location_id WHERE l.kind = 'sellable' AND b.sku_id = ANY(${skus.map((s) => s.id)})
+      UNION ALL SELECT sku_id, branch_id, -qty FROM reservations WHERE status = 'active' AND (expires_at IS NULL OR expires_at > ${clock.now()}) AND sku_id = ANY(${skus.map((s) => s.id)})) x GROUP BY sku_id, branch_id`)
+    at.set(N(r.sku_id), { ...at.get(N(r.sku_id)), [N(r.branch_id)]: Math.max(0, Math.floor(N(r.q))) });
   const cost = can(actor, 'catalog.cost.view');
   const by = new Map<number, WallSize[]>();
   for (const s of skus) {
     const list = by.get(N(s.product_id)) ?? [];
     list.push({ id: N(s.id), label: s.size_ml != null ? `${N(s.size_ml)} مل` : 'القنينة', priceMinor: s.price_minor != null ? N(s.price_minor) : null, compareAtMinor: s.compare_at_minor != null ? N(s.compare_at_minor) : null,
-      stock: stock.get(N(s.id)) ?? 0, low: N(s.low_stock_threshold), costMinor: cost && N(s.cost_minor) > 0 ? N(s.cost_minor) : null, code: s.code, active: s.status === 'active' });
+      stock: stock.get(N(s.id)) ?? 0, low: N(s.low_stock_threshold), costMinor: cost && N(s.cost_minor) > 0 ? N(s.cost_minor) : null, code: s.code, active: s.status === 'active',
+      counted: s.kind !== 'bundle' && s.track_inventory, at: at.get(N(s.id)) ?? {} });
     by.set(N(s.product_id), list);
   }
   return rows.map((r) => ({ id: N(r.id), slug: r.slug, name: shortName(r.name_latin, r.brand_latin), nameAr: r.name_ar, decants: N(r.decants), brand: r.brand, brandLatin: r.brand_latin, status: r.status, sold: N(r.sold),

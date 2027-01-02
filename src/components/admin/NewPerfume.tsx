@@ -11,10 +11,10 @@ import { useCsrf, useStaffApi } from './Act';
 type Shot = { id: number; file: File; url: string; hex: string; cut: boolean };
 type Opt = [number, string];
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], MAX = 8;
-const STEPS = ['التصويرة', 'السمية', 'الثمن', 'الوصف', 'النشر'];
+const STEPS = ['التصويرة', 'السمية', 'الثمن والكمية', 'الوصف', 'النشر'];
 const NOTES = ['ورد', 'ياسمين', 'عود', 'مسك', 'عنبر', 'فانيلا', 'تبغ', 'جلد', 'حمضيات', 'فواكه', 'توابل', 'خشب', 'نسيم البحر'];
 const SIZES = ['30', '50', '75', '100', '125'];
-const EMPTY = { nameAr: '', name: '', brandId: 0, price: '', size: '100', descriptionAr: '', code: '', barcode: '', kind: 'full', collectionId: '', families: '', moods: '', weightG: '' };
+const EMPTY = { nameAr: '', name: '', brandId: 0, price: '', size: '100', qty: '', descriptionAr: '', code: '', barcode: '', kind: 'full', collectionId: '', families: '', moods: '', weightG: '' };
 const ani = (el: Element | null, frames: Keyframe[], o: KeyframeAnimationOptions) => { if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate(frames, { easing: 'cubic-bezier(.2,.8,.2,1)', ...o }); };
 const latin = (s: string) => s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[،,٫]/g, '.');
 const list = (s: string) => s.split(/[,،\n]/).map((x) => x.trim()).filter(Boolean);
@@ -47,7 +47,7 @@ function read(url: string): Promise<{ hex: string; cut: boolean } | null> {
   });
 }
 
-export function NewPerfume({ brands, collections, kinds, canPublish }: { brands: { id: number; name: string; slug: string }[]; collections: Opt[]; kinds: (string | [string | number, string])[]; canPublish: boolean }) {
+export function NewPerfume({ brands, collections, kinds, canPublish, canStock }: { brands: { id: number; name: string; slug: string }[]; collections: Opt[]; kinds: (string | [string | number, string])[]; canPublish: boolean; canStock: boolean }) {
   const call = useStaffApi(), csrf = useCsrf(), router = useRouter();
   const [f, setF] = useState(EMPTY), [step, setStep] = useState(0), [shots, setShots] = useState<Shot[]>([]), [notes, setNotes] = useState<string[]>([]);
   const [own, setOwn] = useState(false); // the description was written by hand: the notes no longer change it
@@ -55,7 +55,7 @@ export function NewPerfume({ brands, collections, kinds, canPublish }: { brands:
   const [over, setOver] = useState(false), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState('');
   const n = useRef(0), kept = useRef<Shot[]>([]), pic = useRef<HTMLDivElement>(null), ask = useRef<HTMLFieldSetElement>(null);
   const set = (p: Partial<typeof EMPTY>) => setF((x) => ({ ...x, ...p }));
-  const main = shots[0], brand = brands.find((b) => b.id === f.brandId), price = Math.round(Number(latin(f.price)) * 100) || 0, size = Number(latin(f.size)) || 0;
+  const main = shots[0], brand = brands.find((b) => b.id === f.brandId), price = Math.round(Number(latin(f.price)) * 100) || 0, size = Number(latin(f.size)) || 0, qty = canStock ? Number(f.qty) || 0 : 0;
   kept.current = shots;
   useEffect(() => () => kept.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
   useEffect(() => { if (main) ani(pic.current?.querySelector('img') ?? null, [{ clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)' }], { duration: 800 }); }, [main?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,13 +96,15 @@ export function NewPerfume({ brands, collections, kinds, canPublish }: { brands:
       product: { brandId: brand.id, collectionId: f.collectionId ? Number(f.collectionId) : undefined, nameAr: f.nameAr.trim(), nameFr: f.name.trim(), nameLatin: f.name.trim(), descriptionAr: f.descriptionAr.trim() || undefined, families: list(f.families), moods: list(f.moods), theme: main ? { accent: main.hex } : undefined },
       sku: { code, barcode: f.barcode.trim() || undefined, kind: f.kind, sizeMl: size || undefined, priceMinor: price || undefined, weightG: Number(latin(f.weightG)) || undefined },
     });
-    let id = 0;
+    let id = 0, skuId = 0;
     try {
       for (let i = 1; !id; i++) {
-        try { id = Number(((await call('POST', 'admin/products', body(i > 1 ? `${base}-${i}` : base))) as { productId: number }).productId); }
+        try { const r = (await call('POST', 'admin/products', body(i > 1 ? `${base}-${i}` : base))) as { productId: number; skuId: number }; id = Number(r.productId); skuId = Number(r.skuId); }
         catch (e) { if (!auto || (e as { code?: string }).code !== 'duplicate_sku' || i > 8) throw e; }
       }
     } catch (e) { setErr((e as Error).message); setBusy(''); return; }
+    let counted = ''; // the perfume is there even when its count was refused: say it at the end
+    if (qty > 0) { try { await call('POST', 'admin/inventory/change', { skuId, delta: qty }); } catch (e) { counted = `الكمية ما تسجلاتش: ${(e as Error).message}`; } }
     const failed: string[] = [];
     for (const [i, s] of shots.entries()) { // one after the other: the first one stays the main picture
       setBusy(`كنطلعو التصويرة ${i + 1} من ${shots.length}…`);
@@ -117,9 +119,10 @@ export function NewPerfume({ brands, collections, kinds, canPublish }: { brands:
     let pane = shots.length ? 'info' : 'photo', text = '';
     if (failed.length) { pane = 'photo'; text = `العطر تزاد ومخبي، ولكن هاد التصاور ما طلعوش: ${failed.join('، ')}. عاودهم من صفحة العطر.`; }
     else if (publish) {
-      try { await call('POST', 'admin/products/status', { productId: id, status: 'published' }); pane = 'stock'; }
+      try { await call('POST', 'admin/products/status', { productId: id, status: 'published' }); if (!qty) pane = 'stock'; }
       catch (e) { text = `العطر تزاد ومخبي. ${(e as Error).message}`; }
     }
+    if (counted) { text = [text || 'العطر تزاد.', counted].join(' '); if (!failed.length) pane = 'stock'; }
     const to = `/admin/catalog?p=${id}&pane=${pane}`;
     if (text) { setBusy(''); setSaved({ to, text }); return; } // something is left to do: say it before leaving the form
     router.push(to); router.refresh();
@@ -150,6 +153,8 @@ export function NewPerfume({ brands, collections, kinds, canPublish }: { brands:
             <div className="np-money"><button type="button" aria-label="زيد 10 دراهم" onClick={() => set({ price: String(price / 100 + 10) })}>+</button><input name="price" inputMode="decimal" aria-label="الثمن بالدرهم" value={f.price} placeholder="0" onChange={(e) => set({ price: latin(e.target.value).replace(/[^\d.]/g, '').slice(0, 8) })} /><button type="button" aria-label="نقص 10 دراهم" onClick={() => set({ price: String(Math.max(0, price / 100 - 10) || '') })}>−</button><span>درهم</span></div>
             <p>شحال فيه من مل؟</p>
             <div className="np-ch" role="group" aria-label="الحجم بالمل">{SIZES.map((s) => <button key={s} type="button" aria-pressed={f.size === s} onClick={() => set({ size: s })}>{s}</button>)}<input name="size" inputMode="decimal" aria-label="حجم آخر بالمل" placeholder="حجم آخر" value={SIZES.includes(f.size) ? '' : f.size} onChange={(e) => set({ size: latin(e.target.value).replace(/[^\d.]/g, '').slice(0, 6) })} /></div>
+            {canStock && <><p className="np-q">شحال عندك منو؟</p>
+              <div className="np-money"><button type="button" aria-label="زيد وحدة" onClick={() => set({ qty: String(qty + 1) })}>+</button><input name="qty" inputMode="numeric" aria-label="الكمية" value={f.qty} placeholder="0" onChange={(e) => set({ qty: latin(e.target.value).replace(/\D/g, '').slice(0, 5) })} /><button type="button" aria-label="نقص وحدة" disabled={!qty} onClick={() => set({ qty: String(qty - 1 || '') })}>−</button><span>قطعة</span></div></>}
           </>}
           {step === 3 && <>
             <h1>كيفاش الريحة ديالو؟</h1>
@@ -159,7 +164,7 @@ export function NewPerfume({ brands, collections, kinds, canPublish }: { brands:
           </>}
           {step === 4 && <>
             <h1>{left.length === 0 ? 'كلشي واجد' : left.length === 1 ? 'باقي حاجة وحدة' : left.length === 2 ? 'باقي جوج حوايج' : `باقي ${left.length} حوايج`}</h1>
-            {left.length > 0 ? <ul className="np-need">{left.map((i) => <li key={i}>{NEED[i]}<button type="button" onClick={() => setStep(i)}>كملها</button></li>)}</ul> : <p>{canPublish ? 'ضغط على «نشرو» والعطر كيبان فالموقع. من بعد دخّل شحال عندك منو.' : 'زيدو، والمسؤول هو اللي كينشرو.'}</p>}
+            {left.length > 0 ? <ul className="np-need">{left.map((i) => <li key={i}>{NEED[i]}<button type="button" onClick={() => setStep(i)}>كملها</button></li>)}</ul> : <p>{canPublish ? `ضغط على «نشرو» والعطر كيبان فالموقع.${qty || !canStock ? '' : ' الكمية ما كتبتيهاش، وغادي يبان «سالا» حتى تكتبها.'}` : 'زيدو، والمسؤول هو اللي كينشرو.'}</p>}
             <details className="np-det"><summary>تفاصيل أخرى: الباركود، النوع، المجموعة…</summary><div>
               <label className="np-f">الباركود<input name="barcode" dir="ltr" value={f.barcode} onChange={(e) => set({ barcode: e.target.value })} /></label>
               <label className="np-f">الرمز (كيتكتب بوحدو)<input name="code" dir="ltr" value={f.code} placeholder={brand && f.name ? codeFor(brand.slug, f.name, String(size || '')) : ''} onChange={(e) => set({ code: e.target.value })} /></label>

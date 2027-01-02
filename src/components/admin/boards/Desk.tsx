@@ -8,7 +8,7 @@ import { useCsrf, useStaffApi } from '../Act';
 
 /** A change that can still be taken back. The same `key` replaces the waiting one; an empty `call` just drops it. */
 export interface Held { key: string; text: string; call: [path: string, body: Record<string, unknown>] | null; undo: () => void }
-interface DeskApi { hold: (h: Held) => void; say: (text: string) => void; waiting: () => boolean }
+interface DeskApi { hold: (h: Held) => void; say: (text: string) => void; /** Is a change waiting: any, or the one with this key. */ waiting: (key?: string) => boolean }
 const Ctx = createContext<DeskApi | null>(null);
 export const useDesk = () => useContext(Ctx)!;
 const WAIT = 5000;
@@ -63,7 +63,7 @@ export function Desk({ children }: { children: React.ReactNode }) {
     return () => { removeEventListener('pagehide', send); document.removeEventListener('visibilitychange', hide); };
   }, [csrf, router, say]);
 
-  const desk = useMemo<DeskApi>(() => ({ hold, say, waiting: () => !!held.current }), [hold, say]);
+  const desk = useMemo<DeskApi>(() => ({ hold, say, waiting: (key) => (key ? held.current?.key === key : !!held.current) }), [hold, say]);
   return (
     <Ctx.Provider value={desk}>
       {children}
