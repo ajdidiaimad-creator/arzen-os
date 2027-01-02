@@ -11,7 +11,7 @@ import { dir } from '@/lib/i18n';
 import { themeCss } from '@/lib/theme';
 import { LangProvider } from '@/components/LLink';
 
-// The store: El Messiri for Arabic titles and Almarai for Arabic text, Cormorant Garamond for the name and Latin titles, Plex for Latin text. The back office keeps Jost and Alexandria.
+// The store: El Messiri for Arabic titles and Almarai for Arabic text, Cormorant Garamond for Latin titles, Plex for Latin text. The back office keeps Jost and Alexandria.
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '700'], variable: '--font-ar-fallback', display: 'swap', preload: false });
 const alexandria = Alexandria({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500'], variable: '--font-title', display: 'swap', preload: false });
 const messiri = El_Messiri({ subsets: ['arabic', 'latin'], weight: ['400'], variable: '--font-night-ar', display: 'swap', preload: false, adjustFontFallback: false });

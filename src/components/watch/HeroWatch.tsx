@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { imgSet } from '@/lib/img';
 
-/** From the flat dial (12 at the top, the middle of the hour marks at 1) to the photo public/night/dial.webp (2000×3000), measured on its twelve marks. */
+/** From the flat dial (12 at the top, the middle of the hour marks at 1) to the photo public/night/dial-watch.webp (2000×3000), measured on its twelve marks. */
 const H = [396.56143, -121.91773, 1127.867, -135.63552, 311.39205, 1176.04874, -0.03897055, -0.05003195, 1];
 type P = readonly [x: number, y: number];
 const put = ([x, y]: P, lift: P): string => {

@@ -71,7 +71,7 @@ export const PICS: { key: string; sec: string; label: string; size: string }[] =
 ];
 
 /** The large dark pictures that come with the store (sources: public/night/SOURCES.md). */
-export const NIGHT_PICS: Record<string, string> = { hero: '/night/dial.webp', world_watch: '/night/watches.webp', world_bag: '/night/bags.webp', pair: '/night/pair.webp' };
+export const NIGHT_PICS: Record<string, string> = { hero: '/night/dial-watch.webp', world_watch: '/night/watches.webp', world_bag: '/night/bags.webp', pair: '/night/pair.webp' };
 
 const txt = (v: any, n: number) => (typeof v === 'string' ? v.replace(/[<>]/g, '').trim().slice(0, n) : '');
 const words = (v: any, n: number): Words => ({ ar: txt(v?.ar, n), fr: txt(v?.fr, n), en: txt(v?.en, n) });
