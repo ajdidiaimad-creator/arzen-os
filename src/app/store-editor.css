@@ -47,3 +47,6 @@ button.se-open{cursor:pointer}button.se-open:hover b{text-decoration:underline;t
   .se-bar .btn-gold{flex:1}
 }
 .se-nopic { width: 74px; height: 74px; display: grid; place-items: center; border: 1px dashed currentColor; border-radius: 8px; font-size: 12px; opacity: .6; }
+/* the store's own watches for the top of the home page */
+.se-hw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.se-hw button{display:grid;gap:6px;padding:5px 5px 9px;border:2px solid #eee6d7;border-radius:12px;background:none;font:inherit;font-size:13px;color:inherit;text-align:center;cursor:pointer}
+.se-hw img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 38%;border-radius:8px;background:#0a0807}.se-hw button:hover{border-color:#c9b48f}.se-hw [aria-checked=true]{border-color:#1b1815}.se-hw [aria-checked=true] b::before{content:'✓ '}

@@ -31,10 +31,19 @@ test('owner edits, publishes and restores the store from the editor', async ({ p
   await page.getByLabel('الرابط', { exact: true }).last().fill('/gift');
   await expect(store.locator('.site-header')).toContainText(`L ${mark}`);
 
+  // another running watch at the top of the home page
+  const shown = () => visitor.locator('.wt-hw img').getAttribute('src');
+  await page.getByRole('button', { name: /كل الأقسام/ }).click();
+  await page.locator('.se-list .se-open', { hasText: 'الواجهة' }).first().click();
+  await page.getByRole('radio', { name: 'زرقاء وفضية' }).click();
+  await expect(store.locator('.wt-hw img')).toHaveAttribute('src', /watch-blue/);
+  await seen(); expect(await shown()).toContain('watch-emerald');
+
   await page.getByRole('button', { name: 'نشر فالموقع' }).click();
   await page.getByRole('button', { name: /متأكد؟ انشر/ }).click();
   await expect(page.locator('.se-msg.ok')).toContainText('تنشر');
   await expect.poll(seen).toContain(mark);
+  expect(await shown()).toContain('watch-blue');
   await expect(visitor.locator('.site-header a[href="/gift"]', { hasText: `L ${mark}` }).first()).toBeAttached();
 
   // back to the store's first look (as a draft, then published)

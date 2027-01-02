@@ -6,7 +6,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { COPY, FOOT_LINKS, MENU_ITEMS, PICS, okHref, type Words } from '@/lib/site-copy';
+import { imgSet } from '@/lib/img';
+import { HERO_WATCHES, COPY, FOOT_LINKS, MENU_ITEMS, PICS, okHref, type Words } from '@/lib/site-copy';
 import type { Lang } from '@/lib/i18n';
 import type { HomeLayout } from '@/server/cms/storefront';
 import { useStaffApi } from './Act';
@@ -166,6 +167,7 @@ export function StoreBuilder({ state, sections, canPublish, published, media, wa
             {open === 'menu' && <>{tabs}<MenuEditor L={L} change={change} lang={lang} /></>}
             {COPY.some((c) => c.sec === open) && <>{tabs}<p className="se-hint">خلي الخانة خاوية باش يبقى الكلام المكتوب فيها بالرمادي.</p>{fields(open)}</>}
             {open === 'footer' && <><h3>الروابط اللي كيبانو</h3><ul className="se-list">{FOOT_LINKS.map(([k, l]) => <li key={k}><span className="se-open"><b>{l}</b></span><Switch on={!L.footHide.includes(k)} label={l} set={(v) => change((x) => { x.footHide = v ? x.footHide.filter((y) => y !== k) : [...x.footHide, k]; return x; })} /></li>)}</ul><Link href="/admin/site?tab=store" className="btn btn-outline btn-sm">واتساب، الهاتف، والحسابات</Link></>}
+            {open === 'hero' && <WatchPicker L={L} change={change} />}
             {PICS.filter((p) => p.sec === open).map((p) => <PicField key={p.key} label={p.label} size={p.size} value={L.pics[p.key]} media={lib} csrf={csrf} added={added} set={(u) => change((l) => { if (u) l.pics[p.key] = u; else delete l.pics[p.key]; return l; })} />)}
             {open === 'hero' && <HeroEditor L={L} change={change} watches={watches} />}
           </>}
@@ -195,6 +197,16 @@ function Stage({ phone, children }: { phone: boolean; children: React.ReactNode 
 
 function Switch({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) {
   return <button type="button" role="switch" aria-checked={on} aria-label={label} className={`cg-sw${on ? ' on' : ''}`} onClick={() => set(!on)}><span className="cg-knob" /><span className="cg-swl">{on ? 'ظاهر' : 'مخبي'}</span></button>;
+}
+
+/** The running watch at the top of the home page: one of the store's own. */
+function WatchPicker({ L, change }: { L: HomeLayout; change: Change }) {
+  return <>
+    <h3 id="se-hw">الساعة الكبيرة<small>كتخدم بوقت المغرب، واللوغو على المينا ديالها</small></h3>
+    <div className="se-hw" role="radiogroup" aria-labelledby="se-hw">
+      {HERO_WATCHES.map((w) => <button key={w.key} type="button" role="radio" aria-checked={!L.pics.hero && L.heroWatch === w.key} onClick={() => change((l) => { l.heroWatch = w.key; delete l.pics.hero; return l; })}><img {...imgSet(w.src, '170px', 384)} alt="" loading="lazy" /><b>{w.label}</b></button>)}
+    </div>
+  </>;
 }
 
 /** Header entries: order, name, shown, and the owner's own links. */

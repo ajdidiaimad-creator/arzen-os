@@ -7,7 +7,7 @@ import { bandLabel, inBand, nowPrice, PRICE_BANDS } from '@/lib/price';
 import { BAG_KINDS } from '@/lib/specs';
 import { shopHref } from '@/lib/old-urls';
 import { ldJson, pageMeta, withLang } from '@/lib/seo';
-import { cp, NIGHT_PICS } from '@/lib/site-copy';
+import { cp, NIGHT_PICS, heroWatch } from '@/lib/site-copy';
 import { GENDERS, pick } from '@/lib/home-sections';
 import { getSql } from '@/server/core/db';
 import { getConfig } from '@/server/core/config';
@@ -105,7 +105,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     hero: (
       <section className="wt-hero" aria-labelledby="h-hero">
         {/* the store's own watch runs; a picture chosen by the owner is shown as it is */}
-        {layout.pics.hero ? <img className="wt-hero-i" {...imgSet(layout.pics.hero, '(max-width: 760px) 100vw, 74vw', 1920)} alt="" fetchPriority="high" /> : <HeroWatch src={NIGHT_PICS.hero} now={clock.now().getTime()} />}
+        {layout.pics.hero ? <img className="wt-hero-i" {...imgSet(layout.pics.hero, '(max-width: 760px) 100vw, 74vw', 1920)} alt="" fetchPriority="high" /> : <HeroWatch watch={heroWatch(layout.heroWatch)} now={clock.now().getTime()} />}
         <div className="container wt-hero-in">
           <div className="wt-hero-t">
             <h1 id="h-hero">{cp(layout.copy, 'hero.title', lang)}</h1>

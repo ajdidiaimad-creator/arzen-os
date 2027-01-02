@@ -1,6 +1,7 @@
 /** ADR-130: the store editor. What the owner writes is kept, what is unsafe is dropped, and an untouched store stays as it was. */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { cp, COPY, MENU_ITEMS, menuShown, normalizeCopy, normalizeMenu, normalizePics, okHref } from '@/lib/site-copy';
+import { existsSync } from 'node:fs';
+import { cp, COPY, HERO_WATCHES, MENU_ITEMS, menuShown, normalizeCopy, normalizeMenu, normalizePics, okHref } from '@/lib/site-copy';
 import { normalizeLayout } from '@/server/cms/storefront';
 import { tx } from '@/server/core/db';
 import { discardConfigDraft, getConfig, publishConfig, saveConfigDraft } from '@/server/core/config';
@@ -34,6 +35,11 @@ describe('store words, menu and pictures', () => {
     expect(m.filter((x) => x.href !== undefined).map((x) => x.key)).toEqual(['x1', 'x2', 'x3', 'x4', 'x5']);
     expect(m.filter((x) => x.href !== undefined && menuShown(x)).map((x) => x.key)).toEqual(['x1', 'x4', 'x5']);
     expect(MENU_ITEMS.every((x) => m.some((y) => y.key === x.key))).toBe(true);
+  });
+  it('the running watch is one of ours, and the first one when nothing valid is chosen', () => {
+    expect(normalizeLayout({}).heroWatch).toBe(HERO_WATCHES[0].key);
+    expect(normalizeLayout({ heroWatch: 'https://evil.example/x' }).heroWatch).toBe(HERO_WATCHES[0].key);
+    for (const w of HERO_WATCHES) { expect(normalizeLayout({ heroWatch: w.key }).heroWatch).toBe(w.key); expect(existsSync(`public${w.src}`), w.src).toBe(true); }
   });
   it('only our own pictures', () => {
     expect(normalizePics({ women: '/media/public/a.webp', men: 'https://evil.example/a.jpg', story: '/media/../x.jpg', other: '/media/a.jpg' })).toEqual({ women: '/media/public/a.webp' });

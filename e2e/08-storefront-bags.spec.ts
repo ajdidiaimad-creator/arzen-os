@@ -24,7 +24,7 @@ test('shop: every kind of bag and every price band opens a page with products', 
 
 test('home: the large watch runs', async ({ page }) => {
   await page.goto('/');
-  const second = page.locator('.wt-hw polygon').last(), at = () => second.getAttribute('points');
+  const at = () => page.locator('.wt-hw polygon').evaluateAll((all) => all.map((x) => x.getAttribute('points')).join('|'));
   await expect(page.locator('.wt-hw img')).toBeVisible();
   const before = await at();
   await expect.poll(at).not.toBe(before);

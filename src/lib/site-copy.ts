@@ -62,16 +62,25 @@ export const menuLabel = (m: MenuEntry, lang: Lang) => m.label[lang] || MENU_ITE
 /** Footer links that can be hidden. Policy pages, contact details and social accounts follow their own settings. */
 export const FOOT_LINKS: [key: string, label: string][] = [['build', 'الباقات'], ['gift', 'الهدايا'], ['flash', 'ساعة اليوم'], ['blog', 'المجلة'], ['partners', 'كن شريكًا'], ['wholesale', 'البيع بالجملة']];
 
-/** Pictures of the home page that can be replaced. Without one, the large pictures are the store's own (NIGHT_PICS), a category shows the photo of its newest watch and the story has none. */
+/** Pictures of the home page that can be replaced. Without one, the large pictures are the store's own (HERO_WATCHES, NIGHT_PICS), a category shows the photo of its newest watch and the story has none. */
 export const PICS: { key: string; sec: string; label: string; size: string }[] = [
-  { key: 'hero', sec: 'hero', label: 'صورة الواجهة', size: 'كبيرة وغامقة، 2000×2400' }, { key: 'pair', sec: 'pair', label: 'صورة الشريط الكبير', size: 'عريضة وغامقة، 2000×1333' },
+  { key: 'hero', sec: 'hero', label: 'صورة ديالك فبلاصة الساعة', size: 'كبيرة وغامقة، 2000×2400' }, { key: 'pair', sec: 'pair', label: 'صورة الشريط الكبير', size: 'عريضة وغامقة، 2000×1333' },
   { key: 'world_watch', sec: 'worlds', label: 'باب الساعات', size: 'كبيرة، 1200×1200' }, { key: 'world_bag', sec: 'worlds', label: 'باب الحقائب', size: 'كبيرة، 1200×1200' },
   { key: 'men', sec: 'genders', label: 'رجالي', size: 'طويلة، 810×1080' }, { key: 'women', sec: 'genders', label: 'نسائي', size: 'طويلة، 810×1080' },
   { key: 'unisex', sec: 'genders', label: 'للجنسين', size: 'طويلة، 810×1080' }, { key: 'story', sec: 'story', label: 'صورة القصة', size: 'عريضة، 1600×900' },
 ];
 
 /** The large dark pictures that come with the store (sources: public/night/SOURCES.md). */
-export const NIGHT_PICS: Record<string, string> = { hero: '/night/dial-watch.webp', world_watch: '/night/watches.webp', world_bag: '/night/bags.webp', pair: '/night/pair.webp' };
+export const NIGHT_PICS: Record<string, string> = { world_watch: '/night/watches.webp', world_bag: '/night/bags.webp', pair: '/night/pair.webp' };
+
+/** The store's own watches for the top of the home page (drawn by scripts/hero-watch). The owner picks one in the editor; the first is the default. `hands`: light side, dark side, filling, seconds. */
+export const HERO_WATCHES: { key: string; label: string; src: string; hands: readonly [string, string, string, string]; /** it has a small 24-hour dial */ small?: true }[] = [
+  { key: 'emerald', label: 'خضراء وذهبية', src: '/night/watch-emerald.webp', hands: ['#F0CF94', '#8A6130', '#FBEFD2', '#F3DDAF'] },
+  { key: 'blue', label: 'زرقاء وفضية', src: '/night/watch-blue.webp', hands: ['#E8ECF1', '#6E7782', '#FFFFFF', '#E8ECF1'] },
+  { key: 'black', label: 'سوداء وذهبية', src: '/night/watch-black.webp', hands: ['#F0CF94', '#8A6130', '#FBEFD2', '#F3DDAF'], small: true },
+  { key: 'ivory', label: 'عاجية وذهب وردي', src: '/night/watch-ivory.webp', hands: ['#C98463', '#7A3F28', '#E3AB8C', '#A9583A'] },
+];
+export const heroWatch = (key?: string) => HERO_WATCHES.find((w) => w.key === key) ?? HERO_WATCHES[0];
 
 const txt = (v: any, n: number) => (typeof v === 'string' ? v.replace(/[<>]/g, '').trim().slice(0, n) : '');
 const words = (v: any, n: number): Words => ({ ar: txt(v?.ar, n), fr: txt(v?.fr, n), en: txt(v?.en, n) });

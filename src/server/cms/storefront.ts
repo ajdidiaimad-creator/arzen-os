@@ -5,7 +5,7 @@
  */
 import type { Sql } from '../core/db';
 import { getConfig, CONFIG_DEFAULTS } from '../core/config';
-import { normalizeCopy, normalizeHidden, normalizeMenu, normalizePics, type Copy, type MenuEntry } from '@/lib/site-copy';
+import { heroWatch, normalizeCopy, normalizeHidden, normalizeMenu, normalizePics, type Copy, type MenuEntry } from '@/lib/site-copy';
 
 export const HOME_SECTIONS = [
   { key: 'hero', label: 'الواجهة', hint: 'الساعة الكبيرة اللي كتبين وقت كازا، ومعاها ساعات من اختيارك', icon: 'site', manage: 'edit' },
@@ -26,6 +26,7 @@ export const HOME_SECTIONS = [
 ] as const;
 export type HomeLayout = { sections: { key: string; on: boolean }[]; announcement: { on: boolean; ar: string; fr: string; en: string };
   /** addresses of up to three watches the owner puts in the hero */ heroPicks: string[];
+  /** which of the store's own watches runs there (lib/site-copy HERO_WATCHES) */ heroWatch: string;
   /** ADR-130: the owner's words, header menu, hidden footer links and pictures (lib/site-copy) */ copy: Copy; menu: MenuEntry[]; footHide: string[]; pics: Record<string, string> };
 const txt = (v: any, n: number) => String(v ?? '').slice(0, n);
 
@@ -39,7 +40,7 @@ export function normalizeLayout(raw: any): HomeLayout {
   const a = raw?.announcement ?? {};
   return { sections, announcement: { on: a.on !== false, ar: txt(a.ar, 160), fr: txt(a.fr, 160), en: txt(a.en, 160) },
     heroPicks: [...new Set<string>((Array.isArray(raw?.heroPicks) ? raw.heroPicks : []).filter((x: any) => typeof x === 'string' && /^[a-z0-9-]{1,120}$/.test(x)))].slice(0, 3),
-    copy: normalizeCopy(raw?.copy), menu: normalizeMenu(raw?.menu), footHide: normalizeHidden(raw?.footHide), pics: normalizePics(raw?.pics) };
+    heroWatch: heroWatch(raw?.heroWatch).key, copy: normalizeCopy(raw?.copy), menu: normalizeMenu(raw?.menu), footHide: normalizeHidden(raw?.footHide), pics: normalizePics(raw?.pics) };
 }
 
 /** Published layout, or the pending draft (for a signed-in editor's preview). */
