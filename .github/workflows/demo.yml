@@ -1,0 +1,61 @@
+# Temporary online demo of the WATCH store (sample watches only), for the owner to try the shop and the back office.
+# Runs inside one job behind a Cloudflare quick tunnel and stops by itself after `hours`. Nothing here touches the live perfume store.
+# The address is put on the commit as a status called "watch-demo".
+name: Online demo
+on:
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: How long to keep the demo online (hours, max 5.5)
+        default: '5'
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: arzen, POSTGRES_PASSWORD: arzen_demo, POSTGRES_DB: arzen_watch_staging }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      APP_ENV: staging
+      DATABASE_URL: postgresql://arzen:arzen_demo@localhost:5432/arzen_watch_staging
+      STORAGE_DIR: /tmp/watch-storage
+      BACKUP_DIR: /tmp/watch-backups
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Start tunnel (the address is needed before the build)
+        run: |
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --no-autoupdate --url http://localhost:3000 > /tmp/tunnel.log 2>&1 &
+          for i in $(seq 1 60); do URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1); [ -n "$URL" ] && break; sleep 2; done
+          [ -n "$URL" ]
+          echo "APP_URL=$URL" >> "$GITHUB_ENV"
+      - name: Secrets for this run only
+        run: |
+          for k in APP_ENCRYPTION_KEY WEBHOOK_SECRET_PAYMENT WEBHOOK_SECRET_CARRIER; do v=$(openssl rand -hex 32); echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done
+      - run: npm run build
+      - run: npm run migrate
+      - name: Sample watches, and the owner's sign-in (only the scrambled form of a random password is kept here)
+        env:
+          SEED_OWNER_HASH: '$argon2id$v=19$m=19456,t=2,p=1$xqiwQKVvCkOBo117WHicOg$pt1MFKUMYXUYkKprMRUitRBowz4RmtHBsOJnnsupH7M'
+        run: npm run seed:staging
+      - name: Serve
+        env: { HOURS: '${{ inputs.hours }}', GH_TOKEN: '${{ github.token }}' }
+        run: |
+          nohup npm start -- -p 3000 > /tmp/app.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3000/admin/login && break; sleep 2; done
+          curl -fs -o /dev/null http://localhost:3000/admin/login
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=success -f context=watch-demo -f target_url="$APP_URL" -f description='Watch store demo is online'
+          SECS=$(python3 -c "import os; print(int(min(float(os.environ['HOURS']),5.5)*3600))")
+          sleep "$SECS" || true
+      - if: always()
+        run: tail -n 100 /tmp/app.log || true

@@ -56,8 +56,9 @@ async function main() {
     for (const [email, role] of [[ownerEmail, 'owner'], ['marketing.test@arzen.invalid', 'marketing'], ['cashier.test@arzen.invalid', 'cashier'], ['finance.test@arzen.invalid', 'finance']]) {
       // On a hosted demo the owner can read SEED_OWNER_PASSWORD in the host's dashboard instead of the deploy logs.
       const pw = role === 'owner' && process.env.SEED_OWNER_PASSWORD ? process.env.SEED_OWNER_PASSWORD : randomBytes(9).toString('base64url') + '7a';
+      // SEED_OWNER_HASH: the demo in a public repository only ever sees the scrambled form of a random password
       const pin = String(100000 + (randomBytes(3).readUIntBE(0, 3) % 900000));
-      const [u] = await t`INSERT INTO users (email, name, password_hash, pos_pin_hash) VALUES (${email}, ${'[TEST] ' + role}, ${await hash(pw)}, ${await hash(pin)}) RETURNING id`;
+      const [u] = await t`INSERT INTO users (email, name, password_hash, pos_pin_hash) VALUES (${email}, ${'[TEST] ' + role}, ${role === 'owner' && process.env.SEED_OWNER_HASH ? process.env.SEED_OWNER_HASH : await hash(pw)}, ${await hash(pin)}) RETURNING id`;
       await t`INSERT INTO user_roles (user_id, role_id, branch_id) SELECT ${u.id}, id, ${role === 'cashier' ? branches.CAS1 : null} FROM roles WHERE code = ${role}`;
       creds.push(`${role.padEnd(10)} ${email}  password: ${role === 'owner' && process.env.SEED_OWNER_PASSWORD ? '(set by the host)' : pw}  POS PIN: ${pin}`);
     }
