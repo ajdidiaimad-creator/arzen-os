@@ -48,7 +48,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
   useEffect(() => {
     const term = q.trim(), n = ++asked.current;
     if (term.length === 1) return;
-    const t = setTimeout(() => find(term).then((r) => { if (n === asked.current) setItems(r); }).catch((e: any) => setErr(e.message)), term ? 200 : 0);
+    const t = setTimeout(() => find(term).then((r) => { if (n === asked.current) setItems(r.filter((s) => s.available > 0)); }).catch((e: any) => setErr(e.message)), term ? 200 : 0);
     return () => clearTimeout(t);
   }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -60,7 +60,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
     setLines((ls) => (ls.some((l) => l.skuId === s.skuId) ? ls.map((l) => (l.skuId === s.skuId ? { ...l, qty: Math.min(MAX_QTY, l.qty + 1) } : l)) : [...ls, { ...s, qty: 1, price: String(s.priceMinor / 100) }]));
   };
   async function enter() { // a barcode scanner types the code, then Enter
-    try { const r = await find(q); if (r[0]?.exact) { add(r[0]); setQ(''); } } catch (e: any) { setErr(e.message); }
+    try { const r = await find(q); if (r[0]?.exact) { if (r[0].available > 0) add(r[0]); else setErr(`${r[0].name}: ما بقاش فالمخزون.`); setQ(''); } } catch (e: any) { setErr(e.message); }
   }
 
   const priced = useMemo(() => lines.map((l) => ({ ...l, unitMinor: minor(l.price) })), [lines]);
@@ -95,7 +95,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
             </button>
           );
         })}
-        {q.trim().length > 1 && !items.length && <p className="muted">ما لقينا والو.</p>}
+        {q.trim().length > 1 && !items.length && <p className="muted">ما كاين حتى عطر متوفر بهاد السمية.</p>}
       </div>
 
       <div className="ps-gi-lines">

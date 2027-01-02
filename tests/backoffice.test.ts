@@ -36,6 +36,19 @@ describe('Back-office', () => {
     await expect(pos.search(sql(), cashierB, shiftId, 'Backoffice')).rejects.toThrow();
   });
 
+  it('the till lists what this branch can sell before what is sold out (ADR-152)', async () => {
+    const [{ id }] = await sql()`SELECT id FROM shifts WHERE status = 'open' AND user_id = ${cashier.userId}`;
+    const first = (await makeSku(owner, { priceMad: 100, name: 'Till Aaa TEST' })).skuId, elsewhere = (await makeSku(owner, { priceMad: 100, barcode: '6291100000028', name: 'Till Aab TEST' })).skuId;
+    const here = (await makeSku(owner, { priceMad: 100, name: 'Till Zzz TEST' })).skuId;
+    await stock(elsewhere, shopB.id, 3, 1000); await stock(here, shopA.id, 1, 1000);
+    for (const q of ['Till', '']) {
+      const ids = (await pos.search(sql(), cashier, Number(id), q)).map((x) => x.skuId);
+      expect(ids).toContain(here);
+      for (const out of [first, elsewhere]) expect(ids.indexOf(here), q).toBeLessThan(ids.indexOf(out));
+    }
+    expect((await pos.search(sql(), cashier, Number(id), '6291100000028'))[0]).toMatchObject({ skuId: elsewhere, exact: true, available: 0 });
+  });
+
   it('POS quote uses the server pricing engine, flags shortages and manual discounts above the cashier limit', async () => {
     const [{ id: shiftId }] = await sql()`SELECT id FROM shifts WHERE status = 'open' AND user_id = ${cashier.userId}`;
     const q = await pos.quote(sql(), cashier, { shiftId: Number(shiftId), lines: [{ skuId: sku, qty: 3 }, { skuId: sku2, qty: 1 }] });

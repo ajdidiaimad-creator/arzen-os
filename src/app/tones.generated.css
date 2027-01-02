@@ -490,6 +490,7 @@
 [data-tone] .ps-top5 small {color: var(--t-6e6458-t)}
 [data-tone] .ps-closebox {border: 1px solid var(--ln);background: var(--t-ffffff-f)}
 [data-tone] .ps-tick svg {fill: none;stroke: var(--t-2f7d4f-t)}
+@media (max-width: 780px) {[data-tone] .ps-back {border: 1px solid var(--ln);background: var(--t-ffffff-f);color: var(--on)}[data-tone] .ps-go button {border: 0;background: linear-gradient(180deg, var(--t-2a241d-f), var(--t-15110d-f));color: #fff;box-shadow: 0 14px 30px -12px var(--t-000000-60-s)}[data-tone] .ps-go b {color: var(--g2)}}
 [data-tone] .bs a {color: inherit}
 [data-tone] .lv-vial.dim {filter: saturate(.3)}
 [data-tone] .lv-step button {border: none}

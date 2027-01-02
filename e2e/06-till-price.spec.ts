@@ -34,6 +34,7 @@ test('owner changes the price of one perfume in the sale', async ({ page }) => {
   await expect(page.locator('.ps-paybtn')).toBeEnabled();
   await shot(page, 'price-done');
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.ps-go button').click(); // a phone shows the basket on its own (ADR-152)
   await line.locator('.ps-line-p').click();
   await line.scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

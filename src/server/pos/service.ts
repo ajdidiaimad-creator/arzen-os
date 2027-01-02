@@ -410,12 +410,16 @@ export async function search(sql: Sql, actor: Actor, shiftId: number, q: string,
       ${brand ? sql`AND b.slug = ${brand}` : sql``}
       ${!term && !brand ? sql`AND p.status = 'published'` : sql``}
       ${isProduction() ? sql`AND NOT s.is_test_fixture` : sql``}
-    ORDER BY exact DESC, b.sort NULLS LAST, p.name_latin, s.size_ml LIMIT ${term ? 30 : 120}`;
+    ORDER BY exact DESC, (NOT s.track_inventory OR s.kind = 'bundle' OR EXISTS (SELECT 1 FROM stock_balances sb JOIN stock_locations l ON l.id = sb.location_id
+        WHERE sb.sku_id = s.id AND l.branch_id = ${branch} AND l.kind = 'sellable' AND sb.qty > 0)) DESC, b.sort NULLS LAST, p.name_latin, s.size_ml LIMIT ${term ? 30 : 120}`;
   const visible = rows.filter((r) => !(r.hidden_branch_ids ?? []).map(Number).includes(branch));
   const stock = await inv.availableMap(sql, visible.map((r) => Number(r.id)), branch);
-  return visible.map((r) => ({ skuId: Number(r.id), code: r.code as string, barcode: r.barcode as string | null, kind: r.kind as string, sizeMl: r.size_ml, name: (r.name_latin ?? r.name_ar ?? r.code) as string, nameAr: r.name_ar as string | null, brand: r.brand as string | null,
+  const items = visible.map((r) => ({ skuId: Number(r.id), code: r.code as string, barcode: r.barcode as string | null, kind: r.kind as string, sizeMl: r.size_ml, name: (r.name_latin ?? r.name_ar ?? r.code) as string, nameAr: r.name_ar as string | null, brand: r.brand as string | null,
     brandSlug: r.brand_slug as string | null, image: r.image ? '/media/' + String(r.image).replace(/^public\//, '') : null,
     priceMinor: n(r.price_minor), available: stock.get(Number(r.id)) ?? 0, exact: !!r.exact }));
+  // a scanned code first, then what this branch can sell now, then the rest. The query puts the bottles on hand first, so the limit never cuts
+  // one off for a sold-out perfume; here the exact number decides (sets, and units reserved by customers)
+  return items.sort((a, b) => Number(b.exact) - Number(a.exact) || Number(b.available > 0) - Number(a.available > 0));
 }
 
 /** Live quote for the POS basket — the same pricing engine as checkout (Flash, promotions, coupons, points, credit, manual discount limits).

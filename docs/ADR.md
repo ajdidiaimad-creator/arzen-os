@@ -926,3 +926,11 @@ Owner: «في قسم اضافة العطور اريد التحكم في عدد �
 - The purchase cost is no longer asked for: the last known one is used, and without one the units are at 0 and wait under «ثمن الشراء الناقص». Goods at a new cost still go through «دخّل سلعة».
 - Going down corrects an entry: units entered by hand leave first, the newest first, with no line in the accounts, because entering them made none. Units from a supplier's invoice or the lab are posted as a loss. Broken or lost bottles that must show as a loss go through «الجرد».
 - The order of the wall does not change while counts are edited, so a perfume does not move away from under the finger.
+
+## ADR-152 — The till on a phone, and what is in stock first
+Owner: «راجع نقطة البيع في الهاتف فيها مشكل», then «وخلي العطور المتوفرة هي التي تظهر بالاول في نقطة البيع».
+- On a phone (780 px and less) the perfumes and the basket are two full screens. A bar fixed at the bottom shows the pieces and the total and opens the basket; «زيد عطور أخرى» goes back to the same place in the list. Before, the basket was under a list that scrolled inside the page.
+- After each tap the till puts the cursor in the search box for the next scan. On a phone that opens the keyboard over the perfumes, so there it is closed instead. Tablets and computers keep the scanner behaviour.
+- The top buttons have their names under them, and a basket line has its full name on a row of its own.
+- `pos.search` (till and wholesale invoice) lists a scanned code first, then what this branch can sell, then the sold out, each in the order of before. The shelf is read again after a sale.
+- Then «وفي فاتورة الجملة خلي بس العطور المتوفرة هي التي تظهر»: the wholesale invoice offers only what this branch has in stock, and a scanned code that is sold out says so instead of being added. Perfumes already on a draft stay, with the warning about the count.

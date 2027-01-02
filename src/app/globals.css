@@ -2347,7 +2347,36 @@ button.ps-w:hover { border-color: var(--g); }
 @keyframes psDraw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .ps *, .ps *::after, .ps-tick * { animation: none !important; transition: none !important; } .ps-tick * { stroke-dashoffset: 0 !important; } }
 @media (max-width: 1100px) { .ps-grid { grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; padding: 12px; } .ps-items { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .ps-act span { display: none; } .ps-act { padding: 6px 10px; } }
-@media (max-width: 780px) { .ps { height: auto; min-height: 100vh; overflow: visible; } .ps-grid { grid-template-columns: minmax(0, 1fr); } .ps-items { max-height: 55vh; } .ps-filters { flex-direction: column; align-items: stretch; } .ps-who { display: none; } }
+.ps-go, .ps-back { display: none; }
+/* ADR-152 — the till on a phone: the perfumes and the basket are two full screens, and the bar at the bottom leads from one to the other */
+@media (max-width: 780px) {
+  .ps { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+  .ps-who, .ps kbd { display: none; }
+  .ps-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; width: 100%; }
+  .ps-act { flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 0; padding: 7px 2px; text-align: center; }
+  .ps-act span { display: block; font-size: 11px; line-height: 1.25; white-space: normal; }
+  .ps-grid { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .ps-grid.on-shelf .ps-cart, .ps-grid.on-cart .ps-shelf { display: none; }
+  .ps-shelf { padding-bottom: 84px; }
+  .ps-search { position: sticky; top: 8px; z-index: 5; min-height: 54px; }
+  .ps-search input { font-size: 17px; }
+  .ps-filters { flex-direction: column; align-items: stretch; }
+  .ps-items { overflow: visible; }
+  .ps-cart { overflow: visible; }
+  .ps-back { display: block; align-self: flex-start; min-height: 42px; padding: 6px 16px; border: 1px solid var(--ln); border-radius: 999px; background: #fff; color: var(--on); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .ps-line { grid-template-columns: 48px minmax(0, 1fr) auto 36px; }
+  .ps-line-t { grid-column: 2 / 4; } .ps-line-t b { white-space: normal; }
+  .ps-line .ps-del { grid-row: 1; grid-column: 4; width: 36px; height: 36px; }
+  .ps-line .ps-qty { grid-row: 2; grid-column: 2; justify-self: start; } .ps-line .ps-line-p { grid-row: 2; grid-column: 3 / 5; }
+  .ps-line .ps-qty button { width: 38px; height: 38px; }
+  .ps-paybtn { bottom: 8px; z-index: 4; }
+  .ps-go { display: grid; gap: 6px; position: fixed; inset: auto 10px 10px; z-index: 20; }
+  .ps-go button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 58px; padding: 8px 18px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #2A241D, #15110D); color: #fff; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .6); }
+  .ps-go b { font-size: 20px; color: var(--g2); }
+  .ps-sheet { overscroll-behavior: contain; }
+  .ps-gi-foot > .muted { display: none; }
+  .ps-gi-btns { display: grid; grid-template-columns: 1.5fr 1.1fr 1.1fr; gap: 6px; } .ps-gi-btns .btn { min-width: 0; padding-inline: 4px; font-size: 13.5px; }
+}
 @media print { .ps-sheet-bg { position: static; background: none; backdrop-filter: none; } .ps-sheet { box-shadow: none; animation: none; } }
 
 /* ADR-054 — hero, calmer: the next picture is revealed over the previous one by a soft sweep (no double exposure of bottles),

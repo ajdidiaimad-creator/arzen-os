@@ -72,6 +72,14 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
   const [editing, setEditing] = useState<number | null>(null); // the basket line whose price is open
   const [bump, setBump] = useState<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const [view, setView] = useState<'shelf' | 'cart'>('shelf'); // a phone shows one at a time (ADR-152); wider screens show both
+  const [round, setRound] = useState(0); // a finished sale reads the shelf's stock again
+  const shelfAt = useRef(0);
+  /** Back to the search box for the next scan. On a phone that would open the keyboard over the perfumes after every tap, so it closes instead. */
+  const nextScan = () => { if (matchMedia('(pointer: coarse) and (max-width: 780px)').matches) searchRef.current?.blur(); else searchRef.current?.focus(); };
+  useEffect(nextScan, []);
+  const show = (v: 'shelf' | 'cart') => { if (v === view) return; if (v === 'cart') shelfAt.current = window.scrollY; setView(v); };
+  useEffect(() => { if (matchMedia('(max-width: 780px)').matches) window.scrollTo({ top: view === 'cart' ? 0 : shelfAt.current, behavior: 'instant' }); }, [view]);
 
   // Offline policy (R10.06): the basket is kept as a local draft on this device (products, quantities, codes and the sale's
   // idempotency key; no customer phone or payment data). No sale is confirmed while offline: stock and money are decided only by
@@ -97,19 +105,19 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
   const add = (s: Sku) => {
     setLines((ls) => { const ex = ls.find((l) => l.skuId === s.skuId); return ex ? ls.map((l) => (l.skuId === s.skuId ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { skuId: s.skuId, qty: 1, name: s.name, code: s.code, priceMinor: s.priceMinor, available: s.available, image: s.image, brand: s.brand, sizeMl: s.sizeMl, kind: s.kind }]; });
     setBump(s.skuId); setTimeout(() => setBump(null), 450);
-    setQ(''); setResults([]); searchRef.current?.focus();
+    setQ(''); setResults([]); nextScan();
   };
   const setQty = (skuId: number, qty: number) => setLines((ls) => ls.flatMap((x) => (x.skuId === skuId ? (qty > 0 ? [{ ...x, qty }] : []) : [x])));
   const setPrice = (skuId: number, customMinor: number | null) => setLines((ls) => ls.map((x) => (x.skuId === skuId ? { ...x, customMinor: customMinor === x.priceMinor ? null : customMinor } : x)));
   /** The wholesale invoice's perfumes, quantities and prices become basket lines; anything else in the basket stays. */
   const sellInvoice = (inv: (InvoiceLine & { unitMinor: number })[]) => {
     setLines((ls) => [...ls.filter((l) => !inv.some((x) => x.skuId === l.skuId)), ...inv.map((x) => ({ skuId: x.skuId, qty: x.qty, name: x.name, code: x.code, priceMinor: x.priceMinor, available: x.available, image: x.image, brand: x.brand, sizeMl: x.sizeMl, customMinor: x.unitMinor === x.priceMinor ? null : x.unitMinor }))]);
-    setPanel('none');
+    setPanel('none'); show('cart');
   };
   // browse the shelf (all perfumes, or one brand) whenever the search box is empty
   useEffect(() => {
     call('GET', 'pos/search', { shiftId: shift.id, q: '', brand: brand || undefined }).then(setBrowse).catch((e: any) => setErr(e.message));
-  }, [brand, call, shift.id]);
+  }, [brand, call, shift.id, round]);
   async function doSearch(term: string, enter = false) {
     setQ(term);
     if (term.trim().length < 2) { setResults([]); return; }
@@ -189,7 +197,8 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
     setLines([]); setPhone(''); setCust(undefined); setNewCust({ name: '', privacy: false, whatsapp: false, sms: false, email: false }); setCodes({ coupon: '', referral: '', partner: '' });
     setPoints(''); setCredit(''); setManual({ bps: '', amount: '', reason: '', approverEmail: '', approverPin: '' }); setGift(null); setQuote(null); setEditing(null);
     setMode('cash'); setTendered(''); setRef(''); setPays([{ method: 'cash', amount: '', tendered: '' }, { method: 'card_pos', amount: '' }]); setTool('none');
-    setReceipt(null); setErr(null); setKey(newKey()); setRestored(false); localStorage.removeItem(draftKey); searchRef.current?.focus();
+    setReceipt(null); setErr(null); setKey(newKey()); setRestored(false); localStorage.removeItem(draftKey);
+    shelfAt.current = 0; setView('shelf'); setRound((n) => n + 1); nextScan();
   }
   async function hold() {
     if (!lines.length) return;
@@ -247,18 +256,18 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
             <div className="ps-sheet-h"><b>{TOP.find((t) => t[0] === panel)?.[1]}</b><button className="ps-x" aria-label="إغلاق" onClick={() => setPanel('none')}>×</button></div>
             {panel === 'cash' && <CashPanel call={call} shiftId={shift.id} onDone={() => setPanel('none')} />}
             {panel === 'close' && <ClosePanel call={call} shiftId={shift.id} shift={shift} me={me} />}
-            {panel === 'held' && <HeldPanel call={call} shiftId={shift.id} onResume={(p: any) => { setLines(p.lines ?? []); setPhone(p.phone ?? ''); setCodes(p.codes ?? codes); setPanel('none'); }} />}
+            {panel === 'held' && <HeldPanel call={call} shiftId={shift.id} onResume={(p: any) => { setLines(p.lines ?? []); setPhone(p.phone ?? ''); setCodes(p.codes ?? codes); setPanel('none'); show('cart'); }} />}
             {panel === 'wholesale' && <WholesaleInvoice call={call} shift={shift} onSell={sellInvoice}
               start={lines.map((l) => ({ skuId: l.skuId, code: l.code, name: l.name, brand: l.brand ?? null, image: l.image, sizeMl: l.sizeMl ?? null, priceMinor: l.priceMinor, available: l.available, qty: l.qty, price: String((l.customMinor ?? l.priceMinor) / 100) }))} />}
             {panel === 'return' && <ReturnPanel call={call} shiftId={shift.id} />}
           </div>
         </div>
       )}
-      <div className="ps-grid">
+      <div className={`ps-grid on-${view}`}>
         <section className="ps-shelf" aria-label="العطور">
           <div className="ps-search">
             <svg viewBox="0 0 24 24" aria-hidden><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8" /></svg>
-            <input ref={searchRef} autoFocus placeholder="امسح الباركود ولا كتب سمية العطر / الماركة / SKU" value={q}
+            <input ref={searchRef} placeholder="سمية العطر، الماركة ولا الباركود" value={q}
               onChange={(e) => doSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(q, true); } }} aria-label="بحث العطور" />
             {q && <button className="ps-clear" aria-label="مسح" onClick={() => { setQ(''); setResults([]); searchRef.current?.focus(); }}>×</button>}
             <kbd>F2</kbd>
@@ -291,6 +300,7 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
         </section>
 
         <section className="ps-cart" aria-label="السلة">
+          <button className="ps-back" onClick={() => show('shelf')}>→ زيد عطور أخرى</button>
           <CustomerBox phone={phone} setPhone={setPhone} cust={cust} setCust={setCust} lookup={lookup} newCust={newCust} setNewCust={setNewCust}
             points={points} setPoints={setPoints} credit={credit} setCredit={setCredit} codes={codes} setCodes={setCodes} loadWebCart={loadWebCart} />
 
@@ -417,6 +427,12 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
           </button>
         </section>
       </div>
+      {view === 'shelf' && (
+        <div className="ps-go">
+          {err && <div className="alert alert-error" role="alert">{err}</div>}
+          <button onClick={() => show('cart')}><span>{count ? `السلة · ${count} قطعة` : 'السلة خاوية'}</span>{count > 0 && <b>{pr ? mad(due) : '…'}</b>}<span>{count ? 'كمّل للدفع ←' : 'الزبون ←'}</span></button>
+        </div>
+      )}
     </div>
   );
 }
@@ -444,7 +460,7 @@ function CustomerBox({ phone, setPhone, cust, setCust, lookup, newCust, setNewCu
   if (!cust && cust !== null) return (
     <div className="ps-cust">
       <LuxIcon name="customers" size={38} />
-      <input className="input" dir="ltr" placeholder="رقم الزبون 06… ولا امسح بطاقة العضوية" aria-label="هاتف الزبون أو بطاقة العضوية" value={phone}
+      <input className="input" dir="ltr" placeholder="06… ولا بطاقة العضوية" aria-label="هاتف الزبون أو بطاقة العضوية" value={phone}
         onChange={(e) => { setPhone(e.target.value); setCust(undefined); }} onKeyDown={(e) => { if (e.key === 'Enter' && phone.length >= 9) { e.preventDefault(); lookup(); } }} />
       <button className="btn btn-outline btn-sm" disabled={phone.length < 9} onClick={lookup}>لقا</button>
     </div>

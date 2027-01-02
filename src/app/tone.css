@@ -18,7 +18,7 @@ body:has([data-tone=emerald]){background:#f6faf6}body:has([data-tone=navy]){back
 [data-tone=black] :is(.btn-gold,.pr-go):hover{filter:brightness(1.07)}
 [data-tone=black] :is(.btn-outline,.btn-ghost){background:#1d1a15;color:#f6efe1;border-color:#5c4e35}[data-tone=black] :is(.btn-outline,.btn-ghost):hover{background:#2a251d}
 [data-tone=black] .pf.low .pf-st{background:#e4c482;color:#17130d}[data-tone=black] .sw i::after{background:#fff}
-[data-tone=black] :is(.ps-act.on,.ps-seg button.on,.ps-img em,.ps-w.on,.ps-pct button.on,.ps-quick button.on,.ps-methods button.on,.ps-paybtn){background:linear-gradient(180deg,#e4c482,#c39a55);border-color:#c39a55;color:#17130d}[data-tone=black] .ps-paybtn :is(b,kbd,span){color:#17130d}
+[data-tone=black] :is(.ps-act.on,.ps-seg button.on,.ps-img em,.ps-w.on,.ps-pct button.on,.ps-quick button.on,.ps-methods button.on,.ps-paybtn,.ps-go button){background:linear-gradient(180deg,#e4c482,#c39a55);border-color:#c39a55;color:#17130d}[data-tone=black] :is(.ps-paybtn,.ps-go) :is(b,kbd,span){color:#17130d}
 [data-tone=black] .admin,[data-tone=black] .admin.admin-rw{background:#12100d}
 /* photos on white and dark logos need a light ground */
 [data-tone=black] :is(.ps-img,.ps-thumb){background:#f6f1e6}[data-tone=black] .ps-brand img{filter:brightness(0) invert(1)}[data-tone=black] .ps-brands button img{padding:1px 4px;border-radius:5px;background:#f6f1e6}
