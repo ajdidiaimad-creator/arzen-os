@@ -54,6 +54,8 @@ jobs:
           nohup npm start -- -p 3000 > /tmp/app.log 2>&1 &
           for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3000/admin/login && break; sleep 2; done
           curl -fs -o /dev/null http://localhost:3000/admin/login
+          # from outside, through the tunnel: the shop and the sign-in page both answer before the address is given out
+          for p in /ar /admin/login; do for i in $(seq 1 30); do curl -fs -o /dev/null "$APP_URL$p" && break; sleep 2; done; curl -fsS -o /dev/null -w "$p %{http_code}\n" "$APP_URL$p"; done
           gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=success -f context=watch-demo -f target_url="$APP_URL" -f description='Watch store demo is online'
           SECS=$(python3 -c "import os; print(int(min(float(os.environ['HOURS']),5.5)*3600))")
           sleep "$SECS" || true

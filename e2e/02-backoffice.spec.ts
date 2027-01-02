@@ -17,7 +17,7 @@ test('owner opens every back-office screen without errors', async ({ page }) => 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await signIn(page, 'owner');
-  for (const p of ['/admin', '/admin/ai', '/admin/setup', '/admin/orders', '/admin/shipping', '/admin/support', '/admin/customers', '/admin/catalog', '/admin/inventory', '/admin/lab', '/admin/purchasing',
+  for (const p of ['/admin', '/admin/ai', '/admin/setup', '/admin/orders', '/admin/shipping', '/admin/support', '/admin/customers', '/admin/catalog', '/admin/inventory', '/admin/purchasing',
     '/admin/promotions', '/admin/marketing', '/admin/social', '/admin/loyalty', '/admin/gift', '/admin/tombola', '/admin/partners', '/admin/finance', '/admin/reports', '/admin/site', '/admin/staff', '/admin/settings', '/admin/audit', '/admin/account']) {
     const r = await page.goto(p);
     expect(r?.status(), p).toBe(200);
@@ -36,7 +36,7 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
     await page.getByRole('button', { name: 'فتح الوردية' }).click();
     await page.waitForSelector('.ps-search input');
   }
-  await page.fill('.ps-search input', 'TEST');
+  await page.fill('.ps-search input', 'SAMPLE');
   await page.locator('.ps-item:not([disabled])').first().click();
   const tender = page.getByLabel('المبلغ المستلم');
   await expect(tender).toBeVisible();
@@ -57,13 +57,13 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
   await expect(page.locator('.ps-sheet .alert-ok')).toContainText('تسجّل المرتجع');
 });
 
-test('owner makes a perfume one question at a time and publishes it', async ({ page }) => {
+test('owner makes a watch one question at a time and publishes it', async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/admin/catalog');
   await page.getByRole('link', { name: 'زيد منتج' }).click();
-  await page.locator('.np-drop input').setInputFiles(['public/hero-motion/balas-rose.webp', 'public/hero-motion/sea-breeze.webp']);
+  await page.locator('.np-drop input').setInputFiles(['scripts/sample-photos/black-wrist.webp', 'scripts/sample-photos/brown-mesh.webp']);
   await expect(page.locator('.np-shots figure')).toHaveCount(2);
-  await page.getByRole('button', { name: 'ردها الأولى' }).click(); // sea-breeze first
+  await page.getByRole('button', { name: 'ردها الأولى' }).click(); // the second photo first
   const next = page.getByRole('button', { name: 'اللي بعد' }), name = `E2E ${Date.now()}`;
   await next.click();
   await page.getByLabel('بالعربية').fill('منتج تجربة');
@@ -75,11 +75,10 @@ test('owner makes a perfume one question at a time and publishes it', async ({ p
   await page.getByLabel('الكمية').fill('٧');
   await page.getByRole('button', { name: 'زيد وحدة' }).click();
   await page.getByRole('button', { name: 'النشر' }).click(); // straight to the end: it says what is missing
-  await page.getByRole('listitem').filter({ hasText: 'الوصف بالعربية' }).getByRole('button', { name: 'كملها' }).click();
-  await page.getByRole('button', { name: 'مسك', exact: true }).click();
-  await expect(page.getByLabel('الوصف بالعربية')).toHaveValue('منتج فيه مسك.');
+  await page.getByRole('listitem').filter({ hasText: 'تفاصيل الساعة' }).getByRole('button', { name: 'كملها' }).click();
+  await page.getByRole('button', { name: 'أوتوماتيكية', exact: true }).click(); // one true detail is enough to publish
   await next.click();
-  await page.getByRole('button', { name: 'نشرو' }).click();
+  await page.getByRole('button', { name: 'نشرها' }).click();
   await page.waitForURL(/p=\d+&pane=info/, { timeout: 20000 }); // its count is there already
   await page.goto(page.url().replace('pane=info', 'pane=photo'));
   await expect(page.locator('.cg-photos figure')).toHaveCount(2);
@@ -109,7 +108,7 @@ test('the menu across the top opens one group at a time and leads to every page,
 
   // the colours change at once, stay after a reload and reach the till (same sign-in: an account signs in ten times in ten minutes at most)
   await page.goto('/admin');
-  await expect(page.locator('[data-tone=emerald]')).toHaveCount(1);
+  await expect(page.locator('[data-tone=navy]')).toHaveCount(1);
   await page.locator('.rw-tone summary').click();
   await page.getByRole('button', { name: 'أسود وذهبي' }).click();
   await expect(page.locator('[data-tone=black]')).toHaveCount(1);

@@ -19,10 +19,10 @@ import { join, dirname } from 'node:path';
  * Free stock photos (Pexels licence) of watches with no brand name showing. They only show what the shop looks like:
  * the brand is called SAMPLE, and the details are only what the photo shows. Sources: scripts/sample-photos/SOURCES.md
  */
-const SAMPLES: { ar: string; fr: string; gender: 'men' | 'women'; price: number; was?: number; specs: Record<string, string | number>; photos: string[] }[] = [
-  { ar: 'ساعة كرونوغراف كحلة وذهبي وردي', fr: 'Chronographe noir et or rose', gender: 'men', price: 69900, was: 84900, specs: {}, photos: ['chrono-rose'] },
+const SAMPLES: { ar: string; fr: string; gender: 'men' | 'women'; price: number; specs: Record<string, string | number>; photos: string[] }[] = [
+  { ar: 'ساعة كرونوغراف كحلة وذهبي وردي', fr: 'Chronographe noir et or rose', gender: 'men', price: 69900, specs: {}, photos: ['chrono-rose'] },
   { ar: 'ساعة ذهبية صغيرة', fr: 'Petite dorée', gender: 'women', price: 59900, specs: {}, photos: ['gold-bracelet'] },
-  { ar: 'ساعة جلد وردية', fr: 'Cuir rose', gender: 'women', price: 39900, was: 47900, specs: { strap: 'leather' }, photos: ['pink-leather', 'pink-leather-2'] },
+  { ar: 'ساعة جلد وردية', fr: 'Cuir rose', gender: 'women', price: 39900, specs: { strap: 'leather' }, photos: ['pink-leather', 'pink-leather-2'] },
   { ar: 'ساعة كحلة بسيطة', fr: 'Noire minimaliste', gender: 'men', price: 54900, specs: {}, photos: ['black-wrist'] },
   { ar: 'ساعة ذهبي وردي بسوار', fr: 'Bracelet or rose', gender: 'women', price: 49900, specs: {}, photos: ['rose-bracelet'] },
   { ar: 'ساعة قهوية بحزام شبكي', fr: 'Brune à maille', gender: 'men', price: 45900, specs: { strap: 'mesh' }, photos: ['brown-mesh'] },
@@ -69,7 +69,7 @@ async function main() {
     for (const [i, s] of SAMPLES.entries()) {
       const k = i + 1, name = `SAMPLE ${s.fr}`;
       const productId = await catalog.upsertProduct(t, owner, { brandId: Number(brandId), nameAr: `${s.ar} (عينة)`, nameFr: name, nameLatin: name, descriptionAr: 'منتج تجريبي، ماشي للبيع. الصورة للعرض فقط.', descriptionFr: 'Produit d’exemple, pas à vendre. Photo d’illustration.', gender: s.gender, productType: 'watch', specs: s.specs, isTestFixture: true });
-      const skuId = await catalog.upsertSku(t, owner, { productId, code: `TEST-WATCH-${k}`, barcode: `990000${String(k).padStart(6, '0')}`, kind: 'full', priceMinor: s.price, compareAtMinor: s.was ?? null, status: 'active', weightG: 300, isTestFixture: true });
+      const skuId = await catalog.upsertSku(t, owner, { productId, code: `TEST-WATCH-${k}`, barcode: `990000${String(k).padStart(6, '0')}`, kind: 'full', priceMinor: s.price, status: 'active', weightG: 300, isTestFixture: true });
       for (const photo of s.photos) {
         const { key, bytes } = await samplePhoto(photo);
         const [m] = await t`INSERT INTO media (storage_key, filename, mime, bytes, width, height, is_test_fixture, alt_ar, alt_fr) VALUES (${key}, ${photo + '.webp'}, 'image/webp', ${bytes}, 1200, 1200, true, ${s.ar + ' (صورة للعرض)'}, ${s.fr + ' (photo d’illustration)'}) RETURNING id`;

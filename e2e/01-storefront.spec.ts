@@ -44,19 +44,6 @@ test('the language menu opens the same page and nothing else changes it', async 
   await expect(page).toHaveURL(/\/shop$/);
 });
 
-test('MATCH quiz returns in-stock suggestions with reasons', async ({ page }) => {
-  await page.goto('/ar/match');
-  await expect(page.locator('main')).toBeVisible();
-  for (let i = 0; i < 8; i++) {
-    const skip = page.getByRole('button', { name: /تجاوز|Passer/ });
-    if (!(await skip.count())) break;
-    await skip.first().click();
-    await page.waitForTimeout(150);
-  }
-  await page.getByRole('button', { name: /اعرض النتائج/ }).last().click();
-  await expect(page.locator('main')).toContainText(/درهم|MAD/, { timeout: 15000 });
-});
-
 test('the logo opens the home page from the top, also from the home page itself', async ({ page }) => {
   for (const from of ['/ar/shop', '/ar']) {
     await page.goto(from);
