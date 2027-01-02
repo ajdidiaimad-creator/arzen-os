@@ -72,8 +72,21 @@ function paintText(ctx: CanvasRenderingContext2D, nodes: Text[], cs: CSSStyleDec
   for (const l of lines) write(l.words.join(' '), l);
 }
 
+/** A box with the same radius at every corner (the only kind the sheets use). */
+function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number) {
+  const r = Math.min(radius, w / 2, h / 2);
+  ctx.beginPath();
+  if (!r) { ctx.rect(x, y, w, h); return; }
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
 function paintBorders(ctx: CanvasRenderingContext2D, el: Element, cs: CSSStyleDeclaration, ox: number, oy: number) {
   const r = el.getBoundingClientRect(), x = r.left - ox, y = r.top - oy;
+  const radius = parseFloat(cs.borderTopLeftRadius), all = parseFloat(cs.borderTopWidth);
+  if (radius && all && cs.borderTopStyle === 'solid' && cs.borderBottomWidth === cs.borderTopWidth && cs.borderLeftWidth === cs.borderTopWidth) { // one line all around, following the corners
+    ctx.strokeStyle = cs.borderTopColor; ctx.lineWidth = all; ctx.setLineDash([]);
+    rounded(ctx, x + all / 2, y + all / 2, r.width - all, r.height - all, radius - all / 2); ctx.stroke(); return;
+  }
   const side = (name: 'top' | 'bottom' | 'left' | 'right') => {
     const w = parseFloat(cs.getPropertyValue(`border-${name}-width`)), style = cs.getPropertyValue(`border-${name}-style`);
     if (!w || style === 'none' || style === 'hidden') return;
@@ -93,7 +106,11 @@ function paintImage(ctx: CanvasRenderingContext2D, el: HTMLImageElement, cs: CSS
   const b = el.getBoundingClientRect();
   const k = cs.objectFit === 'contain' ? Math.min(b.width / el.naturalWidth, b.height / el.naturalHeight) : 0;
   const w = k ? el.naturalWidth * k : b.width, h = k ? el.naturalHeight * k : b.height;
+  const radius = parseFloat(cs.borderTopLeftRadius) || 0;
+  ctx.save();
+  if (radius) { rounded(ctx, b.left - ox, b.top - oy, b.width, b.height, radius); ctx.clip(); }
   ctx.drawImage(el, b.left - ox + (b.width - w) / 2, b.top - oy + (b.height - h) / 2, w, h);
+  ctx.restore();
 }
 
 /** Everything inside an element, where the page put it: fills, borders, pictures and text. */
@@ -101,7 +118,7 @@ function paintInside(ctx: CanvasRenderingContext2D, root: HTMLElement, ox: numbe
   for (const el of root.querySelectorAll<HTMLElement>('*')) {
     const cs = getComputedStyle(el);
     const fill = cs.backgroundColor;
-    if (fill !== 'transparent' && !/^rgba\(.*, 0\)$/.test(fill)) { const b = el.getBoundingClientRect(); ctx.fillStyle = fill; ctx.fillRect(b.left - ox, b.top - oy, b.width, b.height); }
+    if (fill !== 'transparent' && !/^rgba\(.*, 0\)$/.test(fill)) { const b = el.getBoundingClientRect(); ctx.fillStyle = fill; rounded(ctx, b.left - ox, b.top - oy, b.width, b.height, parseFloat(cs.borderTopLeftRadius) || 0); ctx.fill(); }
     paintBorders(ctx, el, cs, ox, oy);
     if (el instanceof HTMLImageElement) { paintImage(ctx, el, cs, ox, oy); continue; }
     let run: Text[] = [];

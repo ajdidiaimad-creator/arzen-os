@@ -916,3 +916,4 @@ Owner: «زيد في نقطة البيع مكان اطلع منه فاتورة �
 - Shown only to those who may set any price (`pos.discount.override`: owner and managers), so a cashier cannot hand out an ARZEN invoice at a price they could not sell at.
 - The draft (perfumes, quantities, prices, number) stays on the device until «فاتورة جديدة»; issued invoices are not kept on the server. Numbers are `GR-<date>-<5 characters>`, unique but not a legal sequence.
 - Painted in the browser by the same code as the receipt (`lib/receipt-pdf.ts`), one picture a page. No migration, dependency or setting.
+- The owner then asked for a nicer look («خلي الفاتورة بتصميم حلو»): ARZEN's emerald and gold, the customer in a card of their own, photos in gold-edged frames. The colours are fixed and do not follow the till's colour set.

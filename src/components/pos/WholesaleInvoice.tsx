@@ -19,7 +19,7 @@ const casaDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa
 const newNumber = () => `GR-${casaDay().replace(/-/g, '')}-${Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[b % 32]).join('')}`;
 
 /** Rows that fit on an A4 page, and on the last one, which also carries the total. */
-const PAGE = 11, LAST = 9;
+const PAGE = 10, LAST = 8;
 export function invoicePages<T>(rows: T[]): T[][] {
   const out: T[][] = [];
   let rest = rows;
@@ -131,24 +131,25 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
           {pages.map((rows, k) => (
             <section key={k} className="gi">
               <header className="gi-head">
-                <div><img src="/brand/arzen-wordmark.png" alt="" width={1200} height={212} /><span className="gi-sub">PARFUMS</span><small>{shift.branch}</small></div>
+                <i className="gi-frame" />
+                <div><img src="/brand/arzen-wordmark-white.png" alt="" width={1200} height={212} /><span className="gi-sub">PARFUMS</span></div>
                 <div><h1>فاتورة البيع بالجملة</h1><small>Facture de vente en gros</small></div>
               </header>
               <div className="gi-meta">
+                <div className="gi-client"><small>الزبون · Client</small><b>{buyer.name.trim() || '—'}</b>{buyer.phone.trim() && <span dir="ltr">{buyer.phone.trim()}</span>}</div>
                 <div><small>رقم الفاتورة · N°</small><b dir="ltr">{number}</b></div>
-                <div><small>التاريخ · Date</small><b dir="ltr">{casaDay().split('-').reverse().join('/')}</b></div>
-                <div><small>الزبون · Client</small><b>{buyer.name.trim() || '—'}</b>{buyer.phone.trim() && <span dir="ltr">{buyer.phone.trim()}</span>}</div>
+                <div><small>التاريخ · Date</small><b dir="ltr">{casaDay().split('-').reverse().join('/')}</b><span>{shift.branch}</span></div>
               </div>
-              <div className="gi-row gi-th"><span>الصورة</span><span>العطر · Parfum</span><span>الكمية · Qté</span><span>ثمن الوحدة · P.U.</span><span>المجموع · Total</span></div>
+              <div className="gi-row gi-th"><span>الصورة</span><span>العطر · Parfum</span><span>الكمية · Qté</span><span>الثمن · P.U.</span><span>المجموع · Total</span></div>
               {rows.map((l) => (
                 <div key={l.skuId} className="gi-row">
                   <span className="gi-ph">{l.image && <img src={l.image} alt="" />}</span>
-                  <span className="gi-name"><small>{l.brand}</small><b dir="ltr">{short(l.name, l.brand)}</b>{l.sizeMl ? <small dir="ltr">{Number(l.sizeMl)} ml</small> : null}</span>
-                  <span dir="ltr">{l.qty}</span><span dir="ltr">{money(l.unitMinor)}</span><b dir="ltr">{money(l.unitMinor * l.qty)}</b>
+                  <span className="gi-name"><small>{l.brand}</small><b dir="ltr">{short(l.name, l.brand)}</b>{l.sizeMl ? <span dir="ltr">{Number(l.sizeMl)} ml</span> : null}</span>
+                  <span className="gi-qty" dir="ltr">{l.qty}</span><span dir="ltr">{money(l.unitMinor)}</span><b dir="ltr">{money(l.unitMinor * l.qty)}</b>
                 </div>
               ))}
-              {k === pages.length - 1 && <div className="gi-total"><div><span>عدد القطع · Articles</span><b dir="ltr">{pieces}</b></div><div className="gi-grand"><span>المجموع · TOTAL MAD</span><b dir="ltr">{money(total)}</b></div></div>}
-              <footer className="gi-foot"><span>شكرًا لثقتكم</span><span dir="ltr">arzenparfums.com</span><span dir="ltr">{k + 1} / {pages.length}</span></footer>
+              {k === pages.length - 1 && <div className="gi-total"><div><span>عدد القطع · Articles</span><b dir="ltr">{pieces}</b></div><div className="gi-grand"><span>المجموع · TOTAL</span><b dir="ltr">{money(total)} MAD</b></div></div>}
+              <footer className="gi-foot"><b>شكرًا لثقتكم · عطرك… بصمتك</b><span dir="ltr">arzenparfums.com</span><span dir="ltr">{k + 1} / {pages.length}</span></footer>
             </section>
           ))}
         </div>, document.body)}

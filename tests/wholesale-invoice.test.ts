@@ -9,8 +9,8 @@ describe('wholesale invoice', () => {
     for (let n = 0; n <= 100; n++) {
       const rows = Array.from({ length: n }, (_, i) => i), pages = invoicePages(rows);
       expect(pages.flat()).toEqual(rows);
-      expect(pages.slice(0, -1).every((p) => p.length > 0 && p.length <= 11)).toBe(true);
-      expect(pages.at(-1)!.length).toBeLessThanOrEqual(9);
+      expect(pages.slice(0, -1).every((p) => p.length > 0 && p.length <= 10)).toBe(true);
+      expect(pages.at(-1)!.length).toBeLessThanOrEqual(8);
       if (n) expect(pages.at(-1)!.length).toBeGreaterThan(0);
     }
   });

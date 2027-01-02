@@ -52,7 +52,7 @@ test('owner makes a wholesale invoice with its own prices, and sells it', async 
     if (process.env.SHOTS) await file.saveAs(`${process.env.SHOTS}/${name}.pdf`);
     return data.toString('latin1');
   };
-  expect(await pdf('wholesale-long')).toContain(`/Count ${many > 9 ? 2 : 1} `);
+  expect(await pdf('wholesale-long')).toContain(`/Count ${many > 8 ? 2 : 1} `);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await shot(page, 'wholesale-phone');
