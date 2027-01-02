@@ -1,6 +1,5 @@
 /** ADR-116: the storefront promises only what it can sell — moods read from declared notes, decants only once one has a price, sets and oils typed by name. */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { readFileSync } from 'node:fs';
 import * as catalog from '@/server/catalog/service';
 import * as discovery from '@/server/discovery/service';
 import * as builder from '@/server/storefront/builder';
@@ -42,19 +41,8 @@ describe('storefront clean-up', () => {
     expect(await builder.availableFormats(sql())).toEqual(['decant', 'full']);
   });
 
-  it('migration 0015 types sets and oils by name and leaves perfumes and earlier choices alone', async () => {
-    const set = async (k: string, ar: string, latin: string, type = 'perfume') => sql()`UPDATE products SET name_ar = ${ar}, name_latin = ${latin}, product_type = ${type}, is_test_fixture = false WHERE id = ${P[k].productId}`;
-    await set('lemon', 'مجموعة دهن المسك 5 في 1', 'Musk Oil Collection 5 in 1');
-    await set('leather', 'دهن بلاس روز', 'Balas Rose - Perfume Oil');
-    await set('tagged', 'أمالفي', 'Amalfi Sunset');
-    await set('plain', 'مجموعة المسك', 'Musk Collection', 'musk');
-    await sql().unsafe(readFileSync('db/migrations/0015_old_store_types.sql', 'utf8'));
-    const type = async (k: string) => (await sql()`SELECT product_type FROM products WHERE id = ${P[k].productId}`)[0].product_type;
-    expect([await type('lemon'), await type('leather'), await type('tagged'), await type('plain')]).toEqual(['coffret', 'oil', 'perfume', 'musk']);
-  });
-
   it('Arabic counts, and contacts typed as text become links', () => {
-    expect([1, 2, 3, 9, 10, 11, 19, 103].map((n) => countWatches(n, 'ar'))).toEqual(['منتج واحد', 'منتجان', '3 منتجات', '9 منتجات', '10 منتجات', '11 منتج', '19 منتج', '103 منتجات']);
+    expect([1, 2, 3, 9, 10, 11, 19, 103].map((n) => countWatches(n, 'ar'))).toEqual(['ساعة وحدة', 'جوج ساعات', '3 ساعات', '9 ساعات', '10 ساعات', '11 ساعة', '19 ساعة', '103 ساعات']);
     expect(countResults(8, 'ar')).toBe('8 نتائج');
     const h = linkContacts('<ul><li>البريد: shop@example.com</li><li>Instagram: @arzen.offers</li></ul>');
     expect(h).toContain('href="mailto:shop@example.com"');

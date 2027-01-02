@@ -100,7 +100,7 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
                 <div style={{ width: 70 }}>{it.image && !it.image.startsWith('/media/test/') ? <img {...imgSet(it.image, '70px', 256)} alt="" className="prod-img" /> : <div className="bottle-ph"><WatchArt label={it.name} /></div>}</div>
                 <div style={{ flex: 1, minWidth: 160 }}>
                   <Link href={`/p/${it.slug}`} className="latin" style={{ fontWeight: 700, fontSize: 18 }}>{it.name}</Link>
-                  <div className="muted" style={{ fontSize: 13 }}>{it.sizeMl ? `${it.sizeMl}ml` : ''} {it.flashCampaignId ? '· ARZEN FLASH' : ''}</div>
+                  <div className="muted" style={{ fontSize: 13 }}>{it.flashCampaignId ? '· ARZEN FLASH' : ''}</div>
                   {it.available < it.qty && <div className="alert alert-warn" style={{ padding: '4px 8px' }}>{lang === 'ar' ? `المتوفر ${it.available} فقط` : (lang === 'en' ? `Only ${it.available} available` : `Seulement ${it.available} disponibles`)}</div>}
                 </div>
                 <div className="qty" aria-label={d.size}>
@@ -160,8 +160,8 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
               {lang === 'ar' ? `استعمل ${rw.points.usable} نقطة (− ${money(rw.points.valueMinor, lang)})` : (lang === 'en' ? `Use ${rw.points.usable} pts (− ${money(rw.points.valueMinor, lang)})` : `Utiliser ${rw.points.usable} pts (− ${money(rw.points.valueMinor, lang)})`)}</label>}
             {rw.gift && (rw.gift.options.length ? <label className="field">{lang === 'ar' ? 'بطاقتك كملات: ختار هديتك' : (lang === 'en' ? 'Card complete: choose your gift' : 'Carte complète : choisissez votre cadeau')}
               <select className="input" value={giftSku ?? ''} onChange={(e) => setGiftSku(e.target.value ? Number(e.target.value) : null)}>
-                <option value="">{lang === 'ar' ? 'من بعد' : (lang === 'en' ? 'Later' : 'Plus tard')}</option>{rw.gift.options.map((o: any) => <option key={o.skuId} value={o.skuId}>{o.name} · {o.sizeMl} ml</option>)}</select></label>
-              : <small className="muted">{lang === 'ar' ? 'بطاقتك كملات، ولكن ما كاينش دابا تقسيمة هدية فالمخزون. الهدية كتبقى ليك.' : (lang === 'en' ? 'Card complete: no gift in stock right now, it stays yours.' : 'Carte complète : aucun cadeau en stock pour l’instant, il reste à vous.')}</small>)}
+                <option value="">{lang === 'ar' ? 'من بعد' : (lang === 'en' ? 'Later' : 'Plus tard')}</option>{rw.gift.options.map((o: any) => <option key={o.skuId} value={o.skuId}>{o.name}</option>)}</select></label>
+              : <small className="muted">{lang === 'ar' ? 'بطاقتك كملات، ولكن ما كايناش دابا هدية فالمخزون. الهدية كتبقى ليك.' : (lang === 'en' ? 'Card complete: no gift in stock right now, it stays yours.' : 'Carte complète : aucun cadeau en stock pour l’instant, il reste à vous.')}</small>)}
           </fieldset>}
           <dl className="stack" style={{ gap: 6, margin: 0 }}>
             <div className="row between"><dt>{d.subtotal}</dt><dd style={{ margin: 0 }}>{money(pr?.subtotalMinor, lang)}</dd></div>

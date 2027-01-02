@@ -47,7 +47,7 @@ export function OtpLogin({ lang, devVisible }: { lang: Lang; devVisible: boolean
 export function ConsentToggles({ lang, initial, csrf }: { lang: Lang; initial: Record<string, boolean>; csrf: string | null }) {
   const [state, setState] = useState(initial);
   const [msg, setMsg] = useState('');
-  const labels: Record<string, [string, string]> = { whatsapp: ['عروض عبر واتساب', 'Offres WhatsApp'], sms: ['عروض عبر SMS', 'Offres SMS'], email: ['عروض عبر البريد', 'Offres e-mail'], analytics: ['قياس الزيارات', 'Mesure d’audience'], taste_profile: ['حفظ ملف ذوقي للتوصيات', 'Profil olfactif'] };
+  const labels: Record<string, [string, string]> = { whatsapp: ['عروض عبر واتساب', 'Offres WhatsApp'], sms: ['عروض عبر SMS', 'Offres SMS'], email: ['عروض عبر البريد', 'Offres e-mail'], analytics: ['قياس الزيارات', 'Mesure d’audience'], taste_profile: ['حفظ الذوق ديالي للاقتراحات', 'Mes préférences'] };
   return (
     <div className="stack">
       {Object.keys(labels).map((ch) => (

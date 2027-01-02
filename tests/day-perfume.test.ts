@@ -1,27 +1,11 @@
 /** ADR-031: perfume of the day — one stored pick per day, the owner's % applied by the engine to that perfume only, no % = normal price. */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { existsSync } from 'node:fs';
-import { picturedNotes, notePhoto, pictureNameFr, NOTE_PHOTOS } from '@/lib/note-photos';
 import * as catalog from '@/server/catalog/service';
 import { nowPrice, wasPrice, dayPct } from '@/lib/price';
 import * as day from '@/server/catalog/day';
 import { priceCart } from '@/server/pricing/service';
 import { moroccoDay } from '@/server/core/clock';
 import { resetData, makeUser, makeSku, sql, makeBranch, stock } from './helpers';
-
-describe('notes shown as photos', () => {
-  const n = (key: string, ar = key) => ({ key, ar, fr: key });
-  it('six at most, every tier present, no photo twice, the others stay in words', () => {
-    const { shown, rest } = picturedNotes({ top: [n('bergamot'), n('lemon'), n('mandarin'), n('pink_pepper')], heart: [n('orange_blossom'), n('neroli'), n('rose'), n('marine')], base: [n('raw:تبغ كوبي', 'تبغ كوبي'), n('musk')] });
-    expect(shown.map((x) => x.key)).toEqual(['bergamot', 'lemon', 'orange_blossom', 'rose', 'raw:تبغ كوبي', 'musk']);
-    expect(rest.map((x) => x.key)).toEqual(['mandarin', 'pink_pepper', 'neroli', 'marine']);
-  });
-  it('every photo exists', () => {
-    for (const f of NOTE_PHOTOS) expect(existsSync(`public/note-photos/${f}.webp`), f).toBe(true);
-    expect(notePhoto(n('raw:ورق البنفسج', 'ورق البنفسج'))).toBeNull();
-    expect(pictureNameFr(n('raw:تبغ كوبي', 'تبغ كوبي'))).toBe('Tabac');
-  });
-});
 
 describe('perfume of the day', () => {
   let owner: any, skus: any[] = [];

@@ -20,7 +20,7 @@ const WORDS: Record<GiftTextKey, string> = { title: 'العنوان', accent: '�
 const LANGS: [Lang, string][] = [['fr', 'الفرنسية'], ['ar', 'العربية'], ['en', 'الإنجليزية']];
 type RK = keyof RewardFields;
 const REWARDS: { t: string; show: (typeof GIFT_SHOW)[number]; f: [RK, string, string][] }[] = [
-  { t: 'بطاقة الأختام', show: 'card', f: [['stampsRequired', 'عدد الأختام قبل الهدية', 'ختم'], ['giftDecantMl', 'حجم التقسيمة الهدية', 'ملي']] },
+  { t: 'بطاقة الأختام', show: 'card', f: [['stampsRequired', 'عدد الأختام قبل الهدية', 'ختم']] },
   { t: 'النقاط', show: 'points', f: [['pointsPerMad', 'نقاط على كل درهم', 'نقطة'], ['redeemPoints', 'باش يستبدل خاصو', 'نقطة'], ['redeemValueMad', 'كيربح عليهم', 'درهم']] },
   { t: 'خصم على طلب معين', show: 'nth', f: [['nthOrder', 'الطلب رقم', ''], ['nthOrderPct', 'نسبة الخصم', '%']] },
   { t: 'الإحالة', show: 'referral', f: [['referralMad', 'مكافأة اللي شارك الرابط', 'درهم'], ['friendMad', 'خصم صاحبو على أول طلب', 'درهم']] },
@@ -81,7 +81,7 @@ export function GiftEditor({ state }: { state: GiftEditorState }) {
       </header>
 
       {(R.stampsRequired && !state.checks.giftsInStock || !state.checks.signIn) && <div className="ge-warn" role="note">
-        {R.stampsRequired && !state.checks.giftsInStock ? <p><b>الهدية ما كاين منين تختار.</b> حتى تقسيمة بالحجم ديال الهدية ما متوفرة دابا، يعني اللي كمل البطاقة ما غادي يلقى والو. <a href="/admin/catalog?tab=decants">زيد التقسيمات</a></p> : null}
+        {R.stampsRequired && !state.checks.giftsInStock ? <p><b>الهدية ما كاين منين تختار.</b> ما محدداش حتى هدية متوفرة (حزام، إكسسوار ولا ساعة)، يعني اللي كمل البطاقة ما غادي يلقى والو. <a href="/admin/loyalty?tab=rules">حدد الهدايا</a></p> : null}
         {!state.checks.signIn && <p><b>الزبون ما يقدرش يدخل لحسابو فالموقع.</b> الأختام والنقاط كيتجمعو برقم التيليفون، ولكن باش يستعملهم فالموقع خاصو يدخل برمز، والرمز محتاج واتساب ولا SMS. حتى لداك الوقت كيستعملهم غير من نقطة البيع. <a href="/admin/settings">ربط الرسائل</a></p>}
       </div>}
 

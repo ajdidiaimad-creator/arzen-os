@@ -7,7 +7,7 @@ import { validGtin } from '@/server/seo/feed';
 
 const LANGS = ['ar', 'fr', 'en'] as const;
 const AR = /[\u0600-\u06FF]/;
-const facts = { total: 12, minMinor: 25000, maxMinor: 65000, houses: [{ slug: 'ibraq', latin: 'IBRAQ', ar: 'إبراق' }, { slug: 'assaf', latin: 'ASSAF', ar: 'عساف' }], delivery: { etaMin: 2, etaMax: 5, freeOverMinor: 80000, cod: true } };
+const facts = { total: 12, minMinor: 25000, maxMinor: 65000, houses: [{ slug: 'norda', latin: 'NORDA', ar: 'نوردا' }, { slug: 'lune', latin: 'LUNE', ar: 'لون' }], delivery: { etaMin: 2, etaMax: 5, freeOverMinor: 80000, cod: true } };
 
 describe('category pages', () => {
   it('have one address, reached from their filter without a redirect', () => { for (const c of CATEGORIES) { expect(shopHref(c.filter)).toBe('/' + c.slug); expect(movedTo('/' + c.slug, '')).toBeNull(); } });
@@ -21,23 +21,23 @@ describe('category pages', () => {
     for (const c of CATEGORIES) for (const l of LANGS) {
       const all = [categoryIntro(c, facts, l), categoryDescription(c, facts, l), ...categoryFaq(c, facts, l).flatMap((x) => [x.q, x.a]), ...c.sections.flatMap((s) => [s.h, s.p]).map((t) => t[LANGS.indexOf(l)])].join(' ');
       expect(AR.test(all), `${c.slug} ${l}`).toBe(l === 'ar');
-      expect(all).not.toMatch(/undefined|null|NaN|longue tenue|Duba[iï]|inspir/i);
+      expect(all).not.toMatch(/undefined|null|NaN|original|authenti|أصلي|Suisse|Swiss|parfum|perfume|عطر/i);
     }
   });
 });
 describe('product texts', () => {
-  const p = { nameLatin: 'Balas Rose', nameAr: 'بلاس روز', brandLatin: 'IBRAQ', slug: 'ibraq-balas-rose-150ml', gender: 'unisex', productType: 'perfume', descriptionFr: 'Une rose au safran.', skus: [], primary: { priceMinor: 45000, sizeMl: null } };
-  it('names the house once, with the size', () => { expect(productTitle(p, 'fr')).toBe('IBRAQ Balas Rose 150ml – Parfum mixte, prix Maroc'); expect(productTitle({ ...p, nameLatin: 'IBRAQ Balas Rose' }, 'fr')).toBe(productTitle(p, 'fr')); });
-  it('describes in the visitor’s language, with the price', () => { expect(productDescription(p, 'fr')).toBe('Parfum mixte IBRAQ Balas Rose 150ml à 450 MAD au Maroc. Une rose au safran.'); expect(AR.test(productDescription(p, 'en'))).toBe(false); });
-  it('writes the picture text in the page’s language', () => { expect(AR.test(productAlt(p, 'fr'))).toBe(false); expect(productAlt(p, 'ar')).toContain('بلاس روز'); });
+  const p = { nameLatin: 'Polaris 41', nameAr: 'بولاريس 41', brandLatin: 'NORDA', slug: 'norda-polaris-41', gender: 'unisex', productType: 'watch', descriptionFr: 'Un cadran bleu.', skus: [], primary: { priceMinor: 45000 } };
+  it('names the brand once', () => { expect(productTitle(p, 'fr')).toBe('NORDA Polaris 41 – Montre mixte, prix Maroc'); expect(productTitle({ ...p, nameLatin: 'NORDA Polaris 41' }, 'fr')).toBe(productTitle(p, 'fr')); });
+  it('describes in the visitor’s language, with the price', () => { expect(productDescription(p, 'fr')).toBe('Montre mixte NORDA Polaris 41 à 450 MAD au Maroc. Un cadran bleu.'); expect(AR.test(productDescription(p, 'en'))).toBe(false); });
+  it('writes the picture text in the page’s language', () => { expect(AR.test(productAlt(p, 'fr'))).toBe(false); expect(productAlt(p, 'ar')).toContain('بولاريس'); });
 });
 describe('descriptions from the catalogue', () => {
-  const raw = (fr: string, ar: string) => ({ key: 'raw:' + fr.toLowerCase(), fr, ar });
-  const p = { nameLatin: 'Cuban Tobacco', nameAr: 'كوبان توباكو', brandLatin: 'IBRAQ', brandAr: 'إبراق', slug: 'x', gender: 'men', productType: 'perfume', skus: [{ sizeMl: 100 }, { sizeMl: 10 }], notes: { top: [raw('Cuban tobacco', 'تبغ كوبي'), raw('strawberry', 'strawberry')], base: [{ key: 'musk', ar: 'مسك', fr: 'Musc', family: 'musk' }] } };
-  it('are written in each language, with the declared notes only', () => {
-    expect(catalogueText(p, 'fr')).toBe('IBRAQ Cuban Tobacco est un parfum homme de la maison IBRAQ, en 100 ml et 10 ml. Notes de tête : tabac cubain et fraise. Fond : musc. Famille olfactive dominante : musqué.');
-    expect(catalogueText(p, 'en')).toContain('Top notes: cuban tobacco and strawberry.');
-    expect(catalogueText(p, 'ar')).toContain('القمة: تبغ كوبي، فراولة.');
+  const p = { nameLatin: 'Mistral', nameAr: 'ميسترال', brandLatin: 'NORDA', brandAr: 'نوردا', slug: 'x', gender: 'men', productType: 'watch', skus: [], specs: { movement: 'automatic', case_mm: 40, water_atm: 5 } };
+  it('are written in each language, from the filled-in details only', () => {
+    expect(catalogueText(p, 'fr')).toBe('NORDA Mistral est une montre homme de la marque NORDA. Mouvement : Automatique, Diamètre du boîtier : 40 mm, Étanchéité : 5 ATM.');
+    expect(catalogueText(p, 'en')).toContain('Water resistance: 5 ATM');
+    expect(catalogueText(p, 'ar')).toContain('قطر العلبة: 40 ملم');
+    expect(catalogueText({ ...p, specs: {} }, 'fr')).toBe('NORDA Mistral est une montre homme de la marque NORDA.');
   });
   it('stand in for « coming soon » reminders, and for French on an English page', () => {
     expect(ownDescription({ descriptionFr: 'X est un parfum. Nous vérifions actuellement sa composition.' }, 'fr')).toBeNull(); expect(ownDescription({ descriptionAr: 'منتج. سنضيف تفاصيل الحجم والنفحات قريبًا.' }, 'ar')).toBeNull();

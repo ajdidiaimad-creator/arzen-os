@@ -61,7 +61,7 @@ export function TombolaEditor({ state }: { state: TombolaEditorState }) {
           {!found.length && <p className="muted">ما لقينا والو بهاد السمية.</p>}
         </div>}
         {none && <p className="cg-msg" role="alert">الهدايا الثلاثة سالاو من المخزون ديال الموقع، داكشي علاش الطومبولا ما غاديش تبان فالسلة. بدلهم ولا زيد فالمخزون.</p>}
-        <p className="muted">كل هدية كتنقص من المخزون ديال الموقع، من غير التقسيمات اللي كتصب مع الطلب. اللي سالات ما كتبقاش تخرج.{picked.some((id) => !choices.find((c) => c.skuId === id)?.small) ? ' هاد الهدايا فيهم منتج كامل: القانون 31.08 كيسمح غير بالعينات والحوايج الصغار، ولا نفس المنتوج.' : ''}</p>
+        <p className="muted">كل هدية كتنقص من المخزون ديال الموقع. اللي سالات ما كتبقاش تخرج.{picked.some((id) => !choices.find((c) => c.skuId === id)?.small) ? ' هاد الهدايا فيهم منتج كامل: القانون 31.08 كيسمح غير بالعينات والحوايج الصغار، ولا نفس المنتوج.' : ''}</p>
       </section>
       <section className="sb-card">
         {counts.all > 0 && <p>{`تعطات ${counts.all} فرصة. الزبناء حلو ${counts.picked} صندوق، و${counts.waiting} مازال كيتسناو.`}</p>}

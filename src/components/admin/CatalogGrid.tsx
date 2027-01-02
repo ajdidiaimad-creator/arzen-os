@@ -24,8 +24,7 @@ export const TOOLS: [string, string, React.ReactNode][] = [
   ['photo', 'الصور', <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle className="m" cx="9" cy="10" r="1.8" /><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17" /></>],
   ['price', 'الأثمنة', <><path d="M3.5 12.5l8-8H20v8.5l-8 8z" /><circle className="m" cx="15.8" cy="8.2" r="1.6" /></>],
   ['stock', 'المخزون', <><path d="M3.5 8L12 4l8.5 4v8.5L12 20.5 3.5 16.5z" /><path className="m" d="M3.5 8L12 12l8.5-4M12 12v8.5" /></>],
-  ['decants', 'التقسيمات', <><path d="M9 3.5h6M10 3.5v4.5l-4 3v8a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-8l-4-3V3.5" /><path className="m" d="M6 14h12" /></>],
-  ['notes', 'النوتات', <><path d="M12 20.5c-4 0-7-3-7-6.8C5 9 12 3.5 12 3.5s7 5.5 7 10.2c0 3.8-3 6.8-7 6.8z" /><path className="m" d="M12 9v8M9.5 13.5L12 16l2.5-2.5" /></>],
+  ['specs', 'تفاصيل الساعة', <><circle cx="12" cy="12" r="6" /><path className="m" d="M9.8 6.4 10.3 3h3.4l.5 3.4M9.8 17.6l.5 3.4h3.4l.5-3.4M12 9v3l2 1.3" /></>],
   ['offer', 'العروض', <><path className="m" d="M13 3L5 13.5h6L10 21l8-10.5h-6z" /></>],
   ['delete', 'حذف', <><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13.5h9l1-13.5" /><path className="m" d="M10 10.5v6M14 10.5v6" /></>],
 ];

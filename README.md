@@ -1,8 +1,12 @@
-# ARZEN OS
+# ARZEN WATCH (working name)
 
-One system for ARZEN PARFUMS (Morocco): public store, owner back-office, boutique POS, decant lab, inventory and import costing,
-finance ledger, CRM, loyalty 5+1, referral, partners, delivery & COD, marketing, Social Studio and ARZEN AI. One PostgreSQL database
-is the single source of truth for every module.
+Watch store for Morocco, started from the ARZEN PARFUMS code: public store, back office, boutique POS, inventory, orders, delivery and cash on
+delivery, loyalty, referral, partners, marketing and AI assistant. Its own design, database and server. Nothing here is deployed to the perfume store, and
+this code must never be merged into the perfume store's `main`.
+
+What changed for watches: product types and details (`src/lib/specs.ts`, migration 0023), design (`src/app/watch.css`, `src/components/watch`), home page,
+categories, texts in Arabic, French and English, the «اسألنا» assistant (`src/lib/ask`). The documents below were written for the perfume store: the shared
+modules still work as they describe; perfume-only parts (notes, decants, scent quiz) are gone from the site.
 
 - Spec (binding): [`docs/spec/ARZEN_OS_CLAUDE.md`](docs/spec/ARZEN_OS_CLAUDE.md)
 - Requirement-by-requirement status: [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md)

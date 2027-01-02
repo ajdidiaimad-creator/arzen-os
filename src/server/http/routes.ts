@@ -254,13 +254,14 @@ export const ROUTES: Record<string, Route> = {
     product: z.object({ id: id.optional(), brandId: id, collectionId: id.nullish(), nameAr: z.string().min(2).max(160), nameFr: z.string().min(2).max(160), nameLatin: z.string().min(2).max(160), descriptionAr: z.string().max(5000).optional(), descriptionFr: z.string().max(5000).optional(),
       moods: z.array(z.string()).default([]), families: z.array(z.string()).default([]), gender: z.enum(['men', 'women', 'unisex']).nullish(), concentration: z.string().nullish(), notes: z.any().optional(),
       occasions: z.array(z.string()).optional(), seasons: z.array(z.string()).optional(), intensity: z.coerce.number().int().min(1).max(5).nullish(), synonyms: z.array(z.string()).optional(), origin: z.string().max(80).nullish(),
-      performance: z.any().optional(), faq: z.array(z.any()).optional(), seo: z.any().optional(), theme: z.any().optional(), productType: z.enum(['watch', 'strap', 'accessory', 'coffret']).optional() }),
-    sku: z.object({ code: z.string().min(2).max(60), barcode: z.string().max(40).optional(), kind: z.string().default('full'), sizeMl: z.coerce.number().positive().optional(), priceMinor: minor.nullish(), weightG: z.coerce.number().int().positive().optional() }).optional() }),
+      performance: z.any().optional(), faq: z.array(z.any()).optional(), seo: z.any().optional(), theme: z.any().optional(), productType: z.enum(['watch', 'strap', 'accessory', 'coffret']).optional(), specs: z.any().optional() }),
+    sku: z.object({ code: z.string().min(2).max(60), barcode: z.string().max(40).optional(), kind: z.string().default('full'), sizeMl: z.coerce.number().positive().optional(), nameAr: z.string().max(160).optional(), nameFr: z.string().max(160).optional(), priceMinor: minor.nullish(), weightG: z.coerce.number().int().positive().optional() }).optional() }),
     run: async (c, b) => {
       const productId = await catalog.upsertProduct(c.sql, c.staff, b.product);
       const skuId = b.sku ? await catalog.upsertSku(c.sql, c.staff, { productId, ...b.sku, status: 'active' } as any) : null;
       return { productId, skuId };
     } },
+  'POST admin/products/specs': { who: 'staff', schema: z.object({ productId: id, specs: z.record(z.string(), z.union([z.string().max(40), z.number()]).nullish()) }), run: (c, b) => catalog.setSpecs(c.sql, c.staff, b.productId, b.specs).then(() => ({ ok: true })) },
   'POST admin/skus': { who: 'staff', schema: z.object({ id: id.optional(), productId: id.nullish(), code: z.string().min(2).max(60), barcode: z.string().max(40).nullish(), kind: z.enum(['full', 'decant', 'official_sample', 'mini', 'discovery_box', 'bundle', 'gift_card', 'packaging', 'tester']),
     sizeMl: z.coerce.number().positive().nullish(), priceMinor: minor.nullish(), weightG: z.coerce.number().int().positive().nullish(), lowStockThreshold: z.coerce.number().int().min(0).optional(), parentSkuId: id.nullish(), nameAr: z.string().max(160).nullish(), nameFr: z.string().max(160).nullish(),
     channelWeb: z.boolean().optional(), channelPos: z.boolean().optional(), status: z.enum(['draft', 'active', 'archived']).optional(), priceReason: z.string().max(200).optional() }), run: (c, b) => catalog.upsertSku(c.sql, c.staff, b as any) },

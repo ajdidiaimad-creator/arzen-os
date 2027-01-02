@@ -4,25 +4,25 @@ import { movedTo, shopHref, redirectKey, lastTarget } from '@/lib/old-urls';
 const go = (u: string) => { const x = new URL(u, 'https://a.ma'); return movedTo(x.pathname, x.search); };
 const MAP: [string, string, number?][] = [
   // French left /fr
-  ['/fr', '/'], ['/fr/', '/'], ['/fr/shop', '/shop'], ['/fr/p/x?utm_source=ig', '/p/x?utm_source=ig'], ['/fr/shop?gender=men', '/parfum-homme'],
+  ['/fr', '/'], ['/fr/', '/'], ['/fr/shop', '/shop'], ['/fr/p/x?utm_source=ig', '/p/x?utm_source=ig'], ['/fr/shop?gender=men', '/montre-homme'],
   // ?lang= links and slashes
   ['/?lang=ar', '/ar'], ['/p/x?lang=en', '/en/p/x'], ['/ar/', '/ar'], ['/shop/', '/shop'], ['/ar/p/x/', '/ar/p/x'],
   // filters that became pages
-  ['/shop?gender=women', '/parfum-femme'], ['/ar/shop?type=coffret&utm_source=a', '/ar/coffret-parfum?utm_source=a'], ['/shop?note=oud', '/parfum-oud'],
-  // the previous store
-  ['/ar/products/x', '/ar/p/x'], ['/fr/products/x', '/p/x'], ['/products/x', '/p/x'], ['/en/brands/gissah', '/en/brand/qissa'], ['/fr/brands/al-ezz', '/brand/alizz'],
-  ['/fr/collections/men', '/parfum-homme'], ['/ar/collections/sets', '/ar/coffret-parfum'], ['/ar/collections/new-in', '/ar/shop?sort=new'], ['/fr/collections/anything', '/shop'],
+  ['/shop?gender=women', '/montre-femme'], ['/ar/shop?type=coffret&utm_source=a', '/ar/coffret-montre?utm_source=a'], ['/shop?max=300', '/montre-pas-cher'],
+  // addresses of other shop systems
+  ['/ar/products/x', '/ar/p/x'], ['/fr/products/x', '/p/x'], ['/products/x', '/p/x'], ['/en/brands/casio', '/en/brand/casio'],
+  ['/fr/collections/men', '/montre-homme'], ['/ar/collections/sets', '/ar/coffret-montre'], ['/ar/collections/new-in', '/ar/shop?sort=new'], ['/fr/collections/anything', '/shop'],
   ['/ar/shipping', '/ar/page/delivery'], ['/fr/privacy', '/page/privacy'], ['/fr/checkout', '/cart'], ['/ar/invoice/9', '/ar/track'],
   ['/fr/faq', '/page/delivery', 302], ['/ar/about', '/ar', 302],
 ];
 describe('moved addresses', () => {
   it.each(MAP)('%s → %s', (from, to, status = 301) => expect(go(from)).toEqual({ to, status }));
   it('never chains and never loops: every target is final', () => { for (const [from] of MAP) expect(go(go(from)!.to), from).toBeNull(); });
-  it('leaves live addresses alone', () => { for (const u of ['/', '/ar', '/en', '/shop', '/ar/shop?gender=men&sort=new', '/shop?q=oud', '/p/x', '/ar/p/x?utm_source=a', '/parfum-homme', '/page/delivery', '/frais']) expect(go(u), u).toBeNull(); });
+  it('leaves live addresses alone', () => { for (const u of ['/', '/ar', '/en', '/shop', '/ar/shop?gender=men&sort=new', '/shop?q=casio', '/p/x', '/ar/p/x?utm_source=a', '/montre-homme', '/page/delivery', '/frais']) expect(go(u), u).toBeNull(); });
   it('builds shop links that need no redirect', () => {
-    expect(shopHref({ gender: 'men' })).toBe('/parfum-homme');
-    expect(shopHref({ gender: 'men', sort: 'new' })).toBe('/parfum-homme?sort=new');
-    expect(shopHref({ gender: 'men', brand: 'ibraq' })).toBe('/shop?gender=men&brand=ibraq');
+    expect(shopHref({ gender: 'men' })).toBe('/montre-homme');
+    expect(shopHref({ gender: 'men', sort: 'new' })).toBe('/montre-homme?sort=new');
+    expect(shopHref({ gender: 'men', brand: 'casio' })).toBe('/shop?gender=men&brand=casio');
     expect(shopHref({ gender: undefined })).toBe('/shop');
   });
 });

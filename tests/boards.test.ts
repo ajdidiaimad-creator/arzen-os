@@ -3,12 +3,10 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { tx } from '@/server/core/db';
 import * as orders from '@/server/orders/service';
 import * as boards from '@/server/backoffice/boards';
-import { SCENES } from '@/lib/scenes';
 import { existsSync } from 'node:fs';
 import { resetData, makeBranch, makeUser, makeSku, stock, zone, deliverOrder, placeWeb, sql } from './helpers';
 
 describe('names and photos', () => {
-  it('every campaign photo exists', () => { for (const x of SCENES) expect(existsSync(`public/hero-motion/${x.img}.webp`), x.img).toBe(true); });
   it('drops the house from a perfume name only when it starts with it', () => {
     expect(boards.shortName('IBRAQ Balas Rose', 'IBRAQ')).toBe('Balas Rose');
     expect(boards.shortName('Ibraqi Night', 'IBRAQ')).toBe('Ibraqi Night');

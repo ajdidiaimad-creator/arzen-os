@@ -39,12 +39,12 @@ describe('E14 CMS & storefront state', () => {
 
   it('theme: colour and font change with contrast guard, publish and rollback', async () => {
     const t0 = await cms.getTheme(sql());
-    expect(t0.colors.background).toBe('#FAF8F4');
+    expect(t0.colors.background).toBe('#F3F4F2');
     await expect(tx((t) => cms.saveThemeDraft(t, owner, { colors: { ...t0.colors, text: '#DDDDDD' } }))).rejects.toMatchObject({ code: 'low_contrast' });
     await expect(tx((t) => cms.saveThemeDraft(t, cashier, { colors: t0.colors }))).rejects.toMatchObject({ code: 'forbidden' });
     const d = await tx((t) => cms.saveThemeDraft(t, marketing, { colors: { ...t0.colors, accent: '#9C7F4F' }, fonts: { arabic: 'IBM Plex Sans Arabic', latin: 'Cormorant Garamond' } }, 'ذهبي أغمق'));
     expect(d.contrast.text).toBeGreaterThanOrEqual(4.5);
-    expect((await cms.getTheme(sql())).colors.accent).toBe('#C3A16A'); // draft is not live
+    expect((await cms.getTheme(sql())).colors.accent).toBe(t0.colors.accent); // draft is not live
     await expect(tx((t) => cms.publishTheme(t, cashier, 'x'))).rejects.toMatchObject({ code: 'forbidden' });
     const v = await tx((t) => cms.publishTheme(t, owner, 'اعتماد'));
     expect((await cms.getTheme(sql())).colors.accent).toBe('#9C7F4F');
@@ -81,17 +81,6 @@ describe('E14 CMS & storefront state', () => {
     expect((await cms.pageHistory(sql(), owner, 'home')).length).toBe(3);
   });
 
-  it('the blog drafts are valid, long enough to be real articles, and wait for the owner', async () => {
-    const { ARTICLES } = await import('../scripts/articles');
-    for (const a of ARTICLES) {
-      const r = await tx((t) => cms.createArticle(t, marketing, { slug: a.slug, data: { title: a.title, excerpt: a.excerpt, body: a.body, seo: a.seo } }));
-      const [saved] = await sql()`SELECT data FROM content_revisions WHERE entity = 'article' AND entity_id = ${r.id}`;
-      expect(saved.data.body.fr.length).toBeGreaterThan(1200);
-      expect(saved.data.body.ar.length).toBeGreaterThan(1000);
-      expect(a.seo.description.fr.length).toBeLessThanOrEqual(165);
-      expect(await cms.publicArticle(sql(), a.slug)).toBeNull();
-    }
-  });
   it('article revision: publish, edit, rollback; body sanitized', async () => {
     const a = await tx((t) => cms.createArticle(t, marketing, { slug: 'kayf-takhtar-oud', category: 'دليل', relatedProductIds: [productId],
       data: { title: { ar: 'كيف تختار منتج العود', fr: 'Choisir un oud' }, body: { ar: '<h2>مقدمة</h2><p onclick="x()">العود…</p><iframe src="https://evil"></iframe>', fr: '' } } }));

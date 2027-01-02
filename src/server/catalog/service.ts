@@ -536,11 +536,21 @@ export async function bulkEdit(sql: Sql, actor: Actor, skuIds: number[], change:
 }
 
 /** Admin catalog view (cost only for catalog.cost.view) */
+/** The filled-in details of a product («الحركة», «قطر العلبة»…); unknown keys and impossible values are left out. */
+export async function setSpecs(sql: Sql, actor: Actor, productId: number, raw: unknown) {
+  requirePerm(actor, 'catalog.edit');
+  const [before] = await sql`SELECT specs FROM products WHERE id = ${productId}`;
+  if (!before) throw notFound('المنتج');
+  const specs = normalizeSpecs(raw);
+  await sql`UPDATE products SET specs = ${sql.json(specs as any)}, updated_at = now() WHERE id = ${productId}`;
+  await audit(sql, actor, 'product.specs', 'product', productId, { before: before.specs, after: specs });
+}
+
 export async function adminSkuList(sql: Sql, actor: Actor, q?: string) {
   requirePerm(actor, 'catalog.view');
   const showCost = can(actor, 'catalog.cost.view');
   const rows = await sql`SELECT s.id, s.code, s.barcode, s.kind, s.size_ml, s.price_minor, s.compare_at_minor, s.cost_minor, s.status, s.low_stock_threshold, s.is_test_fixture,
-      p.id AS product_id, p.name_latin, p.name_ar, p.status AS product_status, b.name_ar AS brand
+      p.id AS product_id, p.name_latin, COALESCE(s.name_ar, s.name_fr) AS variant, p.status AS product_status, b.name_ar AS brand
     FROM skus s LEFT JOIN products p ON p.id = s.product_id LEFT JOIN brands b ON b.id = p.brand_id
     WHERE (${q ?? null}::text IS NULL OR s.code ILIKE ${'%' + (q ?? '') + '%'} OR s.barcode = ${q ?? ''} OR p.search_doc LIKE ${'%' + normalizeText(q ?? '') + '%'})
     ORDER BY b.sort NULLS LAST, p.id, s.size_ml DESC NULLS LAST LIMIT 500`;

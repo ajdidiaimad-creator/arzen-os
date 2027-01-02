@@ -11,3 +11,6 @@ DELETE FROM collections c USING brands b WHERE b.id = c.brand_id AND b.slug IN (
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.brand_id = b.id);
 DELETE FROM brands b WHERE b.slug IN ('ibraq', 'assaf', 'laverne', 'reef', 'qissa', 'dukhni', 'osma', 'alizz')
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.brand_id = b.id);
+
+-- the perfume shop's own Instagram and TikTok; this shop adds its accounts in the back office
+DELETE FROM social_accounts a WHERE a.handle IN ('arzen.offers', 'arzn.arzn') AND NOT EXISTS (SELECT 1 FROM posts p WHERE p.social_account_id = a.id);

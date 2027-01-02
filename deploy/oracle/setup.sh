@@ -8,7 +8,8 @@
 # Everything runs from main() so a half-downloaded script does nothing.
 set -Eeuo pipefail
 
-REPO=${ARZEN_REPO:-https://github.com/ajdidiaimad-creator/arzen-os.git}
+# the watch store has its own repository and its own server: both are named by hand, never the perfume store's
+REPO=${ARZEN_REPO:?set ARZEN_REPO to the repository of the watch store}
 BRANCH=${ARZEN_BRANCH:-main}
 BASE=/opt/arzen; DATA=/var/lib/arzen; ENV=/etc/arzen/env; OWNER=/etc/arzen/owner.env; NODE_MAJOR=22
 
@@ -110,6 +111,7 @@ EOF
     ); chgrp arzen "$ENV.new"; mv "$ENV.new" "$ENV"
   fi
 
+  if [ -e "$BASE/current/package.json" ] && ! grep -q '"name": "arzen-watch"' "$BASE/current/package.json"; then die "this server already runs another store: use a separate server for the watches"; fi
   say "Download the store"
   local rel; rel=$BASE/releases/$(date -u +%Y%m%d-%H%M%S)
   git clone -q --depth 1 --branch "$BRANCH" "$REPO" "$rel"
@@ -125,9 +127,6 @@ EOF
   # the owner of the tables is used here only; the site itself signs in to the database with an account that cannot change them
   if [ -f "$OWNER" ]; then (set -a; . "$OWNER"; set +a; as_arzen "$rel" npm run migrate); else as_arzen "$rel" npm run migrate; fi
   site_account "$rel"
-  say "Perfumes, photos and notes (no trial stock, no trial prices)"
-  as_arzen "$rel" npx tsx scripts/production-catalog.ts
-
   say "Services"
   units
   [ -n "$stage" ] || caddyfile "$domain"

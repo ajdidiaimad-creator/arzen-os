@@ -51,7 +51,7 @@ describe('gift section page (admin → store)', () => {
   const ready = async (id: number) => (await loyalty.stampCard(sql(), id)).entitlement?.status ?? null;
 
   it('publishes words, rewards and visibility together, and keeps an unfinished home draft', async () => {
-    await tx((t) => saveConfigDraft(t, owner, 'storefront_home', { sections: [{ key: 'moods', on: false }] }, 'draft'));
+    await tx((t) => saveConfigDraft(t, owner, 'storefront_home', { sections: [{ key: 'gifts', on: false }] }, 'draft'));
     await tx((t) => gift.publishGift(t, owner, { section: { look: 'noir', text: { fr: { cta: 'Je commence' } } }, rewards: RULES, on: false }));
     invalidateConfig();
     const s = await gift.giftForStore(sql(), null);
@@ -60,8 +60,8 @@ describe('gift section page (admin → store)', () => {
     expect(s.facts).toMatchObject({ stamps: 5, giftMl: 10 });
     const live = await homeLayout(sql()), draft = await homeLayout(sql(), { draft: true });
     expect(live.sections.find((x) => x.key === 'loyalty')?.on).toBe(false);
-    expect(live.sections.find((x) => x.key === 'moods')?.on).toBe(true);
-    expect(draft.sections.find((x) => x.key === 'moods')?.on).toBe(false);
+    expect(live.sections.find((x) => x.key === 'gifts')?.on).toBe(true);
+    expect(draft.sections.find((x) => x.key === 'gifts')?.on).toBe(false);
     expect(draft.sections.find((x) => x.key === 'loyalty')?.on).toBe(false);
   });
 
