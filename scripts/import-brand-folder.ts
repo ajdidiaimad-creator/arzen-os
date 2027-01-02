@@ -31,11 +31,17 @@ interface Manifest {
 // staging only: the store shows one «نسخة تجريبية» ribbon, so the placeholder text stays customer-neutral
 const DEMO_DESC = 'الوصف الكامل لهاد العطر غادي يتزاد قريبا.';
 
-/** noStock: record no opening stock (production: the manifests' quantities are trial values, the owner enters the real count).
+/** only: add just the product with this SKU code. Nothing else of the brand is archived, re-photographed or changed, so it is safe on the live store.
+ * noStock: record no opening stock (production: the manifests' quantities are trial values, the owner enters the real count).
  * demoPrices: staging only. Activates DEMO prices from the manifest, a labelled placeholder description, and publishes. */
-export async function importFolder(dir: string, opts: { demoPrices?: boolean; noStock?: boolean } = {}) {
+export async function importFolder(dir: string, opts: { demoPrices?: boolean; noStock?: boolean; only?: string } = {}) {
   if (opts.demoPrices && (process.env.APP_ENV ?? 'development') === 'production') throw new Error('demo prices are refused in production');
   const m: Manifest = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'));
+  if (opts.only) {
+    m.replace = false;
+    m.products = m.products.filter((p) => p.code.toUpperCase() === opts.only!.toUpperCase());
+    if (!m.products.length) throw new Error(`no product with code ${opts.only} in ${dir}`);
+  }
   const sql = getSql();
   const sys = systemActor();
   const storage = process.env.STORAGE_DIR ?? join(process.cwd(), 'storage');
@@ -136,7 +142,8 @@ export async function importFolder(dir: string, opts: { demoPrices?: boolean; no
 if (process.argv[1]?.includes('import-brand-folder')) {
   const dir = process.argv[2];
   const demoPrices = process.argv.includes('--demo-prices');
-  if (!dir) { console.error('usage: import-brand-folder <dir>'); process.exit(1); }
-  importFolder(dir, { demoPrices, noStock: process.argv.includes('--no-stock') }).then(async (d) => { console.log(d.length ? `Imported ${d.length} products:\n  ` + d.join('\n  ') : 'Nothing new to import.'); await getSql().end(); })
+  const at = process.argv.indexOf('--only'), only = at > 0 ? process.argv[at + 1] : undefined;
+  if (!dir || (at > 0 && !only)) { console.error('usage: import-brand-folder <dir> [--only SKU-CODE] [--no-stock]'); process.exit(1); }
+  importFolder(dir, { demoPrices, noStock: process.argv.includes('--no-stock'), only }).then(async (d) => { console.log(d.length ? `Imported ${d.length} products:\n  ` + d.join('\n  ') : 'Nothing new to import.'); await getSql().end(); })
     .catch(async (e) => { console.error(e.message ?? e); process.exit(1); });
 }
