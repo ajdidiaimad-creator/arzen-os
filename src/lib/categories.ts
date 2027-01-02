@@ -83,9 +83,8 @@ export const priceRange = (f: Pick<CatFacts, 'minMinor' | 'maxMinor'>, lang: Lan
   : [`من ${mad(f.minMinor)} حتى ${mad(f.maxMinor)} درهم`, `de ${mad(f.minMinor)} à ${mad(f.maxMinor)} MAD`, `from ${mad(f.minMinor)} to ${mad(f.maxMinor)} MAD`][ix(lang)]);
 
 const counted = (c: Category, f: CatFacts, lang: Lang) => {
-  const own = c.filter.type; // sets and oils are not counted as « watches »
+  const own = c.filter.type; // sets are not counted as « watches »
   if (own) return lang === 'ar' ? `${f.total} ديال ${c.name[0]}` : `${f.total} ${c.what[ix(lang)]}`;
-  if (c.slug === 'parfum-oriental' && lang === 'en') return `${f.total} oriental perfumes`;
   const n = lang === 'fr' && c.filter.max ? `${f.total} produits` : lang === 'en' && c.filter.max ? `${f.total} products` : countWatches(f.total, lang);
   return `${n} ${c.what[ix(lang)]}`;
 };
@@ -97,16 +96,16 @@ const today = (f: CatFacts, lang: Lang) => (f.inStock == null || f.inStock >= f.
 export function categoryIntro(c: Category, f: CatFacts, lang: Lang): string {
   const d = f.delivery, free = d?.freeOverMinor ? mad(d.freeOverMinor) : null;
   const n = counted(c, f, lang), r = priceRange(f, lang), h = list(f, lang), one = f.houses.length === 1;
-  if (lang === 'ar') return `${n}، ${r}، من ${one ? 'دار' : 'الدور الخليجية'} ${h}. منتجات أصلية${d ? `، توصيل لمدن المغرب${free ? ` ومجاني فوق ${free} درهم` : ''}` : ''}${d?.cod ? '، والدفع عند الاستلام' : ''}.${today(f, lang)}`;
-  if (lang === 'fr') return `${n}, ${r}, ${one ? 'de la maison' : 'des maisons'} ${h}. Produits originaux${d ? `, livraison partout au Maroc${free ? ` (offerte dès ${free} MAD)` : ''}` : ''}${d?.cod ? ' et paiement à la livraison' : ''}.${today(f, lang)}`;
-  return `${n}, ${r}, from ${h}. Original products${d ? `, delivery across Morocco${free ? ` (free over ${free} MAD)` : ''}` : ''}${d?.cod ? ' and cash on delivery' : ''}.${today(f, lang)}`;
+  if (lang === 'ar') return `${n}، ${r}، من ${h}${d ? `، توصيل لمدن المغرب${free ? ` ومجاني فوق ${free} درهم` : ''}` : ''}${d?.cod ? '، والدفع عند الاستلام' : ''}.${today(f, lang)}`;
+  if (lang === 'fr') return `${n}, ${r}, ${one ? 'de la marque' : 'des marques'} ${h}${d ? `, livraison partout au Maroc${free ? ` (offerte dès ${free} MAD)` : ''}` : ''}${d?.cod ? ' et paiement à la livraison' : ''}.${today(f, lang)}`;
+  return `${n}, ${r}, from ${h}${d ? `, delivery across Morocco${free ? ` (free over ${free} MAD)` : ''}` : ''}${d?.cod ? ' and cash on delivery' : ''}.${today(f, lang)}`;
 }
 
 /** Description for search results: the same facts, short. */
 export function categoryDescription(c: Category, f: CatFacts, lang: Lang): string {
   const r = priceRange(f, lang), cod = f.delivery?.cod;
   const few = f.houses.slice(0, 4).map((h) => (lang === 'ar' ? h.ar : h.latin)).join(lang === 'ar' ? '، ' : ', ');
-  if (lang === 'ar') return `${c.h1[0]}: ${counted(c, f, 'ar')} أصلية ${r}. ${few}. توصيل لكل المدن${cod ? ' والدفع عند الاستلام' : ''}.`;
+  if (lang === 'ar') return `${c.h1[0]}: ${counted(c, f, 'ar')}، ${r}. ${few}. توصيل لكل المدن${cod ? ' والدفع عند الاستلام' : ''}.`;
   if (lang === 'fr') return `${c.name[1]} au Maroc : ${counted(c, f, 'fr')}, ${r}. ${few}. Livraison partout au Maroc${cod ? ', paiement à la livraison' : ''}.`;
   return `${c.name[2]} in Morocco: ${counted(c, f, 'en')}, ${r}. ${few}. Delivery across Morocco${cod ? ', cash on delivery' : ''}.`;
 }
@@ -116,15 +115,15 @@ export function categoryFaq(c: Category, f: CatFacts, lang: Lang): { q: string; 
   const i = ix(lang), out: { q: string; a: string }[] = [], name = c.name[i].toLocaleLowerCase('fr');
   const q = (t: Tri) => t[i];
   if (f.minMinor != null) {
-    const one = f.minMinor === f.maxMinor, subject = c.filter.type === 'oil' ? 'd’une huile parfumée' : c.filter.max ? 'des modèles les moins chers' : `d’un ${name}`;
+    const one = f.minMinor === f.maxMinor, subject = c.filter.max ? 'des montres les moins chères' : c.filter.type ? `d’un ${name}` : `d’une ${name}`;
     out.push({ q: q([`شحال ثمن ${c.name[0]} فالمغرب؟`, `Quel est le prix ${subject} au Maroc ?`, `How much does ${name} cost in Morocco?`]),
-      a: q([`فـ ARZEN، ${c.name[0]} كاينين ${priceRange(f, 'ar')}.`,
-        one ? `Chez ARZEN, cette sélection est ${priceRange(f, 'fr')}.` : `Chez ARZEN, les prix de cette sélection vont ${priceRange(f, 'fr')}.`,
-        one ? `At ARZEN, this selection is ${priceRange(f, 'en').replace('at ', '')}.` : `At ARZEN, prices for this selection run ${priceRange(f, 'en')}.`]) });
+      a: q([`عندنا، ${c.name[0]} كاينين ${priceRange(f, 'ar')}.`,
+        one ? `Cette sélection est ${priceRange(f, 'fr')}.` : `Les prix de cette sélection vont ${priceRange(f, 'fr')}.`,
+        one ? `This selection is ${priceRange(f, 'en').replace('at ', '')}.` : `Prices for this selection run ${priceRange(f, 'en')}.`]) });
   }
   const d = f.delivery;
   if (d && d.etaMin != null && d.etaMax != null) out.push({ q: q([`فشحال من يوم كيوصلو ${c.name[0]}؟`, 'Quel est le délai de livraison ?', 'How long does delivery take?']),
     a: q([`بين ${d.etaMin} و${d.etaMax} أيام حسب المدينة.${d.cod ? ' الخلاص ملي توصلك السلعة.' : ''}`, `Entre ${d.etaMin} et ${d.etaMax} jours selon la ville.${d.cod ? ' Vous payez à la réception.' : ''}`, `Between ${d.etaMin} and ${d.etaMax} days depending on the city.${d.cod ? ' You pay on delivery.' : ''}`]) });
-  if (f.houses.length > 1) out.push({ q: q([`شنو هوما الدور اللي كاينين؟`, 'Quelles maisons trouve-t-on ici ?', 'Which houses are here?']), a: q([`${list(f, 'ar')}.`, `${list(f, 'fr')}.`, `${list(f, 'en')}.`]) });
+  if (f.houses.length > 1) out.push({ q: q([`شنو هوما الماركات اللي كاينين؟`, 'Quelles marques trouve-t-on ici ?', 'Which brands are here?']), a: q([`${list(f, 'ar')}.`, `${list(f, 'fr')}.`, `${list(f, 'en')}.`]) });
   return out;
 }

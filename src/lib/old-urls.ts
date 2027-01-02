@@ -3,22 +3,21 @@
  *  1. the language swap: French moved from /fr/… to the root (Arabic moved from the root to /ar/…, where nothing can redirect:
  *     the old Arabic address is now the French page, and hreflang tells Google where the Arabic one is);
  *  2. ?lang=ar|fr|en links;
- *  3. the owner's previous store on this domain (/ar|fr|en/products/…, /collections/…, …), whose links Google still knows.
+ *  3. addresses people guess or that other shop systems use (/products/…, /collections/…), which are common in shared links.
  * Pure functions, so the whole map is tested in tests/old-urls.test.ts.
  */
 import { splitLang, withLang, type SeoLang } from './seo';
 
 const LANGS = ['ar', 'fr', 'en'] as const;
-const BRANDS: Record<string, string> = { gissah: 'qissa', dkhoon: 'dukhni', 'al-ezz': 'alizz' };
 
-/** Path of the previous store (language already removed) → path here. `soft`: the exact page is not published yet, so the move is temporary. */
+/** Path of another shop system (language already removed) → path here. `soft`: the exact page is not published yet, so the move is temporary. */
 export function oldStorePath(path: string): { to: string; soft?: boolean } | null {
   const m = (re: RegExp) => path.match(re);
   let x: RegExpMatchArray | null;
   if ((x = m(/^\/products\/([^/]+)$/))) return { to: `/p/${x[1]}` };
-  if ((x = m(/^\/brands\/([^/]+)$/))) return { to: `/brand/${BRANDS[x[1]] ?? x[1]}` };
-  if ((x = m(/^\/collections\/(women|men|unisex)$/))) return { to: { women: '/parfum-femme', men: '/parfum-homme', unisex: '/parfum-mixte' }[x[1]]! };
-  if (path === '/collections/sets') return { to: '/coffret-parfum' };
+  if ((x = m(/^\/brands\/([^/]+)$/))) return { to: `/brand/${x[1]}` };
+  if ((x = m(/^\/collections\/(women|men|unisex)$/))) return { to: { women: '/montre-femme', men: '/montre-homme', unisex: '/montre-mixte' }[x[1]]! };
+  if (path === '/collections/sets') return { to: '/coffret-montre' };
   if (path === '/collections/new-in') return { to: '/shop?sort=new' };
   if (path === '/collections/best-sellers') return { to: '/shop?sort=best' };
   if (/^\/(collections(\/.*)?|search|wishlist|products)$/.test(path)) return { to: '/shop' };
@@ -27,14 +26,14 @@ export function oldStorePath(path: string): { to: string; soft?: boolean } | nul
   if (path === '/feedback') return { to: '/page/contact' };
   if (path === '/faq') return { to: '/page/delivery', soft: true };
   if (path === '/about' || path === '/authenticity') return { to: '/', soft: true };
-  if (/^\/(discover|guide|alternatives)(\/.*)?$/.test(path)) return { to: '/match' };
+  if (/^\/(discover|guide|alternatives)(\/.*)?$/.test(path)) return { to: '/gift' };
   if (path === '/checkout') return { to: '/cart' };
   if (/^\/(invoice|review)\/.+$/.test(path)) return { to: '/track' };
   return null;
 }
 
 /** Shop filters that are now a page of their own. */
-const FILTER_PAGE: Record<string, string> = { 'gender=men': '/parfum-homme', 'gender=women': '/parfum-femme', 'gender=unisex': '/parfum-mixte', 'type=coffret': '/coffret-parfum', 'type=oil': '/huile-parfumee', 'mood=oriental': '/parfum-oriental', 'note=oud': '/parfum-oud', 'max=300': '/parfum-pas-cher' };
+const FILTER_PAGE: Record<string, string> = { 'gender=men': '/montre-homme', 'gender=women': '/montre-femme', 'gender=unisex': '/montre-mixte', 'type=coffret': '/coffret-montre', 'max=300': '/montre-pas-cher' };
 
 /** The address of a set of shop filters: the category page when one filter has its own page (sorting and paging stay on it), else /shop?…  */
 export function shopHref(params: Record<string, string | undefined>): string {

@@ -82,18 +82,18 @@ export function ShopChat({ lang }: { lang: Lang }) {
     } catch (e: any) { setErr(e.message); }
   }
 
-  const starters = ar ? ['موديل رجالي حتى 500 درهم', 'هدية لمراتي', 'موديل للصيف', 'شنو موديل اليوم؟', 'شحال التوصيل ووقتاش يوصل؟', 'بغيت تقسيمة 10 مل'] : lang === 'en' ? ['A men’s watch under 500 MAD', 'A gift for my wife', 'A summer perfume', 'What is today’s watch?', 'How much is delivery, and how long?', 'I want a 10 ml decant'] : ['Un modèle homme à moins de 500 MAD', 'Un cadeau pour ma femme', 'Un modèle pour l’été', 'Quel est le modèle du jour ?', 'Livraison : prix et délai ?', 'Je veux un décant 10 ml'];
+  const starters = ar ? ['ساعة رجالية حتى 500 درهم', 'هدية لمراتي', 'ساعة بالجلد', 'شنو ساعة اليوم؟', 'شحال التوصيل ووقتاش يوصل؟', 'واش نقدر نرجعها؟'] : lang === 'en' ? ['A men’s watch under 500 MAD', 'A gift for my wife', 'A watch with a leather strap', 'What is today’s watch?', 'How much is delivery, and how long?', 'Can I return it?'] : ['Une montre homme à moins de 500 MAD', 'Un cadeau pour ma femme', 'Une montre à bracelet cuir', 'Quelle est la montre du jour ?', 'Livraison : prix et délai ?', 'Puis-je la retourner ?'];
   const last = msgs[msgs.length - 1];
   return (
     <>
-      <button type="button" className="chat-fab" aria-label={ar ? 'مساعد ARZEN' : (lang === 'en' ? 'ARZEN assistant' : 'Assistant ARZEN')} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '×' : <><span className="fab-bottle" aria-hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><rect x="7" y="9" width="10" height="11" rx="2.5" /><path d="M10 9V6.5h4V9" /><path d="M9.5 4.5h5" /><path d="M10 14h4" /></svg><span className="tc-mist"><i /><i /><i /></span></span>{ar ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil')}</>}</button>
+      <button type="button" className="chat-fab" aria-label={ar ? 'المساعد' : (lang === 'en' ? 'Assistant' : 'Assistant')} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '×' : <><span className="fab-bottle" aria-hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square"><circle cx="12" cy="12" r="6.5" /><path d="M9.5 5.8 10 2.5h4l.5 3.3M9.5 18.2l.5 3.3h4l.5-3.3M12 8.6V12l2.2 1.4" /></svg></span>{ar ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil')}</>}</button>
       {open && (
         <section ref={box} className="chat-box" role="dialog" aria-label={ar ? 'مساعد المبيعات' : 'Assistant'} dir={ar ? 'rtl' : 'ltr'}>
-          <header><button type="button" className="chat-x" aria-label={ar ? 'إغلاق' : (lang === 'en' ? 'Close' : 'Fermer')} onClick={() => setOpen(false)}>×</button><b>ARZEN</b> <span className="muted">{ar ? 'مستشار الموديلات — يجيب من المتوفر فعليًا' : (lang === 'en' ? 'Advisor — answers from real stock' : 'Conseiller — répond selon le stock réel')}</span></header>
+          <header><button type="button" className="chat-x" aria-label={ar ? 'إغلاق' : (lang === 'en' ? 'Close' : 'Fermer')} onClick={() => setOpen(false)}>×</button><b>ARZEN WATCH</b> <span className="muted">{ar ? 'كيجاوب من المتوفر فالمتجر' : (lang === 'en' ? 'Advisor — answers from real stock' : 'Conseiller — répond selon le stock réel')}</span></header>
           <div className="chat-body" ref={body} aria-live="polite">
             {!msgs.length && (
               <div className="stack" style={{ gap: 6 }}>
-                <p className="muted">{ar ? 'مرحبا! قل لي لمن الموديل، الذوق والميزانية، ونقترح عليك من المتوفر. لا يتم أي شراء إلا بقرارك.' : (lang === 'en' ? 'Hello! Tell me who it is for, your tastes and your budget. Nothing is bought without your confirmation.' : 'Bonjour ! Dites-moi pour qui, vos goûts et votre budget. Aucun achat sans votre confirmation.')}</p>
+                <p className="muted">{ar ? 'مرحبا! قول ليا لمن الساعة، الستايل والميزانية، ونقترح عليك من المتوفر. ما كيتشرى والو بلا الموافقة ديالك.' : (lang === 'en' ? 'Hello! Tell me who it is for, the style and your budget. Nothing is bought without your confirmation.' : 'Bonjour ! Dites-moi pour qui, le style et votre budget. Aucun achat sans votre confirmation.')}</p>
                 <div className="chips">{starters.map((s) => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}</div>
               </div>
             )}
@@ -109,7 +109,7 @@ export function ShopChat({ lang }: { lang: Lang }) {
             {ho && (
               <div className="panel stack" style={{ gap: 6 }}>
                 {ho.sent ? <b>{ar ? `تم ✓ رقم الطلب ${ho.sent}. فريقنا غادي يتواصل معاك.` : (lang === 'en' ? `Sent ✓ (${ho.sent}). Our team will get back to you.` : `Envoyé ✓ (${ho.sent}). Notre équipe vous recontacte.`)}</b> : <>
-                  <span>{ar ? 'التواصل مع فريق ARZEN' : (lang === 'en' ? 'Talk to the ARZEN team' : "Parler à l'équipe ARZEN")}</span>
+                  <span>{ar ? 'التواصل مع الفريق' : (lang === 'en' ? 'Talk to the team' : "Parler à l'équipe")}</span>
                   <input className="input" inputMode="tel" dir="ltr" placeholder="06XXXXXXXX" value={ho.phone} onChange={(e) => setHo({ ...ho, phone: e.target.value })} />
                   <input className="input" placeholder={ar ? 'الاسم (اختياري)' : (lang === 'en' ? 'Name (optional)' : 'Nom (facultatif)')} value={ho.name} onChange={(e) => setHo({ ...ho, name: e.target.value })} />
                   <small className="muted">{ar ? 'نستعمل رقمك فقط للرد على طلبك.' : (lang === 'en' ? 'Your number is only used to reply to you.' : 'Votre numéro sert uniquement à vous répondre.')}</small>

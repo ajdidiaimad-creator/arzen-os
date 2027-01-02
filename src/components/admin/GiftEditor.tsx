@@ -14,7 +14,7 @@ import { LuxIcon } from './LuxIcons';
 import '@/app/gift-editor.css';
 
 const LOOKS: [GiftLook, string, string][] = [['ivory', 'عاجي', 'خلفية فاتحة بحال الموقع'], ['noir', 'أسود وذهبي', 'خلفية غامقة، كيبان القسم كثر']];
-const LINKS: Record<GiftLink, string> = { '/shop': 'المتجر (جميع المنتجات)', '/account': 'حساب الزبون', '/match': 'اختبار المنتج', '/gift': 'باحث الهدايا', '/brands': 'الدور', '/build': 'الباقات' };
+const LINKS: Record<GiftLink, string> = { '/shop': 'المتجر (جميع المنتجات)', '/account': 'حساب الزبون', '/gift': 'باحث الهدايا', '/brands': 'الماركات', '/build': 'الباقات' };
 const SHOW: Record<(typeof GIFT_SHOW)[number], string> = { card: 'بطاقة الأختام', points: 'النقاط', nth: 'خصم الطلب', referral: 'الإحالة' };
 const WORDS: Record<GiftTextKey, string> = { title: 'العنوان', accent: 'الكلمة الذهبية (من العنوان)', sub: 'السطر تحت العنوان', s1t: 'الخطوة 1', s1: 'شرح الخطوة 1', s2t: 'الخطوة 2', s3t: 'الخطوة 3', cta: 'الزر' };
 const LANGS: [Lang, string][] = [['fr', 'الفرنسية'], ['ar', 'العربية'], ['en', 'الإنجليزية']];

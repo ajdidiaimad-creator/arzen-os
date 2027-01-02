@@ -132,7 +132,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
             <section key={k} className="gi">
               <header className="gi-head">
                 <i className="gi-frame" />
-                <div><img src="/brand/arzen-wordmark-white.png" alt="" width={1200} height={212} /><span className="gi-sub">WATCH</span></div>
+                <div><img src="/brand/arzen-wordmark-white.png" alt="" width={1200} height={212} /></div>
                 <div><h1>فاتورة البيع بالجملة</h1><small>Facture de vente en gros</small></div>
               </header>
               <div className="gi-meta">
@@ -149,7 +149,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
                 </div>
               ))}
               {k === pages.length - 1 && <div className="gi-total"><div><span>عدد القطع · Articles</span><b dir="ltr">{pieces}</b></div><div className="gi-grand"><span>المجموع · TOTAL</span><b dir="ltr">{money(total)} MAD</b></div></div>}
-              <footer className="gi-foot"><b>شكرًا لثقتكم · منتجك… بصمتك</b><span dir="ltr">arzenparfums.com</span><span dir="ltr">{k + 1} / {pages.length}</span></footer>
+              <footer className="gi-foot"><b>شكرًا لثقتكم · وقتك، بستايلك</b><span dir="ltr">{location.host}</span><span dir="ltr">{k + 1} / {pages.length}</span></footer>
             </section>
           ))}
         </div>, document.body)}

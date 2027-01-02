@@ -684,7 +684,6 @@ function Receipt({ r }: { r: any }) {
     <article className="rcpt" aria-label="الفاتورة">
       <header className="rcpt-head">
         <img src="/brand/arzen-wordmark.png" alt="ARZEN" width={1200} height={212} />
-        <span className="rcpt-sub">WATCH</span>
         <span>{r.branch}</span>
         {r.branchAddress && <span className="rcpt-small">{r.branchAddress}</span>}
       </header>
@@ -720,8 +719,8 @@ function Receipt({ r }: { r: any }) {
       {r.referralCode && <div className="rcpt-code">كود الإحالة ديالك · Code parrainage <b dir="ltr">{r.referralCode}</b></div>}
       <footer className="rcpt-foot">
         <b>شكرًا لثقتكم</b>
-        <span>منتجك… بصمتك</span>
-        <span dir="ltr" className="rcpt-small">arzenparfums.com</span>
+        <span>وقتك، بستايلك</span>
+        <span dir="ltr" className="rcpt-small">{location.host}</span>
       </footer>
     </article>
   );

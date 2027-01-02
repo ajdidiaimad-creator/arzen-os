@@ -12,7 +12,7 @@ import { nowPrice } from '@/lib/price';
 import { TombolaPromise } from './Tombola';
 import type { TombolaOffer } from '@/lib/tombola';
 
-export function CartClient({ lang, initial, cities, webBranchId, stores, profile, freeOverMinor = null, decants = true, tombola = null }: { tombola?: { offer: TombolaOffer; firstOrder: boolean | null } | null; decants?: boolean; lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any; freeOverMinor?: number | null }) {
+export function CartClient({ lang, initial, cities, webBranchId, stores, profile, freeOverMinor = null, tombola = null }: { tombola?: { offer: TombolaOffer; firstOrder: boolean | null } | null; lang: Lang; initial: any; cities: string[]; webBranchId: number | null; stores: { id: number; name: string; city: string }[]; profile: any; freeOverMinor?: number | null }) {
   const d = t(lang);
   const router = useRouter();
   const [cart, setCart] = useState<any>(initial);
@@ -81,9 +81,9 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
       <h1>{d.cart}</h1><p className="muted">{d.emptyCart}</p><Link href="/shop" className="btn btn-gold">{d.continueShopping}</Link>
       {/* three clear next steps instead of an empty page */}
       <div className="cart-empty-ways">
-        <Link href="/shop?sort=best"><b>{lang === 'ar' ? 'الأكثر مبيعا' : (lang === 'en' ? 'Best sellers' : 'Meilleures ventes')}</b><span>{lang === 'ar' ? 'الموديلات اللي كيختارو الزبناء' : (lang === 'en' ? 'What customers pick most' : 'Les préférés de nos clients')}</span></Link>
-        {decants && <Link href="/discovery"><b>{lang === 'ar' ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</b><span>{lang === 'ar' ? 'جرب الموديل بحجم صغير' : (lang === 'en' ? 'Try a watch in a small size' : 'Essayez en petit format')}</span></Link>}
-        <Link href="/match"><b>{lang === 'ar' ? 'اكتشف ذوقك' : (lang === 'en' ? 'Find your scent' : 'Trouvez votre parfum')}</b><span>{lang === 'ar' ? 'جاوب على أسئلة قصيرة' : (lang === 'en' ? 'Answer a few short questions' : 'Quelques questions rapides')}</span></Link>
+        <Link href="/shop?sort=best"><b>{lang === 'ar' ? 'الأكثر مبيعا' : (lang === 'en' ? 'Best sellers' : 'Meilleures ventes')}</b><span>{lang === 'ar' ? 'الساعات اللي كيختارو الزبناء' : (lang === 'en' ? 'What customers pick most' : 'Les préférés de nos clients')}</span></Link>
+        <Link href="/flash"><b>{lang === 'ar' ? 'ساعة اليوم' : (lang === 'en' ? 'Watch of the day' : 'La montre du jour')}</b><span>{lang === 'ar' ? 'اختيار جديد كل نهار' : (lang === 'en' ? 'A new pick every day' : 'Un nouveau choix chaque jour')}</span></Link>
+        <Link href="/gift"><b>{lang === 'ar' ? 'هدية' : (lang === 'en' ? 'A gift' : 'Un cadeau')}</b><span>{lang === 'ar' ? 'قول لينا لمن والميزانية' : (lang === 'en' ? 'Tell us who and how much' : 'Dites-nous pour qui et le budget')}</span></Link>
       </div>
     </div>
   );
@@ -112,7 +112,6 @@ export function CartClient({ lang, initial, cities, webBranchId, stores, profile
               </div>
             );
           })}
-          {cart.discovery && <div className="alert">{lang === 'ar' ? `صندوق الاكتشاف: ${cart.discovery.componentSkuIds.length} عينات محجوزة لك` : (lang === 'en' ? `Discovery box: ${cart.discovery.componentSkuIds.length} samples reserved` : `Coffret découverte : ${cart.discovery.componentSkuIds.length} échantillons réservés`)} · <Link href="/discovery">{lang === 'ar' ? 'تعديل' : (lang === 'en' ? 'Edit' : 'Modifier')}</Link></div>}
           {tombola && pr && (method === 'delivery' || tombola.offer.pickup) && <TombolaPromise lang={lang} offer={tombola.offer} firstOrder={tombola.firstOrder} netMinor={(pr.subtotalMinor ?? 0) - (pr.discountMinor ?? 0)} />}
           <SmartOffers lang={lang} pr={pr} freeOverMinor={freeOverMinor} sugg={sugg} onAdd={async (skuId: number) => { try { await api('POST', 'cart/line', { skuId, qty: 1 }); await refresh(); router.refresh(); } catch (e: any) { setErr(e.message); } }} />
           <GiftOptions lang={lang} gift={cart.gift} onChange={async (g) => { setErr(null); try { await api('POST', 'cart/gift', { gift: g }); await refresh(); } catch (e: any) { setErr(e.message); } }} />
@@ -200,7 +199,7 @@ function GiftOptions({ lang, gift, onChange }: { lang: Lang; gift: any; onChange
   );
 }
 
-/** Bundle tiers, free-delivery bar and "complete the set" suggestions — all from the pricing engine and declared notes. */
+/** Bundle tiers, free-delivery bar and "complete the set" suggestions — all from the pricing engine. */
 function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr: any; freeOverMinor: number | null; sugg: any[]; onAdd: (skuId: number) => void }) {
   const ar = lang === 'ar';
   const tiers = (pr?.progress ?? []).filter((p: any) => p.kind === 'tier');
@@ -215,7 +214,7 @@ function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr:
     <section className="smart" aria-label={ar ? 'العروض' : (lang === 'en' ? 'Offers' : 'Offres')}>
       {savings > 0 && <div className="smart-saved">{ar ? 'وفّرتي' : (lang === 'en' ? 'You save' : 'Vous économisez')} <b>{money(savings, lang)}</b></div>}
       {tiers.map((t: any) => <div key={t.promotionId} className="smart-row">
-        <div className="smart-txt"><b>{t.label}</b><span>{ar ? `زيد ${t.remainingQty === 1 ? 'موديل واحد' : `${t.remainingQty} موديلات`} وخذ ${t.bps / 100}% تخفيض${t.currentBps ? ` (دابا ${t.currentBps / 100}%)` : ''}` : (lang === 'en' ? `Add ${t.remainingQty} watch(s): -${t.bps / 100}%${t.currentBps ? ` (currently -${t.currentBps / 100}%)` : ''}` : `Ajoutez ${t.remainingQty} modèle(s) : -${t.bps / 100}%${t.currentBps ? ` (actuellement -${t.currentBps / 100}%)` : ''}`)}</span></div>
+        <div className="smart-txt"><b>{t.label}</b><span>{ar ? `زيد ${t.remainingQty === 1 ? 'ساعة وحدة' : `${t.remainingQty} ساعات`} وخذ ${t.bps / 100}% تخفيض${t.currentBps ? ` (دابا ${t.currentBps / 100}%)` : ''}` : (lang === 'en' ? `Add ${t.remainingQty} ${t.remainingQty === 1 ? 'watch' : 'watches'}: -${t.bps / 100}%${t.currentBps ? ` (currently -${t.currentBps / 100}%)` : ''}` : `Ajoutez ${t.remainingQty} ${t.remainingQty === 1 ? 'montre' : 'montres'} : -${t.bps / 100}%${t.currentBps ? ` (actuellement -${t.currentBps / 100}%)` : ''}`)}</span></div>
       </div>)}
       {remaining > 0 && threshold ? <div className="smart-row">
         <div className="smart-txt"><b>{ar ? 'التوصيل المجاني' : (lang === 'en' ? 'Free delivery' : 'Livraison offerte')}</b><span>{ar ? `باقي ${money(remaining, lang)} والتوصيل عليك فابور` : (lang === 'en' ? `${money(remaining, lang)} to go` : `Plus que ${money(remaining, lang)}`)}</span></div>
@@ -223,11 +222,11 @@ function SmartOffers({ lang, pr, freeOverMinor, sugg, onAdd }: { lang: Lang; pr:
       </div> : (freeOverMinor != null && net >= freeOverMinor ? <div className="smart-row smart-ok"><b>{ar ? 'التوصيل مجاني على هاد الطلب' : (lang === 'en' ? 'Free delivery on this order' : 'Livraison offerte sur cette commande')}</b></div> : null)}
       {gifts.map((g: any) => <div key={g.promotionId} className="smart-row"><div className="smart-txt"><b>{ar ? 'هدية' : (lang === 'en' ? 'Gift' : 'Cadeau')}</b><span>{ar ? `باقي ${money(g.remainingMinor, lang)} وتاخد الهدية` : (lang === 'en' ? `${money(g.remainingMinor, lang)} to go` : `Plus que ${money(g.remainingMinor, lang)}`)}</span></div></div>)}
       {sugg.length > 0 && <div className="smart-sugg">
-        <b>{ar ? 'كمّل الباقة بموديل قريب من ذوقك' : (lang === 'en' ? 'Complete with a similar perfume' : 'Complétez avec un modèle proche')}</b>
+        <b>{ar ? 'كمّل الطلب بساعة أخرى' : (lang === 'en' ? 'Complete your order' : 'Complétez votre commande')}</b>
         <div className="smart-sugg-row">{sugg.map((p: any) => <div key={p.id} className="smart-item">
           <Link href={`/p/${p.slug}`}>{p.media?.[0]?.key && !String(p.media[0].key).startsWith('public/test/') ? <img {...imgSet('/media/' + String(p.media[0].key).replace(/^public\//, ''), '180px', 640)} alt="" loading="lazy" /> : <span className="bottle-ph"><WatchArt label={p.nameLatin} /></span>}</Link>
           <div><Link href={`/p/${p.slug}`} className="latin">{String(p.nameLatin).replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '')}</Link>
-            <small>{p.match}% {ar ? 'تشابه فالنوتات' : (lang === 'en' ? 'similar notes' : 'notes proches')} · {money(p.primary && nowPrice(p.primary), lang)}</small></div>
+            <small>{money(p.primary && nowPrice(p.primary), lang)}</small></div>
           <button type="button" className="btn btn-sm smart-add" onClick={() => onAdd(p.primary.id)} aria-label={(ar ? 'زيد ' : (lang === 'en' ? 'Add ' : 'Ajouter ')) + p.nameLatin}>+</button>
         </div>)}</div>
       </div>}

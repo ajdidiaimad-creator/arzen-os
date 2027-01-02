@@ -1,20 +1,15 @@
 'use client';
-/** «صمّم مجموعتك» (R03.04, R08.05): format + occasion → in-stock choices → 2–4 picks → live server price → add all to cart. */
+/** «صمّم مجموعتك» (R03.04, R08.05): occasion → in-stock choices → 2–4 picks → live server price → add all to cart. */
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from '@/components/LLink';
 import { api } from './api';
 import { money, type Lang } from '@/lib/i18n';
 import { ProductImage } from './ProductImage';
-import { tr } from '@/lib/en';
 
-const FORMATS = { decant: ['تقسيمة', 'Décant'], mini: ['ميني', 'Mini'], official_sample: ['عينة رسمية', 'Échantillon'], full: ['قارورة كاملة', 'Flacon'] } as const;
-type Format = keyof typeof FORMATS;
-
-export function BuilderClient({ lang, occasions, formats }: { lang: Lang; occasions: string[]; /** formats with something in stock */ formats: string[] }) {
+export function BuilderClient({ lang, occasions }: { lang: Lang; occasions: string[] }) {
   const ar = lang === 'ar';
   const router = useRouter();
-  const [format, setFormat] = useState<Format>('full');
   const [occasion, setOccasion] = useState<string | null>(null);
   const [items, setItems] = useState<any[] | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
@@ -26,8 +21,8 @@ export function BuilderClient({ lang, occasions, formats }: { lang: Lang; occasi
 
   useEffect(() => {
     setItems(null); setBrand(null); setPicked([]); setQuote(null); setDone(false);
-    api('GET', 'builder/options', { format, occasion }).then(setItems).catch((e) => { setErr(e.message); setItems([]); });
-  }, [format, occasion]);
+    api('GET', 'builder/options', { format: 'full', occasion }).then(setItems).catch((e) => { setErr(e.message); setItems([]); });
+  }, [occasion]);
   useEffect(() => {
     if (picked.length < 2) { setQuote(null); return; }
     api('POST', 'builder/quote', { skuIds: picked }).then((q) => { setQuote(q); setErr(null); }).catch((e) => setErr(e.message));
@@ -43,21 +38,18 @@ export function BuilderClient({ lang, occasions, formats }: { lang: Lang; occasi
   return (
     <div className="stack">
       <div className="panel stack">
-        {formats.length > 1 && <div className="field">{ar ? 'الحجم' : 'Format'}
-          <div className="chips">{(Object.keys(FORMATS) as Format[]).filter((k) => formats.includes(k)).map((k) => <button key={k} type="button" className="chip" aria-pressed={format === k} onClick={() => setFormat(k)}>{tr(lang, FORMATS[k][ar ? 0 : 1])}</button>)}</div>
-        </div>}
         {occasions.length > 0 && <div className="field">{ar ? 'المناسبة' : 'Occasion'}
           <div className="chips"><button type="button" className="chip" aria-pressed={!occasion} onClick={() => setOccasion(null)}>{ar ? 'الكل' : (lang === 'en' ? 'All' : 'Toutes')}</button>
             {occasions.map((o) => <button key={o} type="button" className="chip" aria-pressed={occasion === o} onClick={() => setOccasion(o)}>{o}</button>)}</div>
         </div>}
-        {/* one house at a time: the full list was ~180 bottles long on a phone */}
-        {items && new Set(items.map((x) => x.brandLatin)).size > 1 && <div className="field">{ar ? 'الدار' : (lang === 'en' ? 'House' : 'Maison')}
+        {/* one brand at a time keeps the list short on a phone */}
+        {items && new Set(items.map((x) => x.brandLatin)).size > 1 && <div className="field">{ar ? 'الماركة' : (lang === 'en' ? 'Brand' : 'Marque')}
           <div className="chips"><button type="button" className="chip" aria-pressed={!brand} onClick={() => setBrand(null)}>{ar ? 'الكل' : (lang === 'en' ? 'All' : 'Toutes')}</button>
             {[...new Set(items.map((x) => x.brandLatin as string))].filter(Boolean).map((b) => <button key={b} type="button" className="chip" aria-pressed={brand === b} onClick={() => setBrand(brand === b ? null : b)}>{b}</button>)}</div>
         </div>}
       </div>
       {items === null ? <p className="muted">…</p> : !items.length ? (
-        <div className="panel soft" style={{ textAlign: 'center' }}><p>{ar ? 'لا توجد موديلات متوفرة بهذا الحجم الآن.' : (lang === 'en' ? 'No watch available in this size.' : 'Aucun modèle disponible dans ce format.')}</p></div>
+        <div className="panel soft" style={{ textAlign: 'center' }}><p>{ar ? 'ما كاينة حتى ساعة متوفرة دابا.' : (lang === 'en' ? 'No watch available right now.' : 'Aucune montre disponible pour le moment.')}</p></div>
       ) : (
         <div className="grid builder-grid">
           {items.filter((it) => !brand || it.brandLatin === brand || picked.includes(it.skuId)).map((it, i) => {
@@ -66,7 +58,7 @@ export function BuilderClient({ lang, occasions, formats }: { lang: Lang; occasi
               <button key={it.skuId} type="button" className={`card vertical builder-pick${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(it.skuId)} disabled={!on && picked.length >= 4}>
                 <ProductImage media={it.media} name={it.nameLatin} i={i} lang={lang} />
                 <div><div className="name latin">{String(it.nameLatin).replace(new RegExp('^' + (it.brandLatin ?? '') + '\\s+', 'i'), '')}</div>{it.brandLatin && <div className="muted" style={{ fontSize: 12 }}>{it.brandLatin}</div>}
-                  <div className="size">{it.sizeMl ? `${it.sizeMl}ml` : ''}</div><div className="price">{money(it.priceMinor, lang)}</div></div>
+                  <div className="price">{money(it.priceMinor, lang)}</div></div>
                 <span className="builder-check" aria-hidden>{on ? '✓' : '+'}</span>
               </button>
             );
@@ -77,7 +69,7 @@ export function BuilderClient({ lang, occasions, formats }: { lang: Lang; occasi
         <div className="row between" style={{ flexWrap: 'wrap', gap: 10 }}>
           <div>
             <b>{ar ? `اخترت ${picked.length} من 4` : (lang === 'en' ? `${picked.length} / 4 chosen` : `${picked.length} / 4 choisis`)}</b>
-            {picked.length < 2 && <div className="muted" style={{ fontSize: 13 }}>{ar ? 'اختر موديلين على الأقل' : (lang === 'en' ? 'Choose at least two perfumes' : 'Choisissez au moins deux parfums')}</div>}
+            {picked.length < 2 && <div className="muted" style={{ fontSize: 13 }}>{ar ? 'ختار جوج ساعات على الأقل' : (lang === 'en' ? 'Choose at least two watches' : 'Choisissez au moins deux montres')}</div>}
             {quote && <div className="stack" style={{ gap: 2, marginTop: 4 }}>
               {quote.discountMinor > 0 && <span className="muted"><s>{money(quote.subtotalMinor, lang)}</s> · {quote.applied.map((a: any) => a.name).join(' · ')}</span>}
               <span style={{ fontSize: 20, fontWeight: 800 }}>{money(quote.totalBeforeShippingMinor, lang)}</span>

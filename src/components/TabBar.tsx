@@ -14,9 +14,7 @@ export function TabBar({ labels }: { labels: { home: string; shop: string; flash
       {items.slice(0, 2).map(link)}
       <button type="button" className="tab-chat" aria-label={labels.chat} onClick={() => window.dispatchEvent(new Event('arzen:chat'))}>
         <span className="tab-chat-orb" aria-hidden>
-          {/* a small watch bottle that sprays gold drops: the shop's advisor */}
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><rect x="7" y="9" width="10" height="11" rx="2.5" /><path d="M10 9V6.5h4V9" /><path d="M9.5 4.5h5" /><path d="M10 14h4" /></svg>
-          <span className="tc-mist"><i /><i /><i /></span>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square"><circle cx="12" cy="12" r="6.5" /><path d="M9.5 5.8 10 2.5h4l.5 3.3M9.5 18.2l.5 3.3h4l.5-3.3M12 8.6V12l2.2 1.4" /></svg>
         </span>
         <span>{labels.chat}</span>
       </button>

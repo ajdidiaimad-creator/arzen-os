@@ -11,9 +11,9 @@ export default async function GiftPage() {
   const o = await quizOptions(getSql());
   return (
     <div className="container page stack">
-      <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'هدايا ARZEN' : (lang === 'en' ? 'ARZEN gifts' : 'Cadeaux ARZEN')}</span><h1>{lang === 'ar' ? 'اختر هدية' : (lang === 'en' ? 'Find a gift' : 'Trouver un cadeau')}</h1><p>{lang === 'ar' ? 'قول لينا الميزانية ولمن الهدية، ونقترحو عليك موديلات متوفرة دابا. التغليف ورسالة الإهداء كتختارهم فالسلة.' : (lang === 'en' ? 'Tell us the budget and who it is for: we suggest watches in stock. Gift wrap and message are chosen in the cart.' : 'Indiquez le budget et le destinataire : nous proposons des modèles disponibles. Emballage et message se choisissent au panier.')}</p></header>
+      <header className="pg-head"><span className="pg-kicker">{lang === 'ar' ? 'هدايا' : (lang === 'en' ? 'Gifts' : 'Cadeaux')}</span><h1>{lang === 'ar' ? 'ختار هدية' : (lang === 'en' ? 'Find a gift' : 'Trouver un cadeau')}</h1><p>{lang === 'ar' ? 'قول لينا الميزانية ولمن الهدية، ونقترحو عليك ساعات متوفرة دابا. التغليف ورسالة الإهداء كتختارهم فالسلة.' : (lang === 'en' ? 'Tell us the budget and who it is for: we suggest watches in stock. Gift wrap and message are chosen in the cart.' : 'Indiquez le budget et le destinataire : nous proposons des montres disponibles. Emballage et message se choisissent au panier.')}</p></header>
       <GiftClient lang={lang} occasions={o.occasions} />
-      <Link className="panel soft row between" href="/build" style={{ textDecoration: 'none' }}><b>{lang === 'ar' ? 'أو صمّم مجموعة هدية من 2 إلى 4 موديلات' : (lang === 'en' ? 'Or build a gift set of 2 to 4 watches' : 'Ou composez un coffret cadeau de 2 à 4 modèles')}</b><span className="btn btn-outline btn-sm">{lang === 'ar' ? 'صمّم مجموعتك' : (lang === 'en' ? 'Build' : 'Composer')}</span></Link>
+      <Link className="panel soft row between" href="/build" style={{ textDecoration: 'none' }}><b>{lang === 'ar' ? 'ولا صاوب كوفري هدية من 2 حتى 4 ساعات' : (lang === 'en' ? 'Or build a gift set of 2 to 4 watches' : 'Ou composez un coffret cadeau de 2 à 4 montres')}</b><span className="btn btn-outline btn-sm">{lang === 'ar' ? 'صاوب الكوفري' : (lang === 'en' ? 'Build' : 'Composer')}</span></Link>
     </div>
   );
 }

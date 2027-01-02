@@ -8,7 +8,7 @@ import { clock } from '../core/clock';
 import * as catalog from '../catalog/service';
 import { publicDeliveryInfo } from '../shipping/service';
 import { nowPrice, wasPrice } from '../../lib/price';
-import { catalogueText, fullName, kindLabel, ownDescription, sizeMl } from '../../lib/product-text';
+import { catalogueText, fullName, kindLabel, ownDescription } from '../../lib/product-text';
 import { withLang, type SeoLang } from '../../lib/seo';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -28,26 +28,26 @@ export async function merchantFeed(sql: Sql, lang: SeoLang, base: string): Promi
   const now = clock.now(), mad = (m: number) => `${(m / 100).toFixed(2)} MAD`;
   const items: string[] = [];
   for (const c of cards as any[]) {
-    const r = more.get(Number(c.id))!, p = { ...c, descriptionAr: r.description_ar, descriptionFr: r.description_fr, notes: r.notes };
+    const r = more.get(Number(c.id))!, p = { ...c, descriptionAr: r.description_ar, descriptionFr: r.description_fr, specs: r.specs };
     const photos = (c.media ?? []).filter((m: any) => m.key && !/^(private|public\/test)\//.test(m.key) && !String(m.mime ?? '').startsWith('video/')).map((m: any) => `${base}/media/${String(m.key).replace(/^public\//, '')}`);
     if (!photos.length) continue; // Google refuses an item without a photo
     for (const s of c.skus as any[]) {
       if (s.kind === 'decant' || s.kind === 'official_sample') continue;
-      const ml = s.sizeMl ?? sizeMl(c), name = fullName(c), was = wasPrice(s), price = nowPrice(s), gtin = codes.get(Number(s.id));
+      const label = (c.skus.length > 1 && (lang === 'ar' ? s.nameAr : s.nameFr)) || null, name = fullName(c), was = wasPrice(s), price = nowPrice(s), gtin = codes.get(Number(s.id));
       const f: [string, unknown][] = [
-        ['g:id', s.code], ['title', `${name}${ml && !name.includes(String(ml)) ? ` ${ml}ml` : ''} – ${kindLabel(c, lang)}`], ['description', ownDescription(p, lang) ?? catalogueText(p, lang)],
+        ['g:id', s.code], ['title', `${name}${label ? ` ${label}` : ''} – ${kindLabel(c, lang)}`], ['description', ownDescription(p, lang) ?? catalogueText(p, lang)],
         ['link', base + withLang(`/p/${c.slug}`, lang)], ['g:image_link', photos[0]], ...photos.slice(1, 6).map((x: string) => ['g:additional_image_link', x] as [string, unknown]),
         ['g:availability', s.available > 0 ? 'in_stock' : 'out_of_stock'], ['g:price', mad(was ?? price)],
         ...(was ? [['g:sale_price', mad(price)] as [string, unknown]] : []),
         ...(was && s.dayPriceMinor != null ? [['g:sale_price_effective_date', `${now.toISOString().slice(0, 16)}Z/${catalog.nextMoroccoMidnight(now).toISOString().slice(0, 16)}Z`] as [string, unknown]] : []),
-        ['g:brand', c.brandLatin], ['g:condition', 'new'], ['g:google_product_category', 479], ['g:product_type', kindLabel(c, lang)],
+        ['g:brand', c.brandLatin], ['g:condition', 'new'], ['g:google_product_category', 201], ['g:product_type', kindLabel(c, lang)],
         ...(validGtin(gtin) ? [['g:gtin', gtin] as [string, unknown]] : [['g:identifier_exists', 'no'] as [string, unknown]]),
         ...(c.gender ? [['g:gender', { men: 'male', women: 'female', unisex: 'unisex' }[c.gender as string]] as [string, unknown]] : []),
-        ...(c.skus.length > 1 ? [['g:item_group_id', c.slug] as [string, unknown]] : []), ...(ml ? [['g:size', `${ml} ml`] as [string, unknown]] : []),
+        ...(c.skus.length > 1 ? [['g:item_group_id', c.slug] as [string, unknown]] : []),
       ];
       const ship = delivery?.flatMinor != null ? `<g:shipping><g:country>MA</g:country><g:price>${mad(delivery.freeOverMinor != null && price >= delivery.freeOverMinor ? 0 : delivery.flatMinor)}</g:price></g:shipping>` : '';
       items.push(`<item>${f.filter(([, v]) => v != null && v !== '').map(([k, v]) => `<${k}>${esc(v)}</${k}>`).join('')}${ship}</item>`);
     }
   }
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>ARZEN WATCH</title><link>${esc(base + withLang('/', lang))}</link><description>${lang === 'ar' ? 'منتجات خليجية أصلية بالمغرب' : 'Parfums du Golfe originaux au Maroc'}</description>\n${items.join('\n')}\n</channel></rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>ARZEN WATCH</title><link>${esc(base + withLang('/', lang))}</link><description>${lang === 'ar' ? 'ساعات بالمغرب' : 'Montres au Maroc'}</description>\n${items.join('\n')}\n</channel></rss>\n`;
 }

@@ -381,7 +381,7 @@ export function receiptText(r: Awaited<ReturnType<typeof receipt>>): string {
   for (const l of r.lines) { out.push(`${l.name}${l.size_ml ? ' ' + Number(l.size_ml) + 'ml' : ''}`.slice(0, W)); out.push(pad(`  ${l.qty} x ${mad(l.unit_price_minor)}`, mad(l.line_total_minor))); if (l.discount_minor) out.push(pad('  Remise', '-' + mad(l.discount_minor))); }
   out.push('-'.repeat(W), pad('TOTAL MAD', mad(r.totalMinor)));
   for (const p of r.payments) { out.push(pad(p.method, mad(p.amount_minor))); if (p.change_minor) out.push(pad('Rendu', mad(n(p.change_minor)))); }
-  out.push('-'.repeat(W), 'شكرًا لثقتكم — منتجك… بصمتك', 'arzenparfums.com');
+  out.push('-'.repeat(W), 'شكرًا لثقتكم — وقتك، بستايلك', ...(process.env.APP_URL ? [new URL(process.env.APP_URL).host] : []));
   return out.join('\n');
 }
 void emit;

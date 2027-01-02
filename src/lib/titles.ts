@@ -5,41 +5,35 @@ import type { Tri } from './home-sections';
 
 /** One title per page in the visitor's language (the layout adds « | ARZEN »). */
 const T = {
-  shop: ['شراء موديلات أصلية أونلاين بالمغرب', 'Acheter un modèle en ligne au Maroc', 'Buy watch online in Morocco'],
-  brands: ['ماركات الموديلات الخليجية بالمغرب', 'Marques de modèle du Golfe au Maroc', 'Gulf watch brands in Morocco'],
-  gift: ['هدية موديل: باحث الهدايا', 'Offrir un modèle : trouver un cadeau', 'Watch gift finder'],
-  twin: ['التوأم الموديلي: موديلات بنوتات قريبة', 'Jumeau olfactif : modèles aux notes proches', 'Scent twin: watches with similar notes'],
-  blog: ['مجلة ARZEN: نصائح الموديلات', 'Le journal ARZEN : conseils modèle', 'ARZEN journal: watch advice'],
-  match: ['اختبار الموديلات: لقا الموديل ديالك', 'Quiz modèle : trouvez votre modèle', 'Watch quiz: find your scent'],
-  discovery: ['تقسيمات الموديلات بالمغرب', 'Décants de modèle au Maroc', 'Watch decants in Morocco'],
-  build: ['صاوب كوفري موديلات ديالك', 'Composez votre coffret de modèles', 'Build your watch set'],
+  shop: ['شري ساعتك أونلاين بالمغرب', 'Acheter une montre en ligne au Maroc', 'Buy a watch online in Morocco'],
+  brands: ['ماركات الساعات بالمغرب', 'Marques de montres au Maroc', 'Watch brands in Morocco'],
+  gift: ['ساعة هدية: لقا الهدية المناسبة', 'Offrir une montre : trouver un cadeau', 'Watch gift finder'],
+  blog: ['المجلة: نصائح على الساعات', 'Le journal : conseils montres', 'Journal: watch advice'],
+  build: ['صاوب كوفري ساعات ديالك', 'Composez votre coffret de montres', 'Build your watch set'],
   track: ['تتبع الطلب', 'Suivi de commande', 'Track your order'],
   account: ['حسابي', 'Mon compte', 'My account'],
-  flash: ['موديل اليوم', 'Le modèle du jour', 'Watch of the day'],
+  flash: ['ساعة اليوم', 'La montre du jour', 'Watch of the day'],
   cart: ['السلة', 'Panier', 'Cart'],
-  partners: ['كن شريكًا مع ARZEN', 'Devenir partenaire ARZEN', 'Become an ARZEN partner'],
-  wholesale: ['بيع الموديلات بالجملة بالمغرب', 'Modèle en gros au Maroc', 'Wholesale watch in Morocco'],
+  partners: ['كن شريكًا معنا', 'Devenir partenaire', 'Become a partner'],
+  wholesale: ['بيع الساعات بالجملة بالمغرب', 'Montres en gros au Maroc', 'Wholesale watches in Morocco'],
   order: ['الطلب ديالك', 'Votre commande', 'Your order'],
   unsubscribe: ['إلغاء الاشتراك', 'Désinscription', 'Unsubscribe'],
 } as const satisfies Record<string, Tri>;
 
-const PATH: Record<keyof typeof T, string> = { shop: '/shop', brands: '/brands', gift: '/gift', twin: '/twin', blog: '/blog', match: '/match', discovery: '/discovery', build: '/build', track: '/track', account: '/account', flash: '/flash', cart: '/cart', partners: '/partners/apply', wholesale: '/wholesale', order: '/order', unsubscribe: '/unsubscribe' };
+const PATH: Record<keyof typeof T, string> = { shop: '/shop', brands: '/brands', gift: '/gift', blog: '/blog', build: '/build', track: '/track', account: '/account', flash: '/flash', cart: '/cart', partners: '/partners/apply', wholesale: '/wholesale', order: '/order', unsubscribe: '/unsubscribe' };
 /** Personal pages: never in search results. */
 const PRIVATE = new Set<keyof typeof T>(['cart', 'account', 'track', 'order', 'unsubscribe']);
 
 /** Per-language description for search results, written from what each page really offers. */
 const D: Partial<Record<keyof typeof T, Tri>> = {
-  shop: ['شري موديلك أونلاين: موديلات خليجية أصلية رجالية ونسائية وللجنسين من إبراق، عساف، لافيرن، ريف، قصة ودخون. الأثمنة بالدرهم، توصيل لكل مدن المغرب.', 'Achetez votre modèle en ligne : modèles du Golfe originaux, homme, femme et mixtes, de Ibraq, Assaf, Laverne, Reef, Qissa et Dkhoon. Prix en MAD, livraison partout.', 'Buy original Gulf watches online: men’s, women’s and unisex, from Ibraq, Assaf, Laverne, Reef, Qissa and Dkhoon. Prices in MAD, delivery across Morocco.'],
-  brands: ['دور الموديلات الخليجية اللي كتلقاها فـ ARZEN بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون وغيرهم. شوف الموديلات والأثمنة ديال كل دار.', 'Les maisons de modèle du Golfe disponibles au Maroc chez ARZEN : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon… Parcourez les modèles et les prix de chaque maison.', 'The Gulf watch houses available in Morocco at ARZEN: Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon… Browse each house’s watches and prices.'],
-  discovery: ['تقسيمات الموديلات الخليجية: جرب الموديل بحجم صغير مقسّم من القنينة الأصلية قبل ما تشري القنينة الكاملة.', 'Décants de modèles du Golfe : essayez en petit format, décanté du flacon d’origine, avant le flacon entier.', 'Gulf watch decants: try a small size decanted from the original bottle before buying the full one.'],
-  build: ['صاوب باقة من 2 حتى 4 موديلات خليجية بخصم أوتوماتيكي، هدية ولا ليك، مع التوصيل فالمغرب والدفع عند الاستلام.', 'Composez un coffret de 2 à 4 modèles du Golfe avec remise automatique, à offrir ou pour vous. Livraison au Maroc et paiement à la livraison.', 'Build a set of 2 to 4 Gulf watches with an automatic discount, as a gift or for yourself. Delivery in Morocco, cash on delivery.'],
-  gift: ['لقا هدية موديل مناسبة: جاوب على المناسبة، لمن والميزانية، ونقترحو عليك موديلات وكوفريهات متوفرة بالمغرب.', 'Trouvez un modèle à offrir selon l’occasion, la personne et le budget : modèles et coffrets en stock, livrés partout au Maroc.', 'Find a watch gift by occasion, person and budget: watches and sets in stock, delivered across Morocco.'],
-  match: ['جاوب على أسئلة قصيرة على ذوقك ولقا الموديلات الخليجية اللي كتناسبك، حسب النوتات المعلنة والميزانية ديالك.', 'Répondez à quelques questions et trouvez les modèles du Golfe qui vous ressemblent, selon leurs notes déclarées et votre budget.', 'Answer a few questions and find the Gulf watches that suit you, from their declared notes and your budget.'],
-  twin: ['كتب اسم موديل عالمي كيعجبك ولقا الموديلات الخليجية اللي نوتاتها قريبة منو. مقارنة بالنوتات المعلنة فقط.', 'Écrivez un modèle que vous aimez et trouvez les modèles du Golfe aux notes proches. Comparaison fondée sur les notes déclarées.', 'Type a watch you love and find Gulf watches with similar notes. The comparison uses declared notes only.'],
-  flash: ['كل نهار موديل خليجي واحد مختار، بالنوتات والثمن ديالو، كيتبدل مع نص الليل.', 'Chaque jour, un modèle du Golfe choisi par ARZEN, avec ses notes et son prix, jusqu’à minuit.', 'Every day, one Gulf watch chosen by ARZEN, with its notes and price, until midnight.'],
-  blog: ['نصائح باش تختار موديلك، تفهم النوتات والتركيزات، وتخلي الريحة تدوم.', 'Conseils pour choisir son modèle, comprendre les notes et les concentrations, et le faire durer.', 'Advice on choosing a watch, understanding notes and concentrations, and making it last.'],
-  partners: ['عندك حساب، محل ولا مجموعة زبناء؟ قدم طلب باش تكون شريك مع ARZEN WATCH بالمغرب.', 'Créateur, boutique ou communauté : déposez votre demande pour devenir partenaire d’ARZEN WATCH au Maroc.', 'Creator, shop or community: apply to become an ARZEN WATCH partner in Morocco.'],
-  wholesale: ['شري الموديلات الخليجية الأصلية بالجملة للمحل ديالك بالمغرب: قدم طلب حساب مهني عند ARZEN WATCH.', 'Achetez des modèles du Golfe originaux en gros pour votre boutique au Maroc : demandez un compte professionnel ARZEN WATCH.', 'Buy original Gulf watches wholesale for your shop in Morocco: request an ARZEN WATCH trade account.'],
+  shop: ['ساعات رجالية ونسائية وللجنسين، بالأثمنة بالدرهم والتفاصيل ديال كل ساعة. توصيل لكل مدن المغرب.', 'Montres homme, femme et mixtes, avec les prix en MAD et les détails de chaque modèle. Livraison partout au Maroc.', 'Men’s, women’s and unisex watches, with prices in MAD and each model’s details. Delivery across Morocco.'],
+  brands: ['ماركات الساعات اللي كاينة عندنا بالمغرب: شوف الموديلات والأثمنة ديال كل ماركة.', 'Les marques de montres disponibles chez nous au Maroc : parcourez les modèles et les prix de chacune.', 'The watch brands we carry in Morocco: browse the models and prices of each one.'],
+  build: ['ختار من 2 حتى 4 ساعات، هدية ولا ليك، مع التوصيل فالمغرب. العروض اللي خدامة كتتحسب فالثمن.', 'Choisissez 2 à 4 montres, à offrir ou pour vous, livrées au Maroc. Les offres en cours sont comptées dans le prix.', 'Choose 2 to 4 watches, as a gift or for yourself, delivered in Morocco. Current offers are counted in the price.'],
+  gift: ['لقا ساعة للهدية: جاوب على المناسبة، لمن والميزانية، ونقترحو عليك ساعات متوفرة بالمغرب.', 'Trouvez une montre à offrir selon l’occasion, la personne et le budget, parmi les modèles en stock au Maroc.', 'Find a watch to give by occasion, person and budget, from the models in stock in Morocco.'],
+  flash: ['كل نهار ساعة وحدة مختارة، بالتفاصيل والثمن ديالها، كتبدل مع نص الليل.', 'Chaque jour, une montre choisie, avec ses détails et son prix, jusqu’à minuit.', 'Every day, one chosen watch, with its details and price, until midnight.'],
+  blog: ['نصائح باش تختار ساعتك، تعرف القياس اللي كيجيك وتحافظ عليها.', 'Conseils pour choisir sa montre, trouver la bonne taille et en prendre soin.', 'Advice on choosing a watch, finding the right size and looking after it.'],
+  partners: ['عندك حساب، محل ولا مجموعة زبناء؟ قدم طلب باش تكون شريك معنا بالمغرب.', 'Créateur, boutique ou communauté : déposez votre demande pour devenir partenaire au Maroc.', 'Creator, shop or community: apply to become a partner in Morocco.'],
+  wholesale: ['شري الساعات بالجملة للمحل ديالك بالمغرب: قدم طلب حساب مهني.', 'Achetez des montres en gros pour votre boutique au Maroc : demandez un compte professionnel.', 'Buy watches wholesale for your shop in Morocco: request a trade account.'],
 };
 
 export async function metaFor(key: keyof typeof T, o: { path?: string; page?: number; index?: boolean } = {}): Promise<Metadata> {
