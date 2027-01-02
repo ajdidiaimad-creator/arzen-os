@@ -21,7 +21,7 @@ export type GiftSection = { look: GiftLook; link: GiftLink; show: GiftShow; text
 
 export const GIFT_WORDS: Record<Lang, GiftWords> = {
   fr: { title: 'Comment gagner votre cadeau', accent: 'cadeau', sub: 'Chaque commande vous en rapproche.', s1t: 'Commandez', s1: 'Votre numéro de téléphone suffit.', s2t: 'Cumulez', s3t: 'Recevez votre cadeau', cta: 'Commencer' },
-  ar: { title: 'كيفاش تربح هديتك', accent: 'هديتك', sub: 'كل طلب كيقربك ليها.', s1t: 'طلب عطرك', s1: 'رقم التيليفون كافي.', s2t: 'جمّع', s3t: 'خوذ هديتك', cta: 'بدا دابا' },
+  ar: { title: 'كيفاش تربح هديتك', accent: 'هديتك', sub: 'كل طلب كيقربك ليها.', s1t: 'طلب موديلك', s1: 'رقم التيليفون كافي.', s2t: 'جمّع', s3t: 'خوذ هديتك', cta: 'بدا دابا' },
   en: { title: 'How to earn your gift', accent: 'gift', sub: 'Every order brings you closer.', s1t: 'Order', s1: 'Your phone number is enough.', s2t: 'Collect', s3t: 'Get your gift', cta: 'Start' },
 };
 

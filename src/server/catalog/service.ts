@@ -73,7 +73,7 @@ export interface ProductInput {
   descriptionAr?: string; descriptionFr?: string; gender?: 'men' | 'women' | 'unisex' | null; families?: string[]; moods?: string[]; occasions?: string[]; seasons?: string[];
   intensity?: number | null; concentration?: string | null; notes?: any; performance?: any; faq?: any[]; theme?: any; seo?: any; origin?: string | null; isTestFixture?: boolean; productType?: ProductType;
 }
-export const PRODUCT_TYPES = ['perfume', 'oil', 'musk', 'coffret'] as const;
+export const PRODUCT_TYPES = ['watch', 'strap', 'accessory', 'coffret'] as const;
 export type ProductType = typeof PRODUCT_TYPES[number];
 export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
   requirePerm(actor, 'catalog.edit');
@@ -90,7 +90,7 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
       synonyms = ${p.synonyms ?? before.synonyms ?? []}, description_ar = ${p.descriptionAr ?? null}, description_fr = ${p.descriptionFr ?? null}, gender = ${p.gender ?? null}, families = ${p.families ?? []},
       moods = ${p.moods ?? []}, occasions = ${p.occasions ?? []}, seasons = ${p.seasons ?? before.seasons ?? []}, intensity = ${p.intensity ?? null}, concentration = ${p.concentration ?? null},
       notes = ${sql.json(p.notes ?? before.notes ?? {})}, performance = ${sql.json(p.performance ?? before.performance ?? {})}, faq = ${sql.json(p.faq ?? before.faq ?? [])}, theme = ${sql.json(p.theme ?? before.theme ?? {})}, seo = ${sql.json(p.seo ?? before.seo ?? {})},
-      origin = ${p.origin === undefined ? before.origin : p.origin}, product_type = ${p.productType ?? before.product_type ?? 'perfume'}, updated_at = now() WHERE id = ${id}`;
+      origin = ${p.origin === undefined ? before.origin : p.origin}, product_type = ${p.productType ?? before.product_type ?? 'watch'}, updated_at = now() WHERE id = ${id}`;
     if (before.slug !== slug && before.status === 'published') {
       // one row for the three languages; a slug taken back must not redirect to itself
       await sql`DELETE FROM redirects WHERE from_path = ${'/p/' + slug}`;
@@ -98,16 +98,16 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
     }
     await audit(sql, actor, 'product.update', 'product', id, { before: { name: before.name_latin, slug: before.slug }, after: { name: p.nameLatin, slug } });
   } else {
-    // the address comes from the name: the same name in another house gets the house in its address, in the same house it is the same perfume
+    // the address comes from the name: the same name in another house gets the house in its address, in the same house it is the same watch
     const taken = async (x: string) => (await sql`SELECT brand_id FROM products WHERE slug = ${x}`)[0];
     const other = await taken(slug);
     if (other && !p.slug && Number(other.brand_id) !== Number(p.brandId)) slug = `${slug}-${(await sql`SELECT slug FROM brands WHERE id = ${p.brandId}`)[0]?.slug}`;
-    if (other && await taken(slug)) throw conflict('duplicate_product', 'كاين ديجا عطر بهاد السمية. بدّل السمية ولا حل العطر القديم من الكتالوج.');
+    if (other && await taken(slug)) throw conflict('duplicate_product', 'كاين ديجا منتج بهاد السمية. بدّل السمية ولا حل المنتج القديم من الكتالوج.');
     const [r] = await sql`INSERT INTO products (brand_id, collection_id, slug, name_ar, name_fr, name_latin, synonyms, description_ar, description_fr, gender, families, moods, occasions, seasons,
       intensity, concentration, notes, performance, faq, theme, seo, origin, is_test_fixture, product_type)
       VALUES (${p.brandId}, ${p.collectionId ?? null}, ${slug}, ${p.nameAr}, ${p.nameFr}, ${p.nameLatin}, ${p.synonyms ?? []}, ${p.descriptionAr ?? null}, ${p.descriptionFr ?? null}, ${p.gender ?? null},
         ${p.families ?? []}, ${p.moods ?? []}, ${p.occasions ?? []}, ${p.seasons ?? []}, ${p.intensity ?? null}, ${p.concentration ?? null}, ${sql.json(p.notes ?? {})}, ${sql.json(p.performance ?? {})},
-        ${sql.json(p.faq ?? [])}, ${sql.json(p.theme ?? {})}, ${sql.json(p.seo ?? {})}, ${p.origin ?? null}, ${p.isTestFixture ?? false}, ${p.productType ?? 'perfume'}) RETURNING id`;
+        ${sql.json(p.faq ?? [])}, ${sql.json(p.theme ?? {})}, ${sql.json(p.seo ?? {})}, ${p.origin ?? null}, ${p.isTestFixture ?? false}, ${p.productType ?? 'watch'}) RETURNING id`;
     id = Number(r.id);
     await audit(sql, actor, 'product.create', 'product', id, { after: { name: p.nameLatin } });
   }
@@ -183,9 +183,9 @@ export async function changePrice(sql: Sql, actor: Actor, skuId: number, priceMi
 }
 
 /**
- * Decants for every perfume: for each size the owner chose, create one decant SKU per perfume that has an active
+ * Decants for every perfume: for each size the owner chose, create one decant SKU per watch that has an active
  * full bottle, linked to that bottle (parent_sku_id). Each starts as draft with no price, so it stays hidden on the
- * site and in POS until the owner prices it. Sizes that already exist for a perfume are skipped.
+ * site and in POS until the owner prices it. Sizes that already exist for a watch are skipped.
  */
 export async function addDecantSizes(sql: Sql, actor: Actor, i: { sizesMl: number[]; productIds?: number[] }) {
   requirePerm(actor, 'catalog.edit');
@@ -244,7 +244,7 @@ export async function setDecantsShown(sql: Sql, actor: Actor, shown: boolean) {
   return { shown, changed, cartLines };
 }
 
-/** Decants of every perfume with their price state, for the admin pricing screen. */
+/** Decants of every watch with their price state, for the admin pricing screen. */
 export async function decantList(sql: Sql, actor: Actor) {
   requirePerm(actor, 'catalog.view');
   const rows = await sql`SELECT s.id, s.code, s.size_ml, s.price_minor, s.status, p.id AS product_id, p.name_latin, b.name_ar AS brand, f.price_minor AS parent_price, f.size_ml AS parent_ml
@@ -329,7 +329,7 @@ export async function search(sql: Sql, q: string, opts: { limit?: number; lang?:
   return { products, suggestions: brands.map((b) => ({ type: 'brand', slug: b.slug, label: b.name_ar })), exact: exact ? { slug: exact.slug as string, skuId: Number(exact.id) } : null };
 }
 
-/** Product cards with real availability, current price, real compare-at, and today's price for the perfume of the day; no cost. */
+/** Product cards with real availability, current price, real compare-at, and today's price for the watch of the day; no cost. */
 export async function cardsFor(sql: Sql, productIds: number[]) {
   const cards = await baseCards(sql, productIds);
   const today = cards.length ? await dayPrices(sql) : null;
@@ -337,7 +337,7 @@ export async function cardsFor(sql: Sql, productIds: number[]) {
   return cards;
 }
 
-/** Cards at the regular price. Only the choice of the day's perfume needs it: cardsFor asks for that choice. */
+/** Cards at the regular price. Only the choice of the day's watch needs it: cardsFor asks for that choice. */
 export async function baseCards(sql: Sql, productIds: number[]) {
   if (!productIds.length) return [];
   const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, p.moods, p.families, p.gender, p.product_type, p.theme, p.published_at,
@@ -380,7 +380,7 @@ export async function typeCounts(sql: Sql) {
   return r.map((x) => ({ type: x.type as string, n: Number(x.n) }));
 }
 
-/** A mood is the owner's own tag when a perfume has any; otherwise it is read from the declared notes, strongest first. */
+/** A mood is the owner's own tag when a watch has any; otherwise it is read from the declared notes, strongest first. */
 function byMood<T extends Record<string, any>>(rows: T[], mood: string): T[] {
   const rule = MOOD_FAMILIES[mood];
   const score = (r: T) => {
@@ -550,7 +550,7 @@ export async function adminSkuList(sql: Sql, actor: Actor, q?: string) {
   return out;
 }
 
-/** Next midnight in Morocco (when the perfume of the day changes). */
+/** Next midnight in Morocco (when the watch of the day changes). */
 export function nextMoroccoMidnight(now = clock.now()): Date {
   const [y, m, d] = moroccoDay(now).split('-').map(Number);
   const off = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'shortOffset' }).formatToParts(now).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
@@ -559,8 +559,8 @@ export function nextMoroccoMidnight(now = clock.now()): Date {
 }
 
 /**
- * Perfume of the day: one in-stock, priced, published product with a bottle photo, picked deterministically from the
- * Morocco date so everyone sees the same perfume all day and it changes at midnight. Normal price — never a fake discount.
+ * Watch of the day: one in-stock, priced, published product with a bottle photo, picked deterministically from the
+ * Morocco date so everyone sees the same watch all day and it changes at midnight. Normal price — never a fake discount.
  */
 export async function perfumeOfTheDay(sql: Sql, day = moroccoDay(), flashSlug?: string | null) {
   if (flashSlug) {
@@ -580,7 +580,7 @@ async function withDayDetails(sql: Sql, pick: Awaited<ReturnType<typeof cardsFor
 }
 
 /**
- * Back-office catalogue grid: one row per perfume with its first picture, house, status and its sizes (price, sellable
+ * Back-office catalogue grid: one row per watch with its first picture, house, status and its sizes (price, sellable
  * stock). Decants are counted, not listed. Cost is never included here.
  */
 export async function adminGrid(sql: Sql, actor: Actor) {

@@ -1,5 +1,5 @@
 'use client';
-/** Account page: rate perfumes from delivered orders. Each review is a verified purchase and shows on the site after moderation. */
+/** Account page: rate watches from delivered orders. Each review is a verified purchase and shows on the site after moderation. */
 import { useState } from 'react';
 import { api } from './api';
 
@@ -27,7 +27,7 @@ function One({ l, csrf, ar, lang, onDone }: { l: Line; csrf: string | null; ar: 
       <div className="review-stars" role="radiogroup" aria-label={ar ? 'التقييم' : (lang === 'en' ? 'Rating' : 'Note')}>
         {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n}/5`} className={n <= rating ? 'on' : ''} onClick={() => setRating(n)}>★</button>)}
       </div>
-      <textarea className="input" rows={2} maxLength={1000} placeholder={ar ? 'شنو عجبك فهاد العطر؟' : (lang === 'en' ? 'What did you like?' : 'Qu’avez-vous aimé ?')} value={body} onChange={(e) => setBody(e.target.value)} />
+      <textarea className="input" rows={2} maxLength={1000} placeholder={ar ? 'شنو عجبك فهاد الموديل؟' : (lang === 'en' ? 'What did you like?' : 'Qu’avez-vous aimé ?')} value={body} onChange={(e) => setBody(e.target.value)} />
       {err && <div className="alert alert-error">{err}</div>}
       <button className="btn btn-gold btn-sm" disabled={!rating || busy}>{ar ? 'نشر التقييم' : (lang === 'en' ? 'Publish' : 'Publier')}</button>
     </form>

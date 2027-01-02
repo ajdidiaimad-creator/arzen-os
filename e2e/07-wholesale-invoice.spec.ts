@@ -33,7 +33,7 @@ test('owner makes a wholesale invoice with its own prices, and sells it', async 
   await page.getByRole('button', { name: 'فاتورة الجملة' }).click();
   const box = page.locator('.ps-gi'), lines = box.locator('.ps-gi-line');
   await expect(lines).toHaveCount(1);
-  await box.getByLabel('سمية الزبون').fill('محل العطور TEST');
+  await box.getByLabel('سمية الزبون').fill('محل المنتجات TEST');
   const picks = box.locator('.ps-gi-pick button');
   await expect(picks.nth(1)).toBeVisible();
   const many = Math.min(await picks.count(), 13);

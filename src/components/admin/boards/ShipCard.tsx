@@ -1,5 +1,5 @@
 'use client';
-/** «خرّج الطلب»: check each perfume, write the tracking number, and the order goes through packing and shipping in one press. */
+/** «خرّج الطلب»: check each watch, write the tracking number, and the order goes through packing and shipping in one press. */
 import { useEffect, useRef, useState } from 'react';
 import type { BoardOrder } from '@/server/backoffice/boards';
 import { useStaffApi } from '../Act';
@@ -17,7 +17,7 @@ export function ShipCard({ order: o, carriers, onClose, onDone }: { order: Board
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
   const packed = ['packed'].includes(o.status), all = packed || ok.length === lines.length;
   async function send(f: FormData) {
-    if (!all) { setErr('علّم على كل عطر ملي تحطو فالعلبة.'); return; }
+    if (!all) { setErr('علّم على كل منتج ملي تحطو فالعلبة.'); return; }
     setBusy(true); setErr(null);
     const step = async (route: string, body: Record<string, unknown>, next: string) => { const r = await staff('POST', `admin/orders/${route}`, { orderId: o.id, ...body }); status.current = next; return r; };
     try {

@@ -1,4 +1,4 @@
-/** The campaign photo of a perfume (public/hero-motion, 1254 px square) and its colour, for the pages that show perfumes large (ADR-138). */
+/** The campaign photo of a watch (public/hero-motion, 1254 px square) and its colour, for the pages that show watches large (ADR-138). */
 export interface Scene { img: string; house: string; name: string; a: string; also?: string[] }
 export const SCENES: Scene[] = [
   { img: 'french-tobacco', house: 'ibraq', name: 'French Tobacco', a: '#7d5730' },

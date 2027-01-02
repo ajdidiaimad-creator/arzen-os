@@ -254,13 +254,13 @@ export async function briefing(sql: Sql, actor: Actor) {
     const p = await reports.productPerformance(sql, actor, { from: daysAgo(29), to: today() });
     const out = p.all.filter((x: any) => x.available <= 0 && x.sold > 0);
     const low = p.all.filter((x: any) => x.available > 0 && x.coverDays != null && x.coverDays <= 7);
-    if (out.length) add({ key: 'out', priority: 1, level: 'today', icon: 'inventory', title: 'عطور كتبيع وسالاو', reason: out.slice(0, 3).map((x: any) => x.code).join('، '), metric: `${out.length} SKU`, count: out.length, link: '/admin/inventory?low=1', action: 'عاود الطلب' });
+    if (out.length) add({ key: 'out', priority: 1, level: 'today', icon: 'inventory', title: 'منتجات كتبيع وسالاو', reason: out.slice(0, 3).map((x: any) => x.code).join('، '), metric: `${out.length} SKU`, count: out.length, link: '/admin/inventory?low=1', action: 'عاود الطلب' });
     if (low.length) add({ key: 'low', priority: 2, level: 'today', icon: 'inventory', title: 'مخزون غادي يسالي هاد السيمانة', reason: low.slice(0, 3).map((x: any) => `${x.code}: ${x.available}`).join('، '), metric: `${low.length} SKU`, count: low.length, link: '/admin/inventory?low=1', action: 'اقترح شراء' });
-    if (p.slow.length) add({ key: 'slow', priority: 3, level: 'soon', icon: 'flash', title: 'حرّك العطور الراكدة', reason: 'ما تباعوش هاد 30 يوم وكاين مخزون · Flash ولا محتوى', metric: `${p.slow.length} SKU`, count: p.slow.length, link: '/admin/reports?tab=products', action: 'شوف الاقتراحات' });
+    if (p.slow.length) add({ key: 'slow', priority: 3, level: 'soon', icon: 'flash', title: 'حرّك المنتجات الراكدة', reason: 'ما تباعوش هاد 30 يوم وكاين مخزون · Flash ولا محتوى', metric: `${p.slow.length} SKU`, count: p.slow.length, link: '/admin/reports?tab=products', action: 'شوف الاقتراحات' });
   }
   if (can(actor, 'catalog.view')) {
     const [np] = await sql`SELECT COUNT(DISTINCT p.id)::int AS c FROM products p JOIN skus s ON s.product_id = p.id WHERE p.status = 'published' AND s.status = 'active' AND s.kind <> 'decant' AND s.price_minor IS NULL AND NOT p.is_test_fixture`;
-    if (np.c) add({ key: 'noprice', priority: 2, level: 'today', icon: 'catalog', title: 'عطور ظاهرين بلا ثمن', reason: 'الزبون ما يقدرش يشريهم حتى تحط الثمن', metric: `${np.c} عطر`, count: np.c, link: '/admin/catalog?view=list', action: 'حط الأثمنة' });
+    if (np.c) add({ key: 'noprice', priority: 2, level: 'today', icon: 'catalog', title: 'منتجات ظاهرين بلا ثمن', reason: 'الزبون ما يقدرش يشريهم حتى تحط الثمن', metric: `${np.c} منتج`, count: np.c, link: '/admin/catalog?view=list', action: 'حط الأثمنة' });
     const [dn] = await sql`SELECT COUNT(*)::int AS c FROM skus s JOIN products p ON p.id = s.product_id WHERE s.kind = 'decant' AND s.status = 'active' AND s.price_minor IS NULL AND p.status = 'published' AND NOT p.is_test_fixture`;
     if (dn.c) add({ key: 'decants', priority: 3, level: 'soon', icon: 'catalog', title: 'تقسيمات مخبية حيت ما عندهاش ثمن', reason: 'حط الثمن وكتبان فالمتجر وفنقطة البيع', metric: `${dn.c} تقسيمة`, count: dn.c, link: '/admin/catalog?tab=decants', action: 'حط الأثمنة' });
   }
@@ -357,7 +357,7 @@ export async function anthropicProvider(sql: Sql): Promise<AiProvider | { blocke
   };
 }
 
-const SYSTEM = (lang: string, actor: Actor) => `You are ARZEN AI, the internal assistant of ARZEN PARFUMS, a Moroccan shop selling authentic Gulf perfumes (Ibraq, Assaf, Laverne, Reef, Qissa, Dukhoon) online, in store and through partners. Currency: MAD (درهم). Time zone: Africa/Casablanca. Today: ${moroccoDay()}.
+const SYSTEM = (lang: string, actor: Actor) => `You are ARZEN AI, the internal assistant of ARZEN WATCH, a Moroccan shop selling authentic Gulf watches (Ibraq, Assaf, Laverne, Reef, Qissa, Dukhoon) online, in store and through partners. Currency: MAD (درهم). Time zone: Africa/Casablanca. Today: ${moroccoDay()}.
 Answer in the user's language (Moroccan Darija, Arabic, French or English; default ${lang === 'fr' ? 'French' : lang === 'en' ? 'English' : 'Arabic'}).
 Rules:
 - Every figure you state must come from a tool result in this conversation. If a tool does not provide it, say the data is not available. Never estimate, round up or invent numbers, products, prices, reviews, longevity or performance claims.

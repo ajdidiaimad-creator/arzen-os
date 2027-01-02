@@ -54,7 +54,7 @@ describe('storefront clean-up', () => {
   });
 
   it('Arabic counts, and contacts typed as text become links', () => {
-    expect([1, 2, 3, 9, 10, 11, 19, 103].map((n) => countPerfumes(n, 'ar'))).toEqual(['عطر واحد', 'عطران', '3 عطور', '9 عطور', '10 عطور', '11 عطر', '19 عطر', '103 عطور']);
+    expect([1, 2, 3, 9, 10, 11, 19, 103].map((n) => countPerfumes(n, 'ar'))).toEqual(['منتج واحد', 'منتجان', '3 منتجات', '9 منتجات', '10 منتجات', '11 منتج', '19 منتج', '103 منتجات']);
     expect(countResults(8, 'ar')).toBe('8 نتائج');
     const h = linkContacts('<ul><li>البريد: shop@example.com</li><li>Instagram: @arzen.offers</li></ul>');
     expect(h).toContain('href="mailto:shop@example.com"');

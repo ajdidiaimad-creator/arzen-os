@@ -5,7 +5,7 @@ export interface OrderTalk { phone: string | null; name: string | null; number: 
 export function orderWa(o: OrderTalk): string | null {
   const to = waNumber(o.phone);
   if (!to) return null;
-  const hi = `السلام عليكم${o.name ? ' ' + o.name : ''}، معاك ARZEN PARFUMS.`;
+  const hi = `السلام عليكم${o.name ? ' ' + o.name : ''}، معاك ARZEN WATCH.`;
   const text = o.open
     ? [hi, o.calls ? `عيطنا ليك على الطلب ديالك رقم ${o.number} وما جاوبتيش:` : `توصلنا بالطلب ديالك رقم ${o.number}:`, ...o.items.map((l) => `• ${l.name} × ${l.qty}`),
       `المجموع: ${(o.totalMinor / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })} درهم`, ...(o.place ? [`العنوان: ${o.place}`] : []),

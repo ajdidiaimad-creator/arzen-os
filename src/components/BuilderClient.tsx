@@ -57,7 +57,7 @@ export function BuilderClient({ lang, occasions, formats }: { lang: Lang; occasi
         </div>}
       </div>
       {items === null ? <p className="muted">…</p> : !items.length ? (
-        <div className="panel soft" style={{ textAlign: 'center' }}><p>{ar ? 'لا توجد عطور متوفرة بهذا الحجم الآن.' : (lang === 'en' ? 'No perfume available in this size.' : 'Aucun parfum disponible dans ce format.')}</p></div>
+        <div className="panel soft" style={{ textAlign: 'center' }}><p>{ar ? 'لا توجد موديلات متوفرة بهذا الحجم الآن.' : (lang === 'en' ? 'No watch available in this size.' : 'Aucun modèle disponible dans ce format.')}</p></div>
       ) : (
         <div className="grid builder-grid">
           {items.filter((it) => !brand || it.brandLatin === brand || picked.includes(it.skuId)).map((it, i) => {
@@ -77,7 +77,7 @@ export function BuilderClient({ lang, occasions, formats }: { lang: Lang; occasi
         <div className="row between" style={{ flexWrap: 'wrap', gap: 10 }}>
           <div>
             <b>{ar ? `اخترت ${picked.length} من 4` : (lang === 'en' ? `${picked.length} / 4 chosen` : `${picked.length} / 4 choisis`)}</b>
-            {picked.length < 2 && <div className="muted" style={{ fontSize: 13 }}>{ar ? 'اختر عطرين على الأقل' : (lang === 'en' ? 'Choose at least two perfumes' : 'Choisissez au moins deux parfums')}</div>}
+            {picked.length < 2 && <div className="muted" style={{ fontSize: 13 }}>{ar ? 'اختر موديلين على الأقل' : (lang === 'en' ? 'Choose at least two perfumes' : 'Choisissez au moins deux parfums')}</div>}
             {quote && <div className="stack" style={{ gap: 2, marginTop: 4 }}>
               {quote.discountMinor > 0 && <span className="muted"><s>{money(quote.subtotalMinor, lang)}</s> · {quote.applied.map((a: any) => a.name).join(' · ')}</span>}
               <span style={{ fontSize: 20, fontWeight: 800 }}>{money(quote.totalBeforeShippingMinor, lang)}</span>

@@ -29,8 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const base = process.env.APP_URL ?? `https://${store.domain}`;
   return {
     metadataBase: new URL(base),
-    title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : lang === 'en' ? (store.tagline_en ?? 'Your perfume… your signature') : store.tagline_fr}`, template: `%s | ARZEN` },
-    description: lang === 'ar' ? 'عطور خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون الإماراتية. توصيل لكل المدن والدفع عند الاستلام.' : (lang === 'en' ? 'Authentic Gulf perfumes in Morocco: Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Delivery everywhere, cash on delivery.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Livraison partout, paiement à la livraison.'),
+    title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : lang === 'en' ? (store.tagline_en ?? 'Your watch… your signature') : store.tagline_fr}`, template: `%s | ARZEN` },
+    description: lang === 'ar' ? 'موديلات خليجية أصلية بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون الإماراتية. توصيل لكل المدن والدفع عند الاستلام.' : (lang === 'en' ? 'Authentic Gulf watches in Morocco: Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Delivery everywhere, cash on delivery.' : 'Parfums authentiques du Golfe au Maroc : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon Emirates. Livraison partout, paiement à la livraison.'),
     openGraph: { siteName: store.name, type: 'website', locale: lang === 'ar' ? 'ar_MA' : lang === 'fr' ? 'fr_MA' : 'en_US', images: [{ url: '/brand/hero-s1.jpg', width: 1600, height: 900, alt: store.name }] },
     twitter: { card: 'summary_large_image' },
     ...(google || bing ? { verification: { ...(google ? { google } : {}), ...(bing ? { other: { 'msvalidate.01': bing } } : {}) } } : {}),

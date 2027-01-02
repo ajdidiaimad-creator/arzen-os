@@ -1,5 +1,5 @@
 /** «صمّم مجموعتك» — set builder (R03.04, R08.05).
- * The customer picks 2–4 different perfumes in one format (decant / mini / official sample / full bottle), optionally filtered by occasion.
+ * The customer picks 2–4 different watches in one format (decant / mini / official sample / full bottle), optionally filtered by occasion.
  * Only published, in-stock SKUs are offered. The price is the server's pricing engine on the real lines: any promotion the owner
  * configured (tiered quantity, bundle price, gift threshold…) shows up automatically; the builder never invents a discount. */
 import type { Sql } from '../core/db';
@@ -38,8 +38,8 @@ export async function availableFormats(sql: Sql): Promise<BuilderFormat[]> {
 
 export async function quote(sql: Sql, skuIds: number[]) {
   const unique = [...new Set(skuIds)];
-  if (unique.length !== skuIds.length) throw invalid('duplicate', 'اختر عطورًا مختلفة');
-  if (unique.length < 2 || unique.length > 4) throw invalid('set_size', 'المجموعة من 2 إلى 4 عطور');
+  if (unique.length !== skuIds.length) throw invalid('duplicate', 'اختر منتجاتًا مختلفة');
+  if (unique.length < 2 || unique.length > 4) throw invalid('set_size', 'المجموعة من 2 إلى 4 منتجات');
   const pricing = await priceCart(sql, { channel: 'web', lines: unique.map((skuId) => ({ skuId, qty: 1 })) });
   return { subtotalMinor: pricing.subtotalMinor, discountMinor: pricing.discountMinor, totalBeforeShippingMinor: pricing.subtotalMinor - pricing.discountMinor,
     applied: pricing.applied.map((a) => ({ name: a.name, amountMinor: a.amountMinor })), progress: pricing.progress };

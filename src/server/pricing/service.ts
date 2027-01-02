@@ -98,9 +98,9 @@ export async function priceCart(sql: Sql, req: PriceRequest): Promise<PricingRes
       conditions: p.conditions, rule: p.rule, minMarginBps: p.min_margin_bps, budgetRemainingMinor: p.budget_minor != null ? n(p.budget_minor) - n(p.spent_minor) : null,
       usageRemaining: p.usage_limit != null ? p.usage_limit - p.usage_count : null, customerUsesLeft });
   }
-  // perfume of the day: the owner's % on today's perfume only (stacks after the best exclusive offer; margin floors still apply)
+  // watch of the day: the owner's % on today's watch only (stacks after the best exclusive offer; margin floors still apply)
   const day = await dayPromotion(sql, req.channel);
-  if (day && day.skuIds.some((id) => req.lines.some((l) => l.skuId === id))) promotions.push({ id: -2, name: `عطر اليوم −${day.pct}%`, type: 'percent', priority: 0, stackable: true, requiresCoupon: false,
+  if (day && day.skuIds.some((id) => req.lines.some((l) => l.skuId === id))) promotions.push({ id: -2, name: `منتج اليوم −${day.pct}%`, type: 'percent', priority: 0, stackable: true, requiresCoupon: false,
     channels: [req.channel], conditions: { sku_ids: day.skuIds, exclude_flash: true }, rule: { bps: Math.round(day.pct * 100) }, minMarginBps: null, budgetRemainingMinor: null, usageRemaining: null, customerUsesLeft: null });
   // loyalty "Nth order" discount (e.g. 10% off the 2nd order), set in the loyalty settings; competes with the other
   // exclusive offers (the best one wins) and stacks with points and the stamp gift (ADR-045)

@@ -1,6 +1,6 @@
 /**
  * Product feed for Google Merchant Center (and Meta, which reads the same format), one file per language.
- * Prices and stock are those of the product page: today's price of the perfume of the day is a sale price that ends at
+ * Prices and stock are those of the product page: today's price of the watch of the day is a sale price that ends at
  * midnight in Morocco, so a file fetched in the morning is not wrong the next day.
  */
 import type { Sql } from '../core/db';
@@ -49,5 +49,5 @@ export async function merchantFeed(sql: Sql, lang: SeoLang, base: string): Promi
       items.push(`<item>${f.filter(([, v]) => v != null && v !== '').map(([k, v]) => `<${k}>${esc(v)}</${k}>`).join('')}${ship}</item>`);
     }
   }
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>ARZEN PARFUMS</title><link>${esc(base + withLang('/', lang))}</link><description>${lang === 'ar' ? 'عطور خليجية أصلية بالمغرب' : 'Parfums du Golfe originaux au Maroc'}</description>\n${items.join('\n')}\n</channel></rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>ARZEN WATCH</title><link>${esc(base + withLang('/', lang))}</link><description>${lang === 'ar' ? 'منتجات خليجية أصلية بالمغرب' : 'Parfums du Golfe originaux au Maroc'}</description>\n${items.join('\n')}\n</channel></rss>\n`;
 }

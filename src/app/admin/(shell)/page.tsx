@@ -84,7 +84,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </dl>
         </section>}
       </div>
-      {can(actor, 'ai.use') && <div className="hx-card hx-ai"><AiChat suggestions={['شحال ربحنا اليوم بعد المصاريف؟', 'شنو أحسن عطر نحطو فـ Flash غدا؟', 'شنو المخزون اللي قرب يسالي؟', 'عطيني ملخص الأسبوع']} /></div>}
+      {can(actor, 'ai.use') && <div className="hx-card hx-ai"><AiChat suggestions={['شحال ربحنا اليوم بعد المصاريف؟', 'شنو أحسن منتج نحطو فـ Flash غدا؟', 'شنو المخزون اللي قرب يسالي؟', 'عطيني ملخص الأسبوع']} /></div>}
     </div>
   );
 }

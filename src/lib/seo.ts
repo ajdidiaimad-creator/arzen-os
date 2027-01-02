@@ -39,14 +39,14 @@ const OG_LOCALE: Record<SeoLang, string> = { fr: 'fr_MA', ar: 'ar_MA', en: 'en_U
  * Next replaces the whole openGraph object of the layout, so the shared fields are repeated here.
  */
 export function pageMeta(o: { path: string; lang: SeoLang; title: string; description?: string; image?: { url: string; alt?: string; width?: number; height?: number }; type?: 'website' | 'article'; absoluteTitle?: boolean; index?: boolean; publishedTime?: string; noEnglish?: boolean }) {
-  const image = o.image ?? { url: '/brand/hero-s1.jpg', width: 1600, height: 900, alt: 'ARZEN PARFUMS' };
+  const image = o.image ?? { url: '/brand/hero-s1.jpg', width: 1600, height: 900, alt: 'ARZEN WATCH' };
   const shared = { title: o.title, ...(o.description ? { description: o.description } : {}) };
   return {
     title: o.absoluteTitle ? { absolute: o.title } : o.title,
     ...(o.description ? { description: o.description } : {}),
     alternates: o.noEnglish ? { canonical: withLang(o.path, o.lang === 'en' ? 'fr' : o.lang), languages: withoutEnglish(hreflangs(o.path)) } : alternatesFor(o.path, o.lang),
     ...(o.index === false ? { robots: { index: false, follow: true } } : {}),
-    openGraph: { siteName: 'ARZEN PARFUMS', type: o.type ?? 'website', url: withLang(o.path, o.lang), locale: OG_LOCALE[o.lang], alternateLocale: (['fr', 'ar', 'en'] as SeoLang[]).filter((l) => l !== o.lang).map((l) => OG_LOCALE[l]), images: [image], ...(o.publishedTime ? { publishedTime: o.publishedTime } : {}), ...shared },
+    openGraph: { siteName: 'ARZEN WATCH', type: o.type ?? 'website', url: withLang(o.path, o.lang), locale: OG_LOCALE[o.lang], alternateLocale: (['fr', 'ar', 'en'] as SeoLang[]).filter((l) => l !== o.lang).map((l) => OG_LOCALE[l]), images: [image], ...(o.publishedTime ? { publishedTime: o.publishedTime } : {}), ...shared },
     twitter: { card: 'summary_large_image' as const, images: [image.url], ...shared },
   };
 }

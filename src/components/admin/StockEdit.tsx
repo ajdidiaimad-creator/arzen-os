@@ -1,5 +1,5 @@
 'use client';
-/** ADR-151: how many pieces of a perfume there are, with «+», «−» and the number itself to type over. */
+/** ADR-151: how many pieces of a watch there are, with «+», «−» and the number itself to type over. */
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useStaffApi } from './Act';

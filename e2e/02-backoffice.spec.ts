@@ -60,13 +60,13 @@ test('cashier opens a shift, scans, takes cash and prints a receipt', async ({ p
 test('owner makes a perfume one question at a time and publishes it', async ({ page }) => {
   await signIn(page, 'owner');
   await page.goto('/admin/catalog');
-  await page.getByRole('link', { name: 'زيد عطر' }).click();
+  await page.getByRole('link', { name: 'زيد منتج' }).click();
   await page.locator('.np-drop input').setInputFiles(['public/hero-motion/balas-rose.webp', 'public/hero-motion/sea-breeze.webp']);
   await expect(page.locator('.np-shots figure')).toHaveCount(2);
   await page.getByRole('button', { name: 'ردها الأولى' }).click(); // sea-breeze first
   const next = page.getByRole('button', { name: 'اللي بعد' }), name = `E2E ${Date.now()}`;
   await next.click();
-  await page.getByLabel('بالعربية').fill('عطر تجربة');
+  await page.getByLabel('بالعربية').fill('منتج تجربة');
   await page.getByLabel('بالحروف اللاتينية').fill(name);
   await page.getByRole('group', { name: 'العلامة' }).getByRole('button').first().click();
   await next.click();
@@ -77,7 +77,7 @@ test('owner makes a perfume one question at a time and publishes it', async ({ p
   await page.getByRole('button', { name: 'النشر' }).click(); // straight to the end: it says what is missing
   await page.getByRole('listitem').filter({ hasText: 'الوصف بالعربية' }).getByRole('button', { name: 'كملها' }).click();
   await page.getByRole('button', { name: 'مسك', exact: true }).click();
-  await expect(page.getByLabel('الوصف بالعربية')).toHaveValue('عطر فيه مسك.');
+  await expect(page.getByLabel('الوصف بالعربية')).toHaveValue('منتج فيه مسك.');
   await next.click();
   await page.getByRole('button', { name: 'نشرو' }).click();
   await page.waitForURL(/p=\d+&pane=info/, { timeout: 20000 }); // its count is there already

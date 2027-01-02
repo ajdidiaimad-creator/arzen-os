@@ -17,7 +17,7 @@ export default async function Social({ searchParams }: { searchParams: Promise<{
       <div className="row" style={{ marginBottom: 10 }}>{accounts.map((a) => <span key={a.id} className="status">{a.platform} @{a.handle}: {a.conn === 'connected' ? 'مربوط (نشر تلقائي بعد الموافقة)' : 'يحتاج ربطًا — نشر يدوي'}</span>)}</div>
       <Tabs base="/admin/social" current={tab} tabs={[['calendar', 'التقويم والمنشورات'], ['ideas', 'أفكار AI'], ['contests', 'المسابقات'], ['ads', 'الإعلانات'], ['inbox', 'الوارد'], ['links', 'روابط UTM']]} />
       {tab === 'calendar' && <Posts sql={sql} accounts={accounts} manage={manage} approve={approve} />}
-      {tab === 'ideas' && can(actor, 'ai.use') && <AiChat surface="marketing" suggestions={['اقترح 3 أفكار ريلز لهذا الأسبوع بمنتجات متوفرة', 'اكتب hook بالدارجة لعرض Flash ديال غدا', 'شنو العطر اللي خاصنا نديرو عليه محتوى (مخزون كبير ومبيعات قليلة)؟']} />}
+      {tab === 'ideas' && can(actor, 'ai.use') && <AiChat surface="marketing" suggestions={['اقترح 3 أفكار ريلز لهذا الأسبوع بمنتجات متوفرة', 'اكتب hook بالدارجة لعرض Flash ديال غدا', 'شنو المنتج اللي خاصنا نديرو عليه محتوى (مخزون كبير ومبيعات قليلة)؟']} />}
       {tab === 'contests' && <Contests sql={sql} manage={manage} approve={approve} sel={sp.c} />}
       {tab === 'ads' && <Ads sql={sql} manage={manage} approve={approve} />}
       {tab === 'inbox' && <Inbox actor={actor} sql={sql} manage={manage} />}

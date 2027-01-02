@@ -40,7 +40,7 @@ describe('descriptions from the catalogue', () => {
     expect(catalogueText(p, 'ar')).toContain('القمة: تبغ كوبي، فراولة.');
   });
   it('stand in for « coming soon » reminders, and for French on an English page', () => {
-    expect(ownDescription({ descriptionFr: 'X est un parfum. Nous vérifions actuellement sa composition.' }, 'fr')).toBeNull(); expect(ownDescription({ descriptionAr: 'عطر. سنضيف تفاصيل الحجم والنفحات قريبًا.' }, 'ar')).toBeNull();
+    expect(ownDescription({ descriptionFr: 'X est un parfum. Nous vérifions actuellement sa composition.' }, 'fr')).toBeNull(); expect(ownDescription({ descriptionAr: 'منتج. سنضيف تفاصيل الحجم والنفحات قريبًا.' }, 'ar')).toBeNull();
     expect(ownDescription({ descriptionFr: 'Une rose.' }, 'en')).toBeNull(); expect(ownDescription({ descriptionFr: 'Une rose.' }, 'fr')).toBe('Une rose.');
   });
 });

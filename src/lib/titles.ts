@@ -5,20 +5,20 @@ import type { Tri } from './home-sections';
 
 /** One title per page in the visitor's language (the layout adds « | ARZEN »). */
 const T = {
-  shop: ['شراء عطور أصلية أونلاين بالمغرب', 'Acheter un parfum en ligne au Maroc', 'Buy perfume online in Morocco'],
-  brands: ['ماركات العطور الخليجية بالمغرب', 'Marques de parfum du Golfe au Maroc', 'Gulf perfume brands in Morocco'],
-  gift: ['هدية عطر: باحث الهدايا', 'Offrir un parfum : trouver un cadeau', 'Perfume gift finder'],
-  twin: ['التوأم العطري: عطور بنوتات قريبة', 'Jumeau olfactif : parfums aux notes proches', 'Scent twin: perfumes with similar notes'],
-  blog: ['مجلة ARZEN: نصائح العطور', 'Le journal ARZEN : conseils parfum', 'ARZEN journal: perfume advice'],
-  match: ['اختبار العطور: لقا العطر ديالك', 'Quiz parfum : trouvez votre parfum', 'Perfume quiz: find your scent'],
-  discovery: ['تقسيمات العطور بالمغرب', 'Décants de parfum au Maroc', 'Perfume decants in Morocco'],
-  build: ['صاوب كوفري عطور ديالك', 'Composez votre coffret de parfums', 'Build your perfume set'],
+  shop: ['شراء موديلات أصلية أونلاين بالمغرب', 'Acheter un modèle en ligne au Maroc', 'Buy watch online in Morocco'],
+  brands: ['ماركات الموديلات الخليجية بالمغرب', 'Marques de modèle du Golfe au Maroc', 'Gulf watch brands in Morocco'],
+  gift: ['هدية موديل: باحث الهدايا', 'Offrir un modèle : trouver un cadeau', 'Watch gift finder'],
+  twin: ['التوأم الموديلي: موديلات بنوتات قريبة', 'Jumeau olfactif : modèles aux notes proches', 'Scent twin: watches with similar notes'],
+  blog: ['مجلة ARZEN: نصائح الموديلات', 'Le journal ARZEN : conseils modèle', 'ARZEN journal: watch advice'],
+  match: ['اختبار الموديلات: لقا الموديل ديالك', 'Quiz modèle : trouvez votre modèle', 'Watch quiz: find your scent'],
+  discovery: ['تقسيمات الموديلات بالمغرب', 'Décants de modèle au Maroc', 'Watch decants in Morocco'],
+  build: ['صاوب كوفري موديلات ديالك', 'Composez votre coffret de modèles', 'Build your watch set'],
   track: ['تتبع الطلب', 'Suivi de commande', 'Track your order'],
   account: ['حسابي', 'Mon compte', 'My account'],
-  flash: ['عطر اليوم', 'Le parfum du jour', 'Perfume of the day'],
+  flash: ['موديل اليوم', 'Le modèle du jour', 'Watch of the day'],
   cart: ['السلة', 'Panier', 'Cart'],
   partners: ['كن شريكًا مع ARZEN', 'Devenir partenaire ARZEN', 'Become an ARZEN partner'],
-  wholesale: ['بيع العطور بالجملة بالمغرب', 'Parfum en gros au Maroc', 'Wholesale perfume in Morocco'],
+  wholesale: ['بيع الموديلات بالجملة بالمغرب', 'Modèle en gros au Maroc', 'Wholesale watch in Morocco'],
   order: ['الطلب ديالك', 'Votre commande', 'Your order'],
   unsubscribe: ['إلغاء الاشتراك', 'Désinscription', 'Unsubscribe'],
 } as const satisfies Record<string, Tri>;
@@ -29,17 +29,17 @@ const PRIVATE = new Set<keyof typeof T>(['cart', 'account', 'track', 'order', 'u
 
 /** Per-language description for search results, written from what each page really offers. */
 const D: Partial<Record<keyof typeof T, Tri>> = {
-  shop: ['شري عطرك أونلاين: عطور خليجية أصلية رجالية ونسائية وللجنسين من إبراق، عساف، لافيرن، ريف، قصة ودخون. الأثمنة بالدرهم، توصيل لكل مدن المغرب.', 'Achetez votre parfum en ligne : parfums du Golfe originaux, homme, femme et mixtes, de Ibraq, Assaf, Laverne, Reef, Qissa et Dkhoon. Prix en MAD, livraison partout.', 'Buy original Gulf perfumes online: men’s, women’s and unisex, from Ibraq, Assaf, Laverne, Reef, Qissa and Dkhoon. Prices in MAD, delivery across Morocco.'],
-  brands: ['دور العطور الخليجية اللي كتلقاها فـ ARZEN بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون وغيرهم. شوف العطور والأثمنة ديال كل دار.', 'Les maisons de parfum du Golfe disponibles au Maroc chez ARZEN : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon… Parcourez les parfums et les prix de chaque maison.', 'The Gulf perfume houses available in Morocco at ARZEN: Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon… Browse each house’s perfumes and prices.'],
-  discovery: ['تقسيمات العطور الخليجية: جرب العطر بحجم صغير مقسّم من القنينة الأصلية قبل ما تشري القنينة الكاملة.', 'Décants de parfums du Golfe : essayez en petit format, décanté du flacon d’origine, avant le flacon entier.', 'Gulf perfume decants: try a small size decanted from the original bottle before buying the full one.'],
-  build: ['صاوب باقة من 2 حتى 4 عطور خليجية بخصم أوتوماتيكي، هدية ولا ليك، مع التوصيل فالمغرب والدفع عند الاستلام.', 'Composez un coffret de 2 à 4 parfums du Golfe avec remise automatique, à offrir ou pour vous. Livraison au Maroc et paiement à la livraison.', 'Build a set of 2 to 4 Gulf perfumes with an automatic discount, as a gift or for yourself. Delivery in Morocco, cash on delivery.'],
-  gift: ['لقا هدية عطر مناسبة: جاوب على المناسبة، لمن والميزانية، ونقترحو عليك عطور وكوفريهات متوفرة بالمغرب.', 'Trouvez un parfum à offrir selon l’occasion, la personne et le budget : parfums et coffrets en stock, livrés partout au Maroc.', 'Find a perfume gift by occasion, person and budget: perfumes and sets in stock, delivered across Morocco.'],
-  match: ['جاوب على أسئلة قصيرة على ذوقك ولقا العطور الخليجية اللي كتناسبك، حسب النوتات المعلنة والميزانية ديالك.', 'Répondez à quelques questions et trouvez les parfums du Golfe qui vous ressemblent, selon leurs notes déclarées et votre budget.', 'Answer a few questions and find the Gulf perfumes that suit you, from their declared notes and your budget.'],
-  twin: ['كتب اسم عطر عالمي كيعجبك ولقا العطور الخليجية اللي نوتاتها قريبة منو. مقارنة بالنوتات المعلنة فقط.', 'Écrivez un parfum que vous aimez et trouvez les parfums du Golfe aux notes proches. Comparaison fondée sur les notes déclarées.', 'Type a perfume you love and find Gulf perfumes with similar notes. The comparison uses declared notes only.'],
-  flash: ['كل نهار عطر خليجي واحد مختار، بالنوتات والثمن ديالو، كيتبدل مع نص الليل.', 'Chaque jour, un parfum du Golfe choisi par ARZEN, avec ses notes et son prix, jusqu’à minuit.', 'Every day, one Gulf perfume chosen by ARZEN, with its notes and price, until midnight.'],
-  blog: ['نصائح باش تختار عطرك، تفهم النوتات والتركيزات، وتخلي الريحة تدوم.', 'Conseils pour choisir son parfum, comprendre les notes et les concentrations, et le faire durer.', 'Advice on choosing a perfume, understanding notes and concentrations, and making it last.'],
-  partners: ['عندك حساب، محل ولا مجموعة زبناء؟ قدم طلب باش تكون شريك مع ARZEN PARFUMS بالمغرب.', 'Créateur, boutique ou communauté : déposez votre demande pour devenir partenaire d’ARZEN PARFUMS au Maroc.', 'Creator, shop or community: apply to become an ARZEN PARFUMS partner in Morocco.'],
-  wholesale: ['شري العطور الخليجية الأصلية بالجملة للمحل ديالك بالمغرب: قدم طلب حساب مهني عند ARZEN PARFUMS.', 'Achetez des parfums du Golfe originaux en gros pour votre boutique au Maroc : demandez un compte professionnel ARZEN PARFUMS.', 'Buy original Gulf perfumes wholesale for your shop in Morocco: request an ARZEN PARFUMS trade account.'],
+  shop: ['شري موديلك أونلاين: موديلات خليجية أصلية رجالية ونسائية وللجنسين من إبراق، عساف، لافيرن، ريف، قصة ودخون. الأثمنة بالدرهم، توصيل لكل مدن المغرب.', 'Achetez votre modèle en ligne : modèles du Golfe originaux, homme, femme et mixtes, de Ibraq, Assaf, Laverne, Reef, Qissa et Dkhoon. Prix en MAD, livraison partout.', 'Buy original Gulf watches online: men’s, women’s and unisex, from Ibraq, Assaf, Laverne, Reef, Qissa and Dkhoon. Prices in MAD, delivery across Morocco.'],
+  brands: ['دور الموديلات الخليجية اللي كتلقاها فـ ARZEN بالمغرب: إبراق، عساف، لافيرن، ريف، قصة، دخون وغيرهم. شوف الموديلات والأثمنة ديال كل دار.', 'Les maisons de modèle du Golfe disponibles au Maroc chez ARZEN : Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon… Parcourez les modèles et les prix de chaque maison.', 'The Gulf watch houses available in Morocco at ARZEN: Ibraq, Assaf, Laverne, Reef, Qissa, Dkhoon… Browse each house’s watches and prices.'],
+  discovery: ['تقسيمات الموديلات الخليجية: جرب الموديل بحجم صغير مقسّم من القنينة الأصلية قبل ما تشري القنينة الكاملة.', 'Décants de modèles du Golfe : essayez en petit format, décanté du flacon d’origine, avant le flacon entier.', 'Gulf watch decants: try a small size decanted from the original bottle before buying the full one.'],
+  build: ['صاوب باقة من 2 حتى 4 موديلات خليجية بخصم أوتوماتيكي، هدية ولا ليك، مع التوصيل فالمغرب والدفع عند الاستلام.', 'Composez un coffret de 2 à 4 modèles du Golfe avec remise automatique, à offrir ou pour vous. Livraison au Maroc et paiement à la livraison.', 'Build a set of 2 to 4 Gulf watches with an automatic discount, as a gift or for yourself. Delivery in Morocco, cash on delivery.'],
+  gift: ['لقا هدية موديل مناسبة: جاوب على المناسبة، لمن والميزانية، ونقترحو عليك موديلات وكوفريهات متوفرة بالمغرب.', 'Trouvez un modèle à offrir selon l’occasion, la personne et le budget : modèles et coffrets en stock, livrés partout au Maroc.', 'Find a watch gift by occasion, person and budget: watches and sets in stock, delivered across Morocco.'],
+  match: ['جاوب على أسئلة قصيرة على ذوقك ولقا الموديلات الخليجية اللي كتناسبك، حسب النوتات المعلنة والميزانية ديالك.', 'Répondez à quelques questions et trouvez les modèles du Golfe qui vous ressemblent, selon leurs notes déclarées et votre budget.', 'Answer a few questions and find the Gulf watches that suit you, from their declared notes and your budget.'],
+  twin: ['كتب اسم موديل عالمي كيعجبك ولقا الموديلات الخليجية اللي نوتاتها قريبة منو. مقارنة بالنوتات المعلنة فقط.', 'Écrivez un modèle que vous aimez et trouvez les modèles du Golfe aux notes proches. Comparaison fondée sur les notes déclarées.', 'Type a watch you love and find Gulf watches with similar notes. The comparison uses declared notes only.'],
+  flash: ['كل نهار موديل خليجي واحد مختار، بالنوتات والثمن ديالو، كيتبدل مع نص الليل.', 'Chaque jour, un modèle du Golfe choisi par ARZEN, avec ses notes et son prix, jusqu’à minuit.', 'Every day, one Gulf watch chosen by ARZEN, with its notes and price, until midnight.'],
+  blog: ['نصائح باش تختار موديلك، تفهم النوتات والتركيزات، وتخلي الريحة تدوم.', 'Conseils pour choisir son modèle, comprendre les notes et les concentrations, et le faire durer.', 'Advice on choosing a watch, understanding notes and concentrations, and making it last.'],
+  partners: ['عندك حساب، محل ولا مجموعة زبناء؟ قدم طلب باش تكون شريك مع ARZEN WATCH بالمغرب.', 'Créateur, boutique ou communauté : déposez votre demande pour devenir partenaire d’ARZEN WATCH au Maroc.', 'Creator, shop or community: apply to become an ARZEN WATCH partner in Morocco.'],
+  wholesale: ['شري الموديلات الخليجية الأصلية بالجملة للمحل ديالك بالمغرب: قدم طلب حساب مهني عند ARZEN WATCH.', 'Achetez des modèles du Golfe originaux en gros pour votre boutique au Maroc : demandez un compte professionnel ARZEN WATCH.', 'Buy original Gulf watches wholesale for your shop in Morocco: request an ARZEN WATCH trade account.'],
 };
 
 export async function metaFor(key: keyof typeof T, o: { path?: string; page?: number; index?: boolean } = {}): Promise<Metadata> {

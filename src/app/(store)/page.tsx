@@ -50,8 +50,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const lang = await getLang(), i = lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2, sp = await searchParams;
   const preview = ['preview', 'bg', 'draft', 'brands', 'dec', 'hero', 'spray', 'fx', 'season', 'scene'].some((k) => sp[k]); // looks tried by the owner
   return pageMeta({ path: '/', lang, absoluteTitle: true, index: !preview,
-    title: ['ARZEN PARFUMS | عطور المغرب: عطور خليجية أصلية', 'ARZEN PARFUMS | Parfum Maroc : parfums du Golfe originaux', 'ARZEN PARFUMS | Original Gulf perfumes in Morocco'][i],
-    description: ['متجر عطور أونلاين بالمغرب: عطور رجالية ونسائية وللجنسين من إبراق، عساف، لافيرن، ريف، قصة ودخون. الأثمنة بالدرهم، توصيل لكل المدن والدفع عند الاستلام.', 'Parfumerie en ligne au Maroc : parfums homme, femme et mixtes de Ibraq, Assaf, Laverne, Reef, Qissa et Dkhoon. Prix en MAD, paiement à la livraison.', 'Online perfume shop in Morocco: men’s, women’s and unisex perfumes from Ibraq, Assaf, Laverne, Reef, Qissa and Dkhoon. Prices in MAD, cash on delivery.'][i] });
+    title: ['ARZEN WATCH | موديلات المغرب: موديلات خليجية أصلية', 'ARZEN WATCH | Modèle Maroc : modèles du Golfe originaux', 'ARZEN WATCH | Original Gulf watches in Morocco'][i],
+    description: ['متجر موديلات أونلاين بالمغرب: موديلات رجالية ونسائية وللجنسين من إبراق، عساف، لافيرن، ريف، قصة ودخون. الأثمنة بالدرهم، توصيل لكل المدن والدفع عند الاستلام.', 'Parfumerie en ligne au Maroc : modèles homme, femme et mixtes de Ibraq, Assaf, Laverne, Reef, Qissa et Dkhoon. Prix en MAD, paiement à la livraison.', 'Online watch shop in Morocco: men’s, women’s and unisex watches from Ibraq, Assaf, Laverne, Reef, Qissa and Dkhoon. Prices in MAD, cash on delivery.'][i] });
 }
 
 /** Who the shop is and how to search it, for Google (only values the shop really has: no invented phone or address). */
@@ -180,9 +180,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 <section className="container a-sec">
         <div className="a-story a-decants" data-reveal>
           <div className="a-story-copy">
-            <span className="a-kicker">{ar ? 'تقسيمات لكل العطور' : (lang === 'en' ? 'Decants of every perfume' : 'Décants de chaque parfum')}</span>
+            <span className="a-kicker">{ar ? 'تقسيمات لكل الموديلات' : (lang === 'en' ? 'Decants of every perfume' : 'Décants de chaque parfum')}</span>
             <h2>{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Les décants')}</h2>
-            <p>{ar ? 'كل عطر فالمجموعة كاين حتى بحجم صغير مقسّم من القنينة الأصلية، باش تجربو وتعيش معاه قبل ما تشري القنينة الكاملة.' : (lang === 'en' ? 'Every perfume also comes in a small size, decanted from the original bottle, so you can live with it before the full bottle.' : 'Chaque parfum existe aussi en petit format, décanté du flacon d’origine, pour le vivre avant le flacon entier.')}</p>
+            <p>{ar ? 'كل موديل فالمجموعة كاين حتى بحجم صغير مقسّم من القنينة الأصلية، باش تجربو وتعيش معاه قبل ما تشري القنينة الكاملة.' : (lang === 'en' ? 'Every watch also comes in a small size, decanted from the original bottle, so you can live with it before the full bottle.' : 'Chaque modèle existe aussi en petit format, décanté du flacon d’origine, pour le vivre avant le flacon entier.')}</p>
             <Link href="/discovery" className="a-btn">{ar ? 'اكتشف التقسيمات' : (lang === 'en' ? 'See the decants' : 'Voir les décants')}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
           </div>
           <DiscoveryArt items={allCut} />
@@ -196,13 +196,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       </section>
     </>),
     // ADR-103: three quiet editorial sections from the owner's plan; only facts the store really offers
-    // ADR-110: the test itself on a fingerprint; with too few documented perfumes to answer with, the plain invitation to /match stays
+    // ADR-110: the test itself on a fingerprint; with too few documented watches to answer with, the plain invitation to /match stays
     quiz: pool.length >= 3 ? <ScentQuiz pool={pool} lang={lang} title={cp(layout.copy, 'quiz.title', lang)} lead={cp(layout.copy, 'quiz.sub', lang)} /> : (
       <section className="container a-sec hz">
         <div className="hz-in" data-reveal>
           <span className="hz-k">{ar ? '60 ثانية' : (lang === 'en' ? '60 seconds' : '60 secondes')}</span>
           <h2>{cp(layout.copy, 'quiz.title', lang)}</h2>
-          <p>{layout.copy['quiz.sub']?.[lang] || (ar ? 'جاوب على أسئلة قصيرة على ذوقك، ونقترحو عليك العطور اللي كتشبه ليك من المجموعة.' : (lang === 'en' ? 'Answer a few short questions about your taste and we suggest the perfumes from the collection that suit you.' : 'Répondez à quelques questions sur vos goûts : nous vous proposons les parfums de la collection qui vous ressemblent.'))}</p>
+          <p>{layout.copy['quiz.sub']?.[lang] || (ar ? 'جاوب على أسئلة قصيرة على ذوقك، ونقترحو عليك الموديلات اللي كتشبه ليك من المجموعة.' : (lang === 'en' ? 'Answer a few short questions about your taste and we suggest the watches from the collection that suit you.' : 'Répondez à quelques questions sur vos goûts : nous vous proposons les modèles de la collection qui vous ressemblent.'))}</p>
           <Link href="/match" className="hz-btn">{ar ? 'ابدأ الاختبار' : (lang === 'en' ? 'Start the quiz' : 'Commencer le quiz')}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
         </div>
       </section>
@@ -225,7 +225,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <div className="container hst-in" data-reveal>
           <span className="hst-k">{cp(layout.copy, 'story.kick', lang)}</span>
           <h2>{cp(layout.copy, 'story.title', lang)}</h2>
-          <p>{cp(layout.copy, 'story.text', lang, ar ? `أرزن كتجمع ليك عطور ${tiles.length} ديال الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب.${hasDecants ? ' وبزاف ديال العطور كاينين حتى بالتقسيمات، باش تجرب قبل ما تختار.' : ''}` : (lang === 'en' ? `ARZEN brings together the perfumes of ${tiles.length} authentic Gulf houses in one place and delivers them to your door in Morocco.${hasDecants ? ' Many perfumes also come as decants, so you can try before you choose.' : ''}` : `ARZEN réunit les parfums de ${tiles.length} maisons authentiques du Golfe et les livre chez vous au Maroc.${hasDecants ? ' Beaucoup existent aussi en décant, pour essayer avant de choisir.' : ''}`))}</p>
+          <p>{cp(layout.copy, 'story.text', lang, ar ? `أرزن كتجمع ليك موديلات ${tiles.length} ديال الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب.${hasDecants ? ' وبزاف ديال الموديلات كاينين حتى بالتقسيمات، باش تجرب قبل ما تختار.' : ''}` : (lang === 'en' ? `ARZEN brings together the watches of ${tiles.length} authentic Gulf houses in one place and delivers them to your door in Morocco.${hasDecants ? ' Many watches also come as decants, so you can try before you choose.' : ''}` : `ARZEN réunit les modèles de ${tiles.length} maisons authentiques du Golfe et les livre chez vous au Maroc.${hasDecants ? ' Beaucoup existent aussi en décant, pour essayer avant de choisir.' : ''}`))}</p>
           <Link href="/brands" className="hz-btn">{cp(layout.copy, 'story.btn', lang)}<span aria-hidden>{ar ? '←' : '→'}</span></Link>
         </div>
       </section>

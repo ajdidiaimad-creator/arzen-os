@@ -1,5 +1,5 @@
 /**
- * ADR-138: what the orders board and the perfume wall show. Reading only: every change goes through the usual routes
+ * ADR-138: what the orders board and the watch wall show. Reading only: every change goes through the usual routes
  * with their permissions and audit, and each part is returned only to staff allowed to see it.
  */
 import type { Sql } from '../core/db';
@@ -11,7 +11,7 @@ import { confirmLink } from '../orders/confirm-link';
 import * as inv from '../inventory/service';
 import { showTestFixtures } from '../catalog/service';
 
-/** How a perfume looks here: its campaign photo, or its own photo on a light wall of its colour (`cut`). */
+/** How a watch looks here: its campaign photo, or its own photo on a light wall of its colour (`cut`). */
 export interface Look { pic: string | null; cut: boolean; a: string }
 export interface BoardLine { skuId: number; productId: number | null; name: string; qty: number; priceMinor: number; stock: number; look: Look }
 export interface BoardOrder {
@@ -118,7 +118,7 @@ export async function calls(sql: Sql, actor: Actor) {
   return [...list.filter((o) => !o.nextAt), ...list.filter((o) => o.nextAt).sort((a, b) => a.nextAt!.localeCompare(b.nextAt!))];
 }
 
-/** The wall: every perfume that is not archived, with its sizes, stock, sales of the last 30 days and its look. */
+/** The wall: every watch that is not archived, with its sizes, stock, sales of the last 30 days and its look. */
 export async function wall(sql: Sql, actor: Actor): Promise<WallPerfume[]> {
   requirePerm(actor, 'catalog.view');
   const today = moroccoDay(), next = moroccoDay(new Date(clock.now().getTime() + 86400000));

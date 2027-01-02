@@ -1,10 +1,10 @@
 /**
- * Perfume of the day (ADR-031).
- * - One pick per Morocco day, stored in day_perfumes: everyone sees the same perfume all day, tomorrow's teaser stays true.
+ * Watch of the day (ADR-031).
+ * - One pick per Morocco day, stored in day_perfumes: everyone sees the same watch all day, tomorrow's teaser stays true.
  * - Automatic picks: published, priced, in stock, with a bottle photo, not shown in the last 14 days, and first those whose notes are
  *   declared, because the section shows what is inside (ADR-118); the owner can choose any day in advance.
- * - The discount is the owner's setting (config day_perfume.discount_pct); with no setting the perfume shows at its normal price.
- *   The pricing engine applies the same % to today's perfume only, so the cart, checkout and till match the page.
+ * - The discount is the owner's setting (config day_perfume.discount_pct); with no setting the watch shows at its normal price.
+ *   The pricing engine applies the same % to today's watch only, so the cart, checkout and till match the page.
  */
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
@@ -58,7 +58,7 @@ export async function dayDiscount(sql: Sql) {
   return { pct: pct && pct > 0 ? pct : null, channels: (c?.channels ?? ['web']) as string[], demo: !!c?.demo };
 }
 
-/** What the price engine needs: today's perfume SKUs and the % (null when no discount is set). */
+/** What the price engine needs: today's watch SKUs and the % (null when no discount is set). */
 export async function dayPromotion(sql: Sql, channel: string) {
   const d = await dayDiscount(sql);
   if (!d.pct || !d.channels.includes(channel)) return null;
@@ -71,7 +71,7 @@ export async function dayPromotion(sql: Sql, channel: string) {
 /** Same rounding and same floor as the engine: where the cost is known, the day % never goes below it (or below the owner's margin rule). */
 const priceAfter = (minor: number, pct: number, floor: number) => Math.max(Math.min(minor, floor), minor - Math.round((minor * Math.round(pct * 100)) / 10000));
 
-/** Today's web price per SKU of the perfume of the day, for every place that shows a price (ADR-119). Empty when there is no real saving. */
+/** Today's web price per SKU of the watch of the day, for every place that shows a price (ADR-119). Empty when there is no real saving. */
 export async function dayPrices(sql: Sql): Promise<Map<number, number>> {
   const out = new Map<number, number>();
   const promo = await dayPromotion(sql, 'web');
@@ -85,7 +85,7 @@ export async function dayPrices(sql: Sql): Promise<Map<number, number>> {
   return out;
 }
 
-/** Everything the «عطر اليوم» section shows: today (with the real discounted price), yesterday, and a hint for tomorrow. */
+/** Everything the «منتج اليوم» section shows: today (with the real discounted price), yesterday, and a hint for tomorrow. */
 export async function dayOffer(sql: Sql) {
   const today = moroccoDay();
   const [tid, yid, nid] = [await dayPick(sql, today), (await sql`SELECT d.product_id FROM day_perfumes d JOIN products p ON p.id = d.product_id WHERE d.day = ${shiftDay(today, -1)} AND p.status = 'published'`)[0]?.product_id, await dayPick(sql, shiftDay(today, 1))];
@@ -126,14 +126,14 @@ export async function dayOffer(sql: Sql) {
 export async function setDaySettings(sql: Sql, actor: Actor, s: { discountPct: number | null; pos?: boolean }) {
   requirePerm(actor, 'promotions.manage');
   if (s.discountPct != null && (s.discountPct <= 0 || s.discountPct > 60)) throw invalid('pct', 'النسبة بين 1 و60%');
-  await setConfig(sql, actor, 'day_perfume', { discount_pct: s.discountPct, channels: s.pos ? ['web', 'pos'] : ['web'], demo: false }, 'عطر اليوم: نسبة التخفيض');
+  await setConfig(sql, actor, 'day_perfume', { discount_pct: s.discountPct, channels: s.pos ? ['web', 'pos'] : ['web'], demo: false }, 'منتج اليوم: نسبة التخفيض');
 }
 
 export async function chooseDay(sql: Sql, actor: Actor, day: string, productId: number) {
   requirePerm(actor, 'promotions.manage');
   if (day < moroccoDay()) throw invalid('past_day', 'ما يمكنش تبدّل يوم فات');
-  if (!(await eligible(sql, productId))) throw notFound('عطر منشور، بسعر، ومتوفر');
-  if (day === moroccoDay()) throw invalid('today_locked', 'عطر اليوم ما كيتبدلش وسط النهار؛ اختار من غدا');
+  if (!(await eligible(sql, productId))) throw notFound('منتج منشور، بسعر، ومتوفر');
+  if (day === moroccoDay()) throw invalid('today_locked', 'منتج اليوم ما كيتبدلش وسط النهار؛ اختار من غدا');
   await sql`INSERT INTO day_perfumes (day, product_id, chosen_by) VALUES (${day}, ${productId}, ${actor.userId ?? null})
     ON CONFLICT (day) DO UPDATE SET product_id = EXCLUDED.product_id, chosen_by = EXCLUDED.chosen_by, created_at = now()`;
   await audit(sql, actor, 'day_perfume.choose', 'product', productId, { after: { day } });

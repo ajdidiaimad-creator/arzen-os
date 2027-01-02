@@ -40,8 +40,8 @@ const EXACT: Record<string, Pair> = {
   'المخزون غير كافٍ لهذه العملية': ['Stock insuffisant', 'Not enough stock'],
   'غير متوفر حاليًا': ['Indisponible pour le moment', 'Currently unavailable'],
   'الرسالة طويلة (300 حرف كحد أقصى)': ['Message trop long (300 caractères au maximum)', 'Message too long (300 characters at most)'],
-  'اختر عطورًا مختلفة': ['Choisissez des parfums différents', 'Choose different perfumes'],
-  'المجموعة من 2 إلى 4 عطور': ['Le coffret contient de 2 à 4 parfums', 'A set holds 2 to 4 perfumes'],
+  'اختر موديلاتًا مختلفة': ['Choisissez des modèles différents', 'Choose different watches'],
+  'المجموعة من 2 إلى 4 موديلات': ['Le coffret contient de 2 à 4 modèles', 'A set holds 2 to 4 watches'],
   // checkout
   'الاسم مطلوب': ['Le nom est obligatoire', 'Your name is required'],
   'العنوان والمدينة مطلوبان للتوصيل': ['L’adresse et la ville sont obligatoires pour la livraison', 'Address and city are required for delivery'],
@@ -94,8 +94,8 @@ const EXACT: Record<string, Pair> = {
   'نفدت كمية عرض اليوم': ['L’offre du jour est épuisée', 'Today’s offer is sold out'], 'نفدت كمية عرض اليوم (أو محجوزة بالكامل حاليًا)': ['L’offre du jour est épuisée ou entièrement réservée', 'Today’s offer is sold out or fully reserved'],
   'العرض لم يبدأ بعد': ['L’offre n’a pas encore commencé', 'The offer has not started yet'], 'العرض منتهٍ بالفعل': ['L’offre est déjà terminée', 'The offer has already ended'], 'التصويت مغلق': ['Le vote est fermé', 'Voting is closed'], 'اختيار غير صالح': ['Choix non valide', 'Invalid choice'],
   // account
-  'سجّل الدخول باش تقيّم': ['Connectez-vous pour donner votre avis', 'Sign in to leave a review'], 'سبق ليك قيّمتي هاد العطر': ['Vous avez déjà donné votre avis sur ce parfum', 'You have already reviewed this perfume'],
-  'التقييم متاح غير للعطور اللي شريتي وتوصلتي بيها': ['Seuls les parfums achetés et livrés peuvent être notés', 'Only perfumes you bought and received can be reviewed'],
+  'سجّل الدخول باش تقيّم': ['Connectez-vous pour donner votre avis', 'Sign in to leave a review'], 'سبق ليك قيّمتي هاد الموديل': ['Vous avez déjà donné votre avis sur ce modèle', 'You have already reviewed this watch'],
+  'التقييم متاح غير للموديلات اللي شريتي وتوصلتي بيها': ['Seuls les modèles achetés et livrés peuvent être notés', 'Only watches you bought and received can be reviewed'],
   'سجّل الدخول لتفعيل التنبيه': ['Connectez-vous pour activer l’alerte', 'Sign in to turn on the alert'], 'سجّل الدخول لحفظ المفضلة': ['Connectez-vous pour enregistrer vos favoris', 'Sign in to save favourites'],
   'سجّل الدخول لحفظ ذوقك': ['Connectez-vous pour enregistrer vos goûts', 'Sign in to save your taste'], 'يلزم موافقتك لحفظ الذوق': ['Votre accord est nécessaire pour enregistrer vos goûts', 'Your consent is needed to save your taste'],
   'للعميل طلبات جارية؛ أكملها أو ألغها قبل الحذف': ['Des commandes sont en cours : elles doivent être terminées avant la suppression', 'You have orders in progress: they must be finished before deletion'],
@@ -119,7 +119,7 @@ const PATTERNS: [RegExp, Pair][] = [
   [/^لا يُدمج مع «(.+)» \(تم تطبيق الأفضل لك\)$/, ['Non cumulable : la meilleure offre a été appliquée', 'Cannot be combined: the best offer was applied']],
   [/^انتهت كمية\/ميزانية العرض «(.+)» — أعد حساب السلة$/, ['Une offre du panier est terminée : vérifiez le nouveau total', 'An offer in the cart has ended: check the new total']],
   [/^رصيدك المتاح (\d+) نقطة فقط$/, ['Vous avez $1 points disponibles', 'You have $1 points available']], [/^الحد الأدنى للاستبدال (\d+) نقطة$/, ['Minimum : $1 points', 'Minimum: $1 points']],
-  [/^عطر اليوم −([\d.]+)%$/, ['Parfum du jour −$1%', 'Perfume of the day −$1%']], [/^خصم الطلب رقم (\d+) −([\d.]+)%$/, ['Commande n° $1 : −$2%', 'Order no. $1: −$2%']], [/^خصم يدوي \((.+)\)$/, ['Remise', 'Discount']],
+  [/^موديل اليوم −([\d.]+)%$/, ['Modèle du jour −$1%', 'Watch of the day −$1%']], [/^خصم الطلب رقم (\d+) −([\d.]+)%$/, ['Commande n° $1 : −$2%', 'Order no. $1: −$2%']], [/^خصم يدوي \((.+)\)$/, ['Remise', 'Discount']],
 ];
 const arabic = (s: string) => /[\u0600-\u06FF]/.test(s);
 const FALLBACK: Pair = ['Action impossible pour le moment. Réessayez ou contactez-nous.', 'This can’t be done right now. Try again or contact us.'];

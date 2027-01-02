@@ -8,7 +8,7 @@ import { NOTE_GROUPS, GENDERS } from '../../lib/home-sections';
 /** Shop search parameters → the catalogue query; unknown values are ignored. */
 export function categoryQuery(sp: Record<string, string | undefined>): ListFilters {
   const note = NOTE_GROUPS.find((x) => x.k === sp.note);
-  return { type: (['perfume', 'oil', 'musk', 'coffret'] as const).find((x) => x === sp.type), gender: GENDERS.find((x) => x.k === sp.gender)?.k,
+  return { type: (['watch', 'strap', 'accessory', 'coffret'] as const).find((x) => x === sp.type), gender: GENDERS.find((x) => x.k === sp.gender)?.k,
     notes: note && { keys: [...note.keys], families: [...note.families] }, brand: sp.brand, mood: sp.mood, q: sp.q?.slice(0, 80),
     cardMax: /^\d{2,5}$/.test(sp.max ?? '') ? Number(sp.max) * 100 : undefined,
     sort: (['price_asc', 'price_desc', 'new', 'best'] as const).find((x) => x === sp.sort), inStock: sp.stock === '1', page: Number(sp.page) || 1 };

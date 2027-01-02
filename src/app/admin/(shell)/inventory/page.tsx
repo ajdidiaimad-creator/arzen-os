@@ -42,7 +42,7 @@ async function StockTab({ actor, sql, q, low }: any) {
   const rows = await bo.stockOverview(sql, actor, q || undefined, low);
   return (
     <Section title={low ? 'مخزون منخفض' : 'الرصيد حسب الفرع'} actions={<form className="row"><input className="input" name="q" defaultValue={q} placeholder="SKU أو اسم" /><label className="check"><input type="checkbox" name="low" value="1" defaultChecked={low} /> المنخفض فقط</label><button className="btn btn-outline btn-sm">عرض</button></form>}>
-      <Table rows={rows} cols={[['SKU', (r) => <Link href={`/admin/inventory?tab=moves&sku=${r.id}`}>{r.code}</Link>], ['العطر', (r) => r.name], ['الفرع', (r) => r.branch], ['قابل للبيع', (r) => Number(r.sellable)], ['محجوز', (r) => r.reserved], ['متاح', (r) => <b style={{ color: r.low ? 'var(--danger)' : undefined }}>{r.available}</b>], ['مواقع أخرى', (r) => Number(r.other)]]} empty="لا يوجد مخزون مسجل بعد" />
+      <Table rows={rows} cols={[['SKU', (r) => <Link href={`/admin/inventory?tab=moves&sku=${r.id}`}>{r.code}</Link>], ['المنتج', (r) => r.name], ['الفرع', (r) => r.branch], ['قابل للبيع', (r) => Number(r.sellable)], ['محجوز', (r) => r.reserved], ['متاح', (r) => <b style={{ color: r.low ? 'var(--danger)' : undefined }}>{r.available}</b>], ['مواقع أخرى', (r) => Number(r.other)]]} empty="لا يوجد مخزون مسجل بعد" />
     </Section>
   );
 }
@@ -51,7 +51,7 @@ async function CostTab({ actor, sql }: any) {
   return (
     <Section title={`ستوك بلا ثمن الشراء: ${rows.reduce((s, r) => s + r.qty, 0)} قطعة`}>
       <p className="muted" style={{ fontSize: 13 }}>دخل بشحال شريتي القطعة الوحدة. من بعد، الربح ديال المبيعات الجاية كيتحسب صحيح. المبيعات اللي دازت ما كيتبدلوش.</p>
-      <Table empty="كل الستوك عندو ثمن الشراء ✓" rows={rows} cols={[['العطر', (r) => <><b>{r.name}</b>{r.sizeMl ? ` · ${r.sizeMl}ml` : ''} <small className="muted">{r.code}</small></>], ['الدار', (r) => r.brand ?? '—'], ['القطع', (r) => r.qty], ['ثمن البيع', (r) => mad(r.priceMinor)],
+      <Table empty="كل الستوك عندو ثمن الشراء ✓" rows={rows} cols={[['المنتج', (r) => <><b>{r.name}</b>{r.sizeMl ? ` · ${r.sizeMl}ml` : ''} <small className="muted">{r.code}</small></>], ['الدار', (r) => r.brand ?? '—'], ['القطع', (r) => r.qty], ['ثمن البيع', (r) => mad(r.priceMinor)],
         ['ثمن الشراء للقطعة (درهم)', (r) => can(actor, 'inventory.receive') ? <Act key={r.id} route="admin/inventory/cost" fixed={{ skuId: r.id }} label="حفظ" kind="outline" inline fields={[{ name: 'unitCostMinor', label: `ثمن الشراء ديال ${r.name}`, type: 'money', required: true }]} /> : '—']]} />
     </Section>
   );
@@ -64,7 +64,7 @@ async function InspectTab({ actor, sql }: any) {
   return (
     <Section title="سلعة رجعات وكتسنى الفحص">
       <p className="muted">الطلبات اللي ترفضات والمرتجعات المحلولة كيجيو هنا. ما كيتباعوش حتى تقرر: يرجعو للبيع ولا إتلاف.</p>
-      <Table rows={rows} empty="ما كاين حتى سلعة كتسنى الفحص ✓" cols={[['العطر', (r) => <><b>{r.name}</b>{r.size_ml ? ` · ${Number(r.size_ml)}ml` : ''} <small className="muted">{r.code}</small></>], ['الفرع', (r) => r.branch], ['الكمية', (r) => r.qty],
+      <Table rows={rows} empty="ما كاين حتى سلعة كتسنى الفحص ✓" cols={[['المنتج', (r) => <><b>{r.name}</b>{r.size_ml ? ` · ${Number(r.size_ml)}ml` : ''} <small className="muted">{r.code}</small></>], ['الفرع', (r) => r.branch], ['الكمية', (r) => r.qty],
         ['القرار', (r) => can(actor, 'inventory.receive') ? <Act key={`${r.sku_id}-${r.branch_id}-${r.qty}`} route="admin/inventory/inspect" fixed={{ skuId: Number(r.sku_id), branchId: Number(r.branch_id) }} label="سجّل" kind="outline" inline confirm="تأكيد القرار" fields={[
           { name: 'qty', label: 'الكمية', type: 'number', required: true, min: 1, max: r.qty, def: r.qty }, { name: 'disposition', label: 'القرار', type: 'select', required: true, options: [['restock', 'ترجع للبيع'], ['destroy', 'إتلاف']], def: 'restock' }, { name: 'reason', label: 'الملاحظة', required: true, placeholder: 'مثلا: مسدودة وسليمة' }]} /> : '—']]} />
     </Section>

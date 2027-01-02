@@ -101,12 +101,12 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
   };
   const setQty = (skuId: number, qty: number) => setLines((ls) => ls.flatMap((x) => (x.skuId === skuId ? (qty > 0 ? [{ ...x, qty }] : []) : [x])));
   const setPrice = (skuId: number, customMinor: number | null) => setLines((ls) => ls.map((x) => (x.skuId === skuId ? { ...x, customMinor: customMinor === x.priceMinor ? null : customMinor } : x)));
-  /** The wholesale invoice's perfumes, quantities and prices become basket lines; anything else in the basket stays. */
+  /** The wholesale invoice's watches, quantities and prices become basket lines; anything else in the basket stays. */
   const sellInvoice = (inv: (InvoiceLine & { unitMinor: number })[]) => {
     setLines((ls) => [...ls.filter((l) => !inv.some((x) => x.skuId === l.skuId)), ...inv.map((x) => ({ skuId: x.skuId, qty: x.qty, name: x.name, code: x.code, priceMinor: x.priceMinor, available: x.available, image: x.image, brand: x.brand, sizeMl: x.sizeMl, customMinor: x.unitMinor === x.priceMinor ? null : x.unitMinor }))]);
     setPanel('none');
   };
-  // browse the shelf (all perfumes, or one brand) whenever the search box is empty
+  // browse the shelf (all watches, or one brand) whenever the search box is empty
   useEffect(() => {
     call('GET', 'pos/search', { shiftId: shift.id, q: '', brand: brand || undefined }).then(setBrowse).catch((e: any) => setErr(e.message));
   }, [brand, call, shift.id]);
@@ -255,11 +255,11 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
         </div>
       )}
       <div className="ps-grid">
-        <section className="ps-shelf" aria-label="العطور">
+        <section className="ps-shelf" aria-label="المنتجات">
           <div className="ps-search">
             <svg viewBox="0 0 24 24" aria-hidden><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8" /></svg>
-            <input ref={searchRef} autoFocus placeholder="امسح الباركود ولا كتب سمية العطر / الماركة / SKU" value={q}
-              onChange={(e) => doSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(q, true); } }} aria-label="بحث العطور" />
+            <input ref={searchRef} autoFocus placeholder="امسح الباركود ولا كتب سمية المنتج / الماركة / SKU" value={q}
+              onChange={(e) => doSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(q, true); } }} aria-label="بحث المنتجات" />
             {q && <button className="ps-clear" aria-label="مسح" onClick={() => { setQ(''); setResults([]); searchRef.current?.focus(); }}>×</button>}
             <kbd>F2</kbd>
           </div>
@@ -296,7 +296,7 @@ function Till({ call, shift, me, brands, decants, wholesale }: any) {
 
           <div className="ps-cart-h"><b>السلة</b>{count > 0 && <span>{count} قطعة</span>}</div>
           <div className="ps-lines">
-            {!lines.length && <div className="ps-empty"><LuxIcon name="pos" size={64} /><span>اختار عطر ولا امسح الباركود</span><small><kbd>F2</kbd> بحث · <kbd>F8</kbd> تعليق · <kbd>F9</kbd> دفع</small></div>}
+            {!lines.length && <div className="ps-empty"><LuxIcon name="pos" size={64} /><span>اختار منتج ولا امسح الباركود</span><small><kbd>F2</kbd> بحث · <kbd>F8</kbd> تعليق · <kbd>F9</kbd> دفع</small></div>}
             {lines.map((l) => {
               const ql = pr?.lines?.find((x: any) => x.skuId === l.skuId && x.kind === 'sale');
               const sh = quote?.shortages?.find((s: any) => s.skuId === l.skuId);
@@ -627,7 +627,7 @@ function ReturnPanel({ call, shiftId }: any) {
   if (done) return (
     <div className="stack">
       <div className="alert alert-ok">تسجّل المرتجع {done.number} ✓ — {refund === 'cash' ? `رجّع للزبون ${mad(done.refundMinor)} من الصندوق` : refund === 'card' ? `رجّع ${mad(done.refundMinor)} للبطاقة من جهاز TPE` : `تزاد ${mad(done.refundMinor)} لرصيد الزبون (كيبان فحسابو فالموقع)`}</div>
-      <p className="muted" style={{ margin: 0 }}>للتبديل: سدّ هاد النافذة وبيع العطر الجديد. إلا رجّعتي كرصيد، لقا الزبون وطبّق الرصيد ديالو.</p>
+      <p className="muted" style={{ margin: 0 }}>للتبديل: سدّ هاد النافذة وبيع المنتج الجديد. إلا رجّعتي كرصيد، لقا الزبون وطبّق الرصيد ديالو.</p>
       <button className="btn btn-gold" onClick={() => { setDone(null); setO(null); setNum(''); setPick({}); setReason(''); setKey(newKey()); }}>مرتجع آخر</button>
     </div>
   );
@@ -684,7 +684,7 @@ function Receipt({ r }: { r: any }) {
     <article className="rcpt" aria-label="الفاتورة">
       <header className="rcpt-head">
         <img src="/brand/arzen-wordmark.png" alt="ARZEN" width={1200} height={212} />
-        <span className="rcpt-sub">PARFUMS</span>
+        <span className="rcpt-sub">WATCH</span>
         <span>{r.branch}</span>
         {r.branchAddress && <span className="rcpt-small">{r.branchAddress}</span>}
       </header>
@@ -720,7 +720,7 @@ function Receipt({ r }: { r: any }) {
       {r.referralCode && <div className="rcpt-code">كود الإحالة ديالك · Code parrainage <b dir="ltr">{r.referralCode}</b></div>}
       <footer className="rcpt-foot">
         <b>شكرًا لثقتكم</b>
-        <span>عطرك… بصمتك</span>
+        <span>منتجك… بصمتك</span>
         <span dir="ltr" className="rcpt-small">arzenparfums.com</span>
       </footer>
     </article>

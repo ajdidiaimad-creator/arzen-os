@@ -11,40 +11,40 @@ export type CopyField = { key: string; sec: string; label: string; max: number; 
 const f = (key: string, label: string, max: number, d: CopyField['d'], area = false): CopyField => ({ key, sec: key.split('.')[0], label, max, d, area });
 /** «d» is the wording in place now; where the store adds live numbers to it, the page passes its own sentence instead. */
 export const COPY: CopyField[] = [
-  f('hero.line', 'السطر الصغير فالواجهة المتحركة', 80, ['أرزن · عطور خليجية بالمغرب', 'Arzen · Parfums du Golfe au Maroc', 'Arzen · Gulf perfumes in Morocco']),
+  f('hero.line', 'السطر الصغير فالواجهة المتحركة', 80, ['أرزن · موديلات خليجية بالمغرب', 'Arzen · Modèles du Golfe au Maroc', 'Arzen · Gulf watches in Morocco']),
   f('hero.tab', 'زر المشهد الأول', 24, ['المجموعة', 'La collection', 'Collection']),
   f('winter.tab', 'زر مشهد الشتا', 24, ['الشتا', 'L’hiver', 'Winter']),
   f('winter.kick', 'السطر الصغير', 50, ['شتا أرزن', 'L’hiver ARZEN', 'ARZEN winter']),
-  f('winter.title', 'العنوان', 80, ['عطور كتدفّي الشتا', 'Des parfums qui réchauffent l’hiver', 'Perfumes that warm the winter']),
-  f('moods.title', 'العنوان', 70, ['اكتشف عالمك العطري', 'Votre univers olfactif', 'Your scent world']),
+  f('winter.title', 'العنوان', 80, ['موديلات كتدفّي الشتا', 'Des modèles qui réchauffent l’hiver', 'Perfumes that warm the winter']),
+  f('moods.title', 'العنوان', 70, ['اكتشف عالمك الموديلي', 'Votre univers olfactif', 'Your scent world']),
   f('moods.sub', 'السطر تحت العنوان', 140, ['شنو كيقلب عليه ذوقك؟', 'Quel est votre style ?', 'What is your style?']),
   f('best.title', 'العنوان', 70, ['اختياراتنا الأكثر مبيعا', 'Nos meilleures ventes', 'Our best sellers']),
   f('notes.title', 'العنوان', 70, ['تسوق حسب النوتة', 'Choisir par note', 'Shop by note']),
-  f('notes.sub', 'السطر تحت العنوان', 140, ['اختار الريحة اللي كتعجبك، ونوريوك العطور اللي فيها', 'Choisissez une note, voyez les parfums qui la portent', 'Pick a note, see the perfumes that carry it']),
+  f('notes.sub', 'السطر تحت العنوان', 140, ['اختار الريحة اللي كتعجبك، ونوريوك الموديلات اللي فيها', 'Choisissez une note, voyez les modèles qui la portent', 'Pick a note, see the watches that carry it']),
   f('quiz.title', 'العنوان', 80, ['شنو هي شخصيتك العطرية؟', 'Quelle est votre personnalité olfactive ?', 'What is your scent personality?']),
-  f('quiz.sub', 'الشرح', 220, ['كل جواب كيلوّن جزء من البصمة. فالرابع كتكمل، وكيبان العطر اللي كيشبه ليك.', 'Chaque réponse colore une partie de l’empreinte. À la quatrième, elle est complète et votre parfum apparaît.', 'Each answer inks part of the print. With the fourth it is complete, and your perfume appears.'], true),
+  f('quiz.sub', 'الشرح', 220, ['كل جواب كيلوّن جزء من البصمة. فالرابع كتكمل، وكيبان الموديل اللي كيشبه ليك.', 'Chaque réponse colore une partie de l’empreinte. À la quatrième, elle est complète et votre modèle apparaît.', 'Each answer inks part of the print. With the fourth it is complete, and your watch appears.'], true),
   f('day.title', 'العنوان', 70, ['شنو فيه اليوم؟', 'Que contient-il aujourd’hui ?', 'What’s inside today?']),
   f('genders.title', 'العنوان', 70, ['تسوق حسب الفئة', 'Choisir par catégorie', 'Shop by category']),
   f('genders.sub', 'السطر تحت العنوان', 140, ['ليها، ليه، ولا ليكم بجوج', 'Pour elle, pour lui ou pour les deux', 'For her, for him, or for both']),
   f('gifts.title', 'العنوان', 70, ['هدايا أرزن', 'Cadeaux ARZEN', 'ARZEN gifts']),
   f('gifts.sub', 'السطر تحت العنوان', 140, ['هدية كتبقى فالبال، بلا ما تحتار', 'Un cadeau qui reste en mémoire, sans hésiter', 'A gift that stays in mind, without the guesswork']),
   f('gifts.t1', 'البطاقة 1: الاسم', 40, ['باحث الهدايا', 'Trouveur de cadeaux', 'Gift finder']),
-  f('gifts.s1', 'البطاقة 1: الشرح', 140, ['الميزانية، لمن، والمناسبة… ونقترحو عليك عطور متوفرة', 'Budget, destinataire, occasion : nous proposons des parfums en stock', 'Budget, recipient, occasion: we suggest perfumes in stock']),
+  f('gifts.s1', 'البطاقة 1: الشرح', 140, ['الميزانية، لمن، والمناسبة… ونقترحو عليك موديلات متوفرة', 'Budget, destinataire, occasion : nous proposons des modèles en stock', 'Budget, recipient, occasion: we suggest watches in stock']),
   f('gifts.t2', 'البطاقة 2: الاسم', 40, ['الباقات', 'Coffrets', 'Sets']),
-  f('gifts.s2', 'البطاقة 2: الشرح', 140, ['جمع عطور فباقة وحدة', 'Réunissez plusieurs parfums en un coffret', 'Put several perfumes together in one set']),
+  f('gifts.s2', 'البطاقة 2: الشرح', 140, ['جمع موديلات فباقة وحدة', 'Réunissez plusieurs modèles en un coffret', 'Put several watches together in one set']),
   f('gifts.t3', 'البطاقة 3: الاسم', 40, ['تغليف ورسالة', 'Emballage et message', 'Wrap and message']),
   f('gifts.s3', 'البطاقة 3: الشرح', 140, ['تغليف هدية، رسالة باسمك، وإخفاء الثمن، كتختارهم فالسلة', 'Emballage cadeau, votre message et prix masqués, au panier', 'Gift wrap, your message and hidden prices, chosen in the cart']),
   f('reviews.title', 'العنوان', 70, ['آراء الزبناء', 'Avis clients', 'Customer reviews']),
   f('story.kick', 'السطر الصغير', 50, ['قصة أرزن', 'L’histoire d’ARZEN', 'The ARZEN story']),
   f('story.title', 'العنوان', 90, ['دار مغربية، بروح الخليج', 'Une maison marocaine à l’âme du Golfe', 'A Moroccan house with a Gulf soul']),
-  f('story.text', 'النص', 600, ['أرزن كتجمع ليك عطور الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب.', 'ARZEN réunit les parfums de maisons authentiques du Golfe et les livre chez vous au Maroc.', 'ARZEN brings together the perfumes of authentic Gulf houses in one place and delivers them to your door in Morocco.'], true),
+  f('story.text', 'النص', 600, ['أرزن كتجمع ليك موديلات الدور الخليجية الأصلية فبلاصة وحدة، وكتوصّلها لباب دارك فالمغرب.', 'ARZEN réunit les modèles de maisons authentiques du Golfe et les livre chez vous au Maroc.', 'ARZEN brings together the watches of authentic Gulf houses in one place and delivers them to your door in Morocco.'], true),
   f('story.btn', 'الزر', 40, ['تعرّف على الدور', 'Découvrir les maisons', 'Meet the houses']),
   f('decants.kick', 'السطر الصغير', 50, ['التقسيمات', 'Décants', 'Decants']),
   f('decants.title', 'العنوان', 70, ['شحال تكفيك؟', 'Combien de temps il vous dure ?', 'How long will it last you?']),
-  f('decants.btn', 'الزر', 40, ['اختار عطر وجربو', 'Choisir et essayer', 'Pick one and try it']),
+  f('decants.btn', 'الزر', 40, ['اختار موديل وجربو', 'Choisir et essayer', 'Pick one and try it']),
   f('new.title', 'العنوان', 70, ['وصل حديثاً', 'Nouveautés', 'New arrivals']),
-  f('footer.about', 'الجملة تحت الشعار', 200, ['عطور خليجية أصلية بالمغرب', 'Parfums authentiques du Golfe au Maroc', 'Authentic Gulf perfumes in Morocco'], true),
-  f('footer.trust', 'آخر سطر فلائحة الثقة', 80, ['عطور أصلية 100%', 'Parfums 100% authentiques', '100% authentic perfumes']),
+  f('footer.about', 'الجملة تحت الشعار', 200, ['موديلات خليجية أصلية بالمغرب', 'Parfums authentiques du Golfe au Maroc', 'Authentic Gulf watches in Morocco'], true),
+  f('footer.trust', 'آخر سطر فلائحة الثقة', 80, ['موديلات أصلية 100%', 'Parfums 100% authentiques', '100% authentic perfumes']),
 ];
 const BY_KEY = new Map(COPY.map((x) => [x.key, x]));
 const at = (lang: Lang) => (lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2);
@@ -56,7 +56,7 @@ export function cp(copy: Copy | undefined, key: string, lang: Lang, own?: string
 
 /** Header menu: the store's five entries (order, name, shown) and up to five links of the owner's. */
 export const MENU_ITEMS: { key: string; d: [string, string, string]; hint?: string }[] = [
-  { key: 'shop', d: ['العطور', 'Parfums', 'Perfumes'], hint: 'فيها لائحة التصنيفات' }, { key: 'brands', d: ['العلامات', 'Marques', 'Brands'], hint: 'فيها لائحة الدور' },
+  { key: 'shop', d: ['الموديلات', 'Montres', 'Watches'], hint: 'فيها لائحة التصنيفات' }, { key: 'brands', d: ['العلامات', 'Marques', 'Brands'], hint: 'فيها لائحة الدور' },
   { key: 'discovery', d: ['التقسيمات', 'Décants', 'Decants'], hint: 'كتبان غير ملي يكون عندك تقسيمات بالثمن' }, { key: 'gift', d: ['الهدايا', 'Cadeaux', 'Gifts'] },
   { key: 'match', d: ['اكتشف ذوقك', 'Découvrez votre goût', 'Discover your taste'] },
 ];
@@ -64,7 +64,7 @@ export type MenuEntry = { key: string; on: boolean; label: Words; href?: string 
 export const menuLabel = (m: MenuEntry, lang: Lang) => m.label[lang] || MENU_ITEMS.find((x) => x.key === m.key)?.d[at(lang)] || m.label.fr || m.label.ar || m.label.en;
 
 /** Footer links that can be hidden. Policy pages, contact details and social accounts follow their own settings. */
-export const FOOT_LINKS: [key: string, label: string][] = [['discovery', 'التقسيمات'], ['build', 'الباقات'], ['gift', 'الهدايا'], ['flash', 'عطر اليوم'], ['blog', 'المجلة'], ['partners', 'كن شريكًا'], ['wholesale', 'البيع بالجملة']];
+export const FOOT_LINKS: [key: string, label: string][] = [['discovery', 'التقسيمات'], ['build', 'الباقات'], ['gift', 'الهدايا'], ['flash', 'موديل اليوم'], ['blog', 'المجلة'], ['partners', 'كن شريكًا'], ['wholesale', 'البيع بالجملة']];
 
 /** Pictures of the home page that can be replaced (hero slides have their own list). */
 export const PICS: { key: string; sec: string; label: string; size: string; d: string }[] = [

@@ -78,7 +78,7 @@ export default async function Account() {
         </div>
       </section>
       {toReview.length > 0 && (
-        <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{lang === 'ar' ? 'قيّم العطور اللي شريتي' : (lang === 'en' ? 'Rate your perfumes' : 'Notez vos parfums')}</h2>
+        <section className="panel"><h2 style={{ fontSize: 20, marginTop: 0 }}>{lang === 'ar' ? 'قيّم الموديلات اللي شريتي' : (lang === 'en' ? 'Rate your perfumes' : 'Notez vos parfums')}</h2>
           <ReviewForms lines={toReview.map((r: any) => ({ line_id: Number(r.line_id), name: r.name, name_latin: r.name_latin, number: r.number }))} csrf={ctx.csrf} lang={lang} />
         </section>
       )}

@@ -68,7 +68,7 @@ export async function recommend(sql: Sql, a: QuizAnswers) {
     if (liked.length) { score += 3 * liked.length; reasons.push({ ar: `يحتوي على العائلة التي تحبها: ${liked.join('، ')}`, fr: `Contient la famille que vous aimez : ${liked.join(', ')}` }); }
     const ex = extra.get(c.id);
     if (a.occasion && ([...(c.moods ?? []), ...(ex?.occasions ?? [])]).includes(a.occasion)) { score += 2; reasons.push({ ar: 'مناسب للمناسبة التي اخترتها', fr: "Adapté à l'occasion choisie" }); }
-    if (g && (c.gender === g || c.gender === 'unisex')) { score += 2; reasons.push({ ar: c.gender === 'unisex' ? 'عطر للجنسين حسب الوصف الرسمي' : 'مطابق لمن سيستعمله حسب الوصف الرسمي', fr: c.gender === 'unisex' ? 'Mixte selon la description officielle' : 'Correspond au destinataire selon la description officielle' }); }
+    if (g && (c.gender === g || c.gender === 'unisex')) { score += 2; reasons.push({ ar: c.gender === 'unisex' ? 'منتج للجنسين حسب الوصف الرسمي' : 'مطابق لمن سيستعمله حسب الوصف الرسمي', fr: c.gender === 'unisex' ? 'Mixte selon la description officielle' : 'Correspond au destinataire selon la description officielle' }); }
     else if (g && c.gender && c.gender !== g) continue;
     if (a.intensity != null && ex?.intensity != null && Math.abs(ex.intensity - a.intensity) <= 1) { score += 1; reasons.push({ ar: 'قوة الرائحة قريبة مما تفضله', fr: "Intensité proche de votre préférence" }); }
     if (!reasons.length) reasons.push({ ar: 'متوفر الآن ضمن ميزانيتك', fr: 'Disponible maintenant dans votre budget' });

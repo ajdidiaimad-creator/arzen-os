@@ -61,11 +61,11 @@ export function TombolaEditor({ state }: { state: TombolaEditorState }) {
           {!found.length && <p className="muted">ما لقينا والو بهاد السمية.</p>}
         </div>}
         {none && <p className="cg-msg" role="alert">الهدايا الثلاثة سالاو من المخزون ديال الموقع، داكشي علاش الطومبولا ما غاديش تبان فالسلة. بدلهم ولا زيد فالمخزون.</p>}
-        <p className="muted">كل هدية كتنقص من المخزون ديال الموقع، من غير التقسيمات اللي كتصب مع الطلب. اللي سالات ما كتبقاش تخرج.{picked.some((id) => !choices.find((c) => c.skuId === id)?.small) ? ' هاد الهدايا فيهم عطر كامل: القانون 31.08 كيسمح غير بالعينات والحوايج الصغار، ولا نفس المنتوج.' : ''}</p>
+        <p className="muted">كل هدية كتنقص من المخزون ديال الموقع، من غير التقسيمات اللي كتصب مع الطلب. اللي سالات ما كتبقاش تخرج.{picked.some((id) => !choices.find((c) => c.skuId === id)?.small) ? ' هاد الهدايا فيهم منتج كامل: القانون 31.08 كيسمح غير بالعينات والحوايج الصغار، ولا نفس المنتوج.' : ''}</p>
       </section>
       <section className="sb-card">
         {counts.all > 0 && <p>{`تعطات ${counts.all} فرصة. الزبناء حلو ${counts.picked} صندوق، و${counts.waiting} مازال كيتسناو.`}</p>}
-        <p className="muted">إلا الزبون ما اختارش، كيتحل ليه صندوق بوحدو ملي تبداو توجدو الطلب، والهدية كتبان مع العطور.</p>
+        <p className="muted">إلا الزبون ما اختارش، كيتحل ليه صندوق بوحدو ملي تبداو توجدو الطلب، والهدية كتبان مع المنتجات.</p>
         {canSave ? <button type="button" className="btn btn-gold" onClick={save} disabled={busy || !!problem}>{busy ? 'كيتسجل…' : 'حفظ'}</button> : <p>حسابك ما عندوش صلاحية تبديل الطومبولا.</p>}
         <p className={`cg-msg${msg?.ok ? ' ok' : ''}`} role="status">{msg?.t ?? (canSave ? problem : null)}</p>
       </section>

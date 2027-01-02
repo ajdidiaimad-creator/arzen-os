@@ -131,7 +131,7 @@ describe('E13 ARZEN AI', () => {
     let ctx: any;
     const p = scripted([
       () => ({ tool: [{ name: 'marketing_context', input: {} }] }),
-      (r) => { ctx = r.marketing_context; return { tool: [{ name: 'propose_message_template', input: { code: 'ai_weekend_wa', channel: 'whatsapp', body: 'سلام {{customer_name}}، عطر {{product_name}} متوفر دابا: {{link}}', reason: `${r.marketing_context.products_in_stock.length} منتجات متوفرة` } }] }; },
+      (r) => { ctx = r.marketing_context; return { tool: [{ name: 'propose_message_template', input: { code: 'ai_weekend_wa', channel: 'whatsapp', body: 'سلام {{customer_name}}، منتج {{product_name}} متوفر دابا: {{link}}', reason: `${r.marketing_context.products_in_stock.length} منتجات متوفرة` } }] }; },
       () => ({ text: `خطة الأسبوع: الاثنين فيديو تجربة ${ctx.products_in_stock[0].name} على @arzn.arzn، الأربعاء ستوري تصويت، الجمعة رسالة واتساب (القالب مقترح وينتظر الموافقة). السعر الحالي ${ctx.products_in_stock[0].price_mad} درهم.` }),
     ]);
     const res = await tx((t) => ai.ask(t, marketing, { question: 'عطيني خطة تسويق لهاد الأسبوع', surface: 'marketing' }, p));

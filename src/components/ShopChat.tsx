@@ -9,11 +9,11 @@ import { money, type Lang } from '@/lib/i18n';
 import { nowPrice } from '@/lib/price';
 
 type M = { role: 'user' | 'assistant'; text: string; /** shown instead of the text when cards say the rest */ brief?: string; lang?: Lang; products?: any[]; links?: { label: string; href: string }[]; chips?: string[]; handover?: boolean };
-/** The talk stays while the customer opens a perfume and comes back (this tab only). */
+/** The talk stays while the customer opens a watch and comes back (this tab only). */
 const KEEP = 'arzen:ask';
 const slim = (p: any) => ({ id: p.id, slug: p.slug, nameLatin: p.nameLatin, nameAr: p.nameAr, brandLatin: p.brandLatin, media: (p.media ?? []).slice(0, 1), primary: p.primary, pick: p.pick });
 
-/** One perfume in a line: picture, name, price and why it was chosen. */
+/** One watch in a line: picture, name, price and why it was chosen. */
 function Pick({ p, lang, onGo }: { p: any; lang: Lang; onGo: () => void }) {
   const m = (p.media ?? []).find((x: any) => x?.key), sku = p.primary, off = !p.pick && !(sku?.available > 0);
   const src = m ? mediaUrl(m) : null;
@@ -82,18 +82,18 @@ export function ShopChat({ lang }: { lang: Lang }) {
     } catch (e: any) { setErr(e.message); }
   }
 
-  const starters = ar ? ['عطر رجالي حتى 500 درهم', 'هدية لمراتي', 'عطر للصيف', 'شنو عطر اليوم؟', 'شحال التوصيل ووقتاش يوصل؟', 'بغيت تقسيمة 10 مل'] : lang === 'en' ? ['A men’s perfume under 500 MAD', 'A gift for my wife', 'A summer perfume', 'What is today’s perfume?', 'How much is delivery, and how long?', 'I want a 10 ml decant'] : ['Un parfum homme à moins de 500 MAD', 'Un cadeau pour ma femme', 'Un parfum pour l’été', 'Quel est le parfum du jour ?', 'Livraison : prix et délai ?', 'Je veux un décant 10 ml'];
+  const starters = ar ? ['موديل رجالي حتى 500 درهم', 'هدية لمراتي', 'موديل للصيف', 'شنو موديل اليوم؟', 'شحال التوصيل ووقتاش يوصل؟', 'بغيت تقسيمة 10 مل'] : lang === 'en' ? ['A men’s watch under 500 MAD', 'A gift for my wife', 'A summer perfume', 'What is today’s watch?', 'How much is delivery, and how long?', 'I want a 10 ml decant'] : ['Un modèle homme à moins de 500 MAD', 'Un cadeau pour ma femme', 'Un modèle pour l’été', 'Quel est le modèle du jour ?', 'Livraison : prix et délai ?', 'Je veux un décant 10 ml'];
   const last = msgs[msgs.length - 1];
   return (
     <>
       <button type="button" className="chat-fab" aria-label={ar ? 'مساعد ARZEN' : (lang === 'en' ? 'ARZEN assistant' : 'Assistant ARZEN')} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? '×' : <><span className="fab-bottle" aria-hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><rect x="7" y="9" width="10" height="11" rx="2.5" /><path d="M10 9V6.5h4V9" /><path d="M9.5 4.5h5" /><path d="M10 14h4" /></svg><span className="tc-mist"><i /><i /><i /></span></span>{ar ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil')}</>}</button>
       {open && (
         <section ref={box} className="chat-box" role="dialog" aria-label={ar ? 'مساعد المبيعات' : 'Assistant'} dir={ar ? 'rtl' : 'ltr'}>
-          <header><button type="button" className="chat-x" aria-label={ar ? 'إغلاق' : (lang === 'en' ? 'Close' : 'Fermer')} onClick={() => setOpen(false)}>×</button><b>ARZEN</b> <span className="muted">{ar ? 'مستشار العطور — يجيب من المتوفر فعليًا' : (lang === 'en' ? 'Advisor — answers from real stock' : 'Conseiller — répond selon le stock réel')}</span></header>
+          <header><button type="button" className="chat-x" aria-label={ar ? 'إغلاق' : (lang === 'en' ? 'Close' : 'Fermer')} onClick={() => setOpen(false)}>×</button><b>ARZEN</b> <span className="muted">{ar ? 'مستشار الموديلات — يجيب من المتوفر فعليًا' : (lang === 'en' ? 'Advisor — answers from real stock' : 'Conseiller — répond selon le stock réel')}</span></header>
           <div className="chat-body" ref={body} aria-live="polite">
             {!msgs.length && (
               <div className="stack" style={{ gap: 6 }}>
-                <p className="muted">{ar ? 'مرحبا! قل لي لمن العطر، الذوق والميزانية، ونقترح عليك من المتوفر. لا يتم أي شراء إلا بقرارك.' : (lang === 'en' ? 'Hello! Tell me who it is for, your tastes and your budget. Nothing is bought without your confirmation.' : 'Bonjour ! Dites-moi pour qui, vos goûts et votre budget. Aucun achat sans votre confirmation.')}</p>
+                <p className="muted">{ar ? 'مرحبا! قل لي لمن الموديل، الذوق والميزانية، ونقترح عليك من المتوفر. لا يتم أي شراء إلا بقرارك.' : (lang === 'en' ? 'Hello! Tell me who it is for, your tastes and your budget. Nothing is bought without your confirmation.' : 'Bonjour ! Dites-moi pour qui, vos goûts et votre budget. Aucun achat sans votre confirmation.')}</p>
                 <div className="chips">{starters.map((s) => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}</div>
               </div>
             )}

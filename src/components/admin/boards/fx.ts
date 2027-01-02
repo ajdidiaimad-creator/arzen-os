@@ -1,4 +1,4 @@
-/** Motion of the orders board and the perfume wall (ADR-138). Everything stands still for people who asked their device for less motion. */
+/** Motion of the orders board and the watch wall (ADR-138). Everything stands still for people who asked their device for less motion. */
 import { flushSync } from 'react-dom';
 
 export const calm = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +20,7 @@ export function flip(change: () => void) {
   });
 }
 
-/** The clip that makes a full-screen perfume grow out of (or go back into) its tile. */
+/** The clip that makes a full-screen watch grow out of (or go back into) its tile. */
 export const clipOf = (r: DOMRect) => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
 export const dh = (minor: number) => `${(minor / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })} د`;
 export const left = (n: number) => (n > 1e6 ? 'ديما كاين' : n > 0 ? `باقي ${n}` : 'سالا');

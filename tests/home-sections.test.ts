@@ -34,7 +34,7 @@ describe('home sections by note, winter and category (ADR-109)', () => {
     expect(noteGroupOf(null, 'oud')).toBe(false);
   });
   it('reads the gender only from an explicit statement', () => {
-    expect(statedGender('جنس العطر: نسائيحجم العطر: 100')).toBe('women');
+    expect(statedGender('جنس المنتج: نسائيحجم المنتج: 100')).toBe('women');
     expect(statedGender("Name: X Category: Men's Size: 100 ml")).toBe('men');
     expect(statedGender('Fragrance type: Unisex')).toBe('unisex');
     expect(statedGender('The fragrance of the confident man')).toBeNull();

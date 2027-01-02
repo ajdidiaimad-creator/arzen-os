@@ -16,7 +16,7 @@ describe('the moving hero sells the bottle it shows (ADR-117)', () => {
     const [b] = await s`SELECT id FROM brands WHERE slug = 'ibraq'`;
     await s`UPDATE brands SET published = true WHERE id = ${b.id}`;
     const add = async (slug: string, latin: string, status: string, price: number, kind = 'full') => {
-      const [p] = await s`INSERT INTO products (slug, name_ar, name_fr, name_latin, brand_id, status) VALUES (${slug}, ${'عطر ' + slug}, ${latin}, ${latin}, ${b.id}, ${status}) RETURNING id`;
+      const [p] = await s`INSERT INTO products (slug, name_ar, name_fr, name_latin, brand_id, status) VALUES (${slug}, ${'منتج ' + slug}, ${latin}, ${latin}, ${b.id}, ${status}) RETURNING id`;
       await s`INSERT INTO skus (product_id, code, kind, size_ml, status, channel_web, price_minor) VALUES (${p.id}, ${slug}, ${kind}, 100, 'active', true, ${price})`;
     };
     await add('ibraq-mexican-tobacco-oil-15ml', 'Mexican Tobacco - Perfume Oil', 'published', 15000);
@@ -33,7 +33,7 @@ describe('the moving hero sells the bottle it shows (ADR-117)', () => {
   it('gives live price and stock, never a draft or an oil', async () => {
     const o = await heroOffers(sql(), 'tobacco', 'ar');
     expect(Object.keys(o)).toEqual(['jamaican-tobacco']);
-    expect(o['jamaican-tobacco']).toMatchObject({ slug: 'ibraq-jamaican-tobacco-100ml', priceMinor: 35000, available: false, name: 'عطر ibraq-jamaican-tobacco-100ml' });
+    expect(o['jamaican-tobacco']).toMatchObject({ slug: 'ibraq-jamaican-tobacco-100ml', priceMinor: 35000, available: false, name: 'منتج ibraq-jamaican-tobacco-100ml' });
     expect((await heroOffers(sql(), 'tobacco', 'fr'))['jamaican-tobacco'].name).toBe('Jamaican Tobacco');
   });
   it('never sells a decant under the picture of the full bottle', async () => {

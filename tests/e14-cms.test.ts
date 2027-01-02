@@ -29,7 +29,7 @@ describe('E14 CMS & storefront state', () => {
   const home = (title: string, img: number) => ({
     title: { ar: 'الرئيسية', fr: 'Accueil' },
     blocks: [
-      { type: 'hero', title: { ar: title, fr: 'Votre parfum… votre signature' }, subtitle: { ar: 'عطور خليجية أصلية', fr: '' }, mediaId: img, ctaLabel: { ar: 'اكتشف', fr: 'Découvrir' }, ctaLink: '/shop' },
+      { type: 'hero', title: { ar: title, fr: 'Votre parfum… votre signature' }, subtitle: { ar: 'منتجات خليجية أصلية', fr: '' }, mediaId: img, ctaLabel: { ar: 'اكتشف', fr: 'Découvrir' }, ctaLink: '/shop' },
       { type: 'flash' },
       { type: 'taste_paths', paths: [{ mood: 'fresh', label: { ar: 'انتعاش', fr: 'Fraîcheur' } }, { mood: 'prestige', label: { ar: 'هيبة', fr: 'Prestige' } }, { mood: 'seduction', label: { ar: 'جاذبية', fr: 'Séduction' } }] },
       { type: 'brand_products', brandSlug: 'ibraq', title: { ar: 'مختارات إبراق', fr: 'Sélection Ibraq' }, limit: 8 },
@@ -62,9 +62,9 @@ describe('E14 CMS & storefront state', () => {
     await expect(tx((t) => cms.savePageDraft(t, owner, 'home', { blocks: [{ type: 'hero', title: { ar: 'x' }, mediaId: 999999 }] }))).rejects.toMatchObject({ code: 'media_missing' });
     const empty = await cms.renderPage(sql(), 'home');
     expect(empty).toMatchObject({ published: false, blocks: [] }); // nothing invented before the owner publishes
-    const { version: v1 } = await tx((t) => cms.savePageDraft(t, marketing, 'home', home('عطرك… بصمتك', heroImg)));
+    const { version: v1 } = await tx((t) => cms.savePageDraft(t, marketing, 'home', home('منتجك… بصمتك', heroImg)));
     const preview = await cms.renderPage(sql(), 'home', { actor: marketing, version: v1 });
-    expect(preview!.blocks[0].title.ar).toBe('عطرك… بصمتك');
+    expect(preview!.blocks[0].title.ar).toBe('منتجك… بصمتك');
     expect((await cms.renderPage(sql(), 'home', { actor: guestActor(), version: v1 }))!.published).toBe(false); // guests cannot preview drafts
     await tx((t) => cms.publishPage(t, owner, 'home'));
     const live = await cms.renderPage(sql(), 'home');
@@ -77,7 +77,7 @@ describe('E14 CMS & storefront state', () => {
     expect((await cms.renderPage(sql(), 'home'))!.blocks[0].mediaId).toBe(heroImg2);
     await tx((t) => cms.rollbackPage(t, owner, 'home', v1));
     const back = await cms.renderPage(sql(), 'home');
-    expect(back!.blocks[0].title.ar).toBe('عطرك… بصمتك');
+    expect(back!.blocks[0].title.ar).toBe('منتجك… بصمتك');
     expect((await cms.pageHistory(sql(), owner, 'home')).length).toBe(3);
   });
 
@@ -94,7 +94,7 @@ describe('E14 CMS & storefront state', () => {
   });
   it('article revision: publish, edit, rollback; body sanitized', async () => {
     const a = await tx((t) => cms.createArticle(t, marketing, { slug: 'kayf-takhtar-oud', category: 'دليل', relatedProductIds: [productId],
-      data: { title: { ar: 'كيف تختار عطر العود', fr: 'Choisir un oud' }, body: { ar: '<h2>مقدمة</h2><p onclick="x()">العود…</p><iframe src="https://evil"></iframe>', fr: '' } } }));
+      data: { title: { ar: 'كيف تختار منتج العود', fr: 'Choisir un oud' }, body: { ar: '<h2>مقدمة</h2><p onclick="x()">العود…</p><iframe src="https://evil"></iframe>', fr: '' } } }));
     await tx((t) => cms.publishArticle(t, owner, a.id));
     const p1 = await cms.publicArticle(sql(), 'kayf-takhtar-oud');
     expect(p1!.body.ar).toBe('<h2>مقدمة</h2><p>العود…</p>');
@@ -103,7 +103,7 @@ describe('E14 CMS & storefront state', () => {
     await tx((t) => cms.publishArticle(t, owner, a.id));
     expect((await cms.publicArticle(sql(), 'kayf-takhtar-oud'))!.title.ar).toBe('عنوان معدّل');
     await tx((t) => cms.rollbackArticle(t, owner, a.id, a.version));
-    expect((await cms.publicArticle(sql(), 'kayf-takhtar-oud'))!.title.ar).toBe('كيف تختار عطر العود');
+    expect((await cms.publicArticle(sql(), 'kayf-takhtar-oud'))!.title.ar).toBe('كيف تختار منتج العود');
   });
 
   let placedNumber: string, placedTotal: number;

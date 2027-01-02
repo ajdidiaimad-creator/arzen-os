@@ -1,5 +1,5 @@
 'use client';
-/** ADR-138: quick changes on the orders board and the perfume wall wait five seconds with «رجّعها» before they are really sent. */
+/** ADR-138: quick changes on the orders board and the watch wall wait five seconds with «رجّعها» before they are really sent. */
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { imgAt } from '@/lib/img';
@@ -13,7 +13,7 @@ const Ctx = createContext<DeskApi | null>(null);
 export const useDesk = () => useContext(Ctx)!;
 const WAIT = 5000;
 
-/** The perfume itself: a campaign photo fills its box, a photo on white stands on a light wall of the perfume's colour. */
+/** The watch itself: a campaign photo fills its box, a photo on white stands on a light wall of the watch's colour. */
 export function Pic({ look, size = 384 }: { look: Look; size?: 256 | 384 | 640 | 828 | 1200 }) {
   return <span className={`bd-pic${look.cut ? ' cut' : ''}`} style={{ '--c': look.a } as React.CSSProperties}>{look.pic && <img src={imgAt(look.pic, size)} alt="" loading="lazy" decoding="async" draggable={false} />}</span>;
 }

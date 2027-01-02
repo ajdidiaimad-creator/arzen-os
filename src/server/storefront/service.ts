@@ -147,11 +147,11 @@ export async function submitReview(sql: Sql, actor: Actor, i: { orderLineId: num
   if (actor.kind !== 'customer') throw forbidden('سجّل الدخول باش تقيّم');
   const [l] = await sql`SELECT ol.id, s.product_id FROM order_lines ol JOIN orders o ON o.id = ol.order_id JOIN skus s ON s.id = ol.sku_id
     WHERE ol.id = ${i.orderLineId} AND o.customer_id = ${actor.customerId} AND o.status IN ('delivered', 'completed') AND ol.kind = 'sale'`;
-  if (!l || !l.product_id) throw forbidden('التقييم متاح غير للعطور اللي شريتي وتوصلتي بيها');
+  if (!l || !l.product_id) throw forbidden('التقييم متاح غير للمنتجات اللي شريتي وتوصلتي بيها');
   const [r] = await sql`INSERT INTO reviews (order_line_id, customer_id, product_id, rating, body, status)
     SELECT ${l.id}, ${actor.customerId}, ${l.product_id}, ${i.rating}, ${i.body?.trim() || null}, 'pending'
     WHERE NOT EXISTS (SELECT 1 FROM reviews WHERE order_line_id = ${l.id}) RETURNING id`;
-  if (!r) throw conflict('already_reviewed', 'سبق ليك قيّمتي هاد العطر');
+  if (!r) throw conflict('already_reviewed', 'سبق ليك قيّمتي هاد المنتج');
   return { id: Number(r.id), status: 'pending' as const };
 }
 /** Latest published reviews for the home page: first name only, verified purchase. Empty until real customers review. */

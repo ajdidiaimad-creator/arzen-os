@@ -254,7 +254,7 @@ export const ROUTES: Record<string, Route> = {
     product: z.object({ id: id.optional(), brandId: id, collectionId: id.nullish(), nameAr: z.string().min(2).max(160), nameFr: z.string().min(2).max(160), nameLatin: z.string().min(2).max(160), descriptionAr: z.string().max(5000).optional(), descriptionFr: z.string().max(5000).optional(),
       moods: z.array(z.string()).default([]), families: z.array(z.string()).default([]), gender: z.enum(['men', 'women', 'unisex']).nullish(), concentration: z.string().nullish(), notes: z.any().optional(),
       occasions: z.array(z.string()).optional(), seasons: z.array(z.string()).optional(), intensity: z.coerce.number().int().min(1).max(5).nullish(), synonyms: z.array(z.string()).optional(), origin: z.string().max(80).nullish(),
-      performance: z.any().optional(), faq: z.array(z.any()).optional(), seo: z.any().optional(), theme: z.any().optional(), productType: z.enum(['perfume', 'oil', 'musk', 'coffret']).optional() }),
+      performance: z.any().optional(), faq: z.array(z.any()).optional(), seo: z.any().optional(), theme: z.any().optional(), productType: z.enum(['watch', 'strap', 'accessory', 'coffret']).optional() }),
     sku: z.object({ code: z.string().min(2).max(60), barcode: z.string().max(40).optional(), kind: z.string().default('full'), sizeMl: z.coerce.number().positive().optional(), priceMinor: minor.nullish(), weightG: z.coerce.number().int().positive().optional() }).optional() }),
     run: async (c, b) => {
       const productId = await catalog.upsertProduct(c.sql, c.staff, b.product);
@@ -388,7 +388,7 @@ export const ROUTES: Record<string, Route> = {
   'POST admin/promotions/bundle': { who: 'staff', schema: z.object({ name: z.string().min(2).max(120), pct2: z.coerce.number().min(1).max(60), pct3: z.coerce.number().min(1).max(60).nullish(), pct4: z.coerce.number().min(1).max(60).nullish(),
     brandIds: z.array(id).max(20).optional(), startsAt: z.coerce.date().nullish(), endsAt: z.coerce.date().nullish(), pos: z.boolean().optional() }), run: (c, b) => {
     const tiers = [[2, b.pct2], [3, b.pct3], [4, b.pct4]].filter(([, v]) => v).map(([q, v]) => ({ min_qty: q, bps: Math.round(Number(v) * 100) }));
-    if (tiers.some((t, i) => i > 0 && t.bps < tiers[i - 1].bps)) throw invalid('tiers_order', 'خاص التخفيض يكبر مع عدد العطور');
+    if (tiers.some((t, i) => i > 0 && t.bps < tiers[i - 1].bps)) throw invalid('tiers_order', 'خاص التخفيض يكبر مع عدد المنتجات');
     return bo.savePromotion(c.sql, c.staff, { name: b.name, type: 'tiered_qty', rule: { tiers }, conditions: { exclude_flash: true, ...(b.brandIds?.length ? { brand_ids: b.brandIds } : {}) },
       priority: 50, stackable: false, channels: b.pos ? ['web', 'pos'] : ['web'], startsAt: b.startsAt ?? undefined, endsAt: b.endsAt ?? undefined });
   } },

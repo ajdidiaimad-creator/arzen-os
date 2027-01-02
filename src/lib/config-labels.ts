@@ -14,7 +14,7 @@ export const CFG_LABELS: Record<string, string> = {
   // wholesale, commission
   'wholesale.tiers': 'شرائح الكمية', min_order_qty: 'أقل عدد قطع فالطلب', trial: 'قيم تجريبية', payment_terms: 'طرق الدفع المقترحة', employee: 'عمولة الموظفين', 'commission.employee.bps': 'نسبة العمولة', include_flash: 'حتى على عروض Flash', min_line_minor: 'أقل مبلغ للسطر',
   // messages, flash, shipping, AI, security, modules
-  no_repeat_days: 'ما يتعاودش العطر قبل (أيام)', default_ttl_seconds: 'مدة حجز القطعة (ثواني)', channels: 'القنوات', quiet_hours: 'ساعات الهدوء', start: 'من', end: 'حتى', daily_cap_per_customer: 'أقصى رسائل فالنهار لكل زبون', policy_version: 'نسخة سياسة الخصوصية', weight_box_g: 'وزن العلبة (غرام)',
+  no_repeat_days: 'ما يتعاودش الموديل قبل (أيام)', default_ttl_seconds: 'مدة حجز القطعة (ثواني)', channels: 'القنوات', quiet_hours: 'ساعات الهدوء', start: 'من', end: 'حتى', daily_cap_per_customer: 'أقصى رسائل فالنهار لكل زبون', policy_version: 'نسخة سياسة الخصوصية', weight_box_g: 'وزن العلبة (غرام)',
   model: 'النموذج', effort: 'مستوى التفكير', monthly_token_budget: 'ميزانية التوكنات فالشهر', retention_days: 'مدة حفظ المحادثات (أيام)', mfa_required_roles: 'الأدوار اللي خاصها تحقق بخطوتين', session_hours: 'مدة الجلسة (ساعات)', login_max_attempts: 'محاولات الدخول قبل القفل',
   'modules.ai': 'مساعد ARZEN AI', 'modules.wholesale': 'البيع بالجملة',
 };
@@ -22,7 +22,7 @@ export const CFG_LABELS: Record<string, string> = {
 /** Settings with a fixed list of choices. */
 export const CFG_OPTIONS: Record<string, [string, string][]> = {
   'ai.effort': [['low', 'خفيف'], ['medium', 'متوسط'], ['high', 'عالي']],
-  'discovery.credit.scope': [['any', 'أي عطر'], ['tried', 'العطور اللي تجربو فالصندوق']],
+  'discovery.credit.scope': [['any', 'أي موديل'], ['tried', 'الموديلات اللي تجربو فالصندوق']],
 };
 
 /** Settings kept in the data that nothing reads yet: not offered, so that no switch pretends to work. */

@@ -25,7 +25,7 @@ export default async function Lab({ searchParams }: { searchParams: Promise<{ ta
       {tab === 'bottles' && (
         <>
           <Section title="القوارير">
-            <Table rows={bottles} cols={[['الرمز', (b) => <a href={`/admin/lab?bottle=${b.id}`}>{b.code}</a>], ['العطر', (b) => b.name_latin ?? b.sku], ['السعة', (b) => `${b.capacity_ml}ml`], ['المقاس عند الفتح', (b) => `${b.measured_ml}ml`], ['المتبقي', (b) => `${b.remaining_ml}ml`], ['تكلفة القارورة', (b) => mad(b.bottle_cost_minor)], 'purpose', 'status', ['فُتحت', (b) => dt(b.opened_at)],
+            <Table rows={bottles} cols={[['الرمز', (b) => <a href={`/admin/lab?bottle=${b.id}`}>{b.code}</a>], ['المنتج', (b) => b.name_latin ?? b.sku], ['السعة', (b) => `${b.capacity_ml}ml`], ['المقاس عند الفتح', (b) => `${b.measured_ml}ml`], ['المتبقي', (b) => `${b.remaining_ml}ml`], ['تكلفة القارورة', (b) => mad(b.bottle_cost_minor)], 'purpose', 'status', ['فُتحت', (b) => dt(b.opened_at)],
               ['', (b) => (b.status === 'open' ? <Act route="admin/lab/retire" fixed={{ bottleId: Number(b.id) }} label="إغلاق/إتلاف" kind="ghost" inline confirm="الباقي يُقيَّد كفاقد" fields={[{ name: 'reason', label: 'السبب', required: true, placeholder: 'السبب' }]} /> : null)]]} empty="لا قوارير مفتوحة." />
           </Section>
           <Section title="فتح قارورة للتقسيم أو التستر">

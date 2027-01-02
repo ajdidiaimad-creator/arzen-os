@@ -24,14 +24,14 @@ export function sizeMl(p: any): number | null {
 }
 const sized = (p: any) => { const s = sizeMl(p), n = fullName(p); return s && !new RegExp(`\\b${s}\\s*ml\\b`, 'i').test(n) ? `${n} ${s}ml` : n; };
 
-/** « Parfum homme », « Coffret parfum », « Huile parfumée ». */
+/** « Modèle homme », « Coffret modèle », « Huile parfumée ». */
 export function kindLabel(p: any, lang: Lang): string {
   const i = lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2;
-  const type = p.productType ?? 'perfume';
-  if (type === 'coffret') return ['كوفري عطور', 'Coffret parfum', 'Perfume gift set'][i];
-  if (type === 'oil') return ['زيت عطري', 'Huile parfumée', 'Perfume oil'][i];
+  const type = p.productType ?? 'watch';
+  if (type === 'coffret') return ['كوفري موديلات', 'Coffret parfum', 'Perfume gift set'][i];
+  if (type === 'oil') return ['زيت موديلي', 'Huile parfumée', 'Perfume oil'][i];
   if (type === 'musk') return ['مسك', 'Musc', 'Musk'][i];
-  return ({ men: ['عطر رجالي', 'Parfum homme', 'Men’s perfume'], women: ['عطر نسائي', 'Parfum femme', 'Women’s perfume'], unisex: ['عطر للجنسين', 'Parfum mixte', 'Unisex perfume'] } as Record<string, string[]>)[p.gender ?? '']?.[i] ?? ['عطر', 'Parfum', 'Perfume'][i];
+  return ({ men: ['موديل رجالي', 'Modèle homme', 'Men’s watch'], women: ['موديل نسائي', 'Modèle femme', 'Women’s watch'], unisex: ['موديل للجنسين', 'Modèle mixte', 'Unisex watch'] } as Record<string, string[]>)[p.gender ?? '']?.[i] ?? ['موديل', 'Modèle', 'Watch'][i];
 }
 
 /** Picture text: what the photo shows, in the page's language. `n` tells the photos of one product apart. */

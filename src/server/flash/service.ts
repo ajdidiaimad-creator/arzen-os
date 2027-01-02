@@ -49,7 +49,7 @@ export async function preview(sql: Sql, d: FlashDraft, excludeId?: number) {
   const repeats = await sql`SELECT id, starts_at, flash_price_minor FROM flash_campaigns WHERE sku_id = ${d.skuId} AND status NOT IN ('draft','cancelled')
     AND starts_at >= ${since} AND (${excludeId ?? null}::bigint IS NULL OR id <> ${excludeId ?? null})`;
   if (repeats.length) {
-    const msg = `هذا العطر عُرض في Flash خلال آخر ${cfg.no_repeat_days} يومًا (${repeats.map((r) => moroccoDay(new Date(r.starts_at))).join('، ')})`;
+    const msg = `هذا المنتج عُرض في Flash خلال آخر ${cfg.no_repeat_days} يومًا (${repeats.map((r) => moroccoDay(new Date(r.starts_at))).join('، ')})`;
     if (d.repeatExceptionReason) warnings.push(msg + ' — استثناء موثق: ' + d.repeatExceptionReason); else errors.push(msg + '. أضف سبب استثناء موثق للمتابعة.');
   }
   const overlap = await sql`SELECT id FROM flash_campaigns WHERE status IN ('scheduled','live') AND starts_at < ${d.endsAt} AND ends_at > ${d.startsAt}

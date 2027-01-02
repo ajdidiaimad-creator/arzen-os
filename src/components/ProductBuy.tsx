@@ -33,7 +33,7 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId, canAlert =
         <span className="price-now">{fmt(nowPrice(sel))}</span>
         <span className={`status ${sel.available > 0 ? 'ok' : 'bad'}`}>{sel.available > 0 ? labels.inStock : labels.out}</span>
       </div>
-      {sel.dayPriceMinor != null && <p className="pdp-day"><b>{lang === 'ar' ? 'عطر اليوم' : (lang === 'en' ? 'Perfume of the day' : 'Parfum du jour')} <bdi>−{dayPct(sel)}%</bdi></b> {lang === 'ar' ? 'غير اليوم، الثمن كيرجع عادي مع نص الليل' : (lang === 'en' ? 'Today only, back to the regular price at midnight' : 'Aujourd’hui seulement, retour au prix habituel à minuit')}</p>}
+      {sel.dayPriceMinor != null && <p className="pdp-day"><b>{lang === 'ar' ? 'موديل اليوم' : (lang === 'en' ? 'Perfume of the day' : 'Parfum du jour')} <bdi>−{dayPct(sel)}%</bdi></b> {lang === 'ar' ? 'غير اليوم، الثمن كيرجع عادي مع نص الليل' : (lang === 'en' ? 'Today only, back to the regular price at midnight' : 'Aujourd’hui seulement, retour au prix habituel à minuit')}</p>}
       <div className="row buy-row">
         {sel.available > 0
           ? <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { const c = await api('GET', 'cart'); const q = c?.items?.find((i: any) => i.skuId === sel.id)?.qty ?? 0; await api('POST', 'cart/line', { skuId: sel.id, qty: q + 1 }); track('add_to_cart', { skuId: sel.id }); }, labels.added, true)}><CartIcon /> {labels.add}</button>

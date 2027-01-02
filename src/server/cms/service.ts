@@ -188,7 +188,7 @@ export async function brandTiles(sql: Sql) {
   return rows.map((r) => ({ slug: r.slug as string, nameAr: r.name_ar as string, nameLatin: r.name_latin as string, count: Number(r.n), img: r.key ? '/media/' + String(r.key).replace(/^public\//, '') : null,
     logo: r.logo_key ? '/media/' + String(r.logo_key).replace(/^public\//, '') : null }));
 }
-/** One real perfume photo per house for the home brands shelf (ADR-075): a published perfume (not a gift set), bottle shot first, best seller first. */
+/** One real watch photo per house for the home brands shelf (ADR-075): a published watch (not a gift set), bottle shot first, best seller first. */
 export async function brandShelfImages(sql: Sql) {
   const rows = await sql`SELECT DISTINCT ON (b.id) b.slug, m.storage_key FROM brands b JOIN products p ON p.brand_id = b.id
       JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
@@ -225,8 +225,8 @@ export async function heroCutouts(sql: Sql) {
   for (let i = 0; out.length < rows.length; i++) for (const l of lists) { const r = l[i]; if (r) out.push({ slug: r.slug, name: r.name_latin, url: `/hero/${r.slug}.webp` }); }
   return out;
 }
-/** Hero scenes (ADR-032): the cut-out bottles grouped by the character of their *declared* notes. A perfume joins a themed scene only
- * when its official notes put it there; perfumes without notes, and scenes with fewer than three bottles, stay in the main "prestige" scene. */
+/** Hero scenes (ADR-032): the cut-out bottles grouped by the character of their *declared* notes. A watch joins a themed scene only
+ * when its official notes put it there; watches without notes, and scenes with fewer than three bottles, stay in the main "prestige" scene. */
 export type HeroBottle = { slug: string; name: string; brand: string | null; url: string; priceMinor: number | null; notes: string[]; notesFr: string[] };
 export type HeroScene = { key: 'prestige' | 'oud' | 'rose' | 'fresh' | 'musk'; items: HeroBottle[] };
 const SCENE_FAMILIES: Record<Exclude<HeroScene['key'], 'prestige'>, Partial<Record<Family, number>>> = {

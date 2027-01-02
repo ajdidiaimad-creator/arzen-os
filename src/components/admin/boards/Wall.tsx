@@ -1,5 +1,5 @@
 'use client';
-/** «العطور»: a wall of perfumes. Press one and it fills the screen, with its price, its stock where it shows, and every tool of the catalogue (ADR-138, ADR-140). */
+/** «المنتجات»: a wall of watches. Press one and it fills the screen, with its price, its stock where it shows, and every tool of the catalogue (ADR-138, ADR-140). */
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -15,7 +15,7 @@ const BY: [By, string][] = [['sold', 'الأكثر مبيعا'], ['stock', 'قر
 type Filter = 'all' | 'shown' | 'hidden' | 'noprice' | 'low';
 const FILTERS: [Filter, string][] = [['all', 'الكل'], ['shown', 'ظاهرين'], ['hidden', 'مخبيين'], ['noprice', 'بلا ثمن'], ['low', 'قرب يسالي']];
 const on = (p: WallPerfume) => p.status === 'published';
-/** The same counts as the list: a perfume with no size has no price either, and what is gone is also «قرب يسالي». */
+/** The same counts as the list: a watch with no size has no price either, and what is gone is also «قرب يسالي». */
 const IS: Record<Filter, (p: WallPerfume) => boolean> = {
   all: () => true, shown: on, hidden: (p) => !on(p), noprice: (p) => !p.sizes.length || p.sizes.some((s) => s.active && s.priceMinor == null), low: (p) => p.sizes.some((s) => s.active && s.stock <= Math.max(s.low, 0)),
 };
@@ -31,7 +31,7 @@ export function Wall({ perfumes: given, can, helpers, tomorrow, tabs, open: at, 
   const [brand, setBrand] = useState('');
   const [q, setQ] = useState(''), [f, setF] = useState<Filter>('all');
   const [open, setOpen] = useState<number | null>(null), [pane, setPane] = useState<string | null>(null);
-  // the address says which perfume and tool are open, so other pages can lead to them and «back» works; read in the browser, because the open perfume is drawn over the page
+  // the address says which watch and tool are open, so other pages can lead to them and «back» works; read in the browser, because the open watch is drawn over the page
   useEffect(() => { setOpen(at?.id ?? null); setPane(at?.pane ?? null); }, [at?.id, at?.pane]);
   const go = (id: number, tool: string | null) => { setOpen(id); setPane(tool); router.push(`/admin/catalog?p=${id}${tool ? `&pane=${tool}` : ''}`, { scroll: false }); };
   const close = () => { setOpen(null); setPane(null); if (at || pane) router.replace('/admin/catalog', { scroll: false }); };
@@ -44,7 +44,7 @@ export function Wall({ perfumes: given, can, helpers, tomorrow, tabs, open: at, 
     for (const p of list) m.set(p.brandLatin, { name: p.brand, n: (m.get(p.brandLatin)?.n ?? 0) + 1 });
     return [...m.entries()];
   }, [list]);
-  // the order follows the stock as it was when the list was sorted: a perfume must not run away from under «+»
+  // the order follows the stock as it was when the list was sorted: a watch must not run away from under «+»
   const was = useMemo(() => new Map(before.current.flatMap((p) => p.sizes.map((s) => [s.id, s.stock] as const))), [by, brand, q, f]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = useMemo(() => {
     const then = (p: WallPerfume): WallPerfume => ({ ...p, sizes: p.sizes.map((s) => ({ ...s, stock: was.get(s.id) ?? s.stock })) }), real = new Map(list.map((p) => [p.id, p]));
@@ -66,9 +66,9 @@ export function Wall({ perfumes: given, can, helpers, tomorrow, tabs, open: at, 
     const size = p.sizes.find((s) => s.id === sku)!;
     const compareAtMinor = minor != null && was?.compareAtMinor && was.compareAtMinor > minor ? was.compareAtMinor : null;
     change(p.id, (x) => ({ ...x, sizes: x.sizes.map((s) => (s.id === sku ? { ...s, priceMinor: minor, compareAtMinor } : s)) }));
-    desk.hold({ key: `price${size.id}`, text: minor == null ? `${p.name}: ولا بلا ثمن` : `${p.name}: الثمن الجديد ${dh(minor)}`, call: minor === (was?.priceMinor ?? null) ? null : ['admin/skus/price', { skuId: sku, priceMinor: minor, compareAtMinor, reason: 'من حيط العطور' }], undo: () => setList(all) });
+    desk.hold({ key: `price${size.id}`, text: minor == null ? `${p.name}: ولا بلا ثمن` : `${p.name}: الثمن الجديد ${dh(minor)}`, call: minor === (was?.priceMinor ?? null) ? null : ['admin/skus/price', { skuId: sku, priceMinor: minor, compareAtMinor, reason: 'من حيط المنتجات' }], undo: () => setList(all) });
   }
-  /** «+», «−» or a count typed by hand. Presses on the same perfume add up while they wait, and go out as one movement. */
+  /** «+», «−» or a count typed by hand. Presses on the same watch add up while they wait, and go out as one movement. */
   const moved = useRef(0);
   function stock(p: WallPerfume, sku: number, diff: number, branchId?: number) {
     const all = before.current, key = `stock${sku}-${branchId ?? ''}`, size = p.sizes.find((s) => s.id === sku)!;
@@ -85,13 +85,13 @@ export function Wall({ perfumes: given, can, helpers, tomorrow, tabs, open: at, 
   const one = list.find((p) => p.id === open);
   return (
     <div className="bd-wall">
-      <div className="bd-bar"><h1>العطور</h1>
-        <span className="bd-links">{can.edit && <Link className="btn btn-gold btn-sm" href="/admin/catalog?tab=new">زيد عطر</Link>}<Link className="btn btn-outline btn-sm" href="/admin/catalog?view=list">بالقائمة</Link></span></div>
+      <div className="bd-bar"><h1>المنتجات</h1>
+        <span className="bd-links">{can.edit && <Link className="btn btn-gold btn-sm" href="/admin/catalog?tab=new">زيد منتج</Link>}<Link className="btn btn-outline btn-sm" href="/admin/catalog?view=list">بالقائمة</Link></span></div>
       <div className="bd-tabs">{tabs}</div>
       <div className="cg-tools">
         <label className="cg-search">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="قلّب على عطر بالسمية، الدار ولا الرمز" aria-label="بحث" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="قلّب على منتج بالسمية، الدار ولا الرمز" aria-label="بحث" />
           {q && <button type="button" onClick={() => setQ('')} aria-label="مسح">×</button>}
         </label>
         <div className="cg-seg" role="group" aria-label="الحالة">{FILTERS.map(([k, l]) => <button key={k} type="button" className={f === k ? 'on' : undefined} aria-pressed={f === k} onClick={() => flip(() => setF(k))}>{l} <span>{list.filter(IS[k]).length}</span></button>)}</div>
@@ -100,21 +100,21 @@ export function Wall({ perfumes: given, can, helpers, tomorrow, tabs, open: at, 
         <button type="button" className={`chip${brand ? '' : ' on'}`} aria-pressed={!brand} onClick={() => flip(() => setBrand(''))}>كل الديور</button>
         {brands.map(([k, b]) => <button key={k} type="button" className={`chip${brand === k ? ' on' : ''}`} aria-pressed={brand === k} onClick={() => flip(() => setBrand(brand === k ? '' : k))}>{b.name} <small>{b.n}</small></button>)}
       </div>
-      <div className="bd-sort"><p className="cg-count" role="status">{shown.length} عطر</p>
+      <div className="bd-sort"><p className="cg-count" role="status">{shown.length} منتج</p>
         <div className="cg-seg" role="group" aria-label="الترتيب">{BY.map(([k, l]) => <button key={k} type="button" className={by === k ? 'on' : undefined} aria-pressed={by === k} onClick={() => flip(() => setBy(k))}>{l}</button>)}</div></div>
       <div className="bd-grid" ref={grid}>{shown.map((p, i) => <Tile key={p.id} p={p} big={large.includes(p.id)} k={i < 60 ? 'p' + p.id : undefined} sold={by === 'sold'} can={can}
         onOpen={() => setOpen(p.id)} onStock={(diff) => stock(p, s0(p).id, diff)} onShow={(v) => show(p, v)} onPrice={(minor) => price(p, s0(p).id, minor)} />)}</div>
-      {!shown.length && <p className="bd-none">ما لقينا حتى عطر هنا.</p>}
+      {!shown.length && <p className="bd-none">ما لقينا حتى منتج هنا.</p>}
       {one && <One key={one.id} p={one} can={can} helpers={helpers} tomorrow={tomorrow} onClose={close} pane={pane} panel={at?.id === one.id && at.pane === pane ? panel : null} onTool={(k) => go(one.id, k)} from={() => grid.current?.querySelector(`[data-p="${one.id}"]`)}
         onPrice={(sku, minor) => price(one, sku, minor)}
         onShow={(v) => show(one, v)}
-        onDay={() => { const all = before.current; setList((l) => l.map((x) => ({ ...x, day: x.id === one.id ? (x.day ?? 'tomorrow') : x.day === 'tomorrow' ? null : x.day }))); desk.hold({ key: 'day', text: `${one.name} غادي يكون عطر الغد`, call: ['admin/day/choose', { day: tomorrow, productId: one.id }], undo: () => setList(all) }); }}
+        onDay={() => { const all = before.current; setList((l) => l.map((x) => ({ ...x, day: x.id === one.id ? (x.day ?? 'tomorrow') : x.day === 'tomorrow' ? null : x.day }))); desk.hold({ key: 'day', text: `${one.name} غادي يكون منتج الغد`, call: ['admin/day/choose', { day: tomorrow, productId: one.id }], undo: () => setList(all) }); }}
         onStock={(sku, diff, branchId) => stock(one, sku, diff, branchId)} />}
     </div>
   );
 }
 
-/** One perfume on the wall. Its photo opens it; its price, its stock and the eye work on the spot. */
+/** One watch on the wall. Its photo opens it; its price, its stock and the eye work on the spot. */
 function Tile({ p, big, k, sold, can, onOpen, onStock, onShow, onPrice }: { p: WallPerfume; big: boolean; k?: string; sold: boolean; can: WallCan; onOpen: () => void; onStock: (diff: number) => void; onShow: (v: boolean) => void; onPrice: (minor: number | null) => void }) {
   const s = s0(p), n = s?.stock ?? 0, low = n > 0 && n <= Math.max(2, s?.low ?? 0);
   const [draft, setDraft] = useState<string | null>(null), [bad, setBad] = useState(false);
@@ -159,7 +159,7 @@ function One({ p, can, helpers, tomorrow, pane, panel, onTool, onClose, from, on
   useEffect(() => { if (pane && matchMedia('(max-width:820px)').matches) tools.current?.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }, [pane, panel]);
   const shown = on(p), tool = TOOLS.find(([k]) => k === pane);
   return (
-    <Full look={p.look} label={p.name} back="رجع للعطور" onClose={onClose} from={from}>
+    <Full look={p.look} label={p.name} back="رجع للمنتجات" onClose={onClose} from={from}>
       <div className="bd-card bd-one">
         <h2 dir="ltr">{p.name}</h2><p className="s">{p.brand}{p.sold > 0 ? `، تباعو ${p.sold} هاد الشهر` : ''}{p.decants > 0 ? `، ${p.decants} تقسيمات` : ''}{shown && <> · <Link href={`/p/${p.slug}`} target="_blank">شوفو فالمتجر</Link></>}</p>
         <nav ref={tools} className="bd-tools" aria-label={`أدوات ${p.name}`}>{TOOLS.map(([k, l, ic]) => <button key={k} type="button" className={`cg-tool${pane === k ? ' on' : ''}${k === 'delete' ? ' danger' : ''}`} aria-pressed={pane === k} onClick={() => onTool(pane === k ? null : k)}>
@@ -177,9 +177,9 @@ function One({ p, can, helpers, tomorrow, pane, panel, onTool, onClose, from, on
             <Count className="bd-pm" n={many && branch ? s.at[branch] ?? 0 : s.stock} name={p.name} lower={can.lower} onChange={(diff) => onStock(s.id, diff, many ? branch : undefined)} />
             {can.cost && s.stock > 0 && s.costMinor == null && <p className="s">ثمن الشرا ديالو مازال ما مكتوبش. <Link href="/admin/inventory?tab=cost">كتبو</Link> باش الربح يتحسب صحيح.</p>}
           </> : <div className="bd-pm"><output>{s.stock > 1e6 ? 'ديما' : s.stock}</output></div>}
-        </> : <p className="s">هاد العطر ما عندو حتى حجم. زيدو من «عطر جديد» ولا «استيراد CSV».</p>}
+        </> : <p className="s">هاد المنتج ما عندو حتى حجم. زيدو من «منتج جديد» ولا «استيراد CSV».</p>}
         {can.publish && <button type="button" className="sw" role="switch" aria-checked={shown} onClick={() => onShow(!shown)}>باين فالمتجر<i /></button>}
-        {can.day && shown && (p.day === 'today' ? <p className="sw">هو عطر اليوم</p> : <button type="button" className="sw" role="switch" aria-checked={p.day === 'tomorrow'} aria-disabled={p.day === 'tomorrow'} title={tomorrow} onClick={() => p.day !== 'tomorrow' && onDay()}>عطر الغد<i /></button>)}
+        {can.day && shown && (p.day === 'today' ? <p className="sw">هو منتج اليوم</p> : <button type="button" className="sw" role="switch" aria-checked={p.day === 'tomorrow'} aria-disabled={p.day === 'tomorrow'} title={tomorrow} onClick={() => p.day !== 'tomorrow' && onDay()}>منتج الغد<i /></button>)}
         </>}
       </div>
     </Full>

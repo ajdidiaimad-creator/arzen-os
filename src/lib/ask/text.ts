@@ -14,7 +14,7 @@ const isAr = (t: string) => /[\u0621-\u064a]/.test(t);
 
 const DIGRAPH: [RegExp, string][] = [[/gh/g, 'غ'], [/kh/g, 'خ'], [/[cs]h/g, 'ش'], [/x/g, 'ش'], [/5/g, 'خ'], [/8/g, 'غ']];
 const CONS: Record<string, string> = { b: 'ب', p: 'ب', t: 'ت', j: 'ج', d: 'د', r: 'ر', z: 'ز', s: 'س', c: 'س', f: 'ف', v: 'ف', q: 'ق', 9: 'ق', g: 'ق', k: 'ك', l: 'ل', m: 'م', n: 'ن', h: 'ه', 7: 'ه', 3: 'ع' };
-/** The consonants of a word, the same for «عطر», «3tr», «3tar» and «3itr». */
+/** The consonants of a word, the same for «موديل», «3tr», «3tar» and «3itr». */
 export function skeleton(word: string): string {
   let w = word;
   if (isAr(w)) w = w.replace(/^ال/, '').replace(/[اويء]/g, '').replace(/ه$/, '').replace(/ط/g, 'ت').replace(/[ضظذ]/g, 'د').replace(/ص/g, 'س').replace(/ث/g, 'ت').replace(/ح/g, 'ه');
@@ -48,8 +48,8 @@ function stems(t: string): string[] {
 export interface Text { raw: string; s: string; words: string[]; latin: boolean; darijaLatin: boolean; lang: Lang; arabic: boolean }
 
 const DARIJA_LATIN = new Set('bghit bghina bghiti bgit wach wash wesh chhal ch7al chehal ch7el chno chnou chnahiya achno chkoun fin fayn kayn kayna kaynin kayen dyal diyal dial dyali dyalkom had hada hadi hadak dak rah rani ana nta nti hna bach bax walakin mzyan mezyan zwin zwina zwinin ktar kter bzaf bezaf bzzaf daba ghda lyoma lyum lyoum salam slm labas chokran choukran 3afak afak 3tini 3ndkom 3andkom 3ndi 3andi kifach kifash imta imtaa n9der n9dar kan9leb kanqleb kat3jbni 3jbni ma3jbnich makaynch makaynach mabghitch chi chwia chwiya khoya khti sahbi sahbti mrati lmrati rajli rajel lrajel wldi walid lwalida lwalid rkhis rkhisa rkhas ghali l3ers l3id tawsil twasl twaslo katwaslo kanwaslo flous drhm derham dhs ryal chta chitwa sif mdina casa f l o li lli wla ola machi mchi hadchi wahed wa7ed jouj tawa7ed kbir sghir ila ila dayer bnat rjal nsa l3yalat'.split(' '));
-const FRENCH = new Set('je tu vous nous il elle un une des le la les du de est sont avec sans pour quel quelle quels quelles combien prix parfum parfums cherche voudrais veux avez livraison retour cadeau homme femme moins cher sous et ou sur dans bonjour bonsoir merci salut svp comment quand puis mon ma mes votre vos ce cette qui que quoi disponible stock mari mariage ete hiver dure tient longtemps jour aujourd hui echantillon payer paiement commande marque marques avis plus au aux en pas oui non meme bon bonne'.split(' '));
-const ENGLISH = new Set('i you we my your is are the a an do does have has what which how much many when where can could would want need looking for with without under below and or to of in on hello hi hey thanks thank please perfume perfumes price delivery shipping return gift wife husband men women man woman summer winter wedding cheap last lasting long today sample samples stock available order pay something like similar me her him it this that there any best good show recommend'.split(' '));
+const FRENCH = new Set('je tu vous nous il elle un une des le la les du de est sont avec sans pour quel quelle quels quelles combien prix modèle modèles cherche voudrais veux avez livraison retour cadeau homme femme moins cher sous et ou sur dans bonjour bonsoir merci salut svp comment quand puis mon ma mes votre vos ce cette qui que quoi disponible stock mari mariage ete hiver dure tient longtemps jour aujourd hui echantillon payer paiement commande marque marques avis plus au aux en pas oui non meme bon bonne'.split(' '));
+const ENGLISH = new Set('i you we my your is are the a an do does have has what which how much many when where can could would want need looking for with without under below and or to of in on hello hi hey thanks thank please watch watches price delivery shipping return gift wife husband men women man woman summer winter wedding cheap last lasting long today sample samples stock available order pay something like similar me her him it this that there any best good show recommend'.split(' '));
 
 export function read(raw: string, pageLang: Lang): Text {
   // «وما فيهش», «وماوصلنيش»: the «و» stands apart so the phrase is still seen
@@ -94,7 +94,7 @@ export function find(t: Text, e: Entry): number {
 }
 export const has = (t: Text, e: Entry) => find(t, e) >= 0;
 export const known = (w: string) => stems(w).some((x) => KNOWN.has(x)) || FRENCH.has(w) || ENGLISH.has(w) || DARIJA_LATIN.has(w);
-/** Does a word of a perfume's name appear in the text? Typing mistakes and Latin-letter Darija are accepted for long enough words. */
+/** Does a word of a watch's name appear in the text? Typing mistakes and Latin-letter Darija are accepted for long enough words. */
 export function hasName(t: Text, name: string): boolean {
   const b = isAr(name) && t.darijaLatin ? skeleton(name) : '';
   return t.words.some((w) => { const st = stems(w); return st.includes(name) || (!known(w) && st.some((x) => near(x, name))) || (b.length >= 3 && !isAr(w) && !known(w) && bonesOf(w).includes(b)); });

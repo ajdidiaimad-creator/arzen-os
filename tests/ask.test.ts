@@ -38,12 +38,12 @@ describe('«اسألنا» reads what customers write', () => {
   it.each([
     ['شحال التوصيل لكازا؟', 'delivery'], ['ch7al tawsil l tanja', 'delivery'], ['livraison à Fès combien ?', 'delivery'], ['how long is delivery to agadir', 'delivery'],
     ['واش نقدر نرجعو الا ماعجبنيش', 'returns'], ['bghit nrj3 l3tr', 'returns'], ['Puis-je retourner un parfum ouvert ?', 'returns'], ['can I return it', 'returns'],
-    ['شنو عطر اليوم؟', 'day'], ['bghit l3tr dyal lyom', 'day'], ['parfum du jour ?', 'day'],
-    ['بغيت تقسيمة 10 مل', 'decants'], ['واش نقدر نجرب العطر قبل ما نشريه؟', 'decants'], ['vous avez des échantillons ?', 'decants'],
-    ['واش العطور أصلية؟', 'authentic'], ['puis-je payer par carte', 'payment'], ['واش العطر فيه الكحول', 'safety'], ['j’ai la peau sensible', 'safety'],
+    ['شنو منتج اليوم؟', 'day'], ['bghit l3tr dyal lyom', 'day'], ['parfum du jour ?', 'day'],
+    ['بغيت تقسيمة 10 مل', 'decants'], ['واش نقدر نجرب المنتج قبل ما نشريه؟', 'decants'], ['vous avez des échantillons ?', 'decants'],
+    ['واش المنتجات أصلية؟', 'authentic'], ['puis-je payer par carte', 'payment'], ['واش المنتج فيه الكحول', 'safety'], ['j’ai la peau sensible', 'safety'],
     ['فين كاين المحل', 'place'], ['كيفاش نطلب', 'how'], ['kayn chi promo', 'discount'], ['سلام', 'greeting'], ['merci', 'thanks'], ['météo demain', 'unknown'],
-    ['عندكم Sauvage؟', 'similar'], ['شي حاجة بحال بكارات روج', 'similar'], ['شي عطر كيشبه لزمردة الشرق', 'similar'],
-    ['الطلب ديالي ما وصلش', 'complaint'], ['طلبت عطر وما وصلنيش', 'complaint'], ['mawslnich l3tr', 'complaint'], ['my order arrived broken', 'complaint'], ['نهضر مع شي واحد من الفريق', 'human'],
+    ['عندكم Sauvage؟', 'similar'], ['شي حاجة بحال بكارات روج', 'similar'], ['شي منتج كيشبه لزمردة الشرق', 'similar'],
+    ['الطلب ديالي ما وصلش', 'complaint'], ['طلبت منتج وما وصلنيش', 'complaint'], ['mawslnich l3tr', 'complaint'], ['my order arrived broken', 'complaint'], ['نهضر مع شي واحد من الفريق', 'human'],
   ])('%s → %s', (q, topic) => {
     const r = say(q);
     expect(r.topic === 'info' ? 'delivery' : r.topic).toBe(topic);
@@ -55,22 +55,22 @@ describe('«اسألنا» reads what customers write', () => {
   });
 
   it('keeps to whom it is for, the budget and what is in stock', () => {
-    for (const q of ['بغيت عطر رجالي تحت 400 درهم', 'bghit 3tr l rajli b 400 dh', 'un parfum homme à moins de 400 MAD', 'men perfume under 400', 'عطر للرجال بربعمية']) {
+    for (const q of ['بغيت منتج رجالي تحت 400 درهم', 'bghit 3tr l rajli b 400 dh', 'un parfum homme à moins de 400 MAD', 'men perfume under 400', 'منتج للرجال بربعمية']) {
       const ps = shown(say(q));
       expect(ps.length).toBeGreaterThan(0);
       expect(ps.every((p) => p.full!.available && p.full!.price <= 40000 && p.gender !== 'women')).toBe(true);
     }
-    expect(shown(say('عطر هدية لمراتي')).every((p) => p.gender !== 'men')).toBe(true);
+    expect(shown(say('منتج هدية لمراتي')).every((p) => p.gender !== 'men')).toBe(true);
     // a decant never makes a bottle fit a budget without saying so
-    expect(say('عطر نسائي حتى 100 درهم').answer).toContain('التقسيمة');
+    expect(say('منتج نسائي حتى 100 درهم').answer).toContain('التقسيمة');
   });
 
   it('reads tastes, seasons and what is not wanted', () => {
-    expect(shown(say('عطر للصيف'))[0].latin).toMatch(/Chill|Emerald/);
+    expect(shown(say('منتج للصيف'))[0].latin).toMatch(/Chill|Emerald/);
     expect(shown(say('perfume with coconut')).map((p) => p.latin)).toEqual(['Red Coral']);
-    expect(shown(say('بغيت عطر ما فيهش المسك')).some((p) => /Chill|Red Coral|Emerald|Sakura/.test(p.latin))).toBe(false);
-    expect(shown(say('عطر للخدمة ما يكونش قوي'))[0].latin).toMatch(/Chill|Emerald/);
-    expect(say('عطر بالعسل').answer).toContain('ما كاينش');
+    expect(shown(say('بغيت منتج ما فيهش المسك')).some((p) => /Chill|Red Coral|Emerald|Sakura/.test(p.latin))).toBe(false);
+    expect(shown(say('منتج للخدمة ما يكونش قوي'))[0].latin).toMatch(/Chill|Emerald/);
+    expect(say('منتج بالعسل').answer).toContain('ما كاينش');
     expect(shown(say('le moins cher'))[0].latin).toBe('Tobacco Collection 9 in 1');
     expect(shown(say('bghit 3tr li kayjbed lbnat')).every((p) => p.gender !== 'women')).toBe(true);
   });
@@ -84,9 +84,9 @@ describe('«اسألنا» reads what customers write', () => {
   });
 
   it('follows the talk', () => {
-    const cheaper = shown(say('بغيت عطر رجالي', 'أرخص'));
+    const cheaper = shown(say('بغيت منتج رجالي', 'أرخص'));
     expect(cheaper.length).toBeGreaterThan(0);
-    expect(shown(say('عطر للصيف', 'رجالي')).every((p) => p.gender !== 'women')).toBe(true);
+    expect(shown(say('منتج للصيف', 'رجالي')).every((p) => p.gender !== 'women')).toBe(true);
     const first = shown(say('men perfume'))[1];
     expect(say('men perfume', 'the second one').productIds).toEqual([first.id]);
     expect(say('frankel chill', 'واش كيدوم؟').productIds).toEqual([id('Frankel Chill')]);
@@ -100,7 +100,7 @@ describe('«اسألنا» reads what customers write', () => {
   });
 
   it('the short answer leaves out only what the cards say', () => {
-    const r = say('عطر للصيف');
+    const r = say('منتج للصيف');
     expect(r.brief).not.toContain('•');
     expect(r.productIds.every((i) => r.picks[i].price && r.answer.includes(r.picks[i].price))).toBe(true);
   });

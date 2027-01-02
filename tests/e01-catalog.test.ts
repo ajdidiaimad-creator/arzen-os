@@ -49,7 +49,7 @@ describe('E01 catalog', () => {
     }
     const [brand] = await sql()`SELECT id FROM brands WHERE slug = 'ibraq'`;
     await tx((t) => catalog.upsertProduct(t, owner, { id: productId, brandId: Number(brand.id), nameAr: 'تبغ إسباني', nameFr: 'Tabac Espagnol', nameLatin: 'Spanish Tobacco E01',
-      synonyms: ['spanish tobaco'], families: ['tobacco'], moods: ['prestige'], descriptionAr: 'عطر تبغ دافئ.' }));
+      synonyms: ['spanish tobaco'], families: ['tobacco'], moods: ['prestige'], descriptionAr: 'منتج تبغ دافئ.' }));
     await expect(tx((t) => catalog.setProductStatus(t, cashier, productId, 'published'))).rejects.toMatchObject({ code: 'forbidden' });
     await tx((t) => catalog.setProductStatus(t, owner, productId, 'published'));
   });

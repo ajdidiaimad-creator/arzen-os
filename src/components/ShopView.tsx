@@ -36,7 +36,7 @@ export async function ShopView({ sp: given, cat }: { sp: ShopParams; cat?: Categ
   const href = (patch: ShopParams) => shopHref({ ...sp, page: undefined, ...patch });
   const activeBrand = brands.find((b) => b.slug === sp.brand);
   const counts = new Map((await catalog.typeCounts(sql)).map((r) => [r.type, r.n]));
-  const typeLabel = (k: string) => ({ perfume: ['عطور', 'Parfums', 'Perfumes'], oil: ['زيوت عطرية', 'Huiles', 'Oils'], musk: ['مسك', 'Musc', 'Musk'], coffret: ['كوفريهات', 'Coffrets', 'Gift sets'] } as Record<string, string[]>)[k][lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2];
+  const typeLabel = (k: string) => ({ perfume: ['موديلات', 'Montres', 'Watches'], oil: ['زيوت عطرية', 'Huiles', 'Oils'], musk: ['مسك', 'Musc', 'Musk'], coffret: ['كوفريهات', 'Coffrets', 'Gift sets'] } as Record<string, string[]>)[k][lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2];
   const ar = lang === 'ar';
   const sortOpts = [['best', d.sortBest], ['new', d.sortNew], ['price_asc', d.sortPriceAsc], ['price_desc', d.sortPriceDesc]] as const;
   const filters = (
@@ -85,7 +85,7 @@ export async function ShopView({ sp: given, cat }: { sp: ShopParams; cat?: Categ
       <nav aria-label="breadcrumb" className="m-crumbs"><Link href="/">{d.home}</Link> / {cat ? <><Link href="/shop">{d.allPerfumes}</Link> / <span>{here}</span></> : <span>{d.allPerfumes}</span>}</nav>
       <nav className="pt-bar" aria-label={lang === 'ar' ? 'نوع المنتج' : (lang === 'en' ? 'Product type' : 'Type de produit')}>
         <Link className={!type ? 'on' : ''} href={href({ type: undefined })} aria-current={!type ? 'page' : undefined}><TypeIcon k="all" /><span>{d.all}</span></Link>
-        {(['perfume', 'oil', 'musk', 'coffret'] as const).filter((k) => (counts.get(k) ?? 0) > 0).map((k) => <Link key={k} className={type === k ? 'on' : ''} href={href({ type: type === k ? undefined : k })} aria-current={type === k ? 'page' : undefined}><TypeIcon k={k} /><span>{typeLabel(k)}</span><small>{counts.get(k)}</small></Link>)}
+        {(['watch', 'strap', 'accessory', 'coffret'] as const).filter((k) => (counts.get(k) ?? 0) > 0).map((k) => <Link key={k} className={type === k ? 'on' : ''} href={href({ type: type === k ? undefined : k })} aria-current={type === k ? 'page' : undefined}><TypeIcon k={k} /><span>{typeLabel(k)}</span><small>{counts.get(k)}</small></Link>)}
       </nav>
       <div className="m-shop-grid">
         <aside className="m-side" aria-label={d.filters}>
@@ -94,7 +94,7 @@ export async function ShopView({ sp: given, cat }: { sp: ShopParams; cat?: Categ
         </aside>
         <div>
           <div className="m-shop-head">
-            <h1>{cat ? pick(cat.h1, lang) : activeBrand ? (ar ? activeBrand.name_ar : activeBrand.name_latin) : sp.q ? `${d.search}: ${sp.q}` : type ? typeLabel(type) : note ? (ar ? `عطور فيها ${note.t[0]}` : pick(note.t, lang)) : sp.mood && MOOD_LABEL[sp.mood] ? tr(lang, MOOD_LABEL[sp.mood][ar ? 0 : 1]) : gender ? (ar ? `عطور ${gender.t[0] === 'للجنسين' ? 'للجنسين' : gender.t[0] + 'ة'}` : pick(gender.t, lang)) : d.allPerfumes}</h1>
+            <h1>{cat ? pick(cat.h1, lang) : activeBrand ? (ar ? activeBrand.name_ar : activeBrand.name_latin) : sp.q ? `${d.search}: ${sp.q}` : type ? typeLabel(type) : note ? (ar ? `موديلات فيها ${note.t[0]}` : pick(note.t, lang)) : sp.mood && MOOD_LABEL[sp.mood] ? tr(lang, MOOD_LABEL[sp.mood][ar ? 0 : 1]) : gender ? (ar ? `موديلات ${gender.t[0] === 'للجنسين' ? 'للجنسين' : gender.t[0] + 'ة'}` : pick(gender.t, lang)) : d.allPerfumes}</h1>
             <div className="m-shop-bar">
               <span className="muted">{countResults(res.total, lang)}</span>
               <div className="m-sort" role="group" aria-label={d.sort}>
@@ -104,7 +104,7 @@ export async function ShopView({ sp: given, cat }: { sp: ShopParams; cat?: Categ
           </div>
           {plain && <p className="cat-intro">{categoryIntro(cat, facts, lang)}</p>}
           <h2 className="sr">{ar ? 'المنتجات' : lang === 'en' ? 'Products' : 'Produits'}</h2>
-          {res.items.length ? <div className="grid m-grid m-grid-4">{res.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} eager={i < 4} />)}</div> : <div className="panel soft pg-empty"><p>{d.noResults}</p><Link className="btn btn-outline" href="/shop">{ar ? 'شوف جميع العطور' : (lang === 'en' ? 'See all perfumes' : 'Voir tous les parfums')}</Link></div>}
+          {res.items.length ? <div className="grid m-grid m-grid-4">{res.items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} eager={i < 4} />)}</div> : <div className="panel soft pg-empty"><p>{d.noResults}</p><Link className="btn btn-outline" href="/shop">{ar ? 'شوف جميع الموديلات' : (lang === 'en' ? 'See all perfumes' : 'Voir tous les parfums')}</Link></div>}
           {res.pages > 1 && <nav className="m-pages" aria-label="pages">
             {Array.from({ length: res.pages }, (_, i) => <Link key={i} className={res.page === i + 1 ? 'on' : ''} href={href({ page: String(i + 1) })}>{i + 1}</Link>)}
           </nav>}

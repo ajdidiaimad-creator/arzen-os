@@ -159,7 +159,7 @@ describe('E12 marketing', () => {
     const [img] = await sql()`INSERT INTO media (storage_key, filename, mime, bytes, is_test_fixture, alt_ar) VALUES (${uniq('public/test/p-') + '.webp'}, 'p.webp', 'image/webp', 1000, true, 'منشور') RETURNING id`;
     const [vid] = await sql()`INSERT INTO media (storage_key, filename, mime, bytes, is_test_fixture, alt_ar) VALUES (${uniq('public/test/v-') + '.mp4'}, 'v.mp4', 'video/mp4', 5000, true, 'فيديو') RETURNING id`;
     await expect(tx((t) => social.createPost(t, marketing, { socialAccountId: Number(tt.id), format: 'video', caption: 'x', mediaIds: [Number(img.id)] }))).rejects.toMatchObject({ code: 'video_required' });
-    const p = await tx((t) => social.createPost(t, marketing, { socialAccountId: Number(ig.id), format: 'post', caption: 'عرض اليوم من إبراق', hashtags: ['#ARZEN', 'عطور'], mediaIds: [Number(img.id)], targetPath: '/flash' }));
+    const p = await tx((t) => social.createPost(t, marketing, { socialAccountId: Number(ig.id), format: 'post', caption: 'عرض اليوم من إبراق', hashtags: ['#ARZEN', 'منتجات'], mediaIds: [Number(img.id)], targetPath: '/flash' }));
     expect(p.trackedLink).toMatch(/^\/go\//);
     await expect(tx((t) => social.publish(t, marketing, p.id, 'https://arzen.test'))).rejects.toMatchObject({ status: 403 });
     await tx((t) => social.submitForReview(t, marketing, p.id));

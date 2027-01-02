@@ -1,5 +1,5 @@
 'use client';
-/** ADR-150 — the wholesale invoice at the till: pick perfumes, set a price for each, get an A4 PDF with every perfume's photo and name.
+/** ADR-150 — the wholesale invoice at the till: pick watches, set a price for each, get an A4 PDF with every watch's photo and name.
  * It is a document only: no stock, money or catalogue price moves. «دوزها للبيع» puts the same lines and prices in the basket, where the
  * normal sale records them. */
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -29,7 +29,7 @@ export function invoicePages<T>(rows: T[]): T[][] {
 
 export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; shift: { id: number; branch: string }; start: InvoiceLine[]; onSell: (lines: (InvoiceLine & { unitMinor: number })[]) => void }) {
   const store = 'arzen-pos-wholesale';
-  // the draft stays on this device until «فاتورة جديدة» (perfumes and prices only, never the buyer); a new one starts from the basket
+  // the draft stays on this device until «فاتورة جديدة» (watches and prices only, never the buyer); a new one starts from the basket
   const [draft, setDraft] = useState<Draft>(() => {
     try { const d = JSON.parse(localStorage.getItem(store) ?? 'null'); if (d?.lines?.length && d.number) return d; } catch { /* unreadable draft: start again */ }
     return { lines: start, number: newNumber() };
@@ -55,7 +55,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
   const setLines = (f: (ls: InvoiceLine[]) => InvoiceLine[]) => setDraft((d) => ({ ...d, lines: f(d.lines) }));
   const change = (skuId: number, p: Partial<InvoiceLine>) => setLines((ls) => ls.map((l) => (l.skuId === skuId ? { ...l, ...p } : l)));
   const add = (s: Item) => {
-    if (!lines.some((l) => l.skuId === s.skuId) && lines.length >= MAX_LINES) { setErr(`الفاتورة فيها ${MAX_LINES} عطر على الأكثر.`); return; }
+    if (!lines.some((l) => l.skuId === s.skuId) && lines.length >= MAX_LINES) { setErr(`الفاتورة فيها ${MAX_LINES} منتج على الأكثر.`); return; }
     setErr(null);
     setLines((ls) => (ls.some((l) => l.skuId === s.skuId) ? ls.map((l) => (l.skuId === s.skuId ? { ...l, qty: Math.min(MAX_QTY, l.qty + 1) } : l)) : [...ls, { ...s, qty: 1, price: String(s.priceMinor / 100) }]));
   };
@@ -84,7 +84,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
         <input className="input" placeholder="سمية الزبون ولا المحل (اختياري)" aria-label="سمية الزبون" maxLength={60} value={buyer.name} onChange={(e) => setBuyer({ ...buyer, name: e.target.value })} />
         <input className="input" dir="ltr" inputMode="tel" placeholder="الهاتف" aria-label="هاتف الزبون" maxLength={24} value={buyer.phone} onChange={(e) => setBuyer({ ...buyer, phone: e.target.value })} />
       </div>
-      <input className="input" placeholder="قلب على عطر ولا امسح الباركود" aria-label="بحث عطور الفاتورة" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enter(); } }} />
+      <input className="input" placeholder="قلب على منتج ولا امسح الباركود" aria-label="بحث منتجات الفاتورة" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enter(); } }} />
       <div className="ps-gi-pick">
         {items.map((s) => {
           const n = lines.find((l) => l.skuId === s.skuId)?.qty;
@@ -99,7 +99,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
       </div>
 
       <div className="ps-gi-lines">
-        {!lines.length && <p className="muted">برك على العطور باش يدخلو للفاتورة.</p>}
+        {!lines.length && <p className="muted">برك على المنتجات باش يدخلو للفاتورة.</p>}
         {priced.map((l) => (
           <div key={l.skuId} className="ps-gi-line">
             <span className="ps-thumb">{l.image ? <img src={l.image} alt="" /> : null}</span>
@@ -116,7 +116,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
 
       <div className="ps-gi-foot">
         {err && <div className="alert alert-error" role="alert">{err}</div>}
-        {lines.length > 0 && !ready && <small className="ps-warn">كتب الكمية والثمن ديال كل عطر.</small>}
+        {lines.length > 0 && !ready && <small className="ps-warn">كتب الكمية والثمن ديال كل منتج.</small>}
         <div className="ps-gi-total"><span>{pieces} قطعة</span><b>{money(total)} درهم</b></div>
         <div className="ps-gi-btns">
           <button className="btn btn-gold" disabled={!ready || busy} onClick={pdf}>{busy ? '…' : 'خرّج الفاتورة PDF'}</button>
@@ -132,7 +132,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
             <section key={k} className="gi">
               <header className="gi-head">
                 <i className="gi-frame" />
-                <div><img src="/brand/arzen-wordmark-white.png" alt="" width={1200} height={212} /><span className="gi-sub">PARFUMS</span></div>
+                <div><img src="/brand/arzen-wordmark-white.png" alt="" width={1200} height={212} /><span className="gi-sub">WATCH</span></div>
                 <div><h1>فاتورة البيع بالجملة</h1><small>Facture de vente en gros</small></div>
               </header>
               <div className="gi-meta">
@@ -140,7 +140,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
                 <div><small>رقم الفاتورة · N°</small><b dir="ltr">{number}</b></div>
                 <div><small>التاريخ · Date</small><b dir="ltr">{casaDay().split('-').reverse().join('/')}</b><span>{shift.branch}</span></div>
               </div>
-              <div className="gi-row gi-th"><span>الصورة</span><span>العطر · Parfum</span><span>الكمية · Qté</span><span>الثمن · P.U.</span><span>المجموع · Total</span></div>
+              <div className="gi-row gi-th"><span>الصورة</span><span>المنتج · Modèle</span><span>الكمية · Qté</span><span>الثمن · P.U.</span><span>المجموع · Total</span></div>
               {rows.map((l) => (
                 <div key={l.skuId} className="gi-row">
                   <span className="gi-ph">{l.image && <img src={l.image} alt="" />}</span>
@@ -149,7 +149,7 @@ export function WholesaleInvoice({ call, shift, start, onSell }: { call: any; sh
                 </div>
               ))}
               {k === pages.length - 1 && <div className="gi-total"><div><span>عدد القطع · Articles</span><b dir="ltr">{pieces}</b></div><div className="gi-grand"><span>المجموع · TOTAL</span><b dir="ltr">{money(total)} MAD</b></div></div>}
-              <footer className="gi-foot"><b>شكرًا لثقتكم · عطرك… بصمتك</b><span dir="ltr">arzenparfums.com</span><span dir="ltr">{k + 1} / {pages.length}</span></footer>
+              <footer className="gi-foot"><b>شكرًا لثقتكم · منتجك… بصمتك</b><span dir="ltr">arzenparfums.com</span><span dir="ltr">{k + 1} / {pages.length}</span></footer>
             </section>
           ))}
         </div>, document.body)}

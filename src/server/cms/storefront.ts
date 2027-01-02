@@ -8,14 +8,14 @@ import { getConfig, CONFIG_DEFAULTS } from '../core/config';
 import { normalizeCopy, normalizeHidden, normalizeMenu, normalizePics, type Copy, type MenuEntry } from '@/lib/site-copy';
 
 export const HOME_SECTIONS = [
-  // ADR-103 order (owner's plan): cinematic hero, scent worlds, best sellers, 60 s quiz, perfume of the day, shop by house, gifts, reviews, the ARZEN story; then the rest
+  // ADR-103 order (owner's plan): cinematic hero, scent worlds, best sellers, 60 s quiz, watch of the day, shop by house, gifts, reviews, the ARZEN story; then the rest
   { key: 'hero', label: 'الواجهة', hint: 'الواجهة المتحركة أو القصر', icon: 'site', manage: 'edit' },
-  { key: 'winter', label: 'شتا أرزن', hint: 'كيبان وسط الواجهة وكيتبدل معاها، بـ3 عطور', icon: 'flash', manage: 'edit' }, // ADR-109, part of the first screen since ADR-111
-  { key: 'moods', label: 'اكتشف عالمك العطري', hint: 'جاذبية، هيبة، انتعاش بالصور', icon: 'lab', manage: 'edit' },
+  { key: 'winter', label: 'شتا أرزن', hint: 'كيبان وسط الواجهة وكيتبدل معاها، بـ3 منتجات', icon: 'flash', manage: 'edit' }, // ADR-109, part of the first screen since ADR-111
+  { key: 'moods', label: 'اكتشف عالمك المنتجي', hint: 'جاذبية، هيبة، انتعاش بالصور', icon: 'lab', manage: 'edit' },
   { key: 'best', label: 'الأكثر طلبا', hint: 'كيتحسبو من المبيعات الحقيقية', icon: 'trend', manage: '/admin/catalog' },
   { key: 'notes', label: 'تسوق حسب النوتة', hint: 'زهور، فانيلا، عنبر، مسك… من النوتات المسجلة', icon: 'lab', manage: '/admin/catalog' },
   { key: 'quiz', label: 'شنو هي شخصيتك العطرية؟', hint: 'اختبار 4 أسئلة فوق بصمة كتلوّن، والنتيجة من النوتات المسجلة', icon: 'lab', manage: null },
-  { key: 'day', label: 'عطر النهار', hint: 'عطر كيتبدل كل نهار', icon: 'flash', manage: '/admin/promotions' },
+  { key: 'day', label: 'منتج النهار', hint: 'منتج كيتبدل كل نهار', icon: 'flash', manage: '/admin/promotions' },
   { key: 'genders', label: 'تسوق حسب الفئة', hint: 'نسائي، للجنسين، رجالي', icon: 'catalog', manage: '/admin/catalog' },
   { key: 'brands', label: 'تسوق حسب الدار', hint: 'لوغوهات الديور', icon: 'catalog', manage: '/admin/catalog?tab=brands' },
   { key: 'gifts', label: 'هدايا أرزن', hint: 'باحث الهدايا، الباقات، التغليف والرسالة', icon: 'loyalty', manage: null },
@@ -23,7 +23,7 @@ export const HOME_SECTIONS = [
   { key: 'story', label: 'قصة أرزن', hint: 'الدار المغربية والدور الستة', icon: 'site', manage: null },
   { key: 'loyalty', label: 'قسم الهدية', hint: 'بطاقة الأختام، النقاط والإحالة', icon: 'gift', manage: '/admin/gift' },
   { key: 'decants', label: 'التقسيمات', hint: 'تعريف بالأحجام الصغار', icon: 'lab', manage: '/admin/catalog?tab=decants' },
-  { key: 'new', label: 'وصل حديثا', hint: 'آخر العطور اللي تزادو', icon: 'box', manage: '/admin/catalog' },
+  { key: 'new', label: 'وصل حديثا', hint: 'آخر المنتجات اللي تزادو', icon: 'box', manage: '/admin/catalog' },
 ] as const;
 /** The owner's five palace pictures, the hero's default slides. */
 export const DEFAULT_SLIDES = ['/brand/hero-s1.jpg', '/brand/hero-s2.jpg', '/brand/hero-s3.jpg', '/brand/hero-s4.jpg', '/brand/hero-s5.jpg'];
@@ -33,7 +33,7 @@ export type HeroLookKey = (typeof HERO_LOOKS)[number];
 /** spray sets (ADR-104), same keys as SPRAY_SETS in HeroMotion */
 export const SPRAY_KEYS = ['ibraq', 'tobacco', 'jewels', 'night', 'dukhni', 'osma'] as const;
 export type SprayKey = (typeof SPRAY_KEYS)[number];
-/** what moves around the bottle (ADR-106): the mist, the perfume's ingredients, or both */
+/** what moves around the bottle (ADR-106): the mist, the watch's ingredients, or both */
 export const SPRAY_FX = ['spray', 'notes', 'both'] as const;
 export type SprayFxKey = (typeof SPRAY_FX)[number];
 /** ADR-141: what is behind the bottle of the spray hero: its own ingredients on emerald, or the campaign scene. */

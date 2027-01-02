@@ -23,7 +23,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
   const a = await publicArticle(getSql(), slug);
   if (!a) { await redirectIfMoved(getSql(), `/blog/${slug}`, lang); redirect(withLang('/blog', lang)); }
   const base = process.env.APP_URL ?? '', d = t(lang), blog = lang === 'ar' ? 'المجلة' : lang === 'en' ? 'Journal' : 'Journal';
-  const url = base + withLang(`/blog/${slug}`, lang), org = { '@type': 'Organization', name: 'ARZEN PARFUMS', url: base + '/', logo: { '@type': 'ImageObject', url: `${base}/brand/arzen-logo.png` } };
+  const url = base + withLang(`/blog/${slug}`, lang), org = { '@type': 'Organization', name: 'ARZEN WATCH', url: base + '/', logo: { '@type': 'ImageObject', url: `${base}/brand/arzen-logo.png` } };
   const ld = [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: L(a.title, lang), description: L(a.excerpt, lang) || undefined, datePublished: a.publishedAt, inLanguage: lang === 'en' ? 'fr' : lang, mainEntityOfPage: url, image: `${base}/brand/hero-s1.jpg`, author: org, publisher: org },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[d.home, '/'], [blog, '/blog'], [L(a.title, lang), `/blog/${slug}`]].map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + withLang(at, lang) })) }];
   return (
@@ -33,7 +33,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
       <h1>{L(a.title, lang)}</h1>
       {/* body is sanitized on save by the CMS service */}
       <div className="prose" dangerouslySetInnerHTML={{ __html: localLinks(L(a.body, lang), lang) }} />
-      {a.related?.length > 0 && <section className="section"><h2>{lang === 'ar' ? 'عطور مذكورة' : (lang === 'en' ? 'Perfumes mentioned' : 'Parfums cités')}</h2><div className="grid">{a.related.map((p: any, i: number) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div></section>}
+      {a.related?.length > 0 && <section className="section"><h2>{lang === 'ar' ? 'موديلات مذكورة' : (lang === 'en' ? 'Watches mentioned' : 'Montres cités')}</h2><div className="grid">{a.related.map((p: any, i: number) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div></section>}
     </article>
   );
 }

@@ -22,8 +22,8 @@ const SUF = { ar: 'Ar', fr: 'Fr', en: 'En' } as const;
 const FRAME: [string, string, string][] = [['announce', 'شريط الإعلان', 'الشريط الفوق ديال الموقع'], ['menu', 'القائمة الفوقانية', 'السميات، الترتيب، وروابط ديالك'], ['footer', 'أسفل الموقع', 'الجملة والروابط اللي لتحت']];
 const MORE: [string, string][] = [['/admin/tombola', 'الطومبولا: ثلاثة ديال الهدايا فالسلة'], ['/admin/site?tab=theme', 'الألوان والخطوط والشعار'], ['/admin/site?tab=store', 'واتساب والهاتف والحسابات'], ['/admin/site', 'الصفحات والمقالات'], ['/admin/gift', 'قسم الهدية']];
 const EMPTY: Record<string, string> = {
-  winter: 'خاص 3 عطور فالستوك عندهم صورة شفافة.', notes: 'كتب النوتات ديال العطور فالكتالوج.', genders: 'حدد فالكتالوج واش العطر رجالي، نسائي ولا للجنسين.',
-  day: 'خاص عطر منشور، بالثمن والصورة.', reviews: 'كيبان ملي يكتب شي زبون تقييم.', decants: 'حط الثمن ديال تقسيمة وحدة على الأقل.', loyalty: 'شعّل القسم من صفحة قسم الهدية.',
+  winter: 'خاص 3 منتجات فالستوك عندهم صورة شفافة.', notes: 'كتب النوتات ديال المنتجات فالكتالوج.', genders: 'حدد فالكتالوج واش المنتج رجالي، نسائي ولا للجنسين.',
+  day: 'خاص منتج منشور، بالثمن والصورة.', reviews: 'كيبان ملي يكتب شي زبون تقييم.', decants: 'حط الثمن ديال تقسيمة وحدة على الأقل.', loyalty: 'شعّل القسم من صفحة قسم الهدية.',
 };
 const setCookie = (on: boolean) => { document.cookie = `arzen_home_draft=${on ? 1 : ''}; path=/; max-age=${on ? 3600 : 0}; samesite=lax`; };
 
@@ -122,7 +122,7 @@ export function StoreBuilder({ state, sections, canPublish, published, media, bo
   return (
     <div className={`se is-${side}`}>
       <header className="se-bar">
-        <div className="se-title"><h1>المتجر الإلكتروني</h1><small>{published} عطر ظاهر{state.liveAt ? ` · آخر نشر ${state.liveAt}` : ''}</small></div>
+        <div className="se-title"><h1>المتجر الإلكتروني</h1><small>{published} منتج ظاهر{state.liveAt ? ` · آخر نشر ${state.liveAt}` : ''}</small></div>
         <p className={`se-state ${save}`} role="status">{save === 'wait' ? 'كنسجلو…' : save === 'bad' ? 'ما تسجلش' : draft ? 'مسودة مسجلة، مازال ما تنشراتش' : 'الموقع فيه آخر نسخة'}</p>
         {draft && <button type="button" className={`btn btn-sm ${ask === 'discard' ? 'btn-danger' : 'btn-ghost'}`} disabled={busy} onClick={() => act('discard')}>{ask === 'discard' ? 'متأكد؟ حيد المسودة' : 'حيد التغييرات'}</button>}
         {canPublish && <button type="button" className="btn btn-gold" disabled={busy || (!draft && save === 'ok')} onClick={() => act('publish')}>{ask === 'publish' ? 'متأكد؟ انشر دابا' : 'نشر فالموقع'}</button>}
@@ -254,29 +254,29 @@ function PicField({ label, size, value, def, media, csrf, added, set }: { label:
     {on && <PicPick media={media} csrf={csrf} added={added} pick={(u) => { set(u); setOn(false); }} />}</div>;
 }
 
-const DEF_HERO = { kickAr: 'دار العطور الخليجية · المغرب', kickFr: 'Maison de parfums du Golfe · Maroc', kickEn: 'House of Gulf perfumes · Morocco', titleAr: 'عطرك\nبصمتك', titleFr: 'Votre parfum,\nvotre empreinte', titleEn: 'Your perfume,\nyour signature', ctaAr: 'اكتشف المجموعة', ctaFr: 'Découvrir la collection', ctaEn: 'Discover the collection', linkAr: 'لقى عطرك ف60 ثانية', linkFr: 'Votre parfum en 60 s', linkEn: 'Your perfume in 60 s' };
+const DEF_HERO = { kickAr: 'دار المنتجات الخليجية · المغرب', kickFr: 'Maison de modèles du Golfe · Maroc', kickEn: 'House of Gulf watches · Morocco', titleAr: 'منتجك\nبصمتك', titleFr: 'Votre modèle,\nvotre empreinte', titleEn: 'Your watch,\nyour signature', ctaAr: 'اكتشف المجموعة', ctaFr: 'Découvrir la collection', ctaEn: 'Discover the collection', linkAr: 'لقى منتجك ف60 ثانية', linkFr: 'Votre modèle en 60 s', linkEn: 'Your watch in 60 s' };
 
 const PALACE = [1, 2, 3, 4, 5].map((n) => `/brand/hero-s${n}.jpg`);
 const LOOKS: [HomeLayout['hero']['look'], string, string, string][] = [
   ['film', 'فيلم قصير', 'لقطات قريبة: ذهب، زجاج، ضوء… ثم أنت', '/hero-motion/jamaican-tobacco.webp'],
-  ['spray', 'الرشّة', 'رذاذ ناعم كيجيب عطر جديد مع كل رشة', '/hero-motion/emerald-soul-diamond.webp'],
+  ['spray', 'الرشّة', 'رذاذ ناعم كيجيب منتج جديد مع كل رشة', '/hero-motion/emerald-soul-diamond.webp'],
   ['worlds', 'عوالم كتبدل', 'الزجاجات كيتبعو واللون كيتبدل', '/hero-motion/spanish-tobacco.webp'],
-  ['palace', 'القصر الجديدة', 'القصر بـ3 عطور، خط رقيق وضو كيتحرك', '/brand/hero-s3.jpg'],
+  ['palace', 'القصر الجديدة', 'القصر بـ3 منتجات، خط رقيق وضو كيتحرك', '/brand/hero-s3.jpg'],
   ['classic', 'الكلاسيكية', 'صور القصر والشعار الكبير (القديمة)', '/brand/hero-s1.jpg'],
 ];
 const SPRAYS: [HomeLayout['hero']['spray'], string, string, string][] = [
-  ['ibraq', 'إبراق المتوفرة', 'كل عطور إبراق اللي فالستوك دابا، كتزاد وكتحيد بوحدها', '/hero-motion/pink-diamond-sakura-m.webp'],
+  ['ibraq', 'إبراق المتوفرة', 'كل منتجات إبراق اللي فالستوك دابا، كتزاد وكتحيد بوحدها', '/hero-motion/pink-diamond-sakura-m.webp'],
   ['tobacco', 'كهرمان التبغ', 'إبراق: Jamaican، Mexican، Cuban Tobacco', '/hero-motion/jamaican-tobacco-m.webp'],
   ['jewels', 'جواهر', 'إبراق: Emerald، Sapphire، Balas Rose، Purple Heart', '/hero-motion/emerald-soul-diamond-m.webp'],
   ['night', 'ليل البحر', 'إبراق: Spanish، Brazilian، Black Diamond Incense', '/hero-motion/spanish-tobacco-m.webp'],
 ];
 const FXS: [HomeLayout['hero']['fx'], string, string][] = [
   ['spray', 'الرشّة', 'رذاذ ناعم كيدور بالقرعة'],
-  ['notes', 'المكونات', 'مكونات العطر كيطيرو ويدورو بالقرعة (غير العطور اللي عندها صورة نوتات رسمية)'],
+  ['notes', 'المكونات', 'مكونات المنتج كيطيرو ويدورو بالقرعة (غير المنتجات اللي عندها صورة نوتات رسمية)'],
   ['both', 'بجوج', 'الرشّة، ومن بعدها المكونات'],
 ];
 const GROUNDS: [HomeLayout['hero']['ground'], string, string, string][] = [
-  ['air', 'مكونات العطر', 'خلفية زمردية، ومكونات كل عطر كيطلعو بشوية ورا القرعة ديالو', '/hero-notes-air/rose.webp'],
+  ['air', 'مكونات المنتج', 'خلفية زمردية، ومكونات كل منتج كيطلعو بشوية ورا القرعة ديالو', '/hero-notes-air/rose.webp'],
   ['photo', 'صور الحملة', 'كل قرعة فالصورة ديالها (اللي كانت قبل)', '/hero-motion/emerald-soul-diamond-m.webp'],
 ];
 /** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
@@ -319,8 +319,8 @@ function HeroEditor({ L, change, media, csrf, lang, added }: { L: HomeLayout; ch
             ))}
           </div>
         </>}
-        <h3>عطور الرشّة <small>كل مجموعة بعطورها وألوانها</small></h3>
-        <div className="sb-looks" role="radiogroup" aria-label="عطور الرشّة">
+        <h3>منتجات الرشّة <small>كل مجموعة بمنتجاتها وألوانها</small></h3>
+        <div className="sb-looks" role="radiogroup" aria-label="منتجات الرشّة">
           {SPRAYS.map(([k, label, hint, img]) => (
             <button type="button" key={k} role="radio" aria-checked={L.hero.spray === k} className={`sb-look${L.hero.spray === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.spray = k; return l; })}>
               <img src={img} alt="" loading="lazy" /><b>{label}</b><small>{hint}</small>
@@ -357,10 +357,10 @@ const DEF_MOODS: Record<string, Record<Lang, [string, string]>> = {
   prestige: { ar: ['هيبة', 'عود، جلد، عنبر… توقيع الكبار'], fr: ['Prestige', 'Oud, cuir, ambre'], en: ['Prestige', 'Oud, leather, amber'] },
   fresh: { ar: ['انتعاش', 'حمضيات، بحر، مسك أبيض… خفة كل يوم'], fr: ['Fraîcheur', 'Agrumes, marine, musc blanc'], en: ['Freshness', 'Citrus, marine, white musk'] },
 };
-/** Moods: the three cards' names and lines (the perfumes in each still come from the declared notes). */
+/** Moods: the three cards' names and lines (the watches in each still come from the declared notes). */
 function MoodEditor({ L, change, lang }: { L: HomeLayout; change: Change; lang: Lang }) {
   return <>
-    <h3>البطاقات الثلاثة <small>العطور اللي فكل وحدة كتجي من النوتات ديالهم</small></h3>
+    <h3>البطاقات الثلاثة <small>المنتجات اللي فكل وحدة كتجي من النوتات ديالهم</small></h3>
     {L.moods.map((m, i) => (['title', 'sub'] as const).map((n, j) => {
       const k = `${n}${SUF[lang]}` as const;
       return <label key={m.k + n} className="se-f"><span>{DEF_MOODS[m.k].ar[0]}: {j ? 'الوصف' : 'الاسم'}</span><input className="input" dir={lang === 'ar' ? 'rtl' : 'ltr'} maxLength={j ? 80 : 30} value={m[k]} placeholder={DEF_MOODS[m.k][lang][j]} onChange={(e) => { const v = e.target.value; change((l) => { l.moods[i][k] = v; return l; }); }} /></label>;
@@ -384,7 +384,7 @@ function WinterEditor({ L, change, bottles }: { L: HomeLayout; change: Change; b
           </button>
         ))}
       </div>
-      <h3>عطور مشهد الثلج <small>غير العطور اللي عندها صورة قنينة مقطوعة. الثمن والنوتات كيجيو من الكتالوج، والعطر اللي سالا كيتبدل بوحدو</small></h3>
+      <h3>منتجات مشهد الثلج <small>غير المنتجات اللي عندها صورة قنينة مقطوعة. الثمن والنوتات كيجيو من الكتالوج، والمنتج اللي سالا كيتبدل بوحدو</small></h3>
       <div className="sb-grid2">
         {[0, 1, 2].map((i) => (
           <label key={i} className="sb-f"><span>القنينة {i + 1}</span>

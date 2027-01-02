@@ -23,7 +23,7 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
     if (m.key === 'brands') return drop('/brands', <>{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل العلامات' : (lang === 'en' ? 'All brands' : 'Toutes les marques')}</Link></>);
     if (m.key === 'discovery') return store.decants !== false ? <Link href="/discovery">{name}</Link> : null;
     if (m.key === 'gift') return drop('/gift', <><Link role="menuitem" href="/gift">{d.gifts}</Link><Link role="menuitem" href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link></>);
-    return drop('/match', <><Link role="menuitem" href="/match">{ar ? 'اختبار الذوق' : (lang === 'en' ? 'Scent quiz' : 'Quiz olfactif')}</Link><Link role="menuitem" href="/twin">{ar ? 'التوأم العطري' : (lang === 'en' ? 'Scent twin' : 'Jumeau olfactif')}</Link></>);
+    return drop('/match', <><Link role="menuitem" href="/match">{ar ? 'اختبار الذوق' : (lang === 'en' ? 'Scent quiz' : 'Quiz olfactif')}</Link><Link role="menuitem" href="/twin">{ar ? 'التوأم الموديلي' : (lang === 'en' ? 'Scent twin' : 'Jumeau olfactif')}</Link></>);
   };
   return (
     <header className="site-header m-header">
@@ -31,11 +31,11 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
       <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : (lang === 'en' ? 'Skip to content' : 'Aller au contenu')}</a>
       {/* staging/demo only: one discreet label instead of «تجريبي» notes sprinkled through the pages */}
       {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : (lang === 'en' ? 'Demo version · prices and offers for display only' : 'Version de démonstration · prix et offres à titre indicatif')}</div>}
-      {store.announce?.on !== false && <div className="announce">{store.announce?.[lang] || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  عطور أصلية 100%` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery  ·  100% authentic perfumes` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Parfums 100% authentiques`))}</div>}
+      {store.announce?.on !== false && <div className="announce">{store.announce?.[lang] || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  موديلات أصلية 100%` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery  ·  100% authentic watches` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Modèles 100% authentiques`))}</div>}
       {/* ADR-103: one calm row — logo, a short menu with room to breathe, then search (an icon opening a wide search), a small language menu, account, cart */}
       <div className="container m-hdr m-hdr2">
-        <HomeLink className="m-logo" aria-label="ARZEN PARFUMS">
-          <img {...imgSet(store.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} />
+        <HomeLink className="m-logo" aria-label="ARZEN WATCH">
+          <img {...imgSet(store.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} alt="ARZEN WATCH" className="logo-img" width={1200} height={330} />
         </HomeLink>
         <nav className="m-nav m-nav2" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
           <div className="m-nav-row">
@@ -65,7 +65,7 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
     <footer className="site-footer">
       <div className="container footer-grid footer-4">
         <div className="ft-about">
-          <HomeLink aria-label="ARZEN PARFUMS"><img {...imgSet(store?.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} loading="lazy" alt="ARZEN PARFUMS" className="logo-img" width={1200} height={330} style={{ height: 44 }} /></HomeLink>
+          <HomeLink aria-label="ARZEN WATCH"><img {...imgSet(store?.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} loading="lazy" alt="ARZEN WATCH" className="logo-img" width={1200} height={330} style={{ height: 44 }} /></HomeLink>
           <p className="muted">{cp(store?.copy, 'footer.about', lang)}</p>
           <ul className="ft-trust">
             {dl?.cod && <li>{ar ? 'الدفع عند الاستلام' : (lang === 'en' ? 'Cash on delivery' : 'Paiement à la livraison')}</li>}
@@ -94,8 +94,8 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
           {foot('wholesale') && <Link href="/wholesale">{lang === 'ar' ? 'البيع بالجملة' : lang === 'en' ? 'Wholesale' : 'Vente en gros'}</Link>}
         </div>
       </div>
-      {cats.length > 0 && <nav className="container ft-cats" aria-label={ar ? 'تصنيفات العطور' : lang === 'en' ? 'Perfume categories' : 'Catégories de parfums'}>{cats.map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.name}</Link>)}</nav>}
-      <div className="container ft-bottom"><span>© {new Date().getFullYear()} ARZEN PARFUMS</span><span className="latin">{store?.domain}</span></div>
+      {cats.length > 0 && <nav className="container ft-cats" aria-label={ar ? 'تصنيفات الموديلات' : lang === 'en' ? 'Perfume categories' : 'Catégories de parfums'}>{cats.map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.name}</Link>)}</nav>}
+      <div className="container ft-bottom"><span>© {new Date().getFullYear()} ARZEN WATCH</span><span className="latin">{store?.domain}</span></div>
     </footer>
   );
 }

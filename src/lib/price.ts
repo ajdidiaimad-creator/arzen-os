@@ -1,4 +1,4 @@
-/** ADR-119: the price a customer pays now. On the day a perfume is «عطر اليوم» its web SKUs carry dayPriceMinor (see dayPrices). */
+/** ADR-119: the price a customer pays now. On the day a watch is «موديل اليوم» its web SKUs carry dayPriceMinor (see dayPrices). */
 type Priced = { priceMinor: number; compareAtMinor?: number | null; dayPriceMinor?: number | null };
 export const nowPrice = (s: Priced) => s.dayPriceMinor ?? s.priceMinor;
 /** The price to strike out: the regular one during the day offer, otherwise the owner's compare-at price. */

@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const profile = showNotes ? familyProfile(notes).slice(0, 5) : [];
   const similar = showNotes ? await similarProducts(getSql(), Number(p.id), 4) : [];
   const ar = lang === 'ar';
-  // too few perfumes with declared notes in common: the house's other perfumes instead, the closest first
+  // too few watches with declared notes in common: the house's other watches instead, the closest first
   const others = similar.length > 1 ? [] : (await catalog.listProducts(getSql(), { brand: p.brandSlug, inStock: true, sort: 'best' })).items
     .filter((x) => x.id !== p.id).sort((a, b) => Number(b.gender === p.gender) + Number(b.productType === p.productType) - Number(a.gender === p.gender) - Number(a.productType === p.productType)).slice(0, 4);
   const [delivery, pages, live, store] = await Promise.all([publicDeliveryInfo(getSql()), publishedPages(getSql()), liveCategories(getSql()), getConfig(getSql(), 'store')]);
@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     brand: { '@type': 'Brand', name: p.brandLatin }, sku: p.primary?.code, url, ...(images.length ? { image: images } : {}),
     description: desc, category: kindLabel(p, lang), ...(size ? { size: `${size} ml` } : {}),
     ...(p.gender && GENDER[p.gender] ? { audience: { '@type': 'PeopleAudience', suggestedGender: GENDER[p.gender] } } : {}),
-    offers: p.skus.map((s: any) => ({ '@type': 'Offer', priceCurrency: 'MAD', price: (nowPrice(s) / 100).toFixed(2), ...(s.dayPriceMinor != null ? { priceValidUntil: moroccoDay() } : {}), availability: s.available > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url, itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'ARZEN PARFUMS' }, ...ship(nowPrice(s)), ...(s.sizeMl ? { name: `${s.sizeMl}ml` } : {}) })),
+    offers: p.skus.map((s: any) => ({ '@type': 'Offer', priceCurrency: 'MAD', price: (nowPrice(s) / 100).toFixed(2), ...(s.dayPriceMinor != null ? { priceValidUntil: moroccoDay() } : {}), availability: s.available > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url, itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'ARZEN WATCH' }, ...ship(nowPrice(s)), ...(s.sizeMl ? { name: `${s.sizeMl}ml` } : {}) })),
     ...(p.reviews > 0 && p.rating ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews } } : {}) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + withLang(at, lang) })) }];
   const T = (a: string, f: string, e: string) => (ar ? a : lang === 'fr' ? f : e);
@@ -116,7 +116,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <ProductBuy canAlert={canAlert} skus={p.skus} lang={lang} signedIn={cust.signedIn} productId={p.id}
             labels={{ size: d.size, add: d.addToCart, added: d.added, out: d.outOfStock, notify: d.notifyMe, fav: d.favorite, inStock: d.inStock, login: lang === 'ar' ? 'سجّل الدخول برقم هاتفك أولًا' : (lang === 'en' ? 'Please sign in first' : 'Connectez-vous d’abord') }} />
           {offers.map((o) => <Link key={o.id} href="/build" className="pdp-bundle">
-            <span><b>{!ar && /[\u0600-\u06FF]/.test(o.name) ? (lang === 'en' ? 'Bundle offer' : 'Offre coffret') : o.name}</b><small>{o.tiers.map((t) => ar ? `${t.minQty} عطور: خصم ${t.pct}%` : (lang === 'en' ? `${t.minQty} perfumes −${t.pct}%` : `${t.minQty} parfums −${t.pct}%`)).join(' · ')}</small></span>
+            <span><b>{!ar && /[\u0600-\u06FF]/.test(o.name) ? (lang === 'en' ? 'Bundle offer' : 'Offre coffret') : o.name}</b><small>{o.tiers.map((t) => ar ? `${t.minQty} موديلات: خصم ${t.pct}%` : (lang === 'en' ? `${t.minQty} watches −${t.pct}%` : `${t.minQty} modèles −${t.pct}%`)).join(' · ')}</small></span>
             <em>{ar ? 'صاوب الباقة ←' : (lang === 'en' ? 'Build →' : 'Composer →')}</em></Link>)}
           <WhatsAppLink number={store.contact?.whatsapp} lang={lang} about={`${fullName(p)}\n${url}`} />
           <ShareButton title={p.nameLatin} path={`/p/${p.slug}`} lang={lang} />
@@ -131,7 +131,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {(pages.includes('delivery') || pages.includes('returns')) && <p className="muted pdp-more">{pages.includes('delivery') && <Link href="/page/delivery">{T('تفاصيل التوصيل', 'Détails de livraison', 'Delivery details')}</Link>}{pages.includes('returns') && <Link href="/page/returns">{T('الإرجاع والتبديل', 'Retours et échanges', 'Returns and exchanges')}</Link>}</p>}
           </section>
           {showNotes && <section className="pdp-scent" aria-label={d.notes}>
-            <h2>{ar ? 'الهرم العطري' : (lang === 'en' ? 'Fragrance pyramid' : 'Pyramide olfactive')} <span className="src">{notes.source_url ? <a href={notes.source_url} target="_blank" rel="noopener noreferrer">{srcLabel} ↗</a> : srcLabel}</span></h2>
+            <h2>{ar ? 'الهرم الموديلي' : (lang === 'en' ? 'Fragrance pyramid' : 'Pyramide olfactive')} <span className="src">{notes.source_url ? <a href={notes.source_url} target="_blank" rel="noopener noreferrer">{srcLabel} ↗</a> : srcLabel}</span></h2>
             <div className="pyr">{(['top', 'heart', 'base', 'key'] as const).map((k) => notes[k]?.length ? <div key={k} className="pyr-tier"><span>{tr(lang, ({ top: ['القمة · أول رشة', 'Tête'], heart: ['القلب', 'Cœur'], base: ['القاعدة · اللي كيبقى', 'Fond'], key: ['النوتات البارزة', 'Notes clés'] } as any)[k][ar ? 0 : 1])}</span>
               <div className="pyr-row">{notes[k].map(chip)}</div></div> : null)}</div>
             {profile.length > 0 && <div className="accords"><h2>{ar ? 'الطابع' : (lang === 'en' ? 'Character' : 'Caractère')} <span className="src">{ar ? 'محسوب من النوتات المعلنة' : (lang === 'en' ? 'calculated from the declared notes' : 'calculé à partir des notes déclarées')}</span></h2>
@@ -145,18 +145,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 {p.seasons?.length > 0 && <div><small>{ar ? 'الموسم' : (lang === 'en' ? 'Season' : 'Saison')}</small><span className="tag-row">{p.seasons.map((x: string) => <span key={x}>{tr(lang, SEASONS[x]?.[ar ? 0 : 1]) ?? x}</span>)}</span></div>}
               </div></div>}
             {perf.text_ar && /[\u0600-\u06FF]/.test(perf.text_ar) === ar && <p className="perf-quote">«{perf.text_ar}» — {perfLabel}</p>}
-            <Link className="pdp-twinlink" href="/twin"><span>{ar ? 'كيعجبك عطر عالمي؟ لقا التوأم ديالو عندنا' : (lang === 'en' ? 'A cult perfume in mind? Find its twin' : 'Un parfum culte en tête ? Trouvez son jumeau')}</span><b>←</b></Link>
+            <Link className="pdp-twinlink" href="/twin"><span>{ar ? 'كيعجبك موديل عالمي؟ لقا التوأم ديالو عندنا' : (lang === 'en' ? 'A cult watch in mind? Find its twin' : 'Un modèle culte en tête ? Trouvez son jumeau')}</span><b>←</b></Link>
           </section>}
           <section><h2 style={{ fontSize: 18 }}>{d.reviews} {p.reviews ? `(${p.rating}/5 · ${p.reviews})` : ''}</h2>
             {p.reviewsList.length ? p.reviewsList.map((r: any, i: number) => <div key={i} className="panel" style={{ marginBottom: 8 }}><b>{'★'.repeat(r.rating)}</b> <span className="muted">{r.name}</span><p style={{ margin: '6px 0 0' }}>{r.body}</p></div>) : <p className="muted">{d.noReviews}</p>}
           </section>
         </div>
       </div>
-      {similar.length > 1 && <section className="pdp-similar"><h2>{ar ? 'عطور نوتاتها قريبة من هذا' : (lang === 'en' ? 'With similar notes' : 'Aux notes proches')}</h2>
+      {similar.length > 1 && <section className="pdp-similar"><h2>{ar ? 'موديلات نوتاتها قريبة من هذا' : (lang === 'en' ? 'With similar notes' : 'Aux notes proches')}</h2>
         <div className="grid twin-grid">{similar.map((x: any, i: number) => <ProductCard key={x.id} p={x} lang={lang} i={i} />)}</div></section>}
       {others.length > 1 && <section className="pdp-similar"><h2>{T(`منتجات أخرى من ${p.brandAr}`, `Autres produits ${p.brandLatin}`, `More from ${p.brandLatin}`)}</h2>
         <div className="grid twin-grid">{others.map((x: any, i: number) => <ProductCard key={x.id} p={x} lang={lang} i={i} />)}</div></section>}
-      <nav className="cat-links" aria-label={T('تصنيفات', 'Catégories', 'Categories')}><Link className="chip" href={`/brand/${p.brandSlug}`}>{T(`كل عطور ${p.brandAr}`, `Tous les parfums ${p.brandLatin}`, `All ${p.brandLatin} perfumes`)}</Link>{cats.map((c) => <Link key={c.slug} className="chip" href={`/${c.slug}`}>{pick(c.name, lang)}</Link>)}</nav>
+      <nav className="cat-links" aria-label={T('تصنيفات', 'Catégories', 'Categories')}><Link className="chip" href={`/brand/${p.brandSlug}`}>{T(`كل موديلات ${p.brandAr}`, `Tous les modèles ${p.brandLatin}`, `All ${p.brandLatin} watches`)}</Link>{cats.map((c) => <Link key={c.slug} className="chip" href={`/${c.slug}`}>{pick(c.name, lang)}</Link>)}</nav>
     </div>
   );
 }

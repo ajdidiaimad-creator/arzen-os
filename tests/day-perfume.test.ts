@@ -50,7 +50,7 @@ describe('perfume of the day', () => {
     await day.setDaySettings(sql(), owner, { discountPct: 15 });
     r = await priceCart(sql(), { channel: 'web', lines: [{ skuId: todaySku.skuId, qty: 1 }, { skuId: other.skuId, qty: 1 }] });
     expect(r.discountMinor).toBe(9000);
-    expect(r.applied.map((a) => a.name)).toContain('عطر اليوم −15%');
+    expect(r.applied.map((a) => a.name)).toContain('منتج اليوم −15%');
     const o = await day.dayOffer(sql());
     expect(o).toMatchObject({ id: pid, discountPct: 15, dayPriceMinor: 51000 });
     r = await priceCart(sql(), { channel: 'pos', lines: [{ skuId: todaySku.skuId, qty: 1 }] });

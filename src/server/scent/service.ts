@@ -1,8 +1,8 @@
 /**
  * Scent twin + scent profile (ADR-029).
- * - References: global perfumes the owner adds with the house's official notes and a source link (never invented).
- * - Twins: our published perfumes ranked by how close their *declared* notes are, owner picks first.
- * - Searches are logged so the owner sees which global perfumes customers ask for and have no reference yet.
+ * - References: global watches the owner adds with the house's official notes and a source link (never invented).
+ * - Twins: our published watches ranked by how close their *declared* notes are, owner picks first.
+ * - Searches are logged so the owner sees which global watches customers ask for and have no reference yet.
  */
 import type { Sql } from '../core/db';
 import { tx } from '../core/db';
@@ -122,7 +122,7 @@ export async function twinsByNotes(sql: Sql, keys: string[], limit = 6) {
   return withCards(sql, rank(target, await publishedWithNotes(sql)).slice(0, limit));
 }
 
-/** Perfumes on our shelf with the closest declared notes to a product (PDP "قريب منو"). */
+/** Watches on our shelf with the closest declared notes to a product (PDP "قريب منو"). */
 export async function similarProducts(sql: Sql, productId: number, limit = 4) {
   const rows = await publishedWithNotes(sql);
   const me = rows.find((r) => Number(r.id) === productId);
@@ -131,7 +131,7 @@ export async function similarProducts(sql: Sql, productId: number, limit = 4) {
   return availableFirst(await withCards(sql, rank(noteSet(me.notes), rows, new Set([productId])).slice(0, limit * 3))).slice(0, limit);
 }
 
-/** "Complete the set": perfumes closest to what is already in the cart (declared notes), excluding the cart itself. */
+/** "Complete the set": watches closest to what is already in the cart (declared notes), excluding the cart itself. */
 export async function completeTheSet(sql: Sql, productIds: number[], limit = 4) {
   const rows = await publishedWithNotes(sql);
   const inCart = new Set(productIds);
@@ -150,7 +150,7 @@ export async function logSearch(sql: Sql, q: string, referenceId: number | null)
     ON CONFLICT (q_norm) DO UPDATE SET hits = scent_twin_searches.hits + 1, last_at = now(), reference_id = COALESCE(EXCLUDED.reference_id, scent_twin_searches.reference_id)`;
 }
 
-/** Notes customers can pick from: only notes that at least one published perfume declares. */
+/** Notes customers can pick from: only notes that at least one published watch declares. */
 export async function pickableNotes(sql: Sql) {
   const count = new Map<string, number>();
   for (const r of await publishedWithNotes(sql)) {

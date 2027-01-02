@@ -7,7 +7,7 @@ import { invalid } from './errors';
 
 /** Default (unconfigured) settings. Business values that only the owner can decide are null / disabled. */
 export const CONFIG_DEFAULTS: Record<string, any> = {
-  store: { name: 'ARZEN PARFUMS', tagline_ar: 'عطرك… بصمتك', tagline_fr: 'Votre parfum… votre empreinte', domain: 'arzenparfums.com',
+  store: { name: 'ARZEN WATCH', tagline_ar: 'منتجك… بصمتك', tagline_fr: 'Votre modèle… votre empreinte', domain: 'arzenparfums.com',
     currency: 'MAD', languages: ['ar', 'fr'], default_language: 'ar', timezone: 'Africa/Casablanca',
     contact: { whatsapp: null, phone: null, email: null, address: null }, socials: { instagram: 'https://instagram.com/arzen.offers', tiktok: 'https://www.tiktok.com/@arzn.arzn' } },
   theme: { colors: { background: '#FAF8F4', surface: '#F3EFE8', text: '#222522', accent: '#C3A16A', border: '#E8E2D9', accentText: '#FFFFFF', success: '#2F6B3F', warning: '#8A5A00', danger: '#8A3040' },
@@ -32,7 +32,7 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   referral: { enabled: false, friend_discount: null, referrer_reward_minor: null, min_order_minor: null, link_days: 30, max_rewards_per_referrer: null,
     budget_minor: null, maturity_days: 14, stack_with_promotions: false },
   partners: { default_commission_bps: null, maturity_days: 14, attribution_priority: ['referral', 'partner', 'utm'] },
-  // decant sizes chosen by the owner (2026-12-22); prices stay empty until the owner sets them per perfume
+  // decant sizes chosen by the owner (2026-12-22); prices stay empty until the owner sets them per watch
   // hidden: the decants taken out of the website and the till by the owner's switch (null = shown)
   decants: { sizes_ml: [5, 10, 15, 20, 30], hidden: null },
   discovery: { enabled: false, box_sku_id: null, slots: 5, sample_size_ml: null, credit: null },
@@ -41,7 +41,7 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   messaging: { quiet_hours: { start: '21:00', end: '09:00' }, daily_cap_per_customer: 1, policy_version: 'v1' },
   ai: { enabled: true, provider: 'anthropic', model: 'claude-opus-5-5', effort: 'high', monthly_token_budget: null, retention_days: 90, language: 'ar' },
   automation: { enabled: true },
-  pos: { offline_policy: 'drafts_only', receipt_footer_ar: 'شكرًا لثقتكم — ARZEN PARFUMS' },
+  pos: { offline_policy: 'drafts_only', receipt_footer_ar: 'شكرًا لثقتكم — ARZEN WATCH' },
   commission: { employee: { enabled: false, bps: null, include_flash: false, min_line_minor: 0 } },
   // Two-step sign-in is off by owner's decision (2026-12-22, ADR-049); add roles here (Staff › security policy) to require it again.
   security: { mfa_required_roles: [] as string[], session_hours: 12, login_max_attempts: 5 },
@@ -49,7 +49,7 @@ export const CONFIG_DEFAULTS: Record<string, any> = {
   pricing: { default_min_margin_bps: null },
   // wholesale (R18.05): quantity tiers [{min_qty, bps}] and minimum order are the owner's to set; empty = no wholesale price yet
   wholesale: { tiers: [] as { min_qty: number; bps: number }[], min_order_qty: null, min_order_minor: null, trial: false, payment_terms: ['تحويل بنكي قبل الإرسال', 'الدفع عند الاستلام'] },
-  // perfume of the day: discount set by the owner (null = no discount, never a made-up default)
+  // watch of the day: discount set by the owner (null = no discount, never a made-up default)
   day_perfume: { discount_pct: null, channels: ['web'], demo: false },
 };
 

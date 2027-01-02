@@ -32,7 +32,7 @@ export default async function Setup() {
     { key: 'staff', title: 'الموظفون والأدوار', done: staff > 1, detail: `${staff} حساب نشط`, href: '/admin/staff', required: false },
     { key: 'mfa', title: 'التحقق بخطوتين للمالك', done: owners2fa > 0, detail: owners2fa ? 'مفعّل' : 'غير مفعّل', href: '/admin/account', required: true },
     { key: 'zones', title: 'مناطق وأسعار التوصيل', done: zones > 0, detail: `${zones} منطقة`, href: '/admin/shipping?tab=zones', required: true },
-    { key: 'products', title: 'المنتجات (الصور، الأوصاف، الهرم العطري)', done: products > 0, detail: `${products} منتج منشور`, href: '/admin/catalog', required: true },
+    { key: 'products', title: 'المنتجات (الصور، الأوصاف، الهرم المنتجي)', done: products > 0, detail: `${products} منتج منشور`, href: '/admin/catalog', required: true },
     { key: 'media', title: 'صور حقيقية مرخصة', done: media > 0, detail: `${media} صورة`, href: '/admin/site?tab=media', required: true },
     { key: 'prices', title: 'الأسعار الحقيقية لكل SKU', done: priced > 0, detail: `${priced} SKU مسعّر`, href: '/admin/catalog', required: true },
     { key: 'stock', title: 'المخزون الافتتاحي (استلام أو جرد)', done: stocked > 0, detail: `${stocked} SKU متوفر`, href: '/admin/inventory', required: true },

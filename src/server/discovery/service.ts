@@ -34,7 +34,7 @@ export async function decantsOnSale(sql: Sql): Promise<boolean> {
 }
 
 /**
- * The «التقسيمات» page: every published perfume with an active full bottle, each with the owner's decant sizes.
+ * The «التقسيمات» page: every published watch with an active full bottle, each with the owner's decant sizes.
  * A size is orderable only when its decant SKU is active and priced; otherwise it is shown without a price
  * ("price coming"), never with an invented one. Stock is real (decants come from lab production).
  */

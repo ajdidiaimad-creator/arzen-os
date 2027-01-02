@@ -23,11 +23,11 @@ describe('E04 ARZEN FLASH', () => {
     await stock(tomorrowSku, web.id, 10, 20000);
     await zone('Casablanca', 30);
     await sql()`INSERT INTO promotions (name, type, status, stackable, channels, rule) VALUES ('شرائح', 'tiered_qty', 'active', false, '{web,pos}', ${sql().json({ tiers: [{ min_qty: 2, bps: 1000 }] })})`;
-    flashId = await tx((t) => flash.createDraft(t, owner, { skuId: sku, branchId: web.id, titleAr: 'عطر اليوم', titleFr: 'Parfum du jour', referencePriceMinor: 59900, referencePriceSource: 'السعر الحالي في الكتالوج',
+    flashId = await tx((t) => flash.createDraft(t, owner, { skuId: sku, branchId: web.id, titleAr: 'منتج اليوم', titleFr: 'Parfum du jour', referencePriceMinor: 59900, referencePriceSource: 'السعر الحالي في الكتالوج',
       flashPriceMinor: 39900, quota: 30, startsAt: start, endsAt: new Date(start.getTime() + 12 * 3600000), perCustomerLimit: 1, minMarginBps: 1000, channels: ['web'] }));
     await tx((t) => flash.approve(t, owner, flashId));
     tomorrowId = await tx((t) => flash.createDraft(t, owner, { skuId: tomorrowSku, branchId: web.id, titleAr: 'سر الغد', titleFr: 'Secret', referencePriceMinor: 54900, referencePriceSource: 'catalog',
-      flashPriceMinor: 44900, quota: 5, startsAt: new Date(start.getTime() + 24 * 3600000), endsAt: new Date(start.getTime() + 36 * 3600000), teaserHintAr: 'عطر شرقي بلمسة عنبر' }));
+      flashPriceMinor: 44900, quota: 5, startsAt: new Date(start.getTime() + 24 * 3600000), endsAt: new Date(start.getTime() + 36 * 3600000), teaserHintAr: 'منتج شرقي بلمسة عنبر' }));
     await tx((t) => flash.approve(t, owner, tomorrowId));
   });
 
@@ -105,7 +105,7 @@ describe('E04 ARZEN FLASH', () => {
   it("tomorrow's teaser never leaks the product before start, then reveals on time", async () => {
     const pub = await flash.publicToday(sql());
     const json = JSON.stringify(pub.tomorrow);
-    expect(pub.tomorrow!.hint).toBe('عطر شرقي بلمسة عنبر');
+    expect(pub.tomorrow!.hint).toBe('منتج شرقي بلمسة عنبر');
     expect(json).not.toMatch(/Secret|skuId|price/i);
     expect(await flash.vote(sql(), tomorrowId, 'voter-1', 'excited')).toBe(true);
     expect(await flash.vote(sql(), tomorrowId, 'voter-1', 'excited')).toBe(false);

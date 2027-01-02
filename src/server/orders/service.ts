@@ -291,7 +291,7 @@ export async function startPicking(sql: Sql, actor: Actor, orderId: number) {
 
 /**
  * Pack: verify scanned SKUs, consume packaging materials and optional sample (marketing cost), record weight & QC.
- * Packaging consumption hits packaging stock + order cost, never perfume stock (R29.04, R32.03).
+ * Packaging consumption hits packaging stock + order cost, never watch stock (R29.04, R32.03).
  */
 export async function packOrder(sql: Sql, actor: Actor, orderId: number, i: { scanned: { skuId: number; qty: number }[]; packaging: { skuId: number; qty: number }[]; sampleSkuId?: number | null; weightG?: number; qcPassed: boolean }) {
   const o = await lockOrder(sql, orderId);

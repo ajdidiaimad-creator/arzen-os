@@ -166,9 +166,9 @@ export async function receive(sql: Sql, actor: Actor, i: {
 }
 
 /**
- * «+» and «−» on a perfume (ADR-151): the free count goes up or down by `delta`, each time as a movement with its author.
+ * «+» and «−» on a watch (ADR-151): the free count goes up or down by `delta`, each time as a movement with its author.
  * Without a branch, units come in at the first branch the person may receive at (the website's first) and go out of the branches that have some.
- * A perfume that comes in takes the last known purchase cost, or 0 («ثمن الشراء الناقص») when there is none.
+ * A watch that comes in takes the last known purchase cost, or 0 («ثمن الشراء الناقص») when there is none.
  * Going down takes the units entered by hand first, the newest first, because that is the entry being corrected; such entries are not in
  * the ledger, so taking them back is not either. Units that came with a supplier's invoice or from the lab are in it: those are posted as a loss.
  */
@@ -182,7 +182,7 @@ export async function changeStock(sql: Sql, actor: Actor, i: { skuId: number; de
   if (!rows.length) throw notFound('الفرع');
   const branches = rows.map((b) => Number(b.id)).filter((b) => perms.some((p) => can(actor, p, b)));
   if (!branches.length) requirePerm(actor, perms[1], Number(rows[0].id));
-  const reason = up ? 'زيادة فالكمية من صفحة العطور' : 'نقصان فالكمية من صفحة العطور', refId = docNumber('QTY');
+  const reason = up ? 'زيادة فالكمية من صفحة المنتجات' : 'نقصان فالكمية من صفحة المنتجات', refId = docNumber('QTY');
   const done: { branchId: number; qty: number }[] = [];
   if (up) {
     const [lot] = await sql`SELECT unit_cost_minor FROM inventory_lots WHERE sku_id = ${i.skuId} AND unit_cost_minor > 0 ORDER BY id DESC LIMIT 1`;

@@ -222,7 +222,7 @@ export function computePricing(input: PricingInput, now: Date): PricingResult {
   // 2) stackable promotions in priority order
   for (const p of usable.filter((p) => p.stackable && !['gift_threshold', 'free_shipping'].includes(p.type)).sort((a, b) => a.priority - b.priority || a.id - b.id)) applyPromo(p, false);
 
-  // 2b) quantity tiers: tell the shopper how many more perfumes unlock the next tier (progress instead of a rejection)
+  // 2b) quantity tiers: tell the shopper how many more watches unlock the next tier (progress instead of a rejection)
   for (const p of usable.filter((p) => p.type === 'tiered_qty')) {
     const qty = lines.filter((l) => lineMatches(p, l)).reduce((s, l) => s + l.qty, 0);
     const tiers = [...(p.rule?.tiers ?? [])].sort((a: any, b: any) => a.min_qty - b.min_qty);

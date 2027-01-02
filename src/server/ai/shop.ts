@@ -30,7 +30,7 @@ export interface ShopReply {
 
 const COMPLAINT = /(شكاي|شكوى|مشكل|مشكلة|ما وصل|ماوصل|لم يصل|تأخر|معطوب|مكسور|مزور|تقليد|استرجاع|ارجاع|إرجاع|رد الفلوس|réclamation|reclamation|problème|probleme|retard|cassé|casse|rembours|contrefa|faux|plainte|commande .*pas reçu)/i;
 
-const SYSTEM = (lang: string) => `You are the sales assistant of ARZEN PARFUMS (arzenparfums.com), a Moroccan shop of authentic Gulf perfumes (Ibraq, Assaf, Laverne, Reef, Qissa, Dukhoon). Today: ${moroccoDay()}. Currency MAD (درهم).
+const SYSTEM = (lang: string) => `You are the sales assistant of ARZEN WATCH (arzenparfums.com), a Moroccan shop of authentic Gulf watches (Ibraq, Assaf, Laverne, Reef, Qissa, Dukhoon). Today: ${moroccoDay()}. Currency MAD (درهم).
 Reply in the customer's language: Moroccan Darija, Arabic, French or English (default ${lang === 'fr' ? 'French' : lang === 'en' ? 'English' : 'Arabic'}). Be warm, brief (max ~90 words), elegant.
 Strict rules:
 - Use ONLY products, prices, sizes and availability returned by your tools in this conversation. Never invent a product, note, longevity, ingredient, discount or price. If the tools do not have it, say you don't have that information and offer a human.
@@ -62,7 +62,7 @@ async function searchTool(sql: Sql, input: any) {
   return cards.filter((c) => c.inStock).slice(0, 8);
 }
 
-/** The answer built from the shop's own facts, with the cards of the perfumes it names. */
+/** The answer built from the shop's own facts, with the cards of the watches it names. */
 async function toReply(sql: Sql, a: AskReply): Promise<ShopReply> {
   const cards = new Map((await catalog.cardsFor(sql, a.productIds)).map((c) => [Number(c.id), c as Card]));
   const products = a.productIds.flatMap((id) => { const c = cards.get(id); return c ? [a.picks[id] ? { ...c, pick: a.picks[id] } : c] : []; });
@@ -77,7 +77,7 @@ export async function chat(sql: Sql, i: { message: string; history: AskTurn[]; l
   const facts = await askData(sql, read(message, i.lang).lang);
   const own = ask(message, i.history, facts, i.lang);
   const plain = () => toReply(sql, own);
-  // delivery, returns, prices, the day's perfume, a complaint: the shop's own rules answer. Only a choice of perfume or an unclear question goes to the model.
+  // delivery, returns, prices, the day's watch, a complaint: the shop's own rules answer. Only a choice of watch or an unclear question goes to the model.
   if (own.handover || !['advice', 'similar', 'unknown'].includes(own.topic)) return plain();
   const modules = await getConfig(sql, 'modules');
   const p = (await isEnabled(sql)) && modules.ai !== false ? await anthropicProvider(sql) : { blocked: true as const, reason: 'disabled' };

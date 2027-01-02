@@ -377,11 +377,11 @@ export async function receipt(sql: Sql, actor: Actor, orderId: number) {
 export function receiptText(r: Awaited<ReturnType<typeof receipt>>): string {
   const W = 42; const pad = (l: string, rr: string) => l + ' '.repeat(Math.max(1, W - l.length - rr.length)) + rr;
   const mad = (m: number) => (m / 100).toFixed(2);
-  const out = ['ARZEN PARFUMS', r.branch, r.branchAddress ?? '', '-'.repeat(W), `N° ${r.number}`, new Date(r.at).toLocaleString('fr-MA', { timeZone: 'Africa/Casablanca' }), `Vendeur: ${r.employee ?? ''}`, '-'.repeat(W)];
+  const out = ['ARZEN WATCH', r.branch, r.branchAddress ?? '', '-'.repeat(W), `N° ${r.number}`, new Date(r.at).toLocaleString('fr-MA', { timeZone: 'Africa/Casablanca' }), `Vendeur: ${r.employee ?? ''}`, '-'.repeat(W)];
   for (const l of r.lines) { out.push(`${l.name}${l.size_ml ? ' ' + Number(l.size_ml) + 'ml' : ''}`.slice(0, W)); out.push(pad(`  ${l.qty} x ${mad(l.unit_price_minor)}`, mad(l.line_total_minor))); if (l.discount_minor) out.push(pad('  Remise', '-' + mad(l.discount_minor))); }
   out.push('-'.repeat(W), pad('TOTAL MAD', mad(r.totalMinor)));
   for (const p of r.payments) { out.push(pad(p.method, mad(p.amount_minor))); if (p.change_minor) out.push(pad('Rendu', mad(n(p.change_minor)))); }
-  out.push('-'.repeat(W), 'شكرًا لثقتكم — عطرك… بصمتك', 'arzenparfums.com');
+  out.push('-'.repeat(W), 'شكرًا لثقتكم — منتجك… بصمتك', 'arzenparfums.com');
   return out.join('\n');
 }
 void emit;

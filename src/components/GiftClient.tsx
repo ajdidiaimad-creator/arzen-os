@@ -1,5 +1,5 @@
 'use client';
-/** Gift Finder (R06.05): budget, recipient, occasion → real in-stock perfumes and bundles; gift wrap/message are set in the cart. */
+/** Gift Finder (R06.05): budget, recipient, occasion → real in-stock watches and bundles; gift wrap/message are set in the cart. */
 import { useState } from 'react';
 import Link from '@/components/LLink';
 import { api } from './api';

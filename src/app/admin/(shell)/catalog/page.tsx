@@ -30,9 +30,9 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const edit = can(actor, 'catalog.edit');
   const product = sp.p ? (await sql`SELECT * FROM products WHERE id = ${Number(sp.p)}`)[0] : null;
   if (tab === 'new' && edit) return <NewPerfume brands={brands.map((b) => ({ id: Number(b.id), name: b.name_ar as string, slug: b.slug as string }))} collections={colOpts} kinds={KINDS} canPublish={can(actor, 'catalog.publish')} canStock={(await boards.helpers(sql, actor)).branches.length > 0} />;
-  const tabs = <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'العطور'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'عطر جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />;
+  const tabs = <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'المنتجات'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', ''], ['media', 'مكتبة الوسائط']]} />;
   if (tab === 'perfumes' && sp.view !== 'list') {
-    const [perfumes, helpers] = await Promise.all([boards.wall(sql, actor), boards.helpers(sql, actor)]);
+    const [watches, helpers] = await Promise.all([boards.wall(sql, actor), boards.helpers(sql, actor)]);
     const at = product && sp.pane ? sp.pane : null;
     return <Wall perfumes={perfumes} helpers={helpers} tabs={tabs} tomorrow={moroccoDay(new Date(clock.now().getTime() + 86400000))} open={product ? { id: Number(product.id), pane: at } : null}
       panel={product && at ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={at} colOpts={colOpts} /> : null}
@@ -40,7 +40,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   }
   return (
     <>
-      <div className="bd-bar"><h1>الكتالوج</h1>{sp.view === 'list' && <Link className="btn btn-outline btn-sm" href="/admin/catalog">حيط العطور</Link>}</div>
+      <div className="bd-bar"><h1>الكتالوج</h1>{sp.view === 'list' && <Link className="btn btn-outline btn-sm" href="/admin/catalog">حيط المنتجات</Link>}</div>
       {tabs}
       {tab === 'perfumes' && <CatalogGrid rows={await catalog.adminGrid(sql, actor)} can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish'), edit }}
         open={product ? { id: Number(product.id), pane } : null}
@@ -87,7 +87,7 @@ async function ReviewsTab({ actor, sql }: { actor: any; sql: any }) {
 const tierText = (n: any, t: string) => (n?.[t] ?? []).map((x: any) => x.ar ?? x.fr ?? '').join('، ');
 function ScentForm({ product }: { product: any }) {
   const n = product.notes ?? {}; const pf = product.performance ?? {};
-  return <Act route="admin/products/scent" label="النوتات والأداء (صفحة المنتج والتوأم العطري)" kind="outline" fixed={{ productId: Number(product.id) }} fields={[
+  return <Act route="admin/products/scent" label="النوتات والأداء (صفحة المنتج و)" kind="outline" fixed={{ productId: Number(product.id) }} fields={[
     { name: 'top', label: 'نوتات القمة', def: tierText(n, 'top'), placeholder: 'Bergamot, Pink Pepper أو البرغموت، الفلفل' },
     { name: 'heart', label: 'نوتات القلب', def: tierText(n, 'heart') }, { name: 'base', label: 'نوتات القاعدة', def: tierText(n, 'base') },
     { name: 'key', label: 'نوتات رئيسية بلا ترتيب (إذا الدار ما قسماتش)', def: tierText(n, 'key') },
@@ -105,21 +105,21 @@ function ScentForm({ product }: { product: any }) {
 async function TwinTab({ actor, sql, edit }: { actor: any; sql: any; edit: boolean }) {
   const o = await scent.adminOverview(sql, actor);
   return <>
-    <Section title="التوأم العطري — المراجع العالمية">
-      <p className="muted" style={{ fontSize: 13 }}>الزبون كيكتب اسم عطر عالمي، والموقع كيقترح عطورنا اللي نوتاتها المعلنة قريبة. نوتات كل مرجع خاصها تكون منقولة من الصفحة الرسمية للدار مع الرابط. عطورنا اللي فيها نوتات: {o.coverage.withNotes} من {o.coverage.total} — كل ما زادت النوتات، تحسنت النتائج.</p>
-      <Table rows={o.refs as any[]} empty="ما كاين حتى مرجع. زيد أول عطر عالمي من الاستمارة تحت." cols={[['العطر', (r) => <>{r.house} — {r.name}{r.is_test_fixture && <span className="pill">تجريبي</span>}{!r.active && <span className="pill">موقوف</span>}</>],
+    <Section title=" — المراجع العالمية">
+      <p className="muted" style={{ fontSize: 13 }}>الزبون كيكتب اسم منتج عالمي، والموقع كيقترح منتجاتنا اللي نوتاتها المعلنة قريبة. نوتات كل مرجع خاصها تكون منقولة من الصفحة الرسمية للدار مع الرابط. منتجاتنا اللي فيها نوتات: {o.coverage.withNotes} من {o.coverage.total} — كل ما زادت النوتات، تحسنت النتائج.</p>
+      <Table rows={o.refs as any[]} empty="ما كاين حتى مرجع. زيد أول منتج عالمي من الاستمارة تحت." cols={[['المنتج', (r) => <>{r.house} — {r.name}{r.is_test_fixture && <span className="pill">تجريبي</span>}{!r.active && <span className="pill">موقوف</span>}</>],
         ['النوتات', (r) => ['top', 'heart', 'base', 'key'].map((t) => tierText(r.notes, t)).filter(Boolean).join(' · ')], ['المصدر', (r) => <a href={r.source_url} target="_blank" rel="noreferrer">↗</a>],
         ['اختيارات يدوية', (r) => (r.picks ?? []).join(', ') || '—'], ['ID', (r) => r.id]]} />
       {edit && <Act route="admin/scent/reference" label="إضافة/تحديث مرجع عالمي" kind="outline" fields={[
-        { name: 'house', label: 'الدار (مثلًا Dior)', required: true }, { name: 'name', label: 'اسم العطر', required: true },
+        { name: 'house', label: 'الدار (مثلًا Dior)', required: true }, { name: 'name', label: 'اسم المنتج', required: true },
         { name: 'aliases', label: 'أسماء أخرى يكتبها الزبون (بالعربية والدارجة)', type: 'list' },
         { name: 'gender', label: 'الجنس', type: 'select', options: [['men', 'رجالي'], ['women', 'نسائي'], ['unisex', 'للجنسين']] },
         { name: 'top', label: 'القمة' }, { name: 'heart', label: 'القلب' }, { name: 'base', label: 'القاعدة' }, { name: 'key', label: 'نوتات رئيسية (إذا ما كاينش تقسيم)' },
         { name: 'sourceUrl', label: 'رابط الصفحة الرسمية', required: true },
       ]} />}
-      {edit && <Act route="admin/scent/picks" label="اختيار يدوي لعطورنا (يظهر أولًا)" kind="outline" fields={[{ name: 'referenceId', label: 'ID المرجع', type: 'number', required: true }, { name: 'productIds', label: 'أرقام المنتجات (ID) بالترتيب', type: 'idlist', required: true }]} />}
+      {edit && <Act route="admin/scent/picks" label="اختيار يدوي لمنتجاتنا (يظهر أولًا)" kind="outline" fields={[{ name: 'referenceId', label: 'ID المرجع', type: 'number', required: true }, { name: 'productIds', label: 'أرقام المنتجات (ID) بالترتيب', type: 'idlist', required: true }]} />}
     </Section>
-    <Section title="عطور طلبها الزبناء وما عندناش ليها مرجع">
+    <Section title="منتجات طلبها الزبناء وما عندناش ليها مرجع">
       <Table rows={o.unmatched as any[]} empty="مازال ما كاين حتى طلب بلا نتيجة" cols={[['البحث', (r) => r.q_display], ['عدد المرات', (r) => r.hits], ['آخر مرة', (r) => dt(r.last_at)]]} />
     </Section>
   </>;
@@ -134,20 +134,20 @@ async function DecantTab({ actor, sql }: { actor: any; sql: any }) {
   const bottlePerMl = (r: any) => r.parentPriceMinor != null && r.parentMl ? `${(r.parentPriceMinor / 100 / r.parentMl).toFixed(1)} د/مل` : '—';
   return (
     <Section title={`التقسيمات: ${rows.length} (${waiting} بلا سعر، مخبية)`}>
-      <p className="muted">كل تقسيمة مرتبطة بالقنينة الأصلية ديال العطر. التقسيمة اللي ما عندهاش سعر ما كتبانش فالموقع ولا فنقطة البيع. ملي كتحط السعر كتولي متاحة، وإلا حيدتي السعر كترجع مخبية. المخزون ديالها كيجي من إنتاج المختبر (فتح قنينة ← وصفة تقسيم).</p>
+      <p className="muted">كل تقسيمة مرتبطة بالقنينة الأصلية ديال المنتج. التقسيمة اللي ما عندهاش سعر ما كتبانش فالموقع ولا فنقطة البيع. ملي كتحط السعر كتولي متاحة، وإلا حيدتي السعر كترجع مخبية. المخزون ديالها كيجي من إنتاج المختبر (فتح قنينة ← وصفة تقسيم).</p>
       {off && <p className="alert" role="status">التقسيمات مخبية دابا: ما كيبانوش لا فالموقع لا فنقطة البيع. الأثمنة محفوظة.</p>}
       <div className="row">
         {can(actor, 'catalog.edit') && <Act key={off ? 'on' : 'off'} route="admin/skus/decants/shown" fixed={{ shown: off }} label={off ? 'بيّن التقسيمات' : 'خبي التقسيمات كاملين'} kind="outline" confirm={off ? 'التقسيمات اللي عندها ثمن غادي يرجعو للموقع ولنقطة البيع.' : 'التقسيمات غادي يتخباو من الموقع ومن نقطة البيع، ويتحيدو من السلات المفتوحة. الأثمنة كتبقى محفوظة.'} />}
-        {can(actor, 'catalog.edit') && <Act route="admin/skus/decants" label="زيد أحجام التقسيمات لكل العطور" kind="gold" fields={[{ name: 'sizesMl', label: 'الأحجام بالمل، مفصولة بفاصلة', required: true, def: sizes }]} />}
+        {can(actor, 'catalog.edit') && <Act route="admin/skus/decants" label="زيد أحجام التقسيمات لكل المنتجات" kind="gold" fields={[{ name: 'sizesMl', label: 'الأحجام بالمل، مفصولة بفاصلة', required: true, def: sizes }]} />}
         {can(actor, 'price.edit') && rows.length > 0 && <Act route="admin/skus/price" label="حط/بدّل سعر تقسيمة" kind="outline" fixed={{ compareAtMinor: null }} fields={[{ name: 'skuId', label: 'التقسيمة', type: 'select', options: rows.map((r) => [r.id, `${r.name} ${r.sizeMl ?? ''}ml${r.priceMinor == null ? ' (بلا سعر)' : ''}`] as [number, string]), required: true }, { name: 'priceMinor', label: 'السعر', type: 'money', required: true }, { name: 'reason', label: 'السبب', required: true, def: 'سعر التقسيمة' }]} />}
       </div>
-      <Table rows={rows as any[]} cols={[['العلامة', (r) => r.brand ?? ''], ['العطر', (r) => <Link href={`/admin/catalog?p=${r.productId}`}>{r.name}</Link>], ['الحجم', (r) => r.sizeMl ? `${r.sizeMl} مل` : '—'], 'code',
+      <Table rows={rows as any[]} cols={[['العلامة', (r) => r.brand ?? ''], ['المنتج', (r) => <Link href={`/admin/catalog?p=${r.productId}`}>{r.name}</Link>], ['الحجم', (r) => r.sizeMl ? `${r.sizeMl} مل` : '—'], 'code',
         ['السعر', (r) => r.priceMinor == null ? 'بلا سعر' : mad(r.priceMinor)], ['ثمن المل', perMl], ['ثمن المل فالقنينة', bottlePerMl], ['الحالة', (r) => !off && r.status === 'active' ? 'متاحة' : 'مخبية']]} />
     </Section>
   );
 }
 
-/** Everything about one perfume, opened in its row from the icon bar; each pane uses the same routes, permissions and audit as before. */
+/** Everything about one watch, opened in its row from the icon bar; each pane uses the same routes, permissions and audit as before. */
 async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { actor: any; sql: any; csrf: string | null; product: any; pane: string; colOpts: [number, string][] }) {
   const edit = can(actor, 'catalog.edit');
   const pSkus = await sql`SELECT id, code, kind, size_ml, price_minor, status, track_inventory FROM skus WHERE product_id = ${product.id} AND status <> 'archived' ORDER BY (kind = 'decant'), size_ml DESC NULLS LAST`;
@@ -159,7 +159,7 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
   const none = <p className="muted">ما عندكش الصلاحية تبدّل هاد الجزء.</p>;
   if (pane === 'info') return edit ? <Act route="admin/products" label="حفظ المعلومات" kind="gold" fixed={{ product: { id: Number(product.id), brandId: Number(product.brand_id), seo: {} } }} fields={[
     { name: 'product.nameAr', label: 'الاسم بالعربية', required: true, def: product.name_ar }, { name: 'product.nameFr', label: 'الاسم بالفرنسية', required: true, def: product.name_fr }, { name: 'product.nameLatin', label: 'الاسم اللاتيني', required: true, def: product.name_latin },
-    { name: 'product.productType', label: 'النوع', type: 'select', options: [['perfume', 'عطر'], ['oil', 'زيت عطري'], ['musk', 'مسك'], ['coffret', 'كوفري (صندوق هدية)']], def: product.product_type ?? 'perfume' },
+    { name: 'product.productType', label: 'النوع', type: 'select', options: [['perfume', 'منتج'], ['oil', 'حزام'], ['musk', 'مسك'], ['coffret', 'كوفري (صندوق هدية)']], def: product.product_type ?? 'watch' },
     { name: 'product.collectionId', label: 'المجموعة', type: 'select', options: colOpts, def: product.collection_id ? Number(product.collection_id) : '' },
     { name: 'product.gender', label: 'الجنس (حسب الوصف الرسمي فقط)', type: 'select', options: [['men', 'رجالي'], ['women', 'نسائي'], ['unisex', 'للجنسين']], def: product.gender ?? '' },
     { name: 'product.concentration', label: 'التركيز', def: product.concentration ?? '' }, { name: 'product.intensity', label: 'القوة 1-5', type: 'number', def: product.intensity ?? '' },
@@ -174,7 +174,7 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
     return <div className="stack">
       <div className="cg-photos">{pMedia.length === 0 && <p className="muted">مازال ما عندو حتى صورة. بلا صورة ما يمكنش يبان فالمتجر.</p>}
         {pMedia.map((m: any, i: number) => <figure key={m.id}><img src={'/media/' + String(m.storage_key).replace(/^public\//, '')} alt={m.alt_ar ?? ''} />{i === 0 && <figcaption>الرئيسية</figcaption>}
-          {edit && <div className="row" style={{ gap: 4 }}>{i > 0 && <Btn route="admin/products/media/first" fixed={{ productId: Number(product.id), mediaId: Number(m.id) }} label="خليها الرئيسية" kind="ghost" />}<Btn route="admin/products/media/remove" fixed={{ productId: Number(product.id), mediaId: Number(m.id) }} label="حيد الصورة" kind="ghost" confirm="تحيد من هاد العطر" /></div>}</figure>)}</div>
+          {edit && <div className="row" style={{ gap: 4 }}>{i > 0 && <Btn route="admin/products/media/first" fixed={{ productId: Number(product.id), mediaId: Number(m.id) }} label="خليها الرئيسية" kind="ghost" />}<Btn route="admin/products/media/remove" fixed={{ productId: Number(product.id), mediaId: Number(m.id) }} label="حيد الصورة" kind="ghost" confirm="تحيد من هاد المنتج" /></div>}</figure>)}</div>
       {edit ? <Upload productId={Number(product.id)} name={{ ar: product.name_ar, fr: product.name_fr }} csrf={csrf} label="زيد صورة" /> : none}
     </div>;
   }
@@ -212,18 +212,18 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
   if (pane === 'offer') {
     const mk = can(actor, 'flash.manage');
     return <div className="stack">
-      <h3 className="cg-h3">عرض Flash لهاد العطر</h3>
+      <h3 className="cg-h3">عرض Flash لهاد المنتج</h3>
       <Act route="admin/flash/create" label="حفظ العرض كمسودة (كيتعتمد من بعد)" kind="gold" fields={[{ name: 'skuId', label: 'الحجم', type: 'select', options: skuOpt(full as any[]), required: true }, { name: 'branchId', label: 'مصدر المخزون', type: 'select', options: brOpt, required: true, def: brOpt[0]?.[0] },
         { name: 'titleAr', label: 'العنوان بالعربية', required: true, def: product.name_ar }, { name: 'titleFr', label: 'العنوان بالفرنسية', required: true, def: product.name_fr }, { name: 'referencePriceMinor', label: 'الثمن المرجعي', type: 'money', required: true }, { name: 'referencePriceSource', label: 'مصدر الثمن المرجعي', required: true, placeholder: 'ثمن الموقع هاد 30 يوم' },
         { name: 'flashPriceMinor', label: 'ثمن Flash', type: 'money', required: true }, { name: 'quota', label: 'الكمية', type: 'number', required: true }, { name: 'startsAt', label: 'البداية', type: 'datetime', required: true }, { name: 'endsAt', label: 'النهاية', type: 'datetime', required: true }]} />
-      <h3 className="cg-h3">عطر النهار</h3>
-      <Act route="admin/day/choose" label="ديرو عطر النهار" kind="outline" fixed={{ productId: Number(product.id) }} fields={[{ name: 'day', label: 'النهار (YYYY-MM-DD)', required: true, placeholder: 'من غدا فما فوق' }]} />
+      <h3 className="cg-h3">منتج النهار</h3>
+      <Act route="admin/day/choose" label="ديرو منتج النهار" kind="outline" fixed={{ productId: Number(product.id) }} fields={[{ name: 'day', label: 'النهار (YYYY-MM-DD)', required: true, placeholder: 'من غدا فما فوق' }]} />
       {!mk && <p className="muted" style={{ fontSize: 13 }}>عروض Flash كتحتاج صلاحية Flash؛ بلاها النظام غادي يرفض الطلب.</p>}
       <p className="muted" style={{ fontSize: 13 }}>الباقات والتخفيضات العامة فـ <Link href="/admin/promotions">العروض والتخفيضات ←</Link></p>
     </div>;
   }
   if (pane === 'delete') return <div className="stack">
-    <p>الحذف كيخبي العطر من المتجر ومن هاد اللائحة، ولكن الطلبات والفواتير القديمة كتبقى كيفما هي. تقدر ترجعو من «جدول SKU».</p>
+    <p>الحذف كيخبي المنتج من المتجر ومن هاد اللائحة، ولكن الطلبات والفواتير القديمة كتبقى كيفما هي. تقدر ترجعو من «جدول SKU».</p>
     {edit ? <Btn route="admin/products/status" fixed={{ productId: Number(product.id), status: 'archived' }} label={`حذف ${product.name_latin}`} kind="danger" confirm={`متأكد بغيتي تحذف ${product.name_latin} من الكتالوج؟`} /> : none}
   </div>;
   return null;

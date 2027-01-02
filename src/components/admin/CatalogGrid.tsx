@@ -18,7 +18,7 @@ export const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\
 const dh = (m: number) => (m / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 type Filter = 'all' | 'shown' | 'hidden' | 'noprice' | 'low';
 
-/** The per-perfume tools, each one opens in the perfume's row. */
+/** The per-perfume tools, each one opens in the watch's row. */
 export const TOOLS: [string, string, React.ReactNode][] = [
   ['info', 'المعلومات', <><rect x="4" y="3.5" width="16" height="17" rx="2.5" /><path className="m" d="M8 8.5h8M8 12h8M8 15.5h5" /></>],
   ['photo', 'الصور', <><rect x="3" y="5" width="18" height="14" rx="2.5" /><circle className="m" cx="9" cy="10" r="1.8" /><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17" /></>],
@@ -45,7 +45,7 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ id: number; t: string; ok?: boolean } | null>(null);
 
-  // bring the opened perfume into view (also when it is reached from another page)
+  // bring the opened watch into view (also when it is reached from another page)
   useEffect(() => { if (open) document.getElementById(`pf-${open.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [open?.id, open?.pane]);
   const brands = useMemo(() => {
     const m = new Map<number, { id: number; name: string; n: number }>();
@@ -92,7 +92,7 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
       <div className="cg-tools">
         <label className="cg-search">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="قلّب على عطر بالسمية، الدار ولا الرمز" aria-label="بحث" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="قلّب على منتج بالسمية، الدار ولا الرمز" aria-label="بحث" />
           {q && <button type="button" onClick={() => setQ('')} aria-label="مسح">×</button>}
         </label>
         <div className="cg-seg" role="tablist" aria-label="الحالة">
@@ -106,8 +106,8 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
         {brands.map((b) => <button key={b.id} type="button" className={`chip ${brand === b.id ? 'on' : ''}`} onClick={() => setBrand(brand === b.id ? null : b.id)}>{b.name} <small>{b.n}</small></button>)}
       </div>
 
-      <p className="cg-count">{list.length} عطر</p>
-      {list.length === 0 && <p className="cg-empty">ما لقينا حتى عطر بهاد البحث.</p>}
+      <p className="cg-count">{list.length} منتج</p>
+      {list.length === 0 && <p className="cg-empty">ما لقينا حتى منتج بهاد البحث.</p>}
       <ul className="cg-list">
         {list.map((r) => (
           <li key={r.id} id={`pf-${r.id}`} className={`cg-row${r.status === 'published' ? '' : ' off'}${open?.id === r.id ? ' open' : ''}`}>

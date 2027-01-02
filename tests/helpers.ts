@@ -69,7 +69,7 @@ export async function makeSku(owner: Actor, o: { code?: string; barcode?: string
     const [brand] = await t`SELECT id FROM brands WHERE slug = ${o.brand ?? 'ibraq'}`;
     const [col] = o.collection ? await t`SELECT id FROM collections WHERE slug = ${o.collection}` : [null];
     const name = o.name ?? uniq('Test Perfume ');
-    const productId = await catalog.upsertProduct(t, owner, { brandId: Number(brand.id), collectionId: col ? Number(col.id) : null, nameAr: 'عطر اختبار ' + name, nameFr: name, nameLatin: name,
+    const productId = await catalog.upsertProduct(t, owner, { brandId: Number(brand.id), collectionId: col ? Number(col.id) : null, nameAr: 'منتج اختبار ' + name, nameFr: name, nameLatin: name,
       descriptionAr: 'وصف اختبار', moods: o.moods ?? ['prestige'], families: ['oriental'], isTestFixture: true });
     const skuId = await catalog.upsertSku(t, owner, { productId, code: o.code ?? uniq('SKU'), barcode: o.barcode ?? uniq('99'), kind: o.kind ?? 'full', sizeMl: o.sizeMl ?? 100,
       priceMinor: Math.round(o.priceMad * 100), status: 'active', weightG: o.weightG ?? 400, isTestFixture: true });

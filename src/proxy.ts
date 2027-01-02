@@ -57,7 +57,7 @@ export async function proxy(req: NextRequest) {
   return res;
 }
 
-/** An old address can also name a perfume that was renamed since: both changes go in one redirect. The database is asked only here. */
+/** An old address can also name a watch that was renamed since: both changes go in one redirect. The database is asked only here. */
 async function finalOf(to: string) {
   const [path, tail] = [to.split(/[?#]/)[0], to.slice(to.split(/[?#]/)[0].length)], { lang, path: page } = splitLang(path);
   if (!/^\/(p|brand|page|blog)\//.test(page)) return to;

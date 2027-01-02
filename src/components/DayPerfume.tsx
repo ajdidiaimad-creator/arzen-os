@@ -11,7 +11,7 @@ import { picturedNotes, pictureNameFr } from '@/lib/note-photos';
 import '@/app/day-perfume.css';
 
 /**
- * «عطر اليوم»: one perfume per day, shown by what is in it (ADR-118, owner's pick), at the owner's daily discount when one is set.
+ * «موديل اليوم»: one watch per day, shown by what is in it (ADR-118, owner's pick), at the owner's daily discount when one is set.
  * When an ARZEN FLASH is live on /flash it shows that offer.
  */
 export function DayPerfume({ title, p, flash, lang, page = false }: { /** the owner's own title */ title?: string; p: any; flash?: any; lang: Lang; /** on its own page the title is the page's main heading */ page?: boolean }) {
@@ -50,7 +50,7 @@ function FlashDay({ p, live, lang }: { p: any; live: any; lang: Lang }) {
 /** No white background to melt into the page on these photos: their own cut-out is used instead. */
 const CUTOUT: Record<string, string> = { 'ibraq-emerald-soul-diamond-150ml': '/cutouts/ibraq-emerald-soul-diamond.webp', 'ibraq-ocean-whisper': '/cutouts/ibraq-ocean-whisper.webp' };
 
-/** «شنو فيه اليوم؟» (ADR-118): the day's perfume with its declared notes as photos round the bottle, and the owner's one-day price. */
+/** «شنو فيه اليوم؟» (ADR-118): the day's watch with its declared notes as photos round the bottle, and the owner's one-day price. */
 function DayInside({ title, p, lang, page }: { title?: string; p: any; lang: Lang; page: boolean }) {
   const Title = page ? 'h1' : 'h2';
   const d = t(lang);
@@ -72,8 +72,8 @@ function DayInside({ title, p, lang, page }: { title?: string; p: any; lang: Lan
   const strip = (x: string) => String(x ?? '').replace(/^\S+\s+/, '');
   return (
     <section className="container a-sec di" id="today" aria-labelledby="dd-h">
-      <div className="a-head"><Title id="dd-h">{title ? title : inside ? say('شنو فيه اليوم؟', 'Que contient-il aujourd’hui ?', 'What’s inside today?') : say('عطر اليوم', 'Parfum du jour', 'Perfume of the day')}</Title>
-        <p>{inside ? `${say('عطر اليوم', 'Parfum du jour', 'Perfume of the day')} · ${date}` : date}</p></div>
+      <div className="a-head"><Title id="dd-h">{title ? title : inside ? say('شنو فيه اليوم؟', 'Que contient-il aujourd’hui ?', 'What’s inside today?') : say('موديل اليوم', 'Modèle du jour', 'Watch of the day')}</Title>
+        <p>{inside ? `${say('موديل اليوم', 'Modèle du jour', 'Watch of the day')} · ${date}` : date}</p></div>
       {pct ? <p className="di-ribbon"><b>{say('فرصة اليوم فقط', 'Aujourd’hui seulement', 'Today only')}</b><span>{say('الثمن كيرجع عادي مع نص الليل', 'Le prix redevient normal à minuit', 'Back to the regular price at midnight')}</span></p> : null}
       <div className="di-body" data-reveal>
         <div className={`di-stage${inside ? ` n${shown.length}` : ' alone'}`}>
@@ -97,12 +97,12 @@ function DayInside({ title, p, lang, page }: { title?: string; p: any; lang: Lan
           </div> : <p className="di-price"><b>{money(sku?.priceMinor, lang)}</b></p>}
           <div className="di-actions"><AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={pct ? say(`خوذو بـ ${price}`, `Je le prends à ${price}`, `I’ll take it for ${price}`) : d.addToCart} />
             <Link href={`/p/${p.slug}`} className="a-link">{say('التفاصيل والنوتات', 'Détails et notes', 'Details and notes')}</Link></div>
-          {!pct && <DayBar endsAt={p.changesAt} serverNow={p.serverNow} label={say('عطر جديد مع نص الليل', 'Un nouveau parfum à minuit', 'A new perfume at midnight')} />}
+          {!pct && <DayBar endsAt={p.changesAt} serverNow={p.serverNow} label={say('موديل جديد مع نص الليل', 'Un nouveau modèle à minuit', 'A new watch at midnight')} />}
         </div>
       </div>
       {(y || tm) && <p className="di-next">
-        {y && <Link href={`/p/${y.slug}`}>{say('عطر البارح: ', 'Hier : ', 'Yesterday: ')}<b className="latin">{strip(y.nameLatin)}</b>{pct ? say(` · رجع لثمنو ${money(y.priceMinor, lang)}`, ` · retour au prix ${money(y.priceMinor, lang)}`, ` · back to ${money(y.priceMinor, lang)}`) : ''}</Link>}
-        {tm && <span>{say('عطر غدا: ', 'Demain : ', 'Tomorrow: ')}<b>{say(`من دار ${tm.brandAr ?? tm.brandLatin}`, `par ${tm.brandLatin}`, `by ${tm.brandLatin}`)}</b>{tm.note ? say(` · فيه ريحة ${tm.note.ar}`, ` · une note de ${tm.note.fr}`, ` · a note of ${tr(lang, tm.note.fr)}`) : ''}</span>}
+        {y && <Link href={`/p/${y.slug}`}>{say('موديل البارح: ', 'Hier : ', 'Yesterday: ')}<b className="latin">{strip(y.nameLatin)}</b>{pct ? say(` · رجع لثمنو ${money(y.priceMinor, lang)}`, ` · retour au prix ${money(y.priceMinor, lang)}`, ` · back to ${money(y.priceMinor, lang)}`) : ''}</Link>}
+        {tm && <span>{say('موديل غدا: ', 'Demain : ', 'Tomorrow: ')}<b>{say(`من دار ${tm.brandAr ?? tm.brandLatin}`, `par ${tm.brandLatin}`, `by ${tm.brandLatin}`)}</b>{tm.note ? say(` · فيه ريحة ${tm.note.ar}`, ` · une note de ${tm.note.fr}`, ` · a note of ${tr(lang, tm.note.fr)}`) : ''}</span>}
       </p>}
     </section>
   );

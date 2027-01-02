@@ -55,7 +55,7 @@ export async function previewProduction(sql: Sql, bottleId: number, recipeId: nu
   const [r] = await sql`SELECT * FROM decant_recipes WHERE id = ${recipeId}`;
   if (!b || !r) throw notFound('الزجاجة أو الوصفة');
   const errors: string[] = [];
-  if (Number(b.source_sku_id) !== Number(r.source_sku_id)) errors.push('الوصفة لعطر مختلف عن الزجاجة المفتوحة');
+  if (Number(b.source_sku_id) !== Number(r.source_sku_id)) errors.push('الوصفة لمنتج مختلف عن الزجاجة المفتوحة');
   if (b.status !== 'open' || b.purpose !== 'decant') errors.push('الزجاجة غير متاحة للتقسيم');
   const used = ml(units * Number(r.size_ml));
   const need = ml(used + wasteMl);
@@ -137,7 +137,7 @@ export async function traceBatch(sql: Sql, batchId: number) {
   return out;
 }
 
-/** Label payload (print): batch code, barcode, QR → product page of the original perfume. */
+/** Label payload (print): batch code, barcode, QR → product page of the original watch. */
 export async function label(sql: Sql, batchId: number, baseUrl: string) {
   const [d] = await sql`SELECT db.code, db.produced_at, s.code AS sku, s.barcode, s.size_ml, p.slug, p.name_latin, b.name_latin AS brand FROM decant_batches db JOIN decant_recipes r ON r.id = db.recipe_id
     JOIN skus s ON s.id = r.decant_sku_id LEFT JOIN skus src ON src.id = r.source_sku_id LEFT JOIN products p ON p.id = src.product_id LEFT JOIN brands b ON b.id = p.brand_id WHERE db.id = ${batchId}`;

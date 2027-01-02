@@ -25,7 +25,7 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
   const count = (b: any) => countPerfumes(Number(b.n), lang);
   const nm = (b: any) => (lang === 'ar' ? b.name_ar : b.name_latin);
   if (v === 'mosaic') {
-    // ADR-096b: a mosaic of colour — the houses themselves, no perfumes. Panel order/sizes follow the brands' sort.
+    // ADR-096b: a mosaic of colour — the houses themselves, no watches. Panel order/sizes follow the brands' sort.
     const prods = await brandProducts(getSql());
     const SKIN: Record<string, string> = { ibraq: 'silk', assaf: 'silk', laverne: 'silk', dukhni: 'gold', reef: 'linen', qissa: 'silk' };
     return (
@@ -59,9 +59,9 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
       const items = [...cut.filter((x) => x.cut !== hero), ...ps.filter((x) => !x.cut)].slice(0, 4).map((x) => ({ slug: x.slug, name: x.name, url: x.cut }));
       return { slug: b.slug as string, name: nm(b) as string, latin: b.name_latin as string, logo: logo(b), n: (prods.get(b.slug as string) ?? []).length, hero, items };
     });
-    const T = { title: t(lang).brands, hint: L('اضغط على أي قرعة باش تشوف عطور الدار', 'Touchez un flacon pour voir les parfums de la maison', 'Tap a bottle to see the house’s perfumes'),
-      perfumes: L('منتوج', 'produits', 'products'), soon: L('قريبًا', 'Bientôt', 'Coming soon'), soonLong: L('صور وعطور هاد الدار جايين قريبًا', 'Photos et parfums bientôt', 'Photos and perfumes coming soon'),
-      all: L('شوف كل عطورها', 'Voir tous ses parfums', 'See all its perfumes') };
+    const T = { title: t(lang).brands, hint: L('اضغط على أي قرعة باش تشوف موديلات الدار', 'Touchez un flacon pour voir les modèles de la maison', 'Tap a bottle to see the house’s watches'),
+      perfumes: L('منتوج', 'produits', 'products'), soon: L('قريبًا', 'Bientôt', 'Coming soon'), soonLong: L('صور وموديلات هاد الدار جايين قريبًا', 'Photos et modèles bientôt', 'Photos and watches coming soon'),
+      all: L('شوف كل موديلاتها', 'Voir tous ses modèles', 'See all its watches') };
     return <div className="container page bt-page"><BrandStand brands={data} t={T} /></div>;
   }
   if (v === 'film') {
@@ -70,9 +70,9 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
     const data = brands.map((b) => { const ps = prods.get(b.slug as string) ?? []; return { slug: b.slug as string, name: nm(b) as string, latin: b.name_latin as string, logo: logo(b),
       perfumes: ps.filter((x) => x.type !== 'coffret').length, sets: ps.filter((x) => x.type === 'coffret').length, shots: shots(b.slug as string) }; })
       .sort((a, b) => Number(b.shots.length > 0) - Number(a.shots.length > 0)); // houses with photographs first, title cards last
-    const T = { title: t(lang).brands, kicker: L('ARZEN · دور العطور', 'ARZEN · Maisons', 'ARZEN · Houses'), sub: L(`${brands.length} دور عطور. كل دار، مشهد من صورها الرسمية. نزل وشوف.`, `${brands.length} maisons, chacune en un plan tiré de ses photos officielles.`, `${brands.length} houses, each one a scene from its own official photography.`),
-      chapter: L('الفصل', 'Chapitre', 'Chapter'), perfumes: L('عطر', 'parfums', 'perfumes'), sets: L('بوكس هدية', 'coffrets', 'gift sets'), enter: L('ادخل للدار', 'Entrer dans la maison', 'Enter the house'),
-      soon: L('قريبًا', 'Bientôt', 'Coming soon'), soonLong: L('عطورها جاية قريبًا لـ ARZEN', 'Bientôt chez ARZEN', 'Coming soon to ARZEN'), houses: L('كل الدور', 'Toutes les maisons', 'All houses') };
+    const T = { title: t(lang).brands, kicker: L('ARZEN · دور الموديلات', 'ARZEN · Maisons', 'ARZEN · Houses'), sub: L(`${brands.length} دور موديلات. كل دار، مشهد من صورها الرسمية. نزل وشوف.`, `${brands.length} maisons, chacune en un plan tiré de ses photos officielles.`, `${brands.length} houses, each one a scene from its own official photography.`),
+      chapter: L('الفصل', 'Chapitre', 'Chapter'), watches: L('موديل', 'parfums', 'perfumes'), sets: L('بوكس هدية', 'coffrets', 'gift sets'), enter: L('ادخل للدار', 'Entrer dans la maison', 'Enter the house'),
+      soon: L('قريبًا', 'Bientôt', 'Coming soon'), soonLong: L('موديلاتها جاية قريبًا لـ ARZEN', 'Bientôt chez ARZEN', 'Coming soon to ARZEN'), houses: L('كل الدور', 'Toutes les maisons', 'All houses') };
     return <div className="bf-page"><BrandFilm brands={data} t={T} /></div>;
   }
   if (v === 'fill' || v === 'map' || v === 'meet') {
@@ -83,19 +83,19 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
       { k: 'floral', icon: '#c2546f', label: L('ورود', 'Floral', 'Floral') }, { k: 'fresh', icon: '#3f8fb0', label: L('منعش', 'Frais', 'Fresh') },
       { k: 'sweet', icon: '#d39a2f', label: L('حلو', 'Gourmand', 'Sweet') }, { k: 'musk', icon: '#b9aec8', label: L('مسك', 'Musc', 'Musk') }];
     const T = {
-      title: t(lang).brands, all: L('كل الدور', 'Toutes les maisons', 'All houses'), perfumes: L('عطر', 'parfums', 'perfumes'), soon: L('قريبًا', 'Bientôt', 'Coming soon'),
+      title: t(lang).brands, all: L('كل الدور', 'Toutes les maisons', 'All houses'), perfumes: L('موديل', 'parfums', 'perfumes'), soon: L('قريبًا', 'Bientôt', 'Coming soon'),
       enter: L('ادخل للدار', 'Entrer dans la maison', 'Enter the house'), of: L('من', 'sur', 'of'),
-      fillH: L('كل دار، بعطرها', 'Chaque maison, remplie de son parfum', 'Each house, filled with its perfume'), fillP: L('نزل شوية، وكل لوغو كيتعمر بالعطر وكتبان قراعيه', 'Faites défiler : chaque logo se remplit, puis ses flacons apparaissent', 'Scroll: each logo fills up, then its bottles appear'),
-      mapH: L('شنو الريحة اللي كتعجبك؟', 'Quelle odeur aimez-vous ?', 'Which scent do you love?'), mapP: L('اختار ريحة، والدور اللي عطورها فيها هاد الريحة كتقرب ليك وكتكبر', 'Choisissez une odeur : les maisons qui la portent se rapprochent', 'Pick a scent: the houses that carry it move closer'),
-      mapLegend: L('محسوب غير من النوتات الرسمية المكتوبة لكل عطر. الرقم = شحال من عطر فيه هاد الريحة من العطور اللي عندها نوتات.', 'Calculé uniquement sur les notes officielles déclarées.', 'Based only on each perfume’s declared official notes.'),
-      mapHit: L('{n} عطور من هاد الدار فيهم {g}', '{n} parfums de cette maison portent : {g}', '{n} perfumes from this house carry {g}'), mapNone: L('حتى عطر من هاد الدار ما فيه {g} فالنوتات المكتوبة', 'Aucun parfum déclaré en {g}', 'No declared {g} perfume here'),
-      noNotes: L('النوتات ديال عطور هاد الدار مازال ما تكتبوش فالموقع', 'Notes pas encore saisies pour cette maison', 'Notes not entered yet for this house'), noNotesShort: L('بلا نوتات', 'sans notes', 'no notes'),
+      fillH: L('كل دار، بموديلها', 'Chaque maison, remplie de son modèle', 'Each house, filled with its watch'), fillP: L('نزل شوية، وكل لوغو كيتعمر بالموديل وكتبان قراعيه', 'Faites défiler : chaque logo se remplit, puis ses flacons apparaissent', 'Scroll: each logo fills up, then its bottles appear'),
+      mapH: L('شنو الريحة اللي كتعجبك؟', 'Quelle odeur aimez-vous ?', 'Which scent do you love?'), mapP: L('اختار ريحة، والدور اللي موديلاتها فيها هاد الريحة كتقرب ليك وكتكبر', 'Choisissez une odeur : les maisons qui la portent se rapprochent', 'Pick a scent: the houses that carry it move closer'),
+      mapLegend: L('محسوب غير من النوتات الرسمية المكتوبة لكل موديل. الرقم = شحال من موديل فيه هاد الريحة من الموديلات اللي عندها نوتات.', 'Calculé uniquement sur les notes officielles déclarées.', 'Based only on each watch’s declared official notes.'),
+      mapHit: L('{n} موديلات من هاد الدار فيهم {g}', '{n} modèles de cette maison portent : {g}', '{n} watches from this house carry {g}'), mapNone: L('حتى موديل من هاد الدار ما فيه {g} فالنوتات المكتوبة', 'Aucun modèle déclaré en {g}', 'No declared {g} watch here'),
+      noNotes: L('النوتات ديال موديلات هاد الدار مازال ما تكتبوش فالموقع', 'Notes pas encore saisies pour cette maison', 'Notes not entered yet for this house'), noNotesShort: L('بلا نوتات', 'sans notes', 'no notes'),
       meetH: L('تعرّف على دارك', 'Trouvez votre maison', 'Meet your house'), meetP: L('3 أسئلة صغار، ونقولو ليك أشمن دار كتناسبك', 'Trois questions, et on vous présente votre maison', 'Three quick taps and we introduce your house'),
-      q1: L('شنو الريحة اللي كتعجبك؟', 'Quelle odeur aimez-vous ?', 'Which scent do you love?'), q2: L('لمن هاد العطر؟', 'C’est pour qui ?', 'Who is it for?'), q3: L('شحال باغي؟', 'Quel format ?', 'Which size?'),
+      q1: L('شنو الريحة اللي كتعجبك؟', 'Quelle odeur aimez-vous ?', 'Which scent do you love?'), q2: L('لمن هاد الموديل؟', 'C’est pour qui ?', 'Who is it for?'), q3: L('شحال باغي؟', 'Quel format ?', 'Which size?'),
       anyScent: L('ما عرفتش', 'Je ne sais pas', 'Not sure'), forMe: L('ليا أنا', 'Pour moi', 'For me'), gift: L('هدية (بوكس)', 'Un cadeau (coffret)', 'A gift (set)'),
       small: L('صغير للتجربة (10 مل ولا قل)', 'Petit, pour essayer (≤10 ml)', 'Small to try (≤10 ml)'), mid: L('عادي (حتى 100 مل)', 'Classique (jusqu’à 100 ml)', 'Regular (up to 100 ml)'), big: L('كبير (أكثر من 100 مل)', 'Grand (plus de 100 ml)', 'Large (over 100 ml)'), anySize: L('ما يهمش', 'Peu importe', 'Any'),
       back: L('رجوع', 'Retour', 'Back'), again: L('عاود من الأول', 'Recommencer', 'Start again'), yourHouse: L('دارك هي', 'Votre maison', 'Your house is'),
-      whyFit: L('{n} منتوج عندها كيجاوب على اختياراتك', '{n} produits correspondent à vos choix', '{n} products match your answers'), whyScent: L('{n} عطور فيهم {g} فالنوتات الرسمية', '{n} parfums déclarent {g}', '{n} perfumes declare {g}'),
+      whyFit: L('{n} منتوج عندها كيجاوب على اختياراتك', '{n} produits correspondent à vos choix', '{n} products match your answers'), whyScent: L('{n} موديلات فيهم {g} فالنوتات الرسمية', '{n} modèles déclarent {g}', '{n} watches declare {g}'),
       whySize: L('{n} منتوج عندو الحجم اللي بغيتي', '{n} produits dans ce format', '{n} products in that size'), also: L('حتى هادو قراب ليك:', 'Proches aussi :', 'Also close:'),
       noFit: L('حتى دار ما عندها هاد التركيبة دابا. جرب اختيار آخر.', 'Aucune maison ne correspond pour l’instant.', 'No house matches yet. Try another answer.'),
       meetLegend: L('النتيجة محسوبة من الكاتالوج الحقيقي: النوتات الرسمية، نوع المنتوج، والأحجام المتوفرة.', 'Calculé sur le vrai catalogue.', 'Computed from the real catalogue.') };
@@ -104,16 +104,16 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
   if (v === 'street' || v === 'stage' || v === 'cabinet') {
     const cuts = await brandCutouts(getSql());
     const data = brands.map((b) => ({ slug: b.slug as string, name: nm(b) as string, latin: b.name_latin as string, logo: logo(b), n: Number(b.n), bottles: Number(b.n) ? cuts.get(b.slug as string) ?? [] : [] }));
-    const T = { title: t(lang).brands, perfumes: L('عطر', 'parfums', 'perfumes'), soon: L('قريبًا', 'Bientôt', 'Coming soon'), enter: L('ادخل للدار', 'Entrer dans la maison', 'Enter the house'),
-      open: L('شوف الدار', 'Voir la maison', 'See the house'), hint: L('حلّ باب أي دار وشوف عطورها', 'Ouvrez une porte pour voir ses parfums', 'Open a door to see its perfumes'),
-      prev: L('السابق', 'Précédent', 'Previous'), next: L('التالي', 'Suivant', 'Next'), houses: L(`${brands.length} دور عطور فزنقة وحدة`, `${brands.length} maisons dans une rue`, `${brands.length} houses on one street`) };
+    const T = { title: t(lang).brands, perfumes: L('موديل', 'parfums', 'perfumes'), soon: L('قريبًا', 'Bientôt', 'Coming soon'), enter: L('ادخل للدار', 'Entrer dans la maison', 'Enter the house'),
+      open: L('شوف الدار', 'Voir la maison', 'See the house'), hint: L('حلّ باب أي دار وشوف موديلاتها', 'Ouvrez une porte pour voir ses modèles', 'Open a door to see its watches'),
+      prev: L('السابق', 'Précédent', 'Previous'), next: L('التالي', 'Suivant', 'Next'), houses: L(`${brands.length} دور موديلات فزنقة وحدة`, `${brands.length} maisons dans une rue`, `${brands.length} houses on one street`) };
     return <div className="container page bw-page"><BrandWorlds look={v as WorldLook} brands={data} t={T} /></div>;
   }
   if (v === 'noir' || v === 'gallery' || v === 'ivory') {
     const photos = v === 'gallery' ? await brandShelfImages(getSql()) : new Map<string, string>();
     return (
       <div className={`container page bx bx-${v}`}>
-        <h1 className="bx-h">{t(lang).brands}<small>{L(`${brands.length} دور عطور`, `${brands.length} maisons`, `${brands.length} houses`)}</small></h1>
+        <h1 className="bx-h">{t(lang).brands}<small>{L(`${brands.length} دور موديلات`, `${brands.length} maisons`, `${brands.length} houses`)}</small></h1>
         <ul className="bx-list">
           {brands.map((b, i) => (
             <li key={b.slug} style={{ ['--i' as any]: i }}>
@@ -130,14 +130,14 @@ export default async function Brands({ searchParams }: { searchParams: Promise<{
     );
   }
   const base = process.env.APP_URL ?? '', total = brands.reduce((n, b) => n + Number(b.n), 0), names = brands.filter((b) => Number(b.n)).map(nm).join(lang === 'ar' ? '، ' : ', ');
-  const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: L('ماركات العطور', 'Marques de parfum', 'Perfume brands'), url: base + withLang('/brands', lang), inLanguage: lang,
+  const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: L('ماركات الموديلات', 'Marques de parfum', 'Perfume brands'), url: base + withLang('/brands', lang), inLanguage: lang,
     mainEntity: { '@type': 'ItemList', numberOfItems: brands.length, itemListElement: brands.map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: base + withLang(`/brand/${b.slug}`, lang), name: b.name_latin })) } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[t(lang).home, '/'], [t(lang).brands, '/brands']].map(([name, at], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + withLang(at, lang) })) }];
   return (
     <div className="container page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
-      <h1>{L('ماركات العطور الخليجية بالمغرب', 'Marques de parfum du Golfe au Maroc', 'Gulf perfume brands in Morocco')}</h1>
-      <p className="muted">{L(`${countPerfumes(total, lang)} أصلية من ${names}. دخل لأي دار باش تشوف العطور، الأثمنة والنوتات المعلنة ديالها.`, `${countPerfumes(total, lang)} authentiques de ${names}. Ouvrez une maison pour voir ses parfums, leurs prix et leurs notes déclarées.`, `${countPerfumes(total, lang)} from ${names}. Open a house to see its authentic perfumes, their prices and declared notes.`)}</p>
+      <h1>{L('ماركات الموديلات الخليجية بالمغرب', 'Marques de modèle du Golfe au Maroc', 'Gulf watch brands in Morocco')}</h1>
+      <p className="muted">{L(`${countPerfumes(total, lang)} أصلية من ${names}. دخل لأي دار باش تشوف الموديلات، الأثمنة والنوتات المعلنة ديالها.`, `${countPerfumes(total, lang)} authentiques de ${names}. Ouvrez une maison pour voir ses modèles, leurs prix et leurs notes déclarées.`, `${countPerfumes(total, lang)} from ${names}. Open a house to see its authentic watches, their prices and declared notes.`)}</p>
       <div className="grid brands-grid">
         {brands.map((b) => (
           <Link key={b.slug} href={`/brand/${b.slug}`} className="panel brand-panel" style={{ display: 'grid', gap: 6 }}>
