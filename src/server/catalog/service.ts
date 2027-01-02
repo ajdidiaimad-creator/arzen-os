@@ -267,7 +267,8 @@ export async function setProductStatus(sql: Sql, actor: Actor, productId: number
     const errors = [];
     if (Number(imgs) === 0) errors.push('صورة أصلية واحدة على الأقل');
     if (Number(sellable) === 0) errors.push('SKU نشط بسعر معتمد');
-    if (!p.description_ar) errors.push('وصف عربي');
+    // the page writes its text from the filled-in details when there is no description
+    if (!p.description_ar && !Object.keys(normalizeSpecs(p.specs)).length) errors.push('وصف عربي ولا تفاصيل الساعة');
     if (errors.length) throw invalid('not_publishable', 'لا يمكن النشر قبل: ' + errors.join('، '));
   }
   await sql`UPDATE products SET status = ${status}, published_at = CASE WHEN ${status} = 'published' THEN COALESCE(published_at, ${clock.now()}) ELSE published_at END, updated_at = now() WHERE id = ${productId}`;

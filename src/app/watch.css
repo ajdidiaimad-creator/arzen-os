@@ -166,3 +166,8 @@ html[dir='ltr'] .wt .wt-card .card-media::after { transform-origin: left; }
 
 /* loyalty and help keep the same square shapes */
 .wt .gc h2 b { color: var(--red); } .wt .gc-cta { border-radius: 0; background: var(--ink); } .wt .gc-cta:hover { background: var(--red); } .wt .gc h2 { font-family: var(--title); font-weight: 400; }
+/* square corners and one title weight on every page, not only the home page */
+.wt :is(.card,.smart,.smart-row,.panel,.qty,.chip,.pill,details,fieldset,.build-offer,.alert,.input,.btn) { border-radius: 0; }
+.wt .smart { padding: 0; border: 0; background: none; } .wt .smart-row { border: 1px solid var(--border); }
+.wt .pg-head h1 { font-weight: 500; }
+@media (min-width: 821px) { .wt .builder-bar { padding-inline-start: 150px; } }

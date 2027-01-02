@@ -8,4 +8,4 @@ export const TONES = [
   { id: 'cream', label: 'الكريمي', a: '#FAF7F1', b: '#B08A50' },
 ] as const;
 export type Tone = (typeof TONES)[number]['id'];
-export const toneOf = (v: string | undefined): Tone => TONES.find((t) => t.id === v)?.id ?? 'emerald';
+export const toneOf = (v: string | undefined): Tone => TONES.find((t) => t.id === v)?.id ?? 'navy';

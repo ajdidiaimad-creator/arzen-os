@@ -18,7 +18,7 @@ const P: Record<string, ReactNode> = {
   customers: <><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19.5c.6-3.4 2.6-5.2 5.5-5.2s4.9 1.8 5.5 5.2" /><g className="m"><circle cx="17" cy="9.5" r="2.4" /><path d="M16.5 14.3c2.4 0 3.8 1.5 4.3 4.2" /></g></>,
   pos: <><rect x="4" y="3.5" width="16" height="17" rx="2.5" /><path d="M8 7.5h8" /><g className="m"><path d="M8 12h1.5M11.3 12h1.5M14.6 12H16M8 15.5h1.5M11.3 15.5h1.5M14.6 15.5H16" /></g></>,
   // المنتجات
-  catalog: <><path d="M9.5 3.5h5v3h-5z" /><path d="M8 6.5h8l1.5 3v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-9l1.5-3Z" /><path className="m" d="M9.5 13h5" /></>,
+  catalog: <><path d="M9 7l.8-4h4.4L15 7M9 17l.8 4h4.4l.8-4" /><circle cx="12" cy="12" r="6" /><path className="m" d="M12 9v3l2 1.5" /></>,
   inventory: <><path d="M4 9.5 12 13l8-3.5V18l-8 3.5L4 18V9.5Z" /><path d="M12 13v8.5" /><path className="m" d="M4 9.5 12 6l8 3.5" /></>,
   lab: <><path d="M9.5 3.5h5M10.5 3.5v5.2L5.4 18a1.8 1.8 0 0 0 1.6 2.5h10a1.8 1.8 0 0 0 1.6-2.5L13.5 8.7V3.5" /><path d="M7.6 14.5h8.8" /><g className="m"><circle cx="10.5" cy="17.4" r=".9" /><circle cx="13.8" cy="16.2" r=".7" /></g></>,
   purchasing: <><path d="M3 18.5c2.5-1 5.5-1 9 0s6.5 1 9 0" /><g className="m"><path d="M6 15.5h12l-1.5-4h-9z" /><path d="M12 11.5V4l5 5h-5" /></g></>,
@@ -51,7 +51,7 @@ const P: Record<string, ReactNode> = {
 /** href → icon name for the navigation. */
 export const NAV_ICON: Record<string, string> = {
   '/admin': 'home', '/admin/ai': 'ai', '/admin/setup': 'setup', '/admin/orders': 'orders', '/admin/shipping': 'shipping', '/admin/support': 'support',
-  '/admin/customers': 'customers', '/pos': 'pos', '/admin/catalog': 'catalog', '/admin/inventory': 'inventory', '/admin/lab': 'lab', '/admin/purchasing': 'purchasing',
+  '/admin/customers': 'customers', '/pos': 'pos', '/admin/catalog': 'catalog', '/admin/inventory': 'inventory', '/admin/purchasing': 'purchasing',
   '/admin/promotions': 'flash', '/admin/marketing': 'marketing', '/admin/social': 'social', '/admin/loyalty': 'loyalty', '/admin/partners': 'partners',
   '/admin/finance': 'finance', '/admin/reports': 'reports', '/admin/site': 'site', '/admin/store': 'store', '/admin/gift': 'gift', '/admin/tombola': 'gift', '/admin/staff': 'staff', '/admin/settings': 'settings', '/admin/audit': 'audit',
   '/admin/account': 'account', '/': 'store',

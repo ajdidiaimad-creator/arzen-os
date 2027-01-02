@@ -124,7 +124,7 @@ export async function wall(sql: Sql, actor: Actor): Promise<WallPerfume[]> {
       (SELECT count(*) FROM skus s WHERE s.product_id = p.id AND s.kind = 'decant' AND s.status <> 'archived') AS decants,
       (SELECT array_agg(d.day::text) FROM day_perfumes d WHERE d.product_id = p.id AND d.day IN (${today}::date, ${next}::date)) AS days
     FROM products p JOIN brands b ON b.id = p.brand_id WHERE p.status <> 'archived' AND (NOT p.is_test_fixture OR ${showTestFixtures()}) ORDER BY b.sort NULLS LAST, b.id, p.name_latin`;
-  const skus = await sql`SELECT id, product_id, code, kind, status, size_ml, price_minor, compare_at_minor, cost_minor, low_stock_threshold, track_inventory FROM skus
+  const skus = await sql`SELECT id, product_id, code, kind, status, size_ml, COALESCE(name_ar, name_fr) AS variant, price_minor, compare_at_minor, cost_minor, low_stock_threshold, track_inventory FROM skus
     WHERE product_id = ANY(${rows.map((r) => r.id)}) AND status <> 'archived' AND kind <> 'decant' AND (NOT is_test_fixture OR ${showTestFixtures()}) ORDER BY (kind = 'full') DESC, size_ml DESC NULLS LAST, id`;
   const stock = await stockOf(sql, skus.map((s) => N(s.id)));
   const at = new Map<number, Record<number, number>>();
@@ -136,7 +136,7 @@ export async function wall(sql: Sql, actor: Actor): Promise<WallPerfume[]> {
   const by = new Map<number, WallSize[]>();
   for (const s of skus) {
     const list = by.get(N(s.product_id)) ?? [];
-    list.push({ id: N(s.id), label: s.size_ml != null ? `${N(s.size_ml)} مل` : 'القنينة', priceMinor: s.price_minor != null ? N(s.price_minor) : null, compareAtMinor: s.compare_at_minor != null ? N(s.compare_at_minor) : null,
+    list.push({ id: N(s.id), label: s.variant ?? 'الثمن', priceMinor: s.price_minor != null ? N(s.price_minor) : null, compareAtMinor: s.compare_at_minor != null ? N(s.compare_at_minor) : null,
       stock: stock.get(N(s.id)) ?? 0, low: N(s.low_stock_threshold), costMinor: cost && N(s.cost_minor) > 0 ? N(s.cost_minor) : null, code: s.code, active: s.status === 'active',
       counted: s.kind !== 'bundle' && s.track_inventory, at: at.get(N(s.id)) ?? {} });
     by.set(N(s.product_id), list);

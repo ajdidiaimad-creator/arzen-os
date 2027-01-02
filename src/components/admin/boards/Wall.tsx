@@ -91,13 +91,13 @@ export function Wall({ perfumes: given, can, helpers, tomorrow, tabs, open: at, 
       <div className="cg-tools">
         <label className="cg-search">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="قلّب على منتج بالسمية، الدار ولا الرمز" aria-label="بحث" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="قلّب على منتج بالسمية، الماركة ولا الرمز" aria-label="بحث" />
           {q && <button type="button" onClick={() => setQ('')} aria-label="مسح">×</button>}
         </label>
         <div className="cg-seg" role="group" aria-label="الحالة">{FILTERS.map(([k, l]) => <button key={k} type="button" className={f === k ? 'on' : undefined} aria-pressed={f === k} onClick={() => flip(() => setF(k))}>{l} <span>{list.filter(IS[k]).length}</span></button>)}</div>
       </div>
-      <div className="cg-brands" role="group" aria-label="الدار">
-        <button type="button" className={`chip${brand ? '' : ' on'}`} aria-pressed={!brand} onClick={() => flip(() => setBrand(''))}>كل الديور</button>
+      <div className="cg-brands" role="group" aria-label="الماركة">
+        <button type="button" className={`chip${brand ? '' : ' on'}`} aria-pressed={!brand} onClick={() => flip(() => setBrand(''))}>كل الماركات</button>
         {brands.map(([k, b]) => <button key={k} type="button" className={`chip${brand === k ? ' on' : ''}`} aria-pressed={brand === k} onClick={() => flip(() => setBrand(brand === k ? '' : k))}>{b.name} <small>{b.n}</small></button>)}
       </div>
       <div className="bd-sort"><p className="cg-count" role="status">{shown.length} منتج</p>

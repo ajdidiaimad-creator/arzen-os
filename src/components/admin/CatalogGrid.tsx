@@ -91,7 +91,7 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
       <div className="cg-tools">
         <label className="cg-search">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="قلّب على منتج بالسمية، الدار ولا الرمز" aria-label="بحث" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="قلّب على منتج بالسمية، الماركة ولا الرمز" aria-label="بحث" />
           {q && <button type="button" onClick={() => setQ('')} aria-label="مسح">×</button>}
         </label>
         <div className="cg-seg" role="tablist" aria-label="الحالة">
@@ -100,8 +100,8 @@ export function CatalogGrid({ rows: initial, can, open, panel }: { rows: Row[]; 
           ))}
         </div>
       </div>
-      <div className="cg-brands" aria-label="الدار">
-        <button type="button" className={`chip ${brand == null ? 'on' : ''}`} onClick={() => setBrand(null)}>كل الديور</button>
+      <div className="cg-brands" aria-label="الماركة">
+        <button type="button" className={`chip ${brand == null ? 'on' : ''}`} onClick={() => setBrand(null)}>كل الماركات</button>
         {brands.map((b) => <button key={b.id} type="button" className={`chip ${brand === b.id ? 'on' : ''}`} onClick={() => setBrand(brand === b.id ? null : b.id)}>{b.name} <small>{b.n}</small></button>)}
       </div>
 

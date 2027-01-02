@@ -35,7 +35,7 @@ export function StaffLogin({ mfaInitially, enrolled = true, pendingCsrf }: { mfa
   }
   return (
     <div className="panel stack" style={{ width: 'min(420px, 92vw)' }}>
-      <div className="logo" style={{ textAlign: 'center' }}><img src="/brand/arzen-wordmark.png" alt="ARZEN" className="logo-img" style={{ height: 34 }} width={1200} height={212} /><span className="s">OS</span></div>
+      <div className="logo" style={{ textAlign: 'center' }}><img src="/brand/arzen-wordmark.png" alt="ARZEN WATCH" className="logo-img" style={{ height: 30 }} width={1200} height={212} /></div>
       {step === 'login' ? (
         <form className="stack" onSubmit={login}>
           <label className="field">البريد الإلكتروني<input className="input" name="email" type="email" required autoComplete="username" dir="ltr" /></label>

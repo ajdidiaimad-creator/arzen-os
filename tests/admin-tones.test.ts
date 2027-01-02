@@ -14,5 +14,5 @@ describe('colour sets', () => {
       expect([...used].filter((n) => !set.includes(n + ':')), t.id).toEqual([]);
     }
   });
-  it('a cookie with anything else gives the first set', () => { expect(toneOf('navy')).toBe('navy'); expect(toneOf(undefined)).toBe('emerald'); expect(toneOf('x"><')).toBe('emerald'); });
+  it('a cookie with anything else gives the first set', () => { expect(toneOf('black')).toBe('black'); expect(toneOf(undefined)).toBe('navy'); expect(toneOf('x"><')).toBe('navy'); });
 });

@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const base = process.env.APP_URL ?? (store.domain ? `https://${store.domain}` : 'http://localhost:3000');
   return {
     metadataBase: new URL(base),
-    title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : lang === 'en' ? (store.tagline_en ?? 'Your time, your style') : store.tagline_fr}`, template: `%s | ARZEN` },
+    title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : lang === 'en' ? (store.tagline_en ?? 'Your time, your style') : store.tagline_fr}`, template: `%s | ARZEN WATCH` },
     description: lang === 'ar' ? 'ساعات رجالية ونسائية بالمغرب. الأثمنة بالدرهم والتوصيل لباب دارك.' : lang === 'en' ? 'Men’s and women’s watches in Morocco. Prices in MAD, delivered to your door.' : 'Montres homme et femme au Maroc. Prix en MAD, livraison à domicile.',
     openGraph: { siteName: store.name, type: 'website', locale: lang === 'ar' ? 'ar_MA' : lang === 'fr' ? 'fr_MA' : 'en_US', images: [{ url: '/brand/share.png', width: 1200, height: 630, alt: store.name }] },
     twitter: { card: 'summary_large_image' },

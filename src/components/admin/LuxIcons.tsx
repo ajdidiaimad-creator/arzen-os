@@ -43,13 +43,11 @@ function body(name: string, g: string): React.ReactNode {
       <g className="m"><path d="M12 28l20-9 20 9-20 9z" fill={CREAM} {...s} /><path d="M22 23.5l20 9" stroke="#C39A55" strokeWidth="2.4" /></g>
     </>;
     case 'catalog': return <>
-      <g className="m2"><circle cx="45" cy="13" r="1.8" fill="#C39A55" /><circle cx="50" cy="9" r="1.4" fill="#C39A55" /><circle cx="52" cy="16" r="1.2" fill="#C39A55" /></g>
-      <rect x="26" y="9" width="12" height="9" rx="2" fill={INK} />
-      <path d="M38 12h4" {...s} />
-      <rect x="29" y="18" width="6" height="5" fill={g} {...s} />
-      <rect className="m" x="17" y="23" width="30" height="32" rx="8" fill={g} {...s} />
-      <rect x="24" y="34" width="16" height="11" rx="2" fill={CREAM} stroke={INK} strokeWidth="1.6" />
-      <path d="M22 29v19" stroke="#fff" strokeOpacity=".7" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M24 19l2-12h12l2 12M24 45l2 12h12l2-12" fill={CREAM} {...s} />
+      <rect x="49" y="29" width="4" height="6" rx="1" fill={INK} />
+      <circle cx="32" cy="32" r="17" fill={g} {...s} />
+      <circle cx="32" cy="32" r="12" fill={CREAM} stroke={INK} strokeWidth="1.6" />
+      <path className="m" style={{ transformOrigin: '32px 32px' }} d="M32 32v-8M32 32l6 4" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
     </>;
     case 'pos': return <>
       <g className="m"><path d="M40 12h12v20H40z" fill={CREAM} {...s} /><path d="M43 18h6M43 23h4" stroke="#C39A55" strokeWidth="1.8" strokeLinecap="round" /></g>
