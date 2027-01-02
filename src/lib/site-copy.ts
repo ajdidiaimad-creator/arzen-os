@@ -11,9 +11,10 @@ export type CopyField = { key: string; sec: string; label: string; max: number; 
 const f = (key: string, label: string, max: number, d: CopyField['d'], area = false): CopyField => ({ key, sec: key.split('.')[0], label, max, d, area });
 /** «d» is the wording in place now; where the store adds live numbers to it, the page passes its own sentence instead. */
 export const COPY: CopyField[] = [
-  f('hero.title', 'العنوان الكبير', 60, ['الوقت كيبان فيديك', 'Le temps se porte au poignet', 'Time looks good on you']),
+  f('hero.title', 'العنوان الكبير', 60, ['الليل وقتو غالي', 'La nuit a son heure', 'The night keeps its hour']),
   f('hero.sub', 'السطر تحت العنوان', 160, ['ساعات وحقائب للرجال والنساء، كتوصل لباب دارك وتخلص ملي توصلك.', 'Montres et sacs pour homme et femme, livrés chez vous et payés à la réception.', 'Watches and bags for men and women, delivered to your door and paid on arrival.']),
-  f('hero.cta', 'الزر', 30, ['شوف الساعات', 'Voir les montres', 'See the watches']),
+  f('hero.cta', 'الزر', 30, ['دخل للمجموعة', 'Entrer dans la collection', 'Enter the collection']),
+  f('hero.say', 'الجملة وسط الصفحة تحت الصورة', 120, ['كل قطعة هنا تختارت وحدة بوحدة.', 'Ici, chaque pièce a été choisie une par une.', 'Every piece here was chosen one by one.']),
   f('best.title', 'العنوان', 70, ['الأكثر طلباً', 'Les plus demandées', 'Most wanted']),
   f('worlds.watches', 'باب الساعات: الاسم', 30, ['الساعات', 'Les montres', 'Watches']),
   f('worlds.bags', 'باب الحقائب: الاسم', 30, ['الحقائب', 'Les sacs', 'Bags']),
@@ -61,12 +62,16 @@ export const menuLabel = (m: MenuEntry, lang: Lang) => m.label[lang] || MENU_ITE
 /** Footer links that can be hidden. Policy pages, contact details and social accounts follow their own settings. */
 export const FOOT_LINKS: [key: string, label: string][] = [['build', 'الباقات'], ['gift', 'الهدايا'], ['flash', 'ساعة اليوم'], ['blog', 'المجلة'], ['partners', 'كن شريكًا'], ['wholesale', 'البيع بالجملة']];
 
-/** Pictures of the home page that can be replaced. Without one, a category shows the photo of its newest watch and the story has none. */
+/** Pictures of the home page that can be replaced. Without one, the large pictures are the store's own (NIGHT_PICS), a category shows the photo of its newest watch and the story has none. */
 export const PICS: { key: string; sec: string; label: string; size: string }[] = [
+  { key: 'hero', sec: 'hero', label: 'صورة الواجهة', size: 'كبيرة وغامقة، 2000×2400' }, { key: 'pair', sec: 'pair', label: 'صورة الشريط الكبير', size: 'عريضة وغامقة، 2000×1333' },
   { key: 'world_watch', sec: 'worlds', label: 'باب الساعات', size: 'كبيرة، 1200×1200' }, { key: 'world_bag', sec: 'worlds', label: 'باب الحقائب', size: 'كبيرة، 1200×1200' },
   { key: 'men', sec: 'genders', label: 'رجالي', size: 'طويلة، 810×1080' }, { key: 'women', sec: 'genders', label: 'نسائي', size: 'طويلة، 810×1080' },
   { key: 'unisex', sec: 'genders', label: 'للجنسين', size: 'طويلة، 810×1080' }, { key: 'story', sec: 'story', label: 'صورة القصة', size: 'عريضة، 1600×900' },
 ];
+
+/** The large dark pictures that come with the store (sources: public/night/SOURCES.md). */
+export const NIGHT_PICS: Record<string, string> = { hero: '/night/hero.webp', world_watch: '/night/watches.webp', world_bag: '/night/bags.webp', pair: '/night/pair.webp' };
 
 const txt = (v: any, n: number) => (typeof v === 'string' ? v.replace(/[<>]/g, '').trim().slice(0, n) : '');
 const words = (v: any, n: number): Words => ({ ar: txt(v?.ar, n), fr: txt(v?.fr, n), en: txt(v?.en, n) });

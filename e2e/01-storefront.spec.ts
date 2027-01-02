@@ -32,11 +32,12 @@ test('visitor buys a product with cash on delivery', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
-test('the language menu opens the same page and nothing else changes it', async ({ page }) => {
+test('the language menu opens the same page and nothing else changes it', async ({ page, isMobile }) => {
   await page.goto('/shop'); // an Arabic browser still gets French at the root (ADR-120)
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await page.locator('.lang-menu-t').click();
-  await page.locator('.lang-menu-p a[lang=ar]').click();
+  // phones: the languages stand inside the full-screen menu
+  if (isMobile) { await page.locator('.m-menu-t').click(); await page.locator('.m-nav-x button[lang=ar]').click(); }
+  else { await page.locator('.lang-menu-t').click(); await page.locator('.lang-menu-p a[lang=ar]').click(); }
   await page.waitForURL(/\/ar\/shop$/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('a[href^="/ar/p/"]').first()).toBeVisible();

@@ -5,6 +5,7 @@ import { homeLayout } from '@/server/cms/storefront';
 import { lang as getLang, cartToken, staffContext } from '@/server/http/context';
 import { cookies } from 'next/headers';
 import { t } from '@/lib/i18n';
+import '@/app/night.generated.css';
 import '@/app/watch.css';
 import { Header, Footer } from '@/components/SiteChrome';
 import { TabBar } from '@/components/TabBar';

@@ -8,7 +8,7 @@ import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Ic
 import { Fragment } from 'react';
 import { Mark } from './watch/Mark';
 import { cp, menuLabel, menuShown, normalizeMenu, type MenuEntry } from '@/lib/site-copy';
-import { LangMenu, SearchOverlay, HeaderAutoHide } from './HeaderClient';
+import { LangMenu, LangSwitch, SearchOverlay, HeaderAutoHide, PhoneMenu } from './HeaderClient';
 
 type Cat = { slug: string; name: string; /** a page about bags */ bag?: boolean };
 export function Header({ lang, cartCount, store, cats = [], demo = false }: { lang: Lang; /** category pages with products */ cats?: Cat[]; cartCount: number; demo?: boolean; store: { menu?: MenuEntry[]; socials?: Record<string, string>; logoUrl?: string | null; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string; en: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
@@ -33,18 +33,20 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
       {/* staging/demo only: one discreet label instead of «تجريبي» notes sprinkled through the pages */}
       {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : (lang === 'en' ? 'Demo version · prices and offers for display only' : 'Version de démonstration · prix et offres à titre indicatif')}</div>}
       {store.announce?.on !== false && <div className="announce">{store.announce?.[lang] || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison`))}</div>}
-      {/* ADR-103: one calm row — logo, a short menu with room to breathe, then search (an icon opening a wide search), a small language menu, account, cart */}
+      {/* ADR-103: one calm row: a short menu, the name in the middle, then search (an icon opening a wide search), a small language menu, account, cart */}
       <div className="container m-hdr m-hdr2">
+        <PhoneMenu open={ar ? 'القائمة' : 'Menu'} close={ar ? 'سد' : lang === 'en' ? 'Close' : 'Fermer'} />
         <HomeLink className="m-logo" aria-label="ARZEN WATCH">{store.logoUrl ? <img {...imgSet(store.logoUrl, '190px', 640)} alt="ARZEN WATCH" className="logo-img" /> : <Mark />}</HomeLink>
-        <nav className="m-nav m-nav2" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
+        <nav id="m-nav" className="m-nav m-nav2" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
           <div className="m-nav-row">
             {normalizeMenu(store.menu).filter(menuShown).map((m) => <Fragment key={m.key}>{entry(m)}</Fragment>)}
           </div>
+          <div className="m-nav-x"><LangSwitch lang={lang} /></div>
         </nav>
         <div className="m-actions">
           <SearchOverlay label={d.search} placeholder={d.searchPh} />
           <LangMenu lang={lang} />
-          <Link href="/account" className="m-act" aria-label={d.account}><IUser /></Link>
+          <Link href="/account" className="m-act m-act-me" aria-label={d.account}><IUser /></Link>
           <Link href="/cart" className="m-act" aria-label={`${d.cart} (${cartCount})`}><IBag />{cartCount > 0 && <span className="badge">{cartCount}</span>}</Link>
         </div>
       </div>

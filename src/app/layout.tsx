@@ -2,7 +2,7 @@ import { verificationCode } from '@/lib/seo';
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Alexandria, IBM_Plex_Sans_Arabic, Jost } from 'next/font/google';
+import { Alexandria, Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Jost } from 'next/font/google';
 import { getSql } from '@/server/core/db';
 import { getTheme } from '@/server/cms/service';
 import { getConfig } from '@/server/core/config';
@@ -11,10 +11,12 @@ import { dir } from '@/lib/i18n';
 import { themeCss } from '@/lib/theme';
 import { LangProvider } from '@/components/LLink';
 
-// Jost has the plain geometry of dial numerals; Alexandria is its Arabic counterpart for titles, Plex carries the text. Only Jost is preloaded.
-const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '700'], variable: '--font-ar-fallback', display: 'swap', preload: false });
+// The store: Amiri for Arabic titles, Cormorant Garamond for the name and Latin titles, Plex for the text. The back office keeps Jost and Alexandria.
+const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500', '700'], variable: '--font-ar-fallback', display: 'swap', preload: false });
 const alexandria = Alexandria({ subsets: ['arabic', 'latin'], weight: ['300', '400', '500'], variable: '--font-title', display: 'swap', preload: false });
-const jost = Jost({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-lat-fallback', display: 'swap' });
+const amiri = Amiri({ subsets: ['arabic', 'latin'], weight: ['400'], variable: '--font-night-ar', display: 'swap', preload: false });
+const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-night-lat', display: 'swap' });
+const jost = Jost({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-lat-fallback', display: 'swap', preload: false });
 
 export const dynamic = 'force-dynamic';
 
@@ -26,21 +28,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(base),
     title: { default: `${store.name} — ${lang === 'ar' ? store.tagline_ar : lang === 'en' ? (store.tagline_en ?? 'Your time, your style') : store.tagline_fr}`, template: `%s | ARZEN WATCH` },
-    description: lang === 'ar' ? 'ساعات رجالية ونسائية بالمغرب. الأثمنة بالدرهم والتوصيل لباب دارك.' : lang === 'en' ? 'Men’s and women’s watches in Morocco. Prices in MAD, delivered to your door.' : 'Montres homme et femme au Maroc. Prix en MAD, livraison à domicile.',
+    description: lang === 'ar' ? 'ساعات وحقائب للرجال والنساء بالمغرب. الأثمنة بالدرهم والتوصيل لباب دارك.' : lang === 'en' ? 'Watches and bags for men and women in Morocco. Prices in MAD, delivered to your door.' : 'Montres et sacs pour homme et femme au Maroc. Prix en MAD, livraison à domicile.',
     openGraph: { siteName: store.name, type: 'website', locale: lang === 'ar' ? 'ar_MA' : lang === 'fr' ? 'fr_MA' : 'en_US', images: [{ url: '/brand/share.png', width: 1200, height: 630, alt: store.name }] },
     twitter: { card: 'summary_large_image' },
     ...(google || bing ? { verification: { ...(google ? { google } : {}), ...(bing ? { other: { 'msvalidate.01': bing } } : {}) } } : {}),
     formatDetection: { telephone: false },
   };
 }
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B1220' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0A0807' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   const theme = await getTheme(getSql());
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
-    <html lang={lang} dir={dir(lang)} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${alexandria.variable} ${jost.variable}`}>
+    <html lang={lang} dir={dir(lang)} data-scroll-behavior="smooth" suppressHydrationWarning className={`${plex.variable} ${alexandria.variable} ${jost.variable} ${amiri.variable} ${cormorant.variable}`}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
       </head>

@@ -29,7 +29,7 @@ export function SearchToggle({ label, placeholder }: { label: string; placeholde
     <>
       <button type="button" className="icon-btn" aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}><ISearch /></button>
       {open && (
-        <div className="search-panel" style={{ position: 'absolute', insetInline: 0, top: '100%', background: '#fff', boxShadow: 'var(--shadow)' }}>
+        <div className="search-panel" style={{ position: 'absolute', insetInline: 0, top: '100%', background: 'var(--surface)', boxShadow: 'var(--shadow)' }}>
           <form className="container row" role="search" onSubmit={(e) => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); router.push(withLang(`/shop?q=${encodeURIComponent(String(q ?? ''))}`, lang)); setOpen(false); }}>
             <label className="sr" htmlFor="q">{label}</label>
             <input id="q" name="q" className="input" placeholder={placeholder} autoFocus style={{ flex: 1 }} />
@@ -104,11 +104,29 @@ export function HeaderAutoHide() {
       if (window.innerWidth > 860 || y < 140 || y < last - 4) root.classList.remove('hdr-hide');
       else if (y > last + 4) root.classList.add('hdr-hide');
       last = y;
+      root.classList.toggle('hdr-solid', y > 60);
     };
+    on();
     window.addEventListener('scroll', on, { passive: true });
-    return () => { window.removeEventListener('scroll', on); root.classList.remove('hdr-hide'); };
+    return () => { window.removeEventListener('scroll', on); root.classList.remove('hdr-hide', 'hdr-solid'); };
   }, []);
   return null;
+}
+
+/** Phones: one word opens the menu over the whole screen; a tap on a page, or Esc, closes it. */
+export function PhoneMenu({ open: openWord, close }: { open: string; close: string }) {
+  const path = usePathname(), [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('nav-open', open);
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const tap = (e: Event) => { if ((e.target as Element).closest?.('.m-nav2 a')) setOpen(false); };
+    document.addEventListener('keydown', esc); document.addEventListener('click', tap);
+    return () => { root.classList.remove('nav-open'); document.removeEventListener('keydown', esc); document.removeEventListener('click', tap); };
+  }, [open]);
+  return <button type="button" className="m-menu-t" aria-expanded={open} aria-controls="m-nav" onClick={() => setOpen((o) => !o)}>{open ? close : openWord}</button>;
 }
 
 /** Phones: opens the shop assistant from the header instead of a floating bubble over the products. */

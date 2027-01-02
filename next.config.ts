@@ -4,7 +4,7 @@ const config: NextConfig = {
   skipTrailingSlashRedirect: true, // the proxy does it together with every other move, in one redirect
   serverExternalPackages: ['@node-rs/argon2', 'postgres', 'nodemailer', 'sanitize-html'],
   // product photos are served in the size the screen needs (lib/img.ts)
-  images: { formats: ['image/webp'], qualities: [75], deviceSizes: [640, 828, 1200], imageSizes: [64, 256, 384], minimumCacheTTL: 31 * 86400 },
+  images: { formats: ['image/webp'], qualities: [75], deviceSizes: [640, 828, 1200, 1920], imageSizes: [64, 256, 384], minimumCacheTTL: 31 * 86400 },
   // the IndexNow key file must stand at the root of the site
   async rewrites() { return [{ source: '/:key([a-f0-9]{32}).txt', destination: '/indexnow/:key' }]; },
   async headers() {

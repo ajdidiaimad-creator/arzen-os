@@ -7,7 +7,7 @@ import { bandLabel, inBand, nowPrice, PRICE_BANDS } from '@/lib/price';
 import { BAG_KINDS } from '@/lib/specs';
 import { shopHref } from '@/lib/old-urls';
 import { ldJson, pageMeta, withLang } from '@/lib/seo';
-import { cp } from '@/lib/site-copy';
+import { cp, NIGHT_PICS } from '@/lib/site-copy';
 import { GENDERS, pick } from '@/lib/home-sections';
 import { getSql } from '@/server/core/db';
 import { getConfig } from '@/server/core/config';
@@ -21,7 +21,6 @@ import { heroWatches, shopFacets } from '@/server/storefront/facets';
 import * as flash from '@/server/flash/service';
 import * as catalog from '@/server/catalog/service';
 import { dayOffer } from '@/server/catalog/day';
-import { clock } from '@/server/core/clock';
 import { Blocks } from '@/components/Blocks';
 import { LoyaltyStrip } from '@/components/SiteChrome';
 import { GiftClub } from '@/components/GiftClub';
@@ -31,7 +30,6 @@ import { BagIndex } from '@/components/BagIndex';
 import { PairMaker, type PairItem } from '@/components/PairMaker';
 import { DayPerfume } from '@/components/DayPerfume';
 import { EditBridge } from '@/components/EditBridge';
-import { Dial } from '@/components/watch/Dial';
 import { BagArt } from '@/components/watch/BagArt';
 import { WatchArt } from '@/components/watch/WatchArt';
 
@@ -86,8 +84,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     say('تغليف هدية ورسالة باسمك', 'Emballage cadeau et message', 'Gift wrap and your message'),
   ].filter(Boolean) as string[];
   const shelf = (k: string, title: string, href: string, items: any[], rail = false) => items.length > 0 && (
-    <section className="wt-sec container" aria-labelledby={`h-${k}`}>
-      <div className="wt-head" data-reveal><h2 id={`h-${k}`}>{title}</h2><Link href={href} className="wt-link">{say('شوف الكل', 'Tout voir', 'See all')} {arrow}</Link></div>
+    <section className="wt-sec wt-shelf" aria-labelledby={`h-${k}`}>
+      <div className="wt-head container" data-reveal><h2 id={`h-${k}`}>{title}</h2><Link href={href} className="wt-link">{say('شوف الكل', 'Tout voir', 'See all')} {arrow}</Link></div>
       <div className={rail ? 'wt-rail' : 'wt-grid'}>{items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} i={i} />)}</div>
     </section>
   );
@@ -95,7 +93,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const toWatches = watchN > 0 ? shopHref({ type: 'watch' }) : '/shop', toBags = shopHref({ type: 'bag' });
   const shown = new Set<string>(), fresh = (list: string[] = []) => { const p = list.find((x) => !shown.has(x)) ?? list[0]; if (p) shown.add(p); return p ?? null; }; // a picture is not repeated while another one is left
   const worlds = [{ k: 'watch', n: watchN, href: toWatches, name: cp(layout.copy, 'worlds.watches', lang), count: countWatches(watchN, lang) }, { k: 'bag', n: bagN, href: toBags, name: cp(layout.copy, 'worlds.bags', lang), count: countBags(bagN, lang) }]
-    .map((x) => ({ ...x, src: layout.pics[`world_${x.k}`] ?? fresh(facets.types[x.k]?.photos) })).filter((x) => x.n > 0);
+    .map((x) => ({ ...x, src: layout.pics[`world_${x.k}`] ?? NIGHT_PICS[`world_${x.k}`] })).filter((x) => x.n > 0);
   const kinds = BAG_KINDS.flatMap(([k, n]) => { const g = facets.bags[k]; return g ? [{ k, name: pick(n, lang), count: countBags(g.n, lang), href: shopHref({ bag: k }), src: fresh(g.photos) }] : []; });
   const genderPic = Object.fromEntries(groups.map((g) => [g.k, layout.pics[g.k] ?? fresh(facets.photos[g.k])]));
   const pairable = (list: any[]): PairItem[] => list.flatMap((p) => { const src = photoOf(p); return src && p.primary?.available > 0 ? [{ skuId: Number(p.primary.id), slug: p.slug, name: nameOf(p, lang), price: nowPrice(p.primary), src }] : []; }).slice(0, 12);
@@ -104,15 +102,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const parts: Record<string, React.ReactNode> = {
     hero: (
       <section className="wt-hero" aria-labelledby="h-hero">
+        <img className="wt-hero-i" {...imgSet(layout.pics.hero ?? NIGHT_PICS.hero, '(max-width: 760px) 100vw, 74vw', 1920)} alt="" fetchPriority="high" />
         <div className="container wt-hero-in">
           <div className="wt-hero-t">
             <h1 id="h-hero">{cp(layout.copy, 'hero.title', lang)}</h1>
             <p>{cp(layout.copy, 'hero.sub', lang)}</p>
             <div className="wt-acts"><Link href={toWatches} className="wt-btn">{cp(layout.copy, 'hero.cta', lang)}</Link>{bagN > 0 && <Link href={toBags} className="wt-link">{say('شوف الحقائب', 'Voir les sacs', 'See the bags')}</Link>}{day && <a href="#today" className="wt-link">{say('ساعة اليوم', 'La montre du jour', 'Watch of the day')}</a>}</div>
           </div>
-          <Dial now={clock.now().getTime()} label={say('الوقت دابا فالدار البيضاء', 'Heure actuelle à Casablanca', 'Current time in Casablanca')} />
         </div>
-        {stars.length > 0 && <div className="container"><ul className="wt-stars">
+        {stars.length > 0 && <div className="wt-stars-b"><ul className="wt-stars">
           {stars.map((p: any) => { const src = photoOf(p); return <li key={p.id}><Link href={`/p/${p.slug}`}>
             <span className="wt-stars-i">{src ? <img {...imgSet(src, '120px', 384)} alt="" /> : <WatchArt label={nameOf(p, lang)} />}</span>
             <span><small className="latin">{p.brandLatin}</small><b>{nameOf(p, lang)}</b><em>{money(nowPrice(p.primary), lang)}</em></span></Link></li>; })}
@@ -121,7 +119,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     ),
     worlds: worlds.length > 1 && (
       <section className="wt-worlds" aria-label={say('ساعات وحقائب', 'Montres et sacs', 'Watches and bags')}>
-        {worlds.map((x) => <Link key={x.k} href={x.href} className="wt-world">{x.src ? <img {...imgSet(x.src, '(max-width: 760px) 100vw, 58vw', 1200)} alt="" /> : <span className="wt-world-a">{x.k === 'bag' ? <BagArt /> : <WatchArt />}</span>}
+        {worlds.map((x) => <Link key={x.k} href={x.href} className="wt-world">{x.src ? <img {...imgSet(x.src, '(max-width: 760px) 100vw, 58vw', 1920)} alt="" loading="lazy" /> : <span className="wt-world-a">{x.k === 'bag' ? <BagArt /> : <WatchArt />}</span>}
           <span className="wt-world-t"><b>{x.name}</b><small>{x.count} {arrow}</small></span></Link>)}
       </section>
     ),
@@ -133,10 +131,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     ),
     bagshelf: shelf('bagshelf', cp(layout.copy, 'bagshelf.title', lang), toBags, bags.items.slice(0, 8), true),
     pair: pairW.length > 0 && pairB.length > 0 && (
-      <section className="wt-sec wt-pairs" aria-labelledby="h-pair"><div className="container">
-        <div className="wt-head" data-reveal><h2 id="h-pair">{cp(layout.copy, 'pair.title', lang)}</h2><p>{cp(layout.copy, 'pair.sub', lang)}</p></div>
-        <PairMaker watches={pairW} bags={pairB} lang={lang} />
-      </div></section>
+      <section className="wt-pairs" aria-labelledby="h-pair">
+        <div className="wt-band"><img {...imgSet(layout.pics.pair ?? NIGHT_PICS.pair, '100vw', 1920)} alt="" loading="lazy" />
+          <div className="container"><div className="wt-band-t"><h2 id="h-pair">{cp(layout.copy, 'pair.title', lang)}</h2><p>{cp(layout.copy, 'pair.sub', lang)}</p><a href="#pair" className="wt-btn">{say('بدا التنسيق', 'Composer la paire', 'Start matching')}</a></div></div></div>
+        <div className="container wt-pair-w" id="pair"><PairMaker watches={pairW} bags={pairB} lang={lang} /></div>
+      </section>
     ),
     budget: bands.length > 1 && (
       <section className="wt-sec container" aria-labelledby="h-budget">
@@ -190,7 +189,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     loyalty: on('loyalty') && <GiftClub {...await giftForStore(sql, (await customerContext()).actor.customerId ?? null)} lang={lang} />, // ADR-123
   };
   // what the shop promises stands right under the hero, and only from its own settings
-  const trust = <ul className="wt-facts container" aria-label={say('خدماتنا', 'Nos services', 'Our services')}>{facts.map((x) => <li key={x}>{x}</li>)}</ul>;
+  const trust = <><p className="wt-say container" data-reveal>{cp(layout.copy, 'hero.say', lang)}</p><ul className="wt-facts container" aria-label={say('خدماتنا', 'Nos services', 'Our services')}>{facts.map((x) => <li key={x}>{x}</li>)}</ul></>;
   return (
     <div className="wt-home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(await homeLd(lang)) }} />
