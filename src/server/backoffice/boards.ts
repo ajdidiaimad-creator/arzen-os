@@ -5,13 +5,11 @@
 import type { Sql } from '../core/db';
 import { can, requirePerm, type Actor } from '../core/actor';
 import { clock, moroccoDay, TZ } from '../core/clock';
-import { SCENES } from '../../lib/scenes';
-import { plainName } from '../storefront/hero-buy';
 import { confirmLink } from '../orders/confirm-link';
 import * as inv from '../inventory/service';
 import { showTestFixtures } from '../catalog/service';
 
-/** How a watch looks here: its campaign photo, or its own photo on a light wall of its colour (`cut`). */
+/** How a watch looks here: its own photo on a light wall of its colour (`cut`). */
 export interface Look { pic: string | null; cut: boolean; a: string }
 export interface BoardLine { skuId: number; productId: number | null; name: string; qty: number; priceMinor: number; stock: number; look: Look }
 export interface BoardOrder {
@@ -20,17 +18,14 @@ export interface BoardOrder {
 }
 export interface WallSize { id: number; label: string; priceMinor: number | null; compareAtMinor: number | null; stock: number; low: number; costMinor: number | null; code: string; active: boolean; /** counted by itself: not a bundle, not «ديما كاين» */ counted: boolean; /** free units at each branch */ at: Record<number, number> }
 export interface WallPerfume { id: number; slug: string; name: string; nameAr: string; decants: number; brand: string; brandLatin: string; status: string; sold: number; day: 'today' | 'tomorrow' | null; look: Look; sizes: WallSize[] }
-const DEFAULT: Look = { pic: '/hero-motion/jamaican-tobacco.webp', cut: false, a: '#b8430b' };
+const DEFAULT: Look = { pic: null, cut: true, a: '#9AA6B2' };
 const N = (v: unknown) => Number(v ?? 0);
 
 interface Named { house?: string | null; house_latin?: string | null; name_latin?: string | null; accent?: string | null; thumb?: string | null }
 /** «IBRAQ Purple Heart Diamond» is said «Purple Heart Diamond» here: the panel shows the house beside it. */
 export const shortName = (name: string, house: string) => { const w = house.trim(); return w && name.toLowerCase().startsWith(w.toLowerCase() + ' ') ? name.slice(w.length).replace(/^[\s–—-]+/, '') : name; };
-const sceneOf = new Map(SCENES.flatMap((s) => [s.name, ...(s.also ?? [])].map((name) => [`${s.house}|${plainName(name, s.house)}`, s])));
 export function lookOf(r: Named): Look {
-  const s = sceneOf.get(`${r.house}|${plainName(shortName(String(r.name_latin ?? ''), String(r.house_latin ?? '')), String(r.house ?? ''))}`);
-  if (s) return { pic: `/hero-motion/${s.img}.webp`, cut: false, a: s.a };
-  return { pic: r.thumb ? '/media/' + String(r.thumb).replace(/^public\//, '') : null, cut: !r.thumb || r.thumb.includes('/studio/'), a: /^#[0-9a-f]{6}$/i.test(r.accent ?? '') ? r.accent! : '#b08a50' };
+  return { pic: r.thumb ? '/media/' + String(r.thumb).replace(/^public\//, '') : null, cut: !r.thumb || r.thumb.includes('/studio/'), a: /^#[0-9a-f]{6}$/i.test(r.accent ?? '') ? r.accent! : '#9AA6B2' };
 }
 
 async function looks(sql: Sql, productIds: number[]): Promise<Map<number, Look>> {

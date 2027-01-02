@@ -1,9 +1,9 @@
 import { localLinks } from '@/lib/seo';
 import Link from '@/components/LLink';
-import { t, type Lang } from '@/lib/i18n';
+import { countWatches, t, type Lang } from '@/lib/i18n';
 import { FlashCard } from './FlashCard';
 import { ProductCard } from './ProductCard';
-import { Bottle } from './Bottle';
+import { WatchArt } from './watch/WatchArt';
 import { IArrow } from './Icons';
 
 /** The owner types an e-mail or «Instagram: @name» as plain text; visitors get a link. Text already inside a link or tag is left alone. */
@@ -33,7 +33,7 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
                 return (
                   <div className={`hero-main${img ? ' has-img' : ''}${img && !own ? ' split' : ''}`}>
                     {img && <img className="hero-img" src={img} alt={own ? (lang === 'ar' ? own.altAr ?? '' : own.altFr ?? '') : page.heroFallback?.name ?? ''} />}
-                    {!img && <div className="hero-bottle"><div style={{ width: 'min(240px, 70%)' }}><Bottle tone="blue" label="ARZEN" /></div></div>}
+                    {!img && <div className="hero-bottle"><div style={{ width: 'min(240px, 70%)' }}><WatchArt label="ARZEN" /></div></div>}
                     <div className="hero-copy">
                       <span className="eyebrow">ARZEN WATCH</span>
                       <h1>{L(b.title, lang) || d.heroTitle}</h1>
@@ -55,7 +55,7 @@ export function Blocks({ page, lang, flashData }: { page: any; lang: Lang; flash
         if (b.type === 'flash') return (flashInHero && i === heroIdx + 1) || !(b.data ?? flashData)?.today ? null : <div className="container section" key={i}><FlashCard data={b.data ?? flashData} lang={lang} /></div>;
         if (b.type === 'taste_paths') return (
           <section className="container section" key={i}>
-            <span className="eyebrow center">{lang === 'ar' ? 'رحلة الموديل' : (lang === 'en' ? 'Your signature' : 'Votre signature')}</span>
+            <span className="eyebrow center">{lang === 'ar' ? 'ستايلك' : (lang === 'en' ? 'Your style' : 'Votre style')}</span>
             <h2 className="section-title">{d.tasteQ}</h2>
             <div className="taste-grid">
               {(b.paths ?? []).map((p: any) => <Link key={p.mood} href={`/shop?mood=${p.mood}`} className={`taste ${p.mood}`}><h3>{L(p.label, lang)}</h3><span className="arrow"><IArrow rtl={lang === 'ar'} /></span></Link>)}
@@ -106,7 +106,7 @@ export function DiscoveryBanner({ lang, title, sub }: { lang: Lang; title?: stri
         <div className="copy">
           <h2>{title || d.tryTitle}</h2>
           {sub && <p className="muted">{sub}</p>}
-          <Link href="/discovery" className="btn btn-gold btn-sm">{d.tryCta} <IArrow rtl={lang === 'ar'} /></Link>
+          <Link href="/shop" className="btn btn-gold btn-sm">{d.tryCta} <IArrow rtl={lang === 'ar'} /></Link>
         </div>
       </div>
     </section>
@@ -117,14 +117,14 @@ export function DiscoveryBanner({ lang, title, sub }: { lang: Lang; title?: stri
 export function BrandRow({ tiles, lang }: { tiles: { slug: string; nameAr: string; nameLatin: string; img: string | null; count: number }[]; lang: Lang }) {
   return (
     <section className="container section brand-row-wrap">
-      <span className="eyebrow center">{lang === 'ar' ? 'دور الموديلات' : (lang === 'en' ? 'Our houses' : 'Nos maisons')}</span>
-      <h2 className="section-title">{lang === 'ar' ? 'علاماتنا' : (lang === 'en' ? 'Our brands' : 'Nos marques')}</h2>
+      <span className="eyebrow center">{lang === 'ar' ? 'الماركات' : (lang === 'en' ? 'Brands' : 'Marques')}</span>
+      <h2 className="section-title">{lang === 'ar' ? 'تسوق حسب الماركة' : (lang === 'en' ? 'Shop by brand' : 'Choisir par marque')}</h2>
       <div className="brand-row">
         {tiles.map((b) => (
           <Link key={b.slug} href={`/brand/${b.slug}`} className="brand-tile">
             <span className="brand-tile-img">{b.img ? <img src={b.img} alt="" loading="lazy" /> : <span className="brand-tile-mono latin">{b.nameLatin.slice(0, 1)}</span>}</span>
             <span className="brand-tile-name latin">{b.nameLatin}</span>
-            <span className="brand-tile-ar">{lang === 'ar' ? b.nameAr : ''}{b.count ? ` · ${b.count} ${lang === 'ar' ? 'موديل' : (lang === 'en' ? 'perfumes' : 'parfums')}` : ''}</span>
+            <span className="brand-tile-ar">{lang === 'ar' ? b.nameAr : ''}{b.count ? ` · ${countWatches(b.count, lang)}` : ''}</span>
           </Link>
         ))}
       </div>

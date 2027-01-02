@@ -6,11 +6,12 @@ import { t, type Lang } from '@/lib/i18n';
 import { withLang } from '@/lib/seo';
 import { IBag, IUser, IHome, IGrid, IBolt, ICompass, IGift, ISearch } from './Icons';
 import { Fragment } from 'react';
+import { Mark } from './watch/Mark';
 import { cp, menuLabel, menuShown, normalizeMenu, type MenuEntry } from '@/lib/site-copy';
 import { LangMenu, SearchOverlay, HeaderAutoHide } from './HeaderClient';
 
 type Cat = { slug: string; name: string };
-export function Header({ lang, cartCount, store, cats = [], demo = false }: { lang: Lang; /** category pages with products */ cats?: Cat[]; cartCount: number; demo?: boolean; store: { menu?: MenuEntry[]; /** false hides the decants links until one has a price */ decants?: boolean; socials?: Record<string, string>; logoUrl?: string; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string; en: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
+export function Header({ lang, cartCount, store, cats = [], demo = false }: { lang: Lang; /** category pages with products */ cats?: Cat[]; cartCount: number; demo?: boolean; store: { menu?: MenuEntry[]; socials?: Record<string, string>; logoUrl?: string | null; delivery?: { freeOverMinor: number | null } | null; announce?: { on: boolean; ar: string; fr: string; en: string }; brands?: { slug: string; ar: string; latin: string }[] } }) {
   const d = t(lang);
   const ar = lang === 'ar';
   const free = store.delivery?.freeOverMinor ? (store.delivery.freeOverMinor / 100).toLocaleString('en-US') : null;
@@ -20,10 +21,9 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
     const drop = (href: string, items: React.ReactNode) => <div className="m-dd"><Link href={href} className="m-dd-t" aria-haspopup="true">{name}</Link><div className="m-dd-p" role="menu">{items}</div></div>;
     if (m.href) return m.href.startsWith('/') ? <Link href={m.href}>{name}</Link> : <a href={m.href} rel="noopener noreferrer" target="_blank">{name}</a>;
     if (m.key === 'shop') return drop('/shop', <><Link role="menuitem" href="/shop">{d.allPerfumes}</Link>{cats.map((c) => <Link key={c.slug} role="menuitem" href={`/${c.slug}`}>{c.name}</Link>)}<Link role="menuitem" href="/shop?sort=new">{ar ? 'وصل حديثا' : (lang === 'en' ? 'New arrivals' : 'Nouveautés')}</Link><Link role="menuitem" href="/flash" className="m-nav-hot">{d.flash}</Link></>);
-    if (m.key === 'brands') return drop('/brands', <>{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل العلامات' : (lang === 'en' ? 'All brands' : 'Toutes les marques')}</Link></>);
-    if (m.key === 'discovery') return store.decants !== false ? <Link href="/discovery">{name}</Link> : null;
-    if (m.key === 'gift') return drop('/gift', <><Link role="menuitem" href="/gift">{d.gifts}</Link><Link role="menuitem" href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link></>);
-    return drop('/match', <><Link role="menuitem" href="/match">{ar ? 'اختبار الذوق' : (lang === 'en' ? 'Scent quiz' : 'Quiz olfactif')}</Link><Link role="menuitem" href="/twin">{ar ? 'التوأم الموديلي' : (lang === 'en' ? 'Scent twin' : 'Jumeau olfactif')}</Link></>);
+    if (m.key === 'brands') return drop('/brands', <>{(store.brands ?? []).map((b) => <Link key={b.slug} role="menuitem" href={`/brand/${b.slug}`}>{ar ? b.ar : b.latin}</Link>)}<Link role="menuitem" href="/brands" className="m-dd-all">{ar ? 'كل الماركات' : (lang === 'en' ? 'All brands' : 'Toutes les marques')}</Link></>);
+    if (m.key === 'men' || m.key === 'women') { const c = cats.find((x) => x.slug === (m.key === 'men' ? 'montre-homme' : 'montre-femme')); return c ? <Link href={`/${c.slug}`}>{name}</Link> : null; }
+    return drop('/gift', <><Link role="menuitem" href="/gift">{ar ? 'باحث الهدايا' : (lang === 'en' ? 'Gift finder' : 'Trouver un cadeau')}</Link><Link role="menuitem" href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link></>);
   };
   return (
     <header className="site-header m-header">
@@ -31,12 +31,10 @@ export function Header({ lang, cartCount, store, cats = [], demo = false }: { la
       <a href="#main" className="skip">{ar ? 'انتقل إلى المحتوى' : (lang === 'en' ? 'Skip to content' : 'Aller au contenu')}</a>
       {/* staging/demo only: one discreet label instead of «تجريبي» notes sprinkled through the pages */}
       {demo && <div className="demo-ribbon">{ar ? 'نسخة تجريبية · الأثمنة والعروض للعرض فقط' : (lang === 'en' ? 'Demo version · prices and offers for display only' : 'Version de démonstration · prix et offres à titre indicatif')}</div>}
-      {store.announce?.on !== false && <div className="announce">{store.announce?.[lang] || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام  ·  موديلات أصلية 100%` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery  ·  100% authentic watches` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison  ·  Modèles 100% authentiques`))}</div>}
+      {store.announce?.on !== false && <div className="announce">{store.announce?.[lang] || (ar ? `${free ? `توصيل مجاني فوق ${free} درهم  ·  ` : ''}الدفع عند الاستلام` : (lang === 'en' ? `${free ? `Free delivery over ${free} MAD  ·  ` : ''}Cash on delivery` : `${free ? `Livraison offerte dès ${free} MAD  ·  ` : ''}Paiement à la livraison`))}</div>}
       {/* ADR-103: one calm row — logo, a short menu with room to breathe, then search (an icon opening a wide search), a small language menu, account, cart */}
       <div className="container m-hdr m-hdr2">
-        <HomeLink className="m-logo" aria-label="ARZEN WATCH">
-          <img {...imgSet(store.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} alt="ARZEN WATCH" className="logo-img" width={1200} height={330} />
-        </HomeLink>
+        <HomeLink className="m-logo" aria-label="ARZEN WATCH">{store.logoUrl ? <img {...imgSet(store.logoUrl, '190px', 640)} alt="ARZEN WATCH" className="logo-img" /> : <Mark />}</HomeLink>
         <nav className="m-nav m-nav2" aria-label={ar ? 'القائمة الرئيسية' : (lang === 'en' ? 'Main menu' : 'Menu principal')}>
           <div className="m-nav-row">
             {normalizeMenu(store.menu).filter(menuShown).map((m) => <Fragment key={m.key}>{entry(m)}</Fragment>)}
@@ -65,17 +63,16 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
     <footer className="site-footer">
       <div className="container footer-grid footer-4">
         <div className="ft-about">
-          <HomeLink aria-label="ARZEN WATCH"><img {...imgSet(store?.logoUrl ?? '/brand/arzen-logo.png', '190px', 640)} loading="lazy" alt="ARZEN WATCH" className="logo-img" width={1200} height={330} style={{ height: 44 }} /></HomeLink>
+          <HomeLink aria-label="ARZEN WATCH">{store?.logoUrl ? <img {...imgSet(store.logoUrl, '190px', 640)} loading="lazy" alt="ARZEN WATCH" className="logo-img" style={{ height: 44 }} /> : <Mark />}</HomeLink>
           <p className="muted">{cp(store?.copy, 'footer.about', lang)}</p>
           <ul className="ft-trust">
             {dl?.cod && <li>{ar ? 'الدفع عند الاستلام' : (lang === 'en' ? 'Cash on delivery' : 'Paiement à la livraison')}</li>}
             {dl && <li>{ar ? 'التوصيل لجميع مدن المغرب' : (lang === 'en' ? 'Delivery across Morocco' : 'Livraison partout au Maroc')}{dl.etaMin != null && dl.etaMax != null ? (ar ? ` · ${dl.etaMin}–${dl.etaMax} أيام` : (lang === 'en' ? ` · ${dl.etaMin}–${dl.etaMax} days` : ` · ${dl.etaMin}–${dl.etaMax} jours`)) : ''}</li>}
             {dl?.freeOverMinor && <li>{ar ? `توصيل مجاني فوق ${(dl.freeOverMinor / 100).toLocaleString('en-US')} درهم` : (lang === 'en' ? `Free delivery over ${(dl.freeOverMinor / 100).toLocaleString('en-US')} MAD` : `Livraison offerte dès ${(dl.freeOverMinor / 100).toLocaleString('en-US')} MAD`)}</li>}
-            <li>{cp(store?.copy, 'footer.trust', lang)}</li>
           </ul>
         </div>
         <div><p className="ft-h">{ar ? 'المتجر' : (lang === 'en' ? 'Shop' : 'Boutique')}</p>
-          <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'العلامات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>{store?.decants !== false && foot('discovery') && <Link href="/discovery">{ar ? 'التقسيمات' : (lang === 'en' ? 'Decants' : 'Décants')}</Link>}
+          <Link href="/shop">{d.allPerfumes}</Link><Link href="/brands">{ar ? 'الماركات' : (lang === 'en' ? 'Brands' : 'Marques')}</Link>
           {foot('build') && <Link href="/build">{ar ? 'الباقات' : (lang === 'en' ? 'Sets' : 'Coffrets')}</Link>}{foot('gift') && <Link href="/gift">{d.gifts}</Link>}{foot('flash') && <Link href="/flash">{d.flash}</Link>}
         </div>
         <div><p className="ft-h">{ar ? 'خدمة الزبناء' : (lang === 'en' ? 'Customer service' : 'Service client')}</p>
@@ -94,7 +91,7 @@ export function Footer({ lang, store, pages = [], cats = [], hasArticles = false
           {foot('wholesale') && <Link href="/wholesale">{lang === 'ar' ? 'البيع بالجملة' : lang === 'en' ? 'Wholesale' : 'Vente en gros'}</Link>}
         </div>
       </div>
-      {cats.length > 0 && <nav className="container ft-cats" aria-label={ar ? 'تصنيفات الموديلات' : lang === 'en' ? 'Perfume categories' : 'Catégories de parfums'}>{cats.map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.name}</Link>)}</nav>}
+      {cats.length > 0 && <nav className="container ft-cats" aria-label={ar ? 'تصنيفات الساعات' : lang === 'en' ? 'Watch categories' : 'Catégories de montres'}>{cats.map((c) => <Link key={c.slug} href={`/${c.slug}`}>{c.name}</Link>)}</nav>}
       <div className="container ft-bottom"><span>© {new Date().getFullYear()} ARZEN WATCH</span><span className="latin">{store?.domain}</span></div>
     </footer>
   );

@@ -4,7 +4,7 @@
  * Nothing here promises a movement, a material or water resistance: each watch page says it when the shop has written it.
  */
 type Tri = [ar: string, fr: string, en: string];
-import { countPerfumes, type Lang } from './i18n';
+import { countWatches, type Lang } from './i18n';
 
 export interface CatFacts { total: number; /** how many can be bought today */ inStock?: number; minMinor: number | null; maxMinor: number | null; houses: { slug: string; latin: string; ar: string }[]; delivery: { etaMin: number | null; etaMax: number | null; freeOverMinor: number | null; cod: boolean } | null }
 interface Section { h: Tri; p: Tri }
@@ -86,7 +86,7 @@ const counted = (c: Category, f: CatFacts, lang: Lang) => {
   const own = c.filter.type; // sets and oils are not counted as « watches »
   if (own) return lang === 'ar' ? `${f.total} ديال ${c.name[0]}` : `${f.total} ${c.what[ix(lang)]}`;
   if (c.slug === 'parfum-oriental' && lang === 'en') return `${f.total} oriental perfumes`;
-  const n = lang === 'fr' && c.filter.max ? `${f.total} produits` : lang === 'en' && c.filter.max ? `${f.total} products` : countPerfumes(f.total, lang);
+  const n = lang === 'fr' && c.filter.max ? `${f.total} produits` : lang === 'en' && c.filter.max ? `${f.total} products` : countWatches(f.total, lang);
   return `${n} ${c.what[ix(lang)]}`;
 };
 

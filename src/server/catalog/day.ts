@@ -94,7 +94,7 @@ export async function dayOffer(sql: Sql) {
   const cards = new Map((await cardsFor(sql, ids)).map((c: any) => [Number(c.id), c]));
   const t: any = cards.get(tid);
   if (!t) return null;
-  const [p] = await sql`SELECT description_ar, description_fr, notes FROM products WHERE id = ${tid}`;
+  const [p] = await sql`SELECT description_ar, description_fr, notes, specs FROM products WHERE id = ${tid}`;
   const disc = await dayDiscount(sql);
   const sku = t.primary;
   let pct = disc.pct && disc.channels.includes('web') ? disc.pct : null, dayPrice: number | null = sku ? sku.priceMinor : null;
@@ -115,7 +115,7 @@ export async function dayOffer(sql: Sql) {
   }
   const y: any = yid ? cards.get(Number(yid)) : null;
   return {
-    ...t, descriptionAr: p.description_ar, descriptionFr: p.description_fr, notes: p.notes, day: today,
+    ...t, descriptionAr: p.description_ar, descriptionFr: p.description_fr, notes: p.notes, specs: p.specs, day: today,
     discountPct: pct, demoDiscount: disc.demo, dayPriceMinor: dayPrice,
     changesAt: nextMoroccoMidnight().toISOString(), serverNow: clock.now().toISOString(),
     yesterday: y ? { slug: y.slug, nameLatin: y.nameLatin, brandLatin: y.brandLatin, photo: (y.media ?? [])[0] ?? null, priceMinor: y.primary?.priceMinor ?? null } : null,

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as catalog from '@/server/catalog/service';
 import * as discovery from '@/server/discovery/service';
 import * as builder from '@/server/storefront/builder';
-import { countPerfumes, countResults } from '@/lib/i18n';
+import { countWatches, countResults } from '@/lib/i18n';
 import { linkContacts } from '@/components/Blocks';
 import { canonNote } from '@/lib/scent';
 import { resetData, makeBranch, makeUser, makeSku, stock, sql } from './helpers';
@@ -54,7 +54,7 @@ describe('storefront clean-up', () => {
   });
 
   it('Arabic counts, and contacts typed as text become links', () => {
-    expect([1, 2, 3, 9, 10, 11, 19, 103].map((n) => countPerfumes(n, 'ar'))).toEqual(['منتج واحد', 'منتجان', '3 منتجات', '9 منتجات', '10 منتجات', '11 منتج', '19 منتج', '103 منتجات']);
+    expect([1, 2, 3, 9, 10, 11, 19, 103].map((n) => countWatches(n, 'ar'))).toEqual(['منتج واحد', 'منتجان', '3 منتجات', '9 منتجات', '10 منتجات', '11 منتج', '19 منتج', '103 منتجات']);
     expect(countResults(8, 'ar')).toBe('8 نتائج');
     const h = linkContacts('<ul><li>البريد: shop@example.com</li><li>Instagram: @arzen.offers</li></ul>');
     expect(h).toContain('href="mailto:shop@example.com"');

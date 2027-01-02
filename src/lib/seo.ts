@@ -39,7 +39,7 @@ const OG_LOCALE: Record<SeoLang, string> = { fr: 'fr_MA', ar: 'ar_MA', en: 'en_U
  * Next replaces the whole openGraph object of the layout, so the shared fields are repeated here.
  */
 export function pageMeta(o: { path: string; lang: SeoLang; title: string; description?: string; image?: { url: string; alt?: string; width?: number; height?: number }; type?: 'website' | 'article'; absoluteTitle?: boolean; index?: boolean; publishedTime?: string; noEnglish?: boolean }) {
-  const image = o.image ?? { url: '/brand/hero-s1.jpg', width: 1600, height: 900, alt: 'ARZEN WATCH' };
+  const image = o.image ?? { url: '/brand/share.png', width: 1200, height: 630, alt: 'ARZEN WATCH' };
   const shared = { title: o.title, ...(o.description ? { description: o.description } : {}) };
   return {
     title: o.absoluteTitle ? { absolute: o.title } : o.title,

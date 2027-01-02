@@ -5,34 +5,26 @@ import { AddToCart } from './AddToCart';
 import { dayPct, nowPrice, wasPrice } from '@/lib/price';
 import { productAlt } from '@/lib/product-text';
 
-/** Boutique card: the bottle on white, brand line, serif name, price and a full-width add button. */
+/** Watch card: the photo on a white case, brand, name and price on one line; the add button waits under it. */
 export function ProductCard({ p, lang, i = 0, eager = false }: { p: any; lang: Lang; i?: number; vertical?: boolean; /** on the first screen: not lazy */ eager?: boolean }) {
-  const d = t(lang);
-  const sku = p.primary;
-  const name = lang === 'ar' ? p.nameLatin ?? p.nameAr : p.nameFr ?? p.nameLatin;
-  const soldOut = !(sku && sku.available > 0);
+  const d = t(lang), sku = p.primary;
+  const latin = String(p.nameLatin ?? p.nameFr ?? '').replace(new RegExp('^' + String(p.brandLatin ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i'), '');
+  const arName = lang === 'ar' && /[\u0600-\u06FF]/.test(p.nameAr ?? '') ? p.nameAr : null;
+  const soldOut = !(sku && sku.available > 0), was = sku && wasPrice(sku);
   return (
-    <article className={`card${soldOut ? ' sold-out' : ''}`}>
-      <Link href={`/p/${p.slug}`} aria-label={name} className="card-media">
-        <ProductImage media={p.media} name={name} moods={p.moods} i={i} lang={lang} alt={productAlt(p, lang)} eager={eager} />
-        {sku && wasPrice(sku) && <span className="card-badge">{sku.dayPriceMinor != null ? <><bdi>−{dayPct(sku)}%</bdi> {lang === 'ar' ? 'غير اليوم' : (lang === 'en' ? 'today only' : 'aujourd’hui')}</> : lang === 'ar' ? 'تخفيض' : (lang === 'en' ? 'Sale' : 'Promo')}</span>}
+    <article className={`card wt-card${soldOut ? ' sold-out' : ''}`}>
+      <Link href={`/p/${p.slug}`} aria-label={arName ?? latin} className="card-media">
+        <ProductImage media={p.media} name={arName ?? latin} moods={p.moods} i={i} lang={lang} alt={productAlt(p, lang)} eager={eager} />
+        {was && <span className="card-badge">{sku.dayPriceMinor != null ? <><bdi>−{dayPct(sku)}%</bdi> {lang === 'ar' ? 'غير اليوم' : (lang === 'en' ? 'today only' : 'aujourd’hui')}</> : lang === 'ar' ? 'تخفيض' : (lang === 'en' ? 'Sale' : 'Promo')}</span>}
       </Link>
       <div className="card-body">
-        {p.brandLatin && <div className="card-brand">{p.brandLatin}</div>}
-        {/* Arabic store: the Arabic name leads and the Latin name sits under it (was Latin-only at first glance) */}
-        {(() => {
-          const latin = String(p.nameLatin ?? '').replace(new RegExp('^' + (p.brandLatin ?? '') + '\\s+', 'i'), '');
-          const arName = lang === 'ar' && p.nameAr && /[\u0600-\u06FF]/.test(p.nameAr) ? p.nameAr : null;
-          const size = sku?.sizeMl ? `${sku.sizeMl}ml` : '';
-          return arName
-            ? <><Link href={`/p/${p.slug}`}><h3 className="name">{arName}</h3></Link><div className="card-sub"><bdi className="latin">{latin}</bdi>{size && <> · <bdi>{size}</bdi></>}</div></>
-            : <><Link href={`/p/${p.slug}`}><h3 className="name latin">{latin}</h3></Link>{size && <div className="card-sub">{size}</div>}</>;
-        })()}
+        {p.brandLatin && <div className="card-brand latin">{p.brandLatin}</div>}
+        <Link href={`/p/${p.slug}`}><h3 className={`name${arName ? '' : ' latin'}`}>{arName ?? latin}</h3></Link>
         <div className="card-price">
-          {sku && wasPrice(sku) && <span className="price-old">{money(wasPrice(sku), lang)}</span>}
           <span className="price">{money(sku && nowPrice(sku), lang)}</span>
+          {was && <span className="price-old">{money(was, lang)}</span>}
         </div>
-        {soldOut ? <div className="actions"><span className="card-out">{d.outOfStock}</span></div> : <div className="actions"><AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} /></div>}
+        <div className="actions">{soldOut ? <span className="card-out">{d.outOfStock}</span> : <AddToCart skuId={sku.id} label={`${d.addToCart}: ${p.nameLatin}`} addedLabel={d.added} text={d.addToCart} />}</div>
       </div>
     </article>
   );

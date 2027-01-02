@@ -3,8 +3,6 @@
  * Theme tokens are versioned config with a WCAG contrast check. Articles with revisions. Publishing never touches past orders.
  */
 import { z } from 'zod';
-import { existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import type { Sql } from '../core/db';
 import type { Actor } from '../core/actor';
 import { requirePerm, can } from '../core/actor';
@@ -17,13 +15,10 @@ import { sanitizeRich, safeLink, plainText } from '../core/sanitize';
 import { slugify } from '../core/util';
 import * as catalog from '../catalog/service';
 import * as flash from '../flash/service';
-import { familyProfile, hasNotes, type Family } from '../../lib/scent';
-import { noteSet } from '../scent/service';
-import { nowPrice } from '../../lib/price';
 
 // ===== Theme =====
 const HEX = /^#[0-9a-f]{6}$/i;
-export const FONTS = ['Tajawal', 'IBM Plex Sans Arabic', 'Noto Kufi Arabic', 'Cairo', 'Almarai', 'Amiri', 'Noto Naskh Arabic', 'Playfair Display', 'Cormorant Garamond', 'Inter'] as const;
+export const FONTS = ['Alexandria', 'Jost', 'Tajawal', 'IBM Plex Sans Arabic', 'Noto Kufi Arabic', 'Cairo', 'Almarai', 'Amiri', 'Noto Naskh Arabic', 'Playfair Display', 'Cormorant Garamond', 'Inter'] as const;
 const themeSchema = z.object({
   colors: z.object({ background: z.string().regex(HEX), surface: z.string().regex(HEX), text: z.string().regex(HEX), accent: z.string().regex(HEX), border: z.string().regex(HEX),
     accentText: z.string().regex(HEX).optional(), success: z.string().regex(HEX).optional(), danger: z.string().regex(HEX).optional() }),
@@ -183,88 +178,10 @@ export async function brandTiles(sql: Sql) {
   const rows = await sql`SELECT b.slug, b.name_ar, b.name_latin, (SELECT m.storage_key FROM media m WHERE m.id = b.logo_media_id AND NOT m.is_private) AS logo_key,
       (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id AND p.status = 'published') AS n,
       (SELECT m.storage_key FROM products p JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
-        WHERE p.brand_id = b.id AND p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'bottle' AND NOT m.is_private ORDER BY p.published_at, pm.sort LIMIT 1) AS key
+        WHERE p.brand_id = b.id AND p.status = 'published' AND NOT p.is_test_fixture AND NOT m.is_private AND m.mime LIKE 'image/%' ORDER BY p.published_at, pm.sort LIMIT 1) AS key
     FROM brands b WHERE b.published ORDER BY b.sort, b.id`;
   return rows.map((r) => ({ slug: r.slug as string, nameAr: r.name_ar as string, nameLatin: r.name_latin as string, count: Number(r.n), img: r.key ? '/media/' + String(r.key).replace(/^public\//, '') : null,
     logo: r.logo_key ? '/media/' + String(r.logo_key).replace(/^public\//, '') : null }));
-}
-/** One real watch photo per house for the home brands shelf (ADR-075): a published watch (not a gift set), bottle shot first, best seller first. */
-export async function brandShelfImages(sql: Sql) {
-  const rows = await sql`SELECT DISTINCT ON (b.id) b.slug, m.storage_key FROM brands b JOIN products p ON p.brand_id = b.id
-      JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
-    WHERE b.published AND p.status = 'published' AND NOT p.is_test_fixture AND NOT m.is_private
-    ORDER BY b.id, (p.product_type = 'perfume') DESC, (pm.kind = 'bottle') DESC,
-      (SELECT COALESCE(SUM(ol.qty), 0) FROM order_lines ol JOIN skus s ON s.id = ol.sku_id WHERE s.product_id = p.id) DESC, p.published_at, pm.sort`;
-  return new Map(rows.map((r) => [r.slug as string, '/media/' + String(r.storage_key).replace(/^public\//, '')]));
-}
-/** Up to n white-background bottle shots of published products (for the hero trio), preferring the given brand. */
-export async function heroBottles(sql: Sql, brand = 'ibraq', n = 3) {
-  const rows = await sql`SELECT DISTINCT ON (p.id) p.slug, p.name_latin, m.storage_key, b.slug = ${brand} AS pref, p.published_at, p.collection_id
-    FROM products p JOIN brands b ON b.id = p.brand_id JOIN product_media pm ON pm.product_id = p.id JOIN media m ON m.id = pm.media_id
-    WHERE p.status = 'published' AND NOT p.is_test_fixture AND pm.kind = 'bottle' AND NOT m.is_private AND p.collection_id IS NOT NULL
-    ORDER BY p.id, pm.sort`;
-  rows.sort((a, b) => Number(b.pref) - Number(a.pref) || String(a.slug).localeCompare(String(b.slug)));
-  // one per collection first, so the trio shows the range (e.g. Diamond, Tobacco, Summer) rather than three of a kind
-  const seen = new Set<string>(); const pick = [];
-  for (const r of rows) if (!seen.has(String(r.collection_id)) && pick.length < n) { seen.add(String(r.collection_id)); pick.push(r); }
-  for (const r of rows) if (pick.length < n && !pick.includes(r)) pick.push(r);
-  return pick.map((r) => ({ slug: r.slug as string, name: r.name_latin as string, url: '/media/' + String(r.storage_key).replace(/^public\//, ''),
-    scene: /-hero\.webp$/.test(String(r.storage_key)) }));
-}
-/** Every published product with a transparent cut-out in public/hero, interleaved by brand so each trio the hero shows mixes houses. */
-export async function heroCutouts(sql: Sql) {
-  const dir = join(process.cwd(), 'public', 'hero');
-  if (!existsSync(dir)) return [];
-  const slugs = readdirSync(dir).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
-  if (!slugs.length) return [];
-  const rows = await sql`SELECT p.slug, p.name_latin, p.brand_id FROM products p
-    WHERE p.status = 'published' AND NOT p.is_test_fixture AND p.slug = ANY(${slugs}) ORDER BY p.slug`;
-  const groups = new Map<string, { slug: string; name_latin: string }[]>();
-  for (const r of rows) { const k = String(r.brand_id); groups.set(k, [...(groups.get(k) ?? []), r as unknown as { slug: string; name_latin: string }]); }
-  const lists = [...groups.values()]; const out: { slug: string; name: string; url: string }[] = [];
-  for (let i = 0; out.length < rows.length; i++) for (const l of lists) { const r = l[i]; if (r) out.push({ slug: r.slug, name: r.name_latin, url: `/hero/${r.slug}.webp` }); }
-  return out;
-}
-/** Hero scenes (ADR-032): the cut-out bottles grouped by the character of their *declared* notes. A watch joins a themed scene only
- * when its official notes put it there; watches without notes, and scenes with fewer than three bottles, stay in the main "prestige" scene. */
-export type HeroBottle = { slug: string; name: string; brand: string | null; url: string; priceMinor: number | null; notes: string[]; notesFr: string[] };
-export type HeroScene = { key: 'prestige' | 'oud' | 'rose' | 'fresh' | 'musk'; items: HeroBottle[] };
-const SCENE_FAMILIES: Record<Exclude<HeroScene['key'], 'prestige'>, Partial<Record<Family, number>>> = {
-  oud: { oud: 1, amber: 1, resin: 1, leather: 1, tobacco: 1, woody: 0.5, spicy: 0.5 },
-  rose: { floral: 1, gourmand: 1, fruity: 0.8 },
-  fresh: { aquatic: 1, citrus: 1, aromatic: 0.8, green: 1 },
-  musk: { musk: 1, white_floral: 0.8, powdery: 1 },
-};
-export async function heroScenes(sql: Sql): Promise<HeroScene[]> {
-  const cut = await heroCutouts(sql);
-  if (cut.length < 3) return [];
-  const rows = await sql`SELECT id, slug, notes FROM products WHERE slug = ANY(${cut.map((c) => c.slug)})`;
-  const bySlug = new Map(rows.map((r) => [r.slug as string, r]));
-  const cards = new Map((await catalog.cardsFor(sql, rows.map((r) => Number(r.id)))).map((c: any) => [c.slug as string, c]));
-  const buckets: Record<HeroScene['key'], HeroBottle[]> = { prestige: [], oud: [], rose: [], fresh: [], musk: [] };
-  for (const c of cut) {
-    const r = bySlug.get(c.slug); const card: any = cards.get(c.slug);
-    const n = r?.notes ?? {};
-    const list = ['top', 'heart', 'base', 'key'].flatMap((k) => n[k] ?? []);
-    const b: HeroBottle = { slug: c.slug, name: String(c.name).replace(new RegExp('^' + (card?.brandLatin ?? '') + '\\s+', 'i'), ''), brand: card?.brandLatin ?? null, url: c.url,
-      priceMinor: card?.primary ? nowPrice(card.primary) : null, notes: list.slice(0, 3).map((x: any) => x.ar), notesFr: list.slice(0, 3).map((x: any) => x.fr) };
-    const prof = familyProfile(noteSet(n));
-    let best: HeroScene['key'] = 'prestige', top = 0.35;
-    for (const [k, w] of Object.entries(SCENE_FAMILIES)) {
-      const sc = prof.reduce((a, f) => a + f.share * ((w as any)[f.family] ?? 0), 0);
-      if (sc > top) { top = sc; best = k as HeroScene['key']; }
-    }
-    buckets[best].push(b);
-  }
-  for (const k of ['oud', 'rose', 'fresh', 'musk'] as const) if (buckets[k].length < 3) { buckets.prestige.push(...buckets[k]); buckets[k] = []; }
-  const out: HeroScene[] = [];
-  const chunk = (key: HeroScene['key'], items: HeroBottle[]) => { for (let i = 0; i < items.length; i += 3) { const t = items.slice(i, i + 3); for (const x of [...items, ...buckets.prestige, ...cut.map(() => items[0])]) { if (t.length >= 3) break; if (x && !t.some((y) => y.slug === x.slug)) t.push(x); } out.push({ key, items: t }); } };
-  const prest = buckets.prestige;
-  if (prest.length >= 3) chunk('prestige', prest.slice(0, 3));
-  for (const k of ['oud', 'rose', 'fresh', 'musk'] as const) if (buckets[k].length) chunk(k, buckets[k]);
-  if (prest.length > 3) chunk('prestige', prest.slice(3));
-  if (!out.length) chunk('prestige', prest);
-  return out;
 }
 /** A real lifestyle photo of the newest published product, for a hero that has no owner photo yet. */
 export async function heroFallbackPhoto(sql: Sql): Promise<{ url: string; slug: string; name: string } | null> {
@@ -370,37 +287,4 @@ export async function createPage(sql: Sql, actor: Actor, slug: string) {
   const [r] = await sql`INSERT INTO pages (slug, kind) VALUES (${slug}, 'static') RETURNING id`;
   await audit(sql, actor, 'page.create', 'page', Number(r.id), { after: { slug } });
   return Number(r.id);
-}
-/** Brands-page worlds (ADR-093): transparent bottle cut-outs of published products (public/hero + public/cutouts), grouped by brand slug. */
-export async function brandCutouts(sql: Sql) {
-  const files = new Map<string, string>();
-  for (const d of ['hero', 'cutouts']) {
-    const dir = join(process.cwd(), 'public', d);
-    if (existsSync(dir)) for (const f of readdirSync(dir)) if (f.endsWith('.webp')) files.set(f.slice(0, -5), `/${d}/${f}`);
-  }
-  const out = new Map<string, { slug: string; name: string; url: string }[]>();
-  if (!files.size) return out;
-  const rows = await sql`SELECT p.slug, p.name_latin, b.slug AS brand FROM products p JOIN brands b ON b.id = p.brand_id
-    WHERE p.status = 'published' AND NOT p.is_test_fixture AND p.slug = ANY(${[...files.keys()]}) ORDER BY p.published_at, p.id`;
-  for (const r of rows) out.set(r.brand as string, [...(out.get(r.brand as string) ?? []), { slug: r.slug as string, name: r.name_latin as string, url: files.get(r.slug as string)! }]);
-  return out;
-}
-/** Brands-page ideas (ADR-094): every published product with its *declared* scent groups, type, sizes and cut-out, grouped by brand.
- * A product joins a scent group only when its declared notes put at least 20% of their weight there; products without notes join none. */
-export const SCENT_GROUPS = { oud: ['oud', 'woody', 'leather', 'tobacco', 'resin'], warm: ['amber', 'spicy'], floral: ['floral', 'white_floral', 'powdery'],
-  fresh: ['citrus', 'aquatic', 'green', 'aromatic'], sweet: ['gourmand', 'fruity'], musk: ['musk'] } as const;
-export type ScentGroup = keyof typeof SCENT_GROUPS;
-export async function brandProducts(sql: Sql) {
-  const cuts = await brandCutouts(sql); const cutBySlug = new Map([...cuts.values()].flat().map((c) => [c.slug, c.url]));
-  const rows = await sql`SELECT b.slug AS brand, p.slug, p.name_latin, p.product_type, p.notes,
-      COALESCE((SELECT array_agg(DISTINCT s.size_ml::float) FROM skus s WHERE s.product_id = p.id AND s.size_ml IS NOT NULL), '{}') AS sizes
-    FROM products p JOIN brands b ON b.id = p.brand_id WHERE p.status = 'published' AND NOT p.is_test_fixture ORDER BY p.published_at, p.id`;
-  const out = new Map<string, { slug: string; name: string; type: string; sizes: number[]; groups: ScentGroup[]; noted: boolean; cut: string | null }[]>();
-  for (const r of rows) {
-    const ns = noteSet(r.notes); const prof = hasNotes(ns) ? familyProfile(ns) : [];
-    const groups = (Object.keys(SCENT_GROUPS) as ScentGroup[]).filter((g) => prof.filter((x) => (SCENT_GROUPS[g] as readonly string[]).includes(x.family)).reduce((a, x) => a + x.share, 0) >= 0.2);
-    const item = { slug: r.slug as string, name: r.name_latin as string, type: r.product_type as string, sizes: (r.sizes as number[]).map(Number), groups, noted: prof.length > 0, cut: cutBySlug.get(r.slug as string) ?? null };
-    out.set(r.brand as string, [...(out.get(r.brand as string) ?? []), item]);
-  }
-  return out;
 }

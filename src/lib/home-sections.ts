@@ -10,9 +10,9 @@ export const NOTE_GROUPS = [
 ] as const;
 export type NoteGroupKey = (typeof NOTE_GROUPS)[number]['k'];
 export const GENDERS = [
+  { k: 'men', t: ['رجالي', 'Homme', 'Men'] as Tri },
   { k: 'women', t: ['نسائي', 'Femme', 'Women'] as Tri },
   { k: 'unisex', t: ['للجنسين', 'Mixte', 'Unisex'] as Tri },
-  { k: 'men', t: ['رجالي', 'Homme', 'Men'] as Tri },
 ] as const;
 export type Gender = (typeof GENDERS)[number]['k'];
 export const pick = (t: Tri, lang: string) => t[lang === 'ar' ? 0 : lang === 'fr' ? 1 : 2];

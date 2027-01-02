@@ -18,16 +18,15 @@ type Media = { url: string; alt: string };
 type State = { live: HomeLayout; draft: HomeLayout | null; liveAt: string | null; draftVersion: number | null; base: HomeLayout; older: { version: number; at: string; by: string }[] };
 type Change = (f: (l: HomeLayout) => HomeLayout) => void;
 const LANGS: [Lang, string][] = [['fr', 'الفرنسية'], ['ar', 'العربية'], ['en', 'الإنجليزية']];
-const SUF = { ar: 'Ar', fr: 'Fr', en: 'En' } as const;
 const FRAME: [string, string, string][] = [['announce', 'شريط الإعلان', 'الشريط الفوق ديال الموقع'], ['menu', 'القائمة الفوقانية', 'السميات، الترتيب، وروابط ديالك'], ['footer', 'أسفل الموقع', 'الجملة والروابط اللي لتحت']];
 const MORE: [string, string][] = [['/admin/tombola', 'الطومبولا: ثلاثة ديال الهدايا فالسلة'], ['/admin/site?tab=theme', 'الألوان والخطوط والشعار'], ['/admin/site?tab=store', 'واتساب والهاتف والحسابات'], ['/admin/site', 'الصفحات والمقالات'], ['/admin/gift', 'قسم الهدية']];
 const EMPTY: Record<string, string> = {
-  winter: 'خاص 3 منتجات فالستوك عندهم صورة شفافة.', notes: 'كتب النوتات ديال المنتجات فالكتالوج.', genders: 'حدد فالكتالوج واش المنتج رجالي، نسائي ولا للجنسين.',
-  day: 'خاص منتج منشور، بالثمن والصورة.', reviews: 'كيبان ملي يكتب شي زبون تقييم.', decants: 'حط الثمن ديال تقسيمة وحدة على الأقل.', loyalty: 'شعّل القسم من صفحة قسم الهدية.',
+  best: 'خاص منتجات منشورة فالستوك.', new: 'خاص منتجات منشورة.', brands: 'خاص ماركة منشورة عندها منتجات.', genders: 'حدد فالكتالوج واش المنتج رجالي، نسائي ولا للجنسين.',
+  day: 'خاص منتج منشور، بالثمن والصورة.', reviews: 'كيبان ملي يكتب شي زبون تقييم.', loyalty: 'شعّل القسم من صفحة قسم الهدية.',
 };
 const setCookie = (on: boolean) => { document.cookie = `arzen_home_draft=${on ? 1 : ''}; path=/; max-age=${on ? 3600 : 0}; samesite=lax`; };
 
-export function StoreBuilder({ state, sections, canPublish, published, media, bottles, csrf }: { bottles: { slug: string; name: string }[]; state: State; sections: Sec[]; canPublish: boolean; published: number; media: Media[]; csrf: string | null }) {
+export function StoreBuilder({ state, sections, canPublish, published, media, watches, csrf }: { watches: { slug: string; name: string }[]; state: State; sections: Sec[]; canPublish: boolean; published: number; media: Media[]; csrf: string | null }) {
   const api = useStaffApi();
   const router = useRouter();
   const [L, setL] = useState<HomeLayout>(state.draft ?? state.live);
@@ -164,12 +163,10 @@ export function StoreBuilder({ state, sections, canPublish, published, media, bo
               {tabs}<label className="se-f"><span>النص</span><textarea className="input" rows={2} dir={lang === 'ar' ? 'rtl' : 'ltr'} maxLength={160} value={L.announcement[lang]} placeholder="خليه خاوي: التوصيل والدفع عند الاستلام كيتكتبو بوحدهم" onChange={(e) => { const v = e.target.value; change((l) => { l.announcement[lang] = v; return l; }); }} /></label>
             </>}
             {open === 'menu' && <>{tabs}<MenuEditor L={L} change={change} lang={lang} /></>}
-            {(COPY.some((c) => c.sec === open) || open === 'moods') && <>{tabs}<p className="se-hint">خلي الخانة خاوية باش يبقى الكلام المكتوب فيها بالرمادي.</p>{fields(open)}</>}
+            {COPY.some((c) => c.sec === open) && <>{tabs}<p className="se-hint">خلي الخانة خاوية باش يبقى الكلام المكتوب فيها بالرمادي.</p>{fields(open)}</>}
             {open === 'footer' && <><h3>الروابط اللي كيبانو</h3><ul className="se-list">{FOOT_LINKS.map(([k, l]) => <li key={k}><span className="se-open"><b>{l}</b></span><Switch on={!L.footHide.includes(k)} label={l} set={(v) => change((x) => { x.footHide = v ? x.footHide.filter((y) => y !== k) : [...x.footHide, k]; return x; })} /></li>)}</ul><Link href="/admin/site?tab=store" className="btn btn-outline btn-sm">واتساب، الهاتف، والحسابات</Link></>}
-            {PICS.filter((p) => p.sec === open).map((p) => <PicField key={p.key} label={p.label} size={p.size} value={L.pics[p.key]} def={p.d} media={lib} csrf={csrf} added={added} set={(u) => change((l) => { if (u) l.pics[p.key] = u; else delete l.pics[p.key]; return l; })} />)}
-            {open === 'hero' && <HeroEditor L={L} change={change} media={lib} csrf={csrf} lang={lang} added={added} />}
-            {open === 'winter' && <WinterEditor L={L} change={change} bottles={bottles} />}
-            {open === 'moods' && <MoodEditor L={L} change={change} lang={lang} />}
+            {PICS.filter((p) => p.sec === open).map((p) => <PicField key={p.key} label={p.label} size={p.size} value={L.pics[p.key]} media={lib} csrf={csrf} added={added} set={(u) => change((l) => { if (u) l.pics[p.key] = u; else delete l.pics[p.key]; return l; })} />)}
+            {open === 'hero' && <HeroEditor L={L} change={change} watches={watches} />}
           </>}
         </section>
 
@@ -222,7 +219,7 @@ function MenuEditor({ L, change, lang }: { L: HomeLayout; change: Change; lang: 
 }
 function OwnLink({ href, named, set, remove }: { href: string; named: boolean; set: (v: string) => void; remove: () => void }) {
   const [v, setV] = useState(href);
-  return <div className="se-own"><input className="input" dir="ltr" value={v} placeholder="/brand/ibraq" aria-label="الرابط" onChange={(e) => { setV(e.target.value); set(okHref(e.target.value.trim()) ? e.target.value.trim() : ''); }} /><button type="button" className="btn btn-ghost btn-sm" onClick={remove}>حيدو</button>
+  return <div className="se-own"><input className="input" dir="ltr" value={v} placeholder="/brand/casio" aria-label="الرابط" onChange={(e) => { setV(e.target.value); set(okHref(e.target.value.trim()) ? e.target.value.trim() : ''); }} /><button type="button" className="btn btn-ghost btn-sm" onClick={remove}>حيدو</button>
     <small>{v && !okHref(v.trim()) ? 'الرابط خاصو يبدا بـ / ولا https://' : !v || !named ? 'كيبان ملي تعمّر السمية والرابط' : 'واجد'}</small></div>;
 }
 
@@ -248,149 +245,23 @@ function PicPick({ media, csrf, added, pick }: { media: Media[]; csrf: string | 
     <div className="se-pick-g">{media.map((m) => <button type="button" key={m.url} onClick={() => pick(m.url)} aria-label={m.alt || 'صورة'}><img src={m.url} alt="" loading="lazy" /></button>)}</div>
   </div>;
 }
-function PicField({ label, size, value, def, media, csrf, added, set }: { label: string; size: string; value?: string; def: string; media: Media[]; csrf: string | null; added: (u: string) => void; set: (u: string | null) => void }) {
+function PicField({ label, size, value, media, csrf, added, set }: { label: string; size: string; value?: string; media: Media[]; csrf: string | null; added: (u: string) => void; set: (u: string | null) => void }) {
   const [on, setOn] = useState(false);
-  return <div className="se-pic"><img src={value ?? def} alt="" /><div><b>{label}</b><small>{size}</small><div className="row"><button type="button" className="btn btn-outline btn-sm" aria-expanded={on} onClick={() => setOn(!on)}>بدّل الصورة</button>{value && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set(null)}>رجّع الأصلية</button>}</div></div>
+  return <div className="se-pic">{value ? <img src={value} alt="" /> : <span className="se-nopic">تلقائية</span>}<div><b>{label}</b><small>{size}</small><div className="row"><button type="button" className="btn btn-outline btn-sm" aria-expanded={on} onClick={() => setOn(!on)}>بدّل الصورة</button>{value && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set(null)}>رجّع الأصلية</button>}</div></div>
     {on && <PicPick media={media} csrf={csrf} added={added} pick={(u) => { set(u); setOn(false); }} />}</div>;
 }
 
-const DEF_HERO = { kickAr: 'دار المنتجات الخليجية · المغرب', kickFr: 'Maison de modèles du Golfe · Maroc', kickEn: 'House of Gulf watches · Morocco', titleAr: 'منتجك\nبصمتك', titleFr: 'Votre modèle,\nvotre empreinte', titleEn: 'Your watch,\nyour signature', ctaAr: 'اكتشف المجموعة', ctaFr: 'Découvrir la collection', ctaEn: 'Discover the collection', linkAr: 'لقى منتجك ف60 ثانية', linkFr: 'Votre modèle en 60 s', linkEn: 'Your watch in 60 s' };
-
-const PALACE = [1, 2, 3, 4, 5].map((n) => `/brand/hero-s${n}.jpg`);
-const LOOKS: [HomeLayout['hero']['look'], string, string, string][] = [
-  ['film', 'فيلم قصير', 'لقطات قريبة: ذهب، زجاج، ضوء… ثم أنت', '/hero-motion/jamaican-tobacco.webp'],
-  ['spray', 'الرشّة', 'رذاذ ناعم كيجيب منتج جديد مع كل رشة', '/hero-motion/emerald-soul-diamond.webp'],
-  ['worlds', 'عوالم كتبدل', 'الزجاجات كيتبعو واللون كيتبدل', '/hero-motion/spanish-tobacco.webp'],
-  ['palace', 'القصر الجديدة', 'القصر بـ3 منتجات، خط رقيق وضو كيتحرك', '/brand/hero-s3.jpg'],
-  ['classic', 'الكلاسيكية', 'صور القصر والشعار الكبير (القديمة)', '/brand/hero-s1.jpg'],
-];
-const SPRAYS: [HomeLayout['hero']['spray'], string, string, string][] = [
-  ['ibraq', 'إبراق المتوفرة', 'كل منتجات إبراق اللي فالستوك دابا، كتزاد وكتحيد بوحدها', '/hero-motion/pink-diamond-sakura-m.webp'],
-  ['tobacco', 'كهرمان التبغ', 'إبراق: Jamaican، Mexican، Cuban Tobacco', '/hero-motion/jamaican-tobacco-m.webp'],
-  ['jewels', 'جواهر', 'إبراق: Emerald، Sapphire، Balas Rose، Purple Heart', '/hero-motion/emerald-soul-diamond-m.webp'],
-  ['night', 'ليل البحر', 'إبراق: Spanish، Brazilian، Black Diamond Incense', '/hero-motion/spanish-tobacco-m.webp'],
-];
-const FXS: [HomeLayout['hero']['fx'], string, string][] = [
-  ['spray', 'الرشّة', 'رذاذ ناعم كيدور بالقرعة'],
-  ['notes', 'المكونات', 'مكونات المنتج كيطيرو ويدورو بالقرعة (غير المنتجات اللي عندها صورة نوتات رسمية)'],
-  ['both', 'بجوج', 'الرشّة، ومن بعدها المكونات'],
-];
-const GROUNDS: [HomeLayout['hero']['ground'], string, string, string][] = [
-  ['air', 'مكونات المنتج', 'خلفية زمردية، ومكونات كل منتج كيطلعو بشوية ورا القرعة ديالو', '/hero-notes-air/rose.webp'],
-  ['photo', 'صور الحملة', 'كل قرعة فالصورة ديالها (اللي كانت قبل)', '/hero-motion/emerald-soul-diamond-m.webp'],
-];
-/** Hero: the changing pictures (order, add from the library or upload, remove) and the words, in Arabic and French. */
-function HeroEditor({ L, change, media, csrf, lang, added }: { L: HomeLayout; change: Change; media: Media[]; csrf: string | null; lang: Lang; added: (u: string) => void }) {
-  const still = L.hero.look === 'classic' || L.hero.look === 'palace';
-  const [pick, setPick] = useState(false);
-  const sl = L.hero.slides;
-  const mv = (i: number, d: number) => change((l) => { const j = i + d; if (j < 0 || j >= l.hero.slides.length) return l; [l.hero.slides[i], l.hero.slides[j]] = [l.hero.slides[j], l.hero.slides[i]]; return l; });
-  const f = (name: 'kick' | 'title' | 'cta' | 'link', label: string, area = false) => {
-    const k = `${name}${SUF[lang]}` as keyof typeof DEF_HERO;
-    const p = { className: 'input', dir: lang === 'ar' ? 'rtl' : 'ltr', value: L.hero[k], placeholder: DEF_HERO[k], onChange: (e: { target: { value: string } }) => { const v = e.target.value; change((l) => { l.hero[k] = v; return l; }); } } as const;
-    return <label className="se-f"><span>{label}</span>{area ? <textarea rows={2} {...p} /> : <input {...p} />}</label>;
-  };
+/** Hero: the big dial runs by itself; the owner chooses which watches stand beside it. */
+function HeroEditor({ L, change, watches }: { L: HomeLayout; change: Change; watches: { slug: string; name: string }[] }) {
   return (
     <div className="sb-ed">
-      <h3>شكل الواجهة <small>اختار وحدة، شوفها فالمعاينة، ومن بعد انشر</small></h3>
-      <div className="sb-looks" role="radiogroup" aria-label="شكل الواجهة">
-        {LOOKS.map(([k, label, hint, img]) => (
-          <button type="button" key={k} role="radio" aria-checked={L.hero.look === k} className={`sb-look${L.hero.look === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.look = k; return l; })}>
-            <img src={img} alt="" loading="lazy" /><b>{label}</b><small>{hint}</small>
-          </button>
-        ))}
-      </div>
-      {L.hero.look === 'spray' && <>
-        <h3>شنو كيدور بالقرعة</h3>
-        <div className="sb-looks" role="radiogroup" aria-label="شنو كيدور بالقرعة">
-          {FXS.map(([k, label, hint]) => (
-            <button type="button" key={k} role="radio" aria-checked={L.hero.fx === k} className={`sb-look${L.hero.fx === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.fx = k; return l; })}>
-              <b>{label}</b><small>{hint}</small>
-            </button>
-          ))}
-        </div>
-        {L.hero.fx === 'spray' && <>
-          <h3>الخلفية ورا القرعة</h3>
-          <div className="sb-looks" role="radiogroup" aria-label="الخلفية ورا القرعة">
-            {GROUNDS.map(([k, label, hint, img]) => (
-              <button type="button" key={k} role="radio" aria-checked={L.hero.ground === k} className={`sb-look${L.hero.ground === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.ground = k; return l; })}>
-                <img src={img} alt="" loading="lazy" style={k === 'air' ? { objectFit: 'contain', background: '#0e4433' } : undefined} /><b>{label}</b><small>{hint}</small>
-              </button>
-            ))}
-          </div>
-        </>}
-        <h3>منتجات الرشّة <small>كل مجموعة بمنتجاتها وألوانها</small></h3>
-        <div className="sb-looks" role="radiogroup" aria-label="منتجات الرشّة">
-          {SPRAYS.map(([k, label, hint, img]) => (
-            <button type="button" key={k} role="radio" aria-checked={L.hero.spray === k} className={`sb-look${L.hero.spray === k ? ' on' : ''}`} onClick={() => change((l) => { l.hero.spray = k; return l; })}>
-              <img src={img} alt="" loading="lazy" /><b>{label}</b><small>{hint}</small>
-            </button>
-          ))}
-        </div>
-      </>}
-      {still && <>
-      <h3>الصور ({sl.length}) <small>كيتبدلو كل 6 ثواني، بهاد الترتيب</small></h3>
-      <div className="sb-slides">
-        {sl.map((u, i) => (
-          <figure key={u + i} className="sb-slide">
-            <img src={u} alt="" />
-            <span className="sb-slide-n">{i + 1}</span>
-            <div className="sb-slide-a">
-              <button type="button" onClick={() => mv(i, -1)} disabled={i === 0} aria-label="قبل">→</button>
-              <button type="button" onClick={() => mv(i, 1)} disabled={i === sl.length - 1} aria-label="من بعد">←</button>
-              <button type="button" className="x" onClick={() => change((l) => { l.hero.slides.splice(i, 1); return l; })} disabled={sl.length <= 1} aria-label="حيد الصورة">×</button>
-            </div>
-          </figure>
-        ))}
-        {sl.length < 8 && <button type="button" className="sb-slide add" onClick={() => setPick(!pick)}>+<span>زيد صورة</span></button>}
-      </div>
-      {pick && <PicPick media={[...PALACE.map((url) => ({ url, alt: 'القصر' })), ...media].filter((m) => !sl.includes(m.url))} csrf={csrf} added={added} pick={(u) => { change((l) => { l.hero.slides.push(u); return l; }); setPick(false); }} />}
-      <h3>الكلام</h3>
-      {f('kick', 'السطر الصغير الفوق')}{f('title', 'العنوان (سطرين: Enter بيناتهم)', true)}{f('cta', 'الزر')}{f('link', 'الرابط حدا الزر')}
-      </>}
-    </div>
-  );
-}
-
-const DEF_MOODS: Record<string, Record<Lang, [string, string]>> = {
-  seduction: { ar: ['جاذبية', 'ورد، فواكه، فانيلا… حضور ما يتنساش'], fr: ['Séduction', 'Rose, fruits, vanille'], en: ['Seduction', 'Rose, fruits, vanilla'] },
-  prestige: { ar: ['هيبة', 'عود، جلد، عنبر… توقيع الكبار'], fr: ['Prestige', 'Oud, cuir, ambre'], en: ['Prestige', 'Oud, leather, amber'] },
-  fresh: { ar: ['انتعاش', 'حمضيات، بحر، مسك أبيض… خفة كل يوم'], fr: ['Fraîcheur', 'Agrumes, marine, musc blanc'], en: ['Freshness', 'Citrus, marine, white musk'] },
-};
-/** Moods: the three cards' names and lines (the watches in each still come from the declared notes). */
-function MoodEditor({ L, change, lang }: { L: HomeLayout; change: Change; lang: Lang }) {
-  return <>
-    <h3>البطاقات الثلاثة <small>المنتجات اللي فكل وحدة كتجي من النوتات ديالهم</small></h3>
-    {L.moods.map((m, i) => (['title', 'sub'] as const).map((n, j) => {
-      const k = `${n}${SUF[lang]}` as const;
-      return <label key={m.k + n} className="se-f"><span>{DEF_MOODS[m.k].ar[0]}: {j ? 'الوصف' : 'الاسم'}</span><input className="input" dir={lang === 'ar' ? 'rtl' : 'ltr'} maxLength={j ? 80 : 30} value={m[k]} placeholder={DEF_MOODS[m.k][lang][j]} onChange={(e) => { const v = e.target.value; change((l) => { l.moods[i][k] = v; return l; }); }} /></label>;
-    }))}
-  </>;
-}
-
-/** Winter (ADR-109): the seasonal look of the home sections, and which three bottles stand in the snow scene. */
-function WinterEditor({ L, change, bottles }: { L: HomeLayout; change: Change; bottles: { slug: string; name: string }[] }) {
-  const looks: [HomeLayout['season'], string, string, string][] = [
-    ['winter', 'الجو الشتوي', 'ثلج الأطلس ورا الشخصيات، ونجمة ثلج مع النوتات', '/home-genders/unisex-winter.webp'],
-    ['all', 'كل العام', 'قوس مغربي وزليج، بلا ثلج', '/home-genders/unisex-all.webp'],
-  ];
-  return (
-    <div className="sb-ed">
-      <h3>جو «النوتات» و«الفئة» <small>ملي يسالي الشتا، اختار «كل العام» وخبّي قسم شتا أرزن</small></h3>
-      <div className="sb-looks" role="radiogroup" aria-label="الجو">
-        {looks.map(([k, label, hint, img]) => (
-          <button type="button" key={k} role="radio" aria-checked={L.season === k} className={`sb-look${L.season === k ? ' on' : ''}`} onClick={() => change((l) => { l.season = k; return l; })}>
-            <img src={img} alt="" loading="lazy" /><b>{label}</b><small>{hint}</small>
-          </button>
-        ))}
-      </div>
-      <h3>منتجات مشهد الثلج <small>غير المنتجات اللي عندها صورة قنينة مقطوعة. الثمن والنوتات كيجيو من الكتالوج، والمنتج اللي سالا كيتبدل بوحدو</small></h3>
+      <h3>الساعات اللي فالواجهة <small>اللي سالات كتبدل بوحدها. بلا اختيار: الأكثر طلبا ومن بعد الجداد</small></h3>
       <div className="sb-grid2">
         {[0, 1, 2].map((i) => (
-          <label key={i} className="sb-f"><span>القنينة {i + 1}</span>
-            <select className="input" value={L.winter[i] ?? ''} disabled={i > L.winter.length} onChange={(e) => change((l) => { const w = [...l.winter]; if (e.target.value) w[i] = e.target.value; else w.splice(i, 1); l.winter = [...new Set(w.filter(Boolean))]; return l; })}>
-              <option value="">اختيار أرزن</option>
-              {bottles.map((b) => <option key={b.slug} value={b.slug} disabled={L.winter.includes(b.slug) && L.winter[i] !== b.slug}>{b.name}</option>)}
+          <label key={i} className="sb-f"><span>الساعة {i + 1}</span>
+            <select className="input" value={L.heroPicks[i] ?? ''} disabled={i > L.heroPicks.length} onChange={(e) => change((l) => { const w = [...l.heroPicks]; if (e.target.value) w[i] = e.target.value; else w.splice(i, 1); l.heroPicks = [...new Set(w.filter(Boolean))]; return l; })}>
+              <option value="">اختيار تلقائي</option>
+              {watches.map((b) => <option key={b.slug} value={b.slug} disabled={L.heroPicks.includes(b.slug) && L.heroPicks[i] !== b.slug}>{b.name}</option>)}
             </select>
           </label>
         ))}

@@ -1,5 +1,5 @@
 /** Facts for search engines and AI assistants, read only from the live catalogue and delivery settings (nothing typed by hand). */
-import { countPerfumes } from '../../lib/i18n';
+import { countWatches } from '../../lib/i18n';
 import type { Sql } from 'postgres';
 import { noteByKey, shownNote, type Note } from '../../lib/scent';
 import { tr } from '../../lib/en';
@@ -56,7 +56,7 @@ export function brandIntro(f: BrandFacts, b: { ar: string; latin: string }, cols
   const names = f.notes.map(({ note }) => (A ? note.ar : tr(lang, note.fr).toLowerCase()));
   const notes = names.length > 2 ? (A ? ` النوتات اللي كتعاود أكثر فمنتجاتها: ${names.join('، ')}.` : F ? ` Les notes qui reviennent le plus : ${names.join(', ')}.` : ` The notes that come up most: ${names.join(', ')}.`) : '';
   const c = kinds + notes + (cols.length ? (A ? ` المجموعات: ${cols.join('، ')}.` : F ? ` Collections : ${cols.join(', ')}.` : ` Collections: ${cols.join(', ')}.`) : '');
-  return A ? `منتجات ${b.ar} (${b.latin}) الأصلية بالمغرب: ${countPerfumes(f.count, 'ar')} فـ ARZEN، ${range(f, lang)}.${c}`
+  return A ? `منتجات ${b.ar} (${b.latin}) الأصلية بالمغرب: ${countWatches(f.count, 'ar')} فـ ARZEN، ${range(f, lang)}.${c}`
     : F ? `Montres ${b.latin} authentiques au Maroc : ${f.count} modèles chez ARZEN, ${range(f, lang)}.${c}`
     : `Authentic ${b.latin} watches in Morocco: ${f.count} watches at ARZEN, ${range(f, lang)}.${c}`;
 }
@@ -69,12 +69,12 @@ export function brandFaq(f: BrandFacts, b: { ar: string; latin: string }, lang: 
   const out: { q: string; a: string }[] = [];
   if (f.count && f.minMinor != null && f.maxMinor != null)
     out.push({ q: A ? `شحال ثمن منتجات ${name} فالمغرب؟` : F ? `Quel est le prix des modèles ${name} au Maroc ?` : `How much do ${name} watches cost in Morocco?`,
-      a: A ? `فـ ARZEN كاين ${countPerfumes(f.count, 'ar')} من ${name}، القنينة ${range(f, lang)}.${stock}` : F ? `ARZEN propose ${f.count} modèles ${name}, le flacon ${range(f, lang)}.${stock}` : `ARZEN offers ${f.count} ${name} watches, ${range(f, lang)} per bottle.${stock}` });
+      a: A ? `فـ ARZEN كاين ${countWatches(f.count, 'ar')} من ${name}، القنينة ${range(f, lang)}.${stock}` : F ? `ARZEN propose ${f.count} modèles ${name}, le flacon ${range(f, lang)}.${stock}` : `ARZEN offers ${f.count} ${name} watches, ${range(f, lang)} per bottle.${stock}` });
   out.push({ q: A ? `فين نشري منتجات ${name} الأصلية فالمغرب؟` : F ? `Où acheter les modèles ${name} originaux au Maroc ?` : `Where can I buy original ${name} watches in Morocco?`,
     a: A ? `فـ ARZEN WATCH، متجر المنتجات الخليجية الأصلية بالمغرب، أونلاين مع التوصيل لكل المدن.` : F ? `Chez ARZEN WATCH, la boutique de modèles du Golfe authentiques au Maroc, en ligne avec livraison partout.` : `At ARZEN WATCH, the authentic Gulf watch shop in Morocco, online with delivery everywhere.` });
   if (f.decants && f.decantFromMinor != null)
     out.push({ q: A ? `واش نقدر نجرب منتج ${name} قبل ما نشري القنينة؟` : F ? `Puis-je essayer un modèle ${name} avant d’acheter le flacon ?` : `Can I try a ${name} watch before buying the bottle?`,
-      a: A ? `إيه، ${countPerfumes(f.decants, 'ar')} من ${name} كاينين بالتقسيمات (حجم صغير من القنينة الأصلية) ابتداءً من ${mad(f.decantFromMinor)} درهم.` : F ? `Oui, ${f.decants} modèles ${name} existent en décant (petit format prélevé du flacon d’origine) dès ${mad(f.decantFromMinor)} MAD.` : `Yes, ${f.decants} ${name} watches come as decants (a small size from the original bottle) from ${mad(f.decantFromMinor)} MAD.` });
+      a: A ? `إيه، ${countWatches(f.decants, 'ar')} من ${name} كاينين بالتقسيمات (حجم صغير من القنينة الأصلية) ابتداءً من ${mad(f.decantFromMinor)} درهم.` : F ? `Oui, ${f.decants} modèles ${name} existent en décant (petit format prélevé du flacon d’origine) dès ${mad(f.decantFromMinor)} MAD.` : `Yes, ${f.decants} ${name} watches come as decants (a small size from the original bottle) from ${mad(f.decantFromMinor)} MAD.` });
   if (f.delivery) {
     const d = f.delivery;
     const parts = A ? [`التوصيل لمدن المغرب`, d.etaMin != null && d.etaMax != null ? `فـ ${d.etaMin}–${d.etaMax} أيام` : '', d.cod ? `والدفع عند الاستلام` : '', d.freeOverMinor ? `ومجاني فوق ${mad(d.freeOverMinor)} درهم` : '']

@@ -8,7 +8,7 @@ import { dayPct, nowPrice, wasPrice } from '@/lib/price';
 import { withLang } from '@/lib/seo';
 import Link from './LLink';
 
-type Sku = { id: number; code: string; kind: string; sizeMl: number | null; priceMinor: number; compareAtMinor: number | null; dayPriceMinor?: number | null; available: number };
+type Sku = { id: number; code: string; kind: string; sizeMl: number | null; /** a colour or strap, when the watch comes in several */ nameAr?: string | null; nameFr?: string | null; priceMinor: number; compareAtMinor: number | null; dayPriceMinor?: number | null; available: number };
 export function ProductBuy({ skus, labels, lang, signedIn, productId, canAlert = true }: { /** can this customer sign in? The back-in-stock alert and the favourites need an account */ canAlert?: boolean; skus: Sku[]; lang: 'ar' | 'fr' | 'en'; signedIn: boolean; productId: number;
   labels: { size: string; add: string; added: string; out: string; notify: string; fav: string; inStock: string; login: string } }) {
   useEffect(() => { track('product_view', { productId }); }, [productId]);
@@ -24,16 +24,15 @@ export function ProductBuy({ skus, labels, lang, signedIn, productId, canAlert =
   if (!sel) return null;
   return (
     <div className="stack">
-      {(skus.length > 1 || skus[0]?.sizeMl) && <div role="radiogroup" aria-label={labels.size} className="sizes">
-        {skus.map((s) => <button key={s.id} type="button" role="radio" aria-checked={sel.id === s.id} aria-pressed={sel.id === s.id} className="size-opt" onClick={() => setSel(s)}>
-          {s.sizeMl ? `${s.sizeMl}ml` : s.code} {s.kind !== 'full' ? `· ${s.kind === 'decant' ? (lang === 'ar' ? 'تقسيمة' : (lang === 'en' ? 'decant' : 'décant')) : s.kind}` : ''}</button>)}
+      {skus.length > 1 && <div role="radiogroup" aria-label={labels.size} className="sizes">
+        {skus.map((s) => <button key={s.id} type="button" role="radio" aria-checked={sel.id === s.id} className="size-opt" onClick={() => setSel(s)}>{(lang === 'ar' ? s.nameAr : s.nameFr) ?? s.nameFr ?? s.nameAr ?? (s.sizeMl ? `${s.sizeMl}` : s.code)}</button>)}
       </div>}
       <div className="row" style={{ gap: 12 }}>
         {wasPrice(sel) && <span className="price-old">{fmt(wasPrice(sel)!)}</span>}
         <span className="price-now">{fmt(nowPrice(sel))}</span>
         <span className={`status ${sel.available > 0 ? 'ok' : 'bad'}`}>{sel.available > 0 ? labels.inStock : labels.out}</span>
       </div>
-      {sel.dayPriceMinor != null && <p className="pdp-day"><b>{lang === 'ar' ? 'موديل اليوم' : (lang === 'en' ? 'Perfume of the day' : 'Parfum du jour')} <bdi>−{dayPct(sel)}%</bdi></b> {lang === 'ar' ? 'غير اليوم، الثمن كيرجع عادي مع نص الليل' : (lang === 'en' ? 'Today only, back to the regular price at midnight' : 'Aujourd’hui seulement, retour au prix habituel à minuit')}</p>}
+      {sel.dayPriceMinor != null && <p className="pdp-day"><b>{lang === 'ar' ? 'ساعة اليوم' : (lang === 'en' ? 'Watch of the day' : 'Montre du jour')} <bdi>−{dayPct(sel)}%</bdi></b> {lang === 'ar' ? 'غير اليوم، الثمن كيرجع عادي مع نص الليل' : (lang === 'en' ? 'Today only, back to the regular price at midnight' : 'Aujourd’hui seulement, retour au prix habituel à minuit')}</p>}
       <div className="row buy-row">
         {sel.available > 0
           ? <button className="btn btn-gold" disabled={busy} onClick={() => run(async () => { const c = await api('GET', 'cart'); const q = c?.items?.find((i: any) => i.skuId === sel.id)?.qty ?? 0; await api('POST', 'cart/line', { skuId: sel.id, qty: q + 1 }); track('add_to_cart', { skuId: sel.id }); }, labels.added, true)}><CartIcon /> {labels.add}</button>

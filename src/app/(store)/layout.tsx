@@ -5,6 +5,7 @@ import { homeLayout } from '@/server/cms/storefront';
 import { lang as getLang, cartToken, staffContext } from '@/server/http/context';
 import { cookies } from 'next/headers';
 import { t } from '@/lib/i18n';
+import '@/app/watch.css';
 import { Header, Footer } from '@/components/SiteChrome';
 import { TabBar } from '@/components/TabBar';
 import { Tracker } from '@/components/Tracker';
@@ -14,7 +15,6 @@ import { showTestFixtures } from '@/server/catalog/service';
 import { listArticles, publishedPages } from '@/server/cms/service';
 import { liveCategories } from '@/server/seo/categories';
 import { pick } from '@/lib/home-sections';
-import { decantsOnSale } from '@/server/discovery/service';
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const sql = getSql();
@@ -23,7 +23,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   // owner's uploaded logo (Site editor → theme) wins over the bundled brand file
   const logoId = (await getConfig(sql, 'theme')).logoMediaId ?? store.logo_media_id;
   const [logo] = logoId ? await sql`SELECT storage_key FROM media WHERE id = ${logoId} AND NOT is_private` : [];
-  store.logoUrl = logo ? '/media/' + String(logo.storage_key).replace(/^public\//, '') : '/brand/arzen-logo.png';
+  store.logoUrl = logo ? '/media/' + String(logo.storage_key).replace(/^public\//, '') : null;
   store.delivery = await publicDeliveryInfo(sql);
   // back office › المتجر الإلكتروني; an editor previewing a draft (short-lived cookie set by «معاينة») sees the draft bar
   const previewing = (await cookies()).get('arzen_home_draft')?.value === '1' ? await staffContext() : null;
@@ -40,19 +40,18 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   store.brands = (await sql`SELECT b.slug, b.name_ar, b.name_latin FROM brands b WHERE b.published
       AND EXISTS (SELECT 1 FROM products p WHERE p.brand_id = b.id AND p.status = 'published') ORDER BY b.sort, b.id`)
     .map((b) => ({ slug: b.slug as string, ar: b.name_ar as string, latin: b.name_latin as string }));
-  store.decants = await decantsOnSale(sql);
   const cats = (await liveCategories(sql)).map((c) => ({ slug: c.slug, name: pick(c.name, lang) }));
   const hasArticles = (await listArticles(sql)).length > 0;
   const d = t(lang);
   return (
-    <div className="pal-emerald">
+    <div className="wt">
       <Header lang={lang} cats={cats} cartCount={count} store={store} demo={showTestFixtures()} />
       <main id="main">{children}</main>
       <Footer lang={lang} store={store} pages={pages} cats={cats} hasArticles={hasArticles} />
       <Reveal />
       <Tracker />
       <ShopChat lang={lang} />
-      <TabBar labels={{ home: d.home, shop: lang === 'ar' ? 'الموديلات' : lang === 'en' ? 'Watches' : 'Montres', flash: lang === 'en' ? 'Today' : d.flash, account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
+      <TabBar labels={{ home: d.home, shop: lang === 'ar' ? 'الساعات' : lang === 'en' ? 'Watches' : 'Montres', flash: lang === 'en' ? 'Today' : d.flash, account: d.account, chat: lang === 'ar' ? 'اسألنا' : (lang === 'en' ? 'Ask us' : 'Conseil') }} />
     </div>
   );
 }

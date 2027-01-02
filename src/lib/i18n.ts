@@ -1,12 +1,12 @@
 /** UI strings — Arabic (RTL, default), French and English (LTR). Business content comes from the CMS/catalog, not from here. */
 export type Lang = 'ar' | 'fr' | 'en';
 const ar = {
-  brandSub: 'WATCH', allPerfumes: 'جميع الموديلات', ibraq: 'إبراق', brands: 'العلامات', flash: 'موديل اليوم', discover: 'اكتشف ذوقك', gifts: 'الهدايا',
-  home: 'الرئيسية', account: 'الحساب', cart: 'السلة', search: 'بحث', searchPh: 'ابحث عن موديل، علامة أو نوتة…', menu: 'القائمة',
-  heroTitle: 'موديلك… بصمتك', heroSub: 'أرقى الموديلات الخليجية، الآن في المغرب', heroCta: 'اكتشف موديلك',
+  brandSub: 'WATCH', allPerfumes: 'جميع الساعات', brands: 'الماركات', flash: 'ساعة اليوم', discover: 'اكتشف ذوقك', gifts: 'الهدايا',
+  home: 'الرئيسية', account: 'الحساب', cart: 'السلة', search: 'بحث', searchPh: 'قلب على ساعة ولا ماركة…', menu: 'القائمة',
+  heroTitle: 'الوقت كيبان فيديك', heroSub: 'ساعات رجالية ونسائية بالمغرب', heroCta: 'شوف الساعات',
   flashTitle: 'ARZEN FLASH', flashSub: 'عرض اليوم', endsIn: 'ينتهي العرض خلال', hours: 'ساعة', minutes: 'دقيقة', seconds: 'ثانية', remaining: 'المتبقي', units: 'وحدة فقط', grab: 'اغتنم عرض اليوم',
   noFlash: 'لا يوجد عرض اليوم حاليًا', soldOut: 'نفدت الكمية', flashEnded: 'انتهى العرض', tomorrowHint: 'تلميح عرض الغد',
-  tasteQ: 'شنو كيقلب عليه ذوقك؟', fresh: 'انتعاش', prestige: 'هيبة', seduction: 'جاذبية', ibraqPicks: 'مختارات إبراق',
+  tasteQ: 'شنو كيقلب عليه ذوقك؟', fresh: 'انتعاش', prestige: 'هيبة', seduction: 'جاذبية',
   tryTitle: 'جرّب قبل أن تشتري', tryCta: 'اكتشف المجموعة', loyaltyBar: 'برنامج الولاء والإحالة من ARZEN', loyaltyBarSub: 'اجمع النقاط مع كل طلب وشارك أصدقاءك لتحصلوا معًا على مكافآت حصرية.',
   mad: 'درهم', addToCart: 'أضف إلى السلة', added: 'تمت الإضافة', outOfStock: 'غير متوفر حاليا', notifyMe: 'نبّهني عند التوفر', inStock: 'متوفر', size: 'الحجم',
   description: 'الوصف', notes: 'النوتات', reviews: 'التقييمات', noReviews: 'لا توجد تقييمات موثقة بعد', favorite: 'المفضلة',
@@ -19,18 +19,18 @@ const ar = {
   login: 'تسجيل الدخول', loginPhone: 'أدخل رقم هاتفك لتصلك رسالة برمز الدخول', sendCode: 'أرسل الرمز', code: 'الرمز', verify: 'تأكيد', logout: 'تسجيل الخروج',
   myOrders: 'طلباتي', points: 'نقاطي', stamps: 'بطاقة 5+1', referralCode: 'كود الإحالة الخاص بك', consents: 'تفضيلات التواصل', status: 'الحالة',
   discoveryTitle: 'صمّم صندوق اكتشافك', discoveryEmpty: 'صندوق الاكتشاف غير متاح حاليًا', slotsLeft: 'خانات متبقية', addBox: 'أضف الصندوق إلى السلة',
-  footerAbout: 'موديلات خليجية أصلية بالمغرب', followUs: 'تابعونا', policies: 'السياسات', privacy: 'الخصوصية', returns: 'الإرجاع', shippingInfo: 'التوصيل', contact: 'اتصل بنا',
+  footerAbout: 'ساعات رجالية ونسائية بالمغرب', followUs: 'تابعونا', policies: 'السياسات', privacy: 'الخصوصية', returns: 'الإرجاع', shippingInfo: 'التوصيل', contact: 'اتصل بنا',
   partnerApply: 'كن شريكًا', loading: 'جارٍ التحميل…', error: 'حدث خطأ', retry: 'أعد المحاولة', save: 'حفظ', cancel: 'إلغاء', close: 'إغلاق', back: 'رجوع', remove: 'حذف',
   placeholderImg: 'صورة المنتج ستُضاف قريبًا', testFixture: 'بيانات اختبار',
 };
 type Dict = typeof ar;
 const fr: Dict = {
-  brandSub: 'WATCH', allPerfumes: 'Tous les parfums', ibraq: 'Ibraq', brands: 'Marques', flash: 'Parfum du jour', discover: 'Découvrez votre goût', gifts: 'Cadeaux',
-  home: 'Accueil', account: 'Compte', cart: 'Panier', search: 'Rechercher', searchPh: 'Parfum, marque ou note…', menu: 'Menu',
-  heroTitle: 'Votre modèle… votre signature', heroSub: 'Les plus beaux modèles du Golfe, désormais au Maroc', heroCta: 'Découvrir',
+  brandSub: 'WATCH', allPerfumes: 'Toutes les montres', brands: 'Marques', flash: 'Montre du jour', discover: 'Découvrez votre goût', gifts: 'Cadeaux',
+  home: 'Accueil', account: 'Compte', cart: 'Panier', search: 'Rechercher', searchPh: 'Montre, marque…', menu: 'Menu',
+  heroTitle: 'Le temps se porte au poignet', heroSub: 'Montres homme et femme au Maroc', heroCta: 'Voir les montres',
   flashTitle: 'ARZEN FLASH', flashSub: 'Offre du jour', endsIn: 'Se termine dans', hours: 'h', minutes: 'min', seconds: 's', remaining: 'Reste', units: 'unités seulement', grab: "Profiter de l'offre",
   noFlash: "Pas d'offre aujourd'hui pour le moment", soldOut: 'Épuisé', flashEnded: 'Offre terminée', tomorrowHint: 'Indice de demain',
-  tasteQ: 'Quel est votre style ?', fresh: 'Fraîcheur', prestige: 'Prestige', seduction: 'Séduction', ibraqPicks: 'Sélection Ibraq',
+  tasteQ: 'Quel est votre style ?', fresh: 'Fraîcheur', prestige: 'Prestige', seduction: 'Séduction',
   tryTitle: 'Essayez avant d’acheter', tryCta: 'Découvrir le coffret', loyaltyBar: 'Fidélité & parrainage ARZEN', loyaltyBarSub: 'Cumulez des points à chaque commande et parrainez vos proches.',
   mad: 'MAD', addToCart: 'Ajouter au panier', added: 'Ajouté', outOfStock: 'Épuisé', notifyMe: 'Me prévenir', inStock: 'En stock', size: 'Taille',
   description: 'Description', notes: 'Notes', reviews: 'Avis', noReviews: 'Pas encore d’avis vérifiés', favorite: 'Favoris',
@@ -43,17 +43,17 @@ const fr: Dict = {
   login: 'Connexion', loginPhone: 'Entrez votre numéro pour recevoir un code', sendCode: 'Envoyer le code', code: 'Code', verify: 'Valider', logout: 'Déconnexion',
   myOrders: 'Mes commandes', points: 'Mes points', stamps: 'Carte 5+1', referralCode: 'Votre code de parrainage', consents: 'Préférences de contact', status: 'Statut',
   discoveryTitle: 'Composez votre coffret découverte', discoveryEmpty: 'Le coffret découverte n’est pas disponible', slotsLeft: 'emplacements restants', addBox: 'Ajouter le coffret',
-  footerAbout: 'Montres authentiques du Golfe au Maroc', followUs: 'Suivez-nous', policies: 'Politiques', privacy: 'Confidentialité', returns: 'Retours', shippingInfo: 'Livraison', contact: 'Contact',
+  footerAbout: 'Montres homme et femme au Maroc', followUs: 'Suivez-nous', policies: 'Politiques', privacy: 'Confidentialité', returns: 'Retours', shippingInfo: 'Livraison', contact: 'Contact',
   partnerApply: 'Devenir partenaire', loading: 'Chargement…', error: 'Erreur', retry: 'Réessayer', save: 'Enregistrer', cancel: 'Annuler', close: 'Fermer', back: 'Retour', remove: 'Supprimer',
   placeholderImg: 'Photo du produit bientôt disponible', testFixture: 'Donnée de test',
 };
 const en: Dict = {
-  brandSub: 'WATCH', allPerfumes: 'All perfumes', ibraq: 'Ibraq', brands: 'Brands', flash: 'Perfume of the day', discover: 'Discover your taste', gifts: 'Gifts',
-  home: 'Home', account: 'Account', cart: 'Cart', search: 'Search', searchPh: 'Perfume, brand or note…', menu: 'Menu',
-  heroTitle: 'Your watch… your signature', heroSub: 'The finest Gulf watches, now in Morocco', heroCta: 'Discover',
+  brandSub: 'WATCH', allPerfumes: 'All watches', brands: 'Brands', flash: 'Watch of the day', discover: 'Discover your taste', gifts: 'Gifts',
+  home: 'Home', account: 'Account', cart: 'Cart', search: 'Search', searchPh: 'Watch, brand…', menu: 'Menu',
+  heroTitle: 'Time looks good on you', heroSub: 'Men’s and women’s watches in Morocco', heroCta: 'See the watches',
   flashTitle: 'ARZEN FLASH', flashSub: 'Today’s offer', endsIn: 'Ends in', hours: 'h', minutes: 'min', seconds: 's', remaining: 'Left', units: 'units only', grab: 'Grab the offer',
   noFlash: 'No offer today for now', soldOut: 'Sold out', flashEnded: 'Offer ended', tomorrowHint: 'Tomorrow’s hint',
-  tasteQ: 'What is your style?', fresh: 'Freshness', prestige: 'Prestige', seduction: 'Seduction', ibraqPicks: 'Ibraq selection',
+  tasteQ: 'What is your style?', fresh: 'Freshness', prestige: 'Prestige', seduction: 'Seduction',
   tryTitle: 'Try before you buy', tryCta: 'Discover the set', loyaltyBar: 'ARZEN loyalty & referral', loyaltyBarSub: 'Earn points with every order and refer your friends.',
   mad: 'MAD', addToCart: 'Add to cart', added: 'Added', outOfStock: 'Sold out', notifyMe: 'Notify me', inStock: 'In stock', size: 'Size',
   description: 'Description', notes: 'Notes', reviews: 'Reviews', noReviews: 'No verified reviews yet', favorite: 'Favourites',
@@ -66,7 +66,7 @@ const en: Dict = {
   login: 'Sign in', loginPhone: 'Enter your phone number to receive a code', sendCode: 'Send code', code: 'Code', verify: 'Confirm', logout: 'Sign out',
   myOrders: 'My orders', points: 'My points', stamps: '5+1 card', referralCode: 'Your referral code', consents: 'Contact preferences', status: 'Status',
   discoveryTitle: 'Build your discovery box', discoveryEmpty: 'The discovery box is not available right now', slotsLeft: 'slots left', addBox: 'Add the box',
-  footerAbout: 'Authentic Gulf watches in Morocco', followUs: 'Follow us', policies: 'Policies', privacy: 'Privacy', returns: 'Returns', shippingInfo: 'Delivery', contact: 'Contact',
+  footerAbout: 'Men’s and women’s watches in Morocco', followUs: 'Follow us', policies: 'Policies', privacy: 'Privacy', returns: 'Returns', shippingInfo: 'Delivery', contact: 'Contact',
   partnerApply: 'Become a partner', loading: 'Loading…', error: 'Error', retry: 'Try again', save: 'Save', cancel: 'Cancel', close: 'Close', back: 'Back', remove: 'Remove',
   placeholderImg: 'Product photo coming soon', testFixture: 'Test data',
 };
@@ -79,13 +79,13 @@ export function money(minor: number | null | undefined, lang: Lang) {
   return lang === 'ar' ? `${v} درهم` : `${v} MAD`;
 }
 
-/** «1 موديل · 9 موديلات · 19 موديل»: Arabic uses the plural from 3 to 10 only. */
-export function countPerfumes(n: number, lang: Lang): string {
-  if (lang === 'en') return `${n} ${n === 1 ? 'perfume' : 'perfumes'}`;
-  if (lang === 'fr') return `${n} ${n < 2 ? 'parfum' : 'parfums'}`;
-  if (n === 1) return 'موديل واحد';
-  if (n === 2) return 'موديلان';
-  return `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'موديلات' : 'موديل'}`;
+/** «ساعة وحدة · 9 ساعات · 19 ساعة»: Arabic uses the plural from 3 to 10 only. */
+export function countWatches(n: number, lang: Lang): string {
+  if (lang === 'en') return `${n} ${n === 1 ? 'watch' : 'watches'}`;
+  if (lang === 'fr') return `${n} ${n < 2 ? 'montre' : 'montres'}`;
+  if (n === 1) return 'ساعة وحدة';
+  if (n === 2) return 'جوج ساعات';
+  return `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'ساعات' : 'ساعة'}`;
 }
 export function countResults(n: number, lang: Lang): string {
   if (lang !== 'ar') return `${n} ${lang === 'en' ? (n === 1 ? 'result' : 'results') : n < 2 ? 'résultat' : 'résultats'}`;

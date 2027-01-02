@@ -7,11 +7,11 @@ import { invalid } from './errors';
 
 /** Default (unconfigured) settings. Business values that only the owner can decide are null / disabled. */
 export const CONFIG_DEFAULTS: Record<string, any> = {
-  store: { name: 'ARZEN WATCH', tagline_ar: 'منتجك… بصمتك', tagline_fr: 'Votre modèle… votre empreinte', domain: 'arzenparfums.com',
+  store: { name: 'ARZEN WATCH', tagline_ar: 'وقتك، بستايلك', tagline_fr: 'Votre temps, votre style', domain: '',
     currency: 'MAD', languages: ['ar', 'fr'], default_language: 'ar', timezone: 'Africa/Casablanca',
-    contact: { whatsapp: null, phone: null, email: null, address: null }, socials: { instagram: 'https://instagram.com/arzen.offers', tiktok: 'https://www.tiktok.com/@arzn.arzn' } },
-  theme: { colors: { background: '#FAF8F4', surface: '#F3EFE8', text: '#222522', accent: '#C3A16A', border: '#E8E2D9', accentText: '#FFFFFF', success: '#2F6B3F', warning: '#8A5A00', danger: '#8A3040' },
-    fonts: { arabic: 'Tajawal', latin: 'Cormorant Garamond', headingArabic: 'Tajawal' }, radius: 14, spacing: 1, card: 'soft', grid: 'editorial',
+    contact: { whatsapp: null, phone: null, email: null, address: null }, socials: { instagram: null, tiktok: null } },
+  theme: { colors: { background: '#F3F4F2', surface: '#FFFFFF', text: '#0B1220', accent: '#C23A24', border: '#D9DDE0', accentText: '#FFFFFF', success: '#2F6B3F', warning: '#8A5A00', danger: '#8A3040' },
+    fonts: { arabic: 'IBM Plex Sans Arabic', latin: 'Jost', headingArabic: 'Alexandria' }, radius: 2, spacing: 1, card: 'soft', grid: 'editorial',
     announcement: null, logo_media_id: null },
   // the store's home page: which sections show and in what order, and the announcement bar (empty text = the automatic one)
   storefront_home: { sections: [] as { key: string; on: boolean }[], announcement: { on: true, ar: '', fr: '', en: '' } },

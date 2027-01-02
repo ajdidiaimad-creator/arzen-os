@@ -1,6 +1,7 @@
 /** Catalog center (R04, R11.01): brands → collections → products → SKUs; publication workflow; price history; search; CSV import. */
 import { isProduction } from '../core/env';
 import { familyProfile, hasNotes } from '../../lib/scent';
+import { normalizeSpecs } from '../../lib/specs';
 import { MOOD_FAMILIES } from '../../lib/home-sections';
 import type { Sql } from '../core/db';
 import { n } from '../core/db';
@@ -71,7 +72,7 @@ export async function upsertCollection(sql: Sql, actor: Actor, c: { id?: number;
 export interface ProductInput {
   id?: number; brandId: number; collectionId?: number | null; slug?: string; nameAr: string; nameFr: string; nameLatin: string; synonyms?: string[];
   descriptionAr?: string; descriptionFr?: string; gender?: 'men' | 'women' | 'unisex' | null; families?: string[]; moods?: string[]; occasions?: string[]; seasons?: string[];
-  intensity?: number | null; concentration?: string | null; notes?: any; performance?: any; faq?: any[]; theme?: any; seo?: any; origin?: string | null; isTestFixture?: boolean; productType?: ProductType;
+  intensity?: number | null; concentration?: string | null; notes?: any; performance?: any; faq?: any[]; theme?: any; seo?: any; origin?: string | null; isTestFixture?: boolean; productType?: ProductType; /** lib/specs.ts */ specs?: unknown;
 }
 export const PRODUCT_TYPES = ['watch', 'strap', 'accessory', 'coffret'] as const;
 export type ProductType = typeof PRODUCT_TYPES[number];
@@ -90,7 +91,7 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
       synonyms = ${p.synonyms ?? before.synonyms ?? []}, description_ar = ${p.descriptionAr ?? null}, description_fr = ${p.descriptionFr ?? null}, gender = ${p.gender ?? null}, families = ${p.families ?? []},
       moods = ${p.moods ?? []}, occasions = ${p.occasions ?? []}, seasons = ${p.seasons ?? before.seasons ?? []}, intensity = ${p.intensity ?? null}, concentration = ${p.concentration ?? null},
       notes = ${sql.json(p.notes ?? before.notes ?? {})}, performance = ${sql.json(p.performance ?? before.performance ?? {})}, faq = ${sql.json(p.faq ?? before.faq ?? [])}, theme = ${sql.json(p.theme ?? before.theme ?? {})}, seo = ${sql.json(p.seo ?? before.seo ?? {})},
-      origin = ${p.origin === undefined ? before.origin : p.origin}, product_type = ${p.productType ?? before.product_type ?? 'watch'}, updated_at = now() WHERE id = ${id}`;
+      origin = ${p.origin === undefined ? before.origin : p.origin}, product_type = ${p.productType ?? before.product_type ?? 'watch'}, specs = ${sql.json(p.specs === undefined ? before.specs ?? {} : normalizeSpecs(p.specs))}, updated_at = now() WHERE id = ${id}`;
     if (before.slug !== slug && before.status === 'published') {
       // one row for the three languages; a slug taken back must not redirect to itself
       await sql`DELETE FROM redirects WHERE from_path = ${'/p/' + slug}`;
@@ -104,10 +105,10 @@ export async function upsertProduct(sql: Sql, actor: Actor, p: ProductInput) {
     if (other && !p.slug && Number(other.brand_id) !== Number(p.brandId)) slug = `${slug}-${(await sql`SELECT slug FROM brands WHERE id = ${p.brandId}`)[0]?.slug}`;
     if (other && await taken(slug)) throw conflict('duplicate_product', 'كاين ديجا منتج بهاد السمية. بدّل السمية ولا حل المنتج القديم من الكتالوج.');
     const [r] = await sql`INSERT INTO products (brand_id, collection_id, slug, name_ar, name_fr, name_latin, synonyms, description_ar, description_fr, gender, families, moods, occasions, seasons,
-      intensity, concentration, notes, performance, faq, theme, seo, origin, is_test_fixture, product_type)
+      intensity, concentration, notes, performance, faq, theme, seo, origin, is_test_fixture, product_type, specs)
       VALUES (${p.brandId}, ${p.collectionId ?? null}, ${slug}, ${p.nameAr}, ${p.nameFr}, ${p.nameLatin}, ${p.synonyms ?? []}, ${p.descriptionAr ?? null}, ${p.descriptionFr ?? null}, ${p.gender ?? null},
         ${p.families ?? []}, ${p.moods ?? []}, ${p.occasions ?? []}, ${p.seasons ?? []}, ${p.intensity ?? null}, ${p.concentration ?? null}, ${sql.json(p.notes ?? {})}, ${sql.json(p.performance ?? {})},
-        ${sql.json(p.faq ?? [])}, ${sql.json(p.theme ?? {})}, ${sql.json(p.seo ?? {})}, ${p.origin ?? null}, ${p.isTestFixture ?? false}, ${p.productType ?? 'watch'}) RETURNING id`;
+        ${sql.json(p.faq ?? [])}, ${sql.json(p.theme ?? {})}, ${sql.json(p.seo ?? {})}, ${p.origin ?? null}, ${p.isTestFixture ?? false}, ${p.productType ?? 'watch'}, ${sql.json(normalizeSpecs(p.specs))}) RETURNING id`;
     id = Number(r.id);
     await audit(sql, actor, 'product.create', 'product', id, { after: { name: p.nameLatin } });
   }
@@ -343,7 +344,7 @@ export async function baseCards(sql: Sql, productIds: number[]) {
   const rows = await sql`SELECT p.id, p.slug, p.name_ar, p.name_fr, p.name_latin, p.moods, p.families, p.gender, p.product_type, p.theme, p.published_at,
       b.slug AS brand_slug, b.name_ar AS brand_ar, b.name_fr AS brand_fr, b.name_latin AS brand_latin, c.slug AS collection_slug,
       (SELECT bm.storage_key FROM media bm WHERE bm.id = b.logo_media_id AND NOT bm.is_private) AS brand_logo_key,
-      (SELECT json_agg(json_build_object('id', s.id, 'code', s.code, 'kind', s.kind, 'size_ml', s.size_ml, 'price_minor', s.price_minor, 'compare_at_minor', s.compare_at_minor) ORDER BY s.size_ml DESC NULLS LAST)
+      (SELECT json_agg(json_build_object('id', s.id, 'code', s.code, 'kind', s.kind, 'size_ml', s.size_ml, 'price_minor', s.price_minor, 'compare_at_minor', s.compare_at_minor, 'name_ar', s.name_ar, 'name_fr', s.name_fr) ORDER BY s.size_ml DESC NULLS LAST)
          FROM skus s WHERE s.product_id = p.id AND s.status = 'active' AND s.channel_web AND s.price_minor IS NOT NULL) AS skus,
       (SELECT json_agg(json_build_object('key', m.storage_key, 'alt_ar', m.alt_ar, 'alt_fr', m.alt_fr, 'w', m.width, 'h', m.height, 'mime', m.mime) ORDER BY pm.sort) FROM product_media pm JOIN media m ON m.id = pm.media_id WHERE pm.product_id = p.id) AS media,
       (SELECT ROUND(AVG(rating)::numeric, 1) FROM reviews r WHERE r.product_id = p.id AND r.status = 'published') AS rating,
@@ -356,7 +357,7 @@ export async function baseCards(sql: Sql, productIds: number[]) {
     const r = byId.get(id); if (!r) continue;
     const skus = [];
     for (const s of (r.skus ?? []) as any[]) skus.push({ id: s.id, code: s.code, kind: s.kind, sizeMl: s.size_ml != null ? Number(s.size_ml) : null, priceMinor: Number(s.price_minor),
-      compareAtMinor: s.compare_at_minor != null ? Number(s.compare_at_minor) : null, available: await inv.available(sql, s.id), dayPriceMinor: null as number | null });
+      compareAtMinor: s.compare_at_minor != null ? Number(s.compare_at_minor) : null, available: await inv.available(sql, s.id), dayPriceMinor: null as number | null, nameAr: (s.name_ar ?? null) as string | null, nameFr: (s.name_fr ?? null) as string | null });
     const primary = skus.find((s) => s.kind === 'full') ?? skus[0] ?? null;
     out.push({ id, slug: r.slug, nameAr: r.name_ar, nameFr: r.name_fr, nameLatin: r.name_latin, brandSlug: r.brand_slug, brandAr: r.brand_ar, brandFr: r.brand_fr, brandLatin: r.brand_latin,
       brandLogo: r.brand_logo_key ? '/media/' + String(r.brand_logo_key).replace(/^public\//, '') : null as string | null,
@@ -450,7 +451,7 @@ export async function productBySlug(sql: Sql, slug: string, actor?: Actor) {
   const reviews = await sql`SELECT r.rating, r.body, r.created_at, r.photo_media_ids, r.photo_consent, c.name FROM reviews r JOIN customers c ON c.id = r.customer_id
     WHERE r.product_id = ${p.id} AND r.status = 'published' ORDER BY r.created_at DESC LIMIT 30`;
   return { ...card, descriptionAr: p.description_ar, descriptionFr: p.description_fr, notes: p.notes, performance: p.performance, faq: p.faq, occasions: p.occasions, seasons: p.seasons,
-    intensity: p.intensity, concentration: p.concentration, collectionAr: p.collection_ar, collectionFr: p.collection_fr, seo: p.seo, status: p.status, updatedAt: p.updated_at,
+    intensity: p.intensity, concentration: p.concentration, specs: normalizeSpecs(p.specs), collectionAr: p.collection_ar, collectionFr: p.collection_fr, seo: p.seo, status: p.status, updatedAt: p.updated_at,
     reviewsList: reviews.map((r) => ({ rating: r.rating, body: r.body, at: r.created_at, name: (r.name ?? 'زبون').split(' ')[0], photos: r.photo_consent ? r.photo_media_ids : [] })) };
 }
 

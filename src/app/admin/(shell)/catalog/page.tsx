@@ -32,9 +32,9 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   if (tab === 'new' && edit) return <NewPerfume brands={brands.map((b) => ({ id: Number(b.id), name: b.name_ar as string, slug: b.slug as string }))} collections={colOpts} kinds={KINDS} canPublish={can(actor, 'catalog.publish')} canStock={(await boards.helpers(sql, actor)).branches.length > 0} />;
   const tabs = <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'المنتجات'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'منتج جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', ''], ['media', 'مكتبة الوسائط']]} />;
   if (tab === 'perfumes' && sp.view !== 'list') {
-    const [watches, helpers] = await Promise.all([boards.wall(sql, actor), boards.helpers(sql, actor)]);
+    const [items, helpers] = await Promise.all([boards.wall(sql, actor), boards.helpers(sql, actor)]);
     const at = product && sp.pane ? sp.pane : null;
-    return <Wall perfumes={perfumes} helpers={helpers} tabs={tabs} tomorrow={moroccoDay(new Date(clock.now().getTime() + 86400000))} open={product ? { id: Number(product.id), pane: at } : null}
+    return <Wall perfumes={items} helpers={helpers} tabs={tabs} tomorrow={moroccoDay(new Date(clock.now().getTime() + 86400000))} open={product ? { id: Number(product.id), pane: at } : null}
       panel={product && at ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={at} colOpts={colOpts} /> : null}
       can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish') && can(actor, 'catalog.edit'), edit, stock: helpers.branches.length > 0, lower: helpers.branches.some((b) => lowers(actor, b.id)), cost: can(actor, 'catalog.cost.view'), day: can(actor, 'promotions.manage') }} />;
   }

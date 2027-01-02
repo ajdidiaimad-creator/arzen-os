@@ -6,7 +6,7 @@
 import type { Lang } from '../i18n';
 import { canonNote, familyProfile, noteByKey, similarity, type Family, type Notes, type NoteSet, type Tier } from '../scent';
 import { tr } from '../en';
-import { countPerfumes } from '../i18n';
+import { countWatches } from '../i18n';
 import type { Tri } from '../home-sections';
 import { CITIES, FAMOUS, MEN, NOT, OCCASIONS, TASTES, TOPICS, TYPES, UNISEX, WOMEN, type Taste, type Topic } from './lexicon';
 import { almost, find, has, hasName, known, norm, read, type Text } from './text';
@@ -402,7 +402,7 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
     const fam = new Map<string, number>(); for (const p of all) for (const n of notesOf(p)) if (!n.key.startsWith('raw:')) { const x = noteName(n); fam.set(x, (fam.get(x) ?? 0) + 1); }
     const top = [...fam.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map((x) => x[0]);
     const range = pr.length ? (Math.min(...pr) === Math.max(...pr) ? mad(pr[0]) : L(`من ${mad(Math.min(...pr))} حتى ${mad(Math.max(...pr))}`, `de ${mad(Math.min(...pr))} à ${mad(Math.max(...pr))}`, `${mad(Math.min(...pr))} to ${mad(Math.max(...pr))}`)) : '';
-    return L(`${brandName(slug)}: ${inS.length ? `${inS.length} متوفرين دابا من ${all.length}، ${range}` : `${countPerfumes(all.length, 'ar')} فالموقع، ولكن حتى واحد ما متوفر دابا`}${top.length ? `. أكثر النوتات عندها: ${list(top)}` : ''}.`, `${brandName(slug)} : ${inS.length ? `${inS.length} en stock sur ${all.length}, ${range}` : `${all.length} modèles sur le site, tous épuisés pour le moment`}${top.length ? `. Notes les plus présentes : ${list(top)}` : ''}.`, `${brandName(slug)}: ${inS.length ? `${inS.length} in stock out of ${all.length}, ${range}` : `${all.length} watches on the site, all sold out for now`}${top.length ? `. Most common notes: ${list(top)}` : ''}.`);
+    return L(`${brandName(slug)}: ${inS.length ? `${inS.length} متوفرين دابا من ${all.length}، ${range}` : `${countWatches(all.length, 'ar')} فالموقع، ولكن حتى واحد ما متوفر دابا`}${top.length ? `. أكثر النوتات عندها: ${list(top)}` : ''}.`, `${brandName(slug)} : ${inS.length ? `${inS.length} en stock sur ${all.length}, ${range}` : `${all.length} modèles sur le site, tous épuisés pour le moment`}${top.length ? `. Notes les plus présentes : ${list(top)}` : ''}.`, `${brandName(slug)}: ${inS.length ? `${inS.length} in stock out of ${all.length}, ${range}` : `${all.length} watches on the site, all sold out for now`}${top.length ? `. Most common notes: ${list(top)}` : ''}.`);
   };
   if (brands.length >= 2 || (compare && brands.length)) {
     out.push(`${L('الفرق حسب اللي عندنا فالموقع:', 'La différence, d’après notre catalogue :', 'The difference, from our catalogue:')}\n${brands.slice(0, 3).map((b) => `• ${houseLine(b.slug)}`).join('\n')}`);
@@ -435,7 +435,7 @@ export function ask(raw: string, history: AskTurn[], data: AskData, pageLang: La
       const lo = Math.min(...pr), hi = Math.max(...pr);
       const asked = /(\d+) ?(?:ml|مل|ملي|ميلي)/.exec(t.s), no = asked && !sizes.includes(Number(asked[1]));
       out.push((no ? L(`ما كايناش تقسيمة ديال ${ml(Number(asked![1]))} دابا. `, `Pas de décant de ${ml(Number(asked![1]))} pour le moment. `, `No ${ml(Number(asked![1]))} decant for now. `) : '')
-        + L(`${countPerfumes(smalls.length, 'ar')} عندنا كاينين بالتقسيمة ديال ${sizes.map(ml).join(' و')}، من القنينة الأصلية، بـ ${lo === hi ? mad(lo) : `${mad(lo)} حتى ${mad(hi)}`}. باش تجرب الموديل قبل ما تشري القنينة. دخل لصفحة الموديل واختار الحجم.`, `${smalls.length} modèles existent en décant de ${sizes.map(ml).join(', ')}, prélevé du flacon d’origine, à ${lo === hi ? mad(lo) : `${mad(lo)}–${mad(hi)}`}. Idéal pour essayer avant d’acheter : ouvrez la page du modèle et choisissez la taille.`, `${smalls.length} watches come as a ${sizes.map(ml).join(', ')} decant from the original bottle, at ${lo === hi ? mad(lo) : `${mad(lo)}–${mad(hi)}`}. A good way to try before buying: open the watch’s page and choose the size.`));
+        + L(`${countWatches(smalls.length, 'ar')} عندنا كاينين بالتقسيمة ديال ${sizes.map(ml).join(' و')}، من القنينة الأصلية، بـ ${lo === hi ? mad(lo) : `${mad(lo)} حتى ${mad(hi)}`}. باش تجرب الموديل قبل ما تشري القنينة. دخل لصفحة الموديل واختار الحجم.`, `${smalls.length} modèles existent en décant de ${sizes.map(ml).join(', ')}, prélevé du flacon d’origine, à ${lo === hi ? mad(lo) : `${mad(lo)}–${mad(hi)}`}. Idéal pour essayer avant d’acheter : ouvrez la page du modèle et choisissez la taille.`, `${smalls.length} watches come as a ${sizes.map(ml).join(', ')} decant from the original bottle, at ${lo === hi ? mad(lo) : `${mad(lo)}–${mad(hi)}`}. A good way to try before buying: open the watch’s page and choose the size.`));
       show.push(...rank({ ...wish, decant: true }, data, []).slice(0, 4).map((p) => p.id)); links.push({ label: L('كاع التقسيمات', 'Tous les décants', 'All decants'), href: '/discovery' }); chips = [C.men, C.women, C.summer, C.wedding]; return done('decants');
     }
     out.push(L('ما كايناش التقسيمات دابا.', 'Pas de décants pour le moment.', 'No decants for now.')); return done('decants');

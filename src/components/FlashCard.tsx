@@ -2,7 +2,7 @@ import Link from '@/components/LLink';
 import { money, t, type Lang } from '@/lib/i18n';
 import { Countdown } from './Countdown';
 import { AddToCart } from './AddToCart';
-import { Bottle } from './Bottle';
+import { WatchArt } from './watch/WatchArt';
 import { IBolt } from './Icons';
 
 export function FlashCard({ data, lang }: { data: any; lang: Lang }) {
@@ -23,7 +23,7 @@ export function FlashCard({ data, lang }: { data: any; lang: Lang }) {
       ) : (
         <>
           <div className="flash-body">
-            <div className="bottle-ph" style={{ background: 'transparent' }}><Bottle tone="navy" label={f.productName} /></div>
+            <div className="bottle-ph" style={{ background: 'transparent' }}><WatchArt label={f.productName} /></div>
             <div>
               <div className="latin" style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.1 }}>{f.productName}</div>
               {f.sizeMl && <div className="muted">{f.sizeMl}ml</div>}
