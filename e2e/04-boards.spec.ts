@@ -38,7 +38,7 @@ async function drag(page: Page, from: string, to: string) {
 }
 
 test('the orders board and the perfume wall work on real data', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(210_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await signIn(page, 'owner');
@@ -97,13 +97,28 @@ test('the orders board and the perfume wall work on real data', async ({ page })
   await expect(page.locator('.pf').first()).toContainText(short);
   const tile = page.locator('.pf', { hasText: short }).first();
   await tile.locator('.pf-price').click();
-  await tile.getByRole('textbox').fill(String(next));
+  await tile.getByLabel(/^ثمن/).fill(String(next));
   await page.keyboard.press('Enter');
   await expect.poll(now, { timeout: 12000 }).toBe(next * 100);
   await tile.locator('.pf-price').click();
-  await tile.getByRole('textbox').fill(String(price / 100));
+  await tile.getByLabel(/^ثمن/).fill(String(price / 100));
   await page.keyboard.press('Enter');
   await expect.poll(now, { timeout: 12000 }).toBe(price);
+  // the count on the photo: presses add up into one movement, a number typed over it is saved, «رجّعها» takes it back (ADR-151)
+  const { available } = await import('../src/server/inventory/service');
+  const free = () => available(sql as any, skuId), had = await free(), moves = async () => Number((await sql`SELECT count(*) AS c FROM stock_movements WHERE sku_id = ${skuId} AND ref_type = 'quick_count'`)[0].c);
+  const count = tile.getByLabel(/^الكمية ديال/), more = tile.getByRole('button', { name: /^زيد وحدة/ }), less = tile.getByRole('button', { name: /^نقص وحدة/ }), m0 = await moves();
+  await expect(count).toHaveValue(String(had));
+  await more.click(); await more.click(); await more.click(); await less.click();
+  await expect(count).toHaveValue(String(had + 2));
+  await expect.poll(free, { timeout: 12000 }).toBe(had + 2); expect(await moves()).toBe(m0 + 1);
+  await more.click(); // pressed again straight after it was saved: only the new piece goes
+  await expect.poll(free, { timeout: 12000 }).toBe(had + 3);
+  await count.fill(String(had)); await page.keyboard.press('Enter');
+  await expect.poll(free, { timeout: 12000 }).toBe(had);
+  await less.click(); await page.getByRole('button', { name: 'رجّعها' }).click();
+  await expect(count).toHaveValue(String(had));
+  await page.waitForTimeout(5500); expect(await free()).toBe(had);
   await tile.getByRole('switch').click();
   await expect(tile.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
   await page.getByRole('button', { name: 'رجّعها' }).click();

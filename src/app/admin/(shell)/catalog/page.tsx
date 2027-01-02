@@ -9,6 +9,7 @@ import * as boards from '@/server/backoffice/boards';
 import * as bo from '@/server/backoffice/service';
 import * as scent from '@/server/scent/service';
 import { Act, Btn } from '@/components/admin/Act';
+import { StockEdit } from '@/components/admin/StockEdit';
 import { NewPerfume } from '@/components/admin/NewPerfume';
 import { Upload } from '@/components/admin/Upload';
 import { Wall } from '@/components/admin/boards/Wall';
@@ -16,6 +17,7 @@ import { CatalogGrid } from '@/components/admin/CatalogGrid';
 import { Table, Section, Tabs, mad, dt } from '@/components/admin/ui';
 
 const KINDS: [string, string][] = [['full', 'قارورة كاملة'], ['decant', 'مقسّم'], ['official_sample', 'عينة رسمية'], ['mini', 'ميني'], ['discovery_box', 'صندوق اكتشاف'], ['bundle', 'باقة'], ['gift_card', 'بطاقة هدية'], ['packaging', 'تغليف'], ['tester', 'تستر']];
+const raises = (actor: any, b: number) => can(actor, 'inventory.adjust', b) || can(actor, 'inventory.receive', b), lowers = (actor: any, b: number) => can(actor, 'inventory.adjust', b) || can(actor, 'inventory.count.approve', b);
 export default async function Catalog({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; p?: string; pane?: string; view?: string }> }) {
   const { actor, sql, csrf } = await requireStaff('catalog.view');
   const sp = await searchParams;
@@ -27,14 +29,14 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   const colOpts = cols.map((c) => [Number(c.id), `${c.brand} — ${c.name_ar}`] as [number, string]);
   const edit = can(actor, 'catalog.edit');
   const product = sp.p ? (await sql`SELECT * FROM products WHERE id = ${Number(sp.p)}`)[0] : null;
-  if (tab === 'new' && edit) return <NewPerfume brands={brands.map((b) => ({ id: Number(b.id), name: b.name_ar as string, slug: b.slug as string }))} collections={colOpts} kinds={KINDS} canPublish={can(actor, 'catalog.publish')} />;
+  if (tab === 'new' && edit) return <NewPerfume brands={brands.map((b) => ({ id: Number(b.id), name: b.name_ar as string, slug: b.slug as string }))} collections={colOpts} kinds={KINDS} canPublish={can(actor, 'catalog.publish')} canStock={(await boards.helpers(sql, actor)).branches.length > 0} />;
   const tabs = <Tabs base="/admin/catalog" current={tab} tabs={[['perfumes', 'العطور'], ['skus', 'جدول SKU'], ['decants', 'التقسيمات'], ['new', 'عطر جديد'], ['import', 'استيراد CSV'], ['brands', 'العلامات والمجموعات'], ['reviews', 'التقييمات'], ['twin', 'التوأم العطري'], ['media', 'مكتبة الوسائط']]} />;
   if (tab === 'perfumes' && sp.view !== 'list') {
     const [perfumes, helpers] = await Promise.all([boards.wall(sql, actor), boards.helpers(sql, actor)]);
     const at = product && sp.pane ? sp.pane : null;
     return <Wall perfumes={perfumes} helpers={helpers} tabs={tabs} tomorrow={moroccoDay(new Date(clock.now().getTime() + 86400000))} open={product ? { id: Number(product.id), pane: at } : null}
       panel={product && at ? <ProductPanel actor={actor} sql={sql} csrf={csrf} product={product} pane={at} colOpts={colOpts} /> : null}
-      can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish') && can(actor, 'catalog.edit'), edit, stock: helpers.branches.length > 0, day: can(actor, 'promotions.manage') }} />;
+      can={{ price: can(actor, 'price.edit'), publish: can(actor, 'catalog.publish') && can(actor, 'catalog.edit'), edit, stock: helpers.branches.length > 0, lower: helpers.branches.some((b) => lowers(actor, b.id)), cost: can(actor, 'catalog.cost.view'), day: can(actor, 'promotions.manage') }} />;
   }
   return (
     <>
@@ -148,7 +150,7 @@ async function DecantTab({ actor, sql }: { actor: any; sql: any }) {
 /** Everything about one perfume, opened in its row from the icon bar; each pane uses the same routes, permissions and audit as before. */
 async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { actor: any; sql: any; csrf: string | null; product: any; pane: string; colOpts: [number, string][] }) {
   const edit = can(actor, 'catalog.edit');
-  const pSkus = await sql`SELECT id, code, kind, size_ml, price_minor, status FROM skus WHERE product_id = ${product.id} AND status <> 'archived' ORDER BY (kind = 'decant'), size_ml DESC NULLS LAST`;
+  const pSkus = await sql`SELECT id, code, kind, size_ml, price_minor, status, track_inventory FROM skus WHERE product_id = ${product.id} AND status <> 'archived' ORDER BY (kind = 'decant'), size_ml DESC NULLS LAST`;
   const full = pSkus.filter((s: any) => s.kind !== 'decant');
   const decants = pSkus.filter((s: any) => s.kind === 'decant');
   const skuOpt = (list: any[]) => list.map((s) => [Number(s.id), `${s.size_ml ? Number(s.size_ml) + ' مل' : s.code}${s.kind === 'decant' ? ' (تقسيمة)' : ''} — ${s.price_minor == null ? 'بلا ثمن' : mad(s.price_minor)}`] as [number, string]);
@@ -187,10 +189,14 @@ async function ProductPanel({ actor, sql, csrf, product, pane, colOpts }: { acto
   if (pane === 'stock') {
     const rows = [];
     for (const s of full as any[]) rows.push({ size: s.size_ml ? `${Number(s.size_ml)} مل` : s.code, code: s.code, n: await inv.available(sql, Number(s.id)) });
+    const mine = brOpt.filter(([b]: [number, string]) => raises(actor, b)), edits = [];
+    for (const s of full as any[]) if (s.track_inventory && s.kind !== 'bundle') for (const [b, name] of mine)
+      edits.push({ skuId: Number(s.id), branchId: b, label: [s.size_ml ? `${Number(s.size_ml)} مل` : s.code, mine.length > 1 && name].filter(Boolean).join(' · '), n: await inv.available(sql, Number(s.id), b), lower: lowers(actor, b) });
     return <div className="stack">
+      {edits.map((e) => <StockEdit key={`${e.skuId}-${e.branchId}-${e.n}`} {...e} />)}
       <Table rows={rows} cols={[['الحجم', (r) => r.size], ['الرمز', (r) => r.code], ['المتوفر للبيع', (r) => r.n]]} />
       {can(actor, 'inventory.receive') || can(actor, 'inventory.adjust') ? <Act route="admin/inventory/receive" label="دخّل سلعة" kind="gold" fields={[{ name: 'skuId', label: 'الحجم', type: 'select', options: skuOpt(full as any[]), required: true }, { name: 'branchId', label: 'الفرع', type: 'select', options: brOpt, required: true, def: brOpt[0]?.[0] }, { name: 'qty', label: 'الكمية', type: 'number', required: true, min: 1 }, { name: 'unitCostMinor', label: 'ثمن الشرا ديال الوحدة (درهم)', type: 'money', required: true }, { name: 'reason', label: 'المرجع (فاتورة، مورد…)', required: true }]} /> : none}
-      <p className="muted" style={{ fontSize: 13 }}>لتصحيح المخزون أو الجرد أو النقل بين الفروع: <Link href={`/admin/inventory?q=${encodeURIComponent(full[0]?.code ?? product.name_latin)}`}>صفحة المخزون ←</Link> (كل حركة كتبقى مسجلة بسببها).</p>
+      <p className="muted" style={{ fontSize: 13 }}>للجرد الكامل أو النقل بين الفروع: <Link href={`/admin/inventory?q=${encodeURIComponent(full[0]?.code ?? product.name_latin)}`}>صفحة المخزون ←</Link> (كل حركة كتبقى مسجلة بسببها).</p>
     </div>;
   }
   if (pane === 'decants') {

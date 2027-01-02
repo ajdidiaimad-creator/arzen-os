@@ -908,3 +908,12 @@ Owner: «خلي التقسيمات معطلة حاليا ما تظهر لا في
 
 ## ADR-149 — Adding one perfume from a house's page to the live store
 Owner sent three more Laverne links, «ضفهم», same rules as ADR-112: Little Garden for Him with five 5 ml bottles (85 SAR × 2 = 170 MAD) and with five 10 ml bottles (59 SAR × 2 = 118 MAD; a reduced price, and sold out at Laverne on 2 January 2027). The third is the Daily Box for Him, six 10 ml bottles (75 SAR × 2 = 150 MAD, also reduced and sold out there). The sizes are in the names. `import-brand-folder.ts <dir> --only <SKU code> --no-stock` adds that product alone. The full import must not be run again on the live store: Laverne's manifest is a whole catalogue (`replace`), so it would hide perfumes the owner added in the back office and put back photos changed since. Without a stock count the new product shows as sold out (ADR-125) until the owner enters one.
+
+## ADR-151 — The count of each perfume, up and down where the perfume is
+Owner: «في قسم اضافة العطور اريد التحكم في عدد كل عطر ازيد وانقص الكمية». Until now «+» was inside the perfume and asked for the purchase cost, and going down meant a whole stock count.
+- «−», the number and «+» are on each photo of the wall, in the opened perfume, in «المخزون» (each size at each branch) and, as «شحال عندك منو؟», in the form for a new perfume. On the wall presses add up for five seconds with «رجّعها», then go out as one movement.
+- `inventory.changeStock` (`POST admin/inventory/change`) takes a difference, not a total, so a sale made in the meantime is kept. It never goes under what customers have reserved. Every change is a movement with its author (`quick_count`) and is in the audit log.
+- Up needs `inventory.receive` or `inventory.adjust`; down needs `inventory.adjust` or `inventory.count.approve`, as a stock count does.
+- The purchase cost is no longer asked for: the last known one is used, and without one the units are at 0 and wait under «ثمن الشراء الناقص». Goods at a new cost still go through «دخّل سلعة».
+- Going down corrects an entry: units entered by hand leave first, the newest first, with no line in the accounts, because entering them made none. Units from a supplier's invoice or the lab are posted as a loss. Broken or lost bottles that must show as a loss go through «الجرد».
+- The order of the wall does not change while counts are edited, so a perfume does not move away from under the finger.

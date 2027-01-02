@@ -72,19 +72,28 @@ test('owner makes a perfume one question at a time and publishes it', async ({ p
   await next.click();
   await page.getByLabel('الثمن بالدرهم').fill('٤٤٩');
   await expect(page.locator('.np-card')).toContainText('449');
+  await page.getByLabel('الكمية').fill('٧');
+  await page.getByRole('button', { name: 'زيد وحدة' }).click();
   await page.getByRole('button', { name: 'النشر' }).click(); // straight to the end: it says what is missing
   await page.getByRole('listitem').filter({ hasText: 'الوصف بالعربية' }).getByRole('button', { name: 'كملها' }).click();
   await page.getByRole('button', { name: 'مسك', exact: true }).click();
   await expect(page.getByLabel('الوصف بالعربية')).toHaveValue('عطر فيه مسك.');
   await next.click();
   await page.getByRole('button', { name: 'نشرو' }).click();
-  await page.waitForURL(/p=\d+&pane=stock/, { timeout: 20000 });
-  await page.goto(page.url().replace('pane=stock', 'pane=photo'));
+  await page.waitForURL(/p=\d+&pane=info/, { timeout: 20000 }); // its count is there already
+  await page.goto(page.url().replace('pane=info', 'pane=photo'));
   await expect(page.locator('.cg-photos figure')).toHaveCount(2);
   await page.goto('/admin/catalog?view=list');
   await page.locator('.cg-search input').fill(name);
   await expect(page.locator('.cg-row')).toHaveCount(1);
   await expect(page.locator('.cg-row')).toContainText('449');
+  // the count, changed in «المخزون» (ADR-151)
+  await expect(page.locator('.cg-stock')).toHaveText('8 فالمخزون');
+  await page.locator('.cg-stock').click();
+  const qty = page.locator('.bd-qty').first();
+  await qty.getByRole('button', { name: /^نقص/ }).click(); await qty.getByRole('button', { name: /^نقص/ }).click();
+  await qty.getByRole('button', { name: 'سجّل: 6 بلاصة 8' }).click();
+  await expect(page.locator('.cg-stock')).toHaveText('6 فالمخزون');
 });
 
 test('the menu across the top opens one group at a time and leads to every page, and changes the colours', async ({ page }) => {
